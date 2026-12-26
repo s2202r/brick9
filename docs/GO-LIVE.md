@@ -1,6 +1,6 @@
 # Go-live checklist
 
-Work from top to bottom. The app is built and tested on a computer with stand-ins for WhatsApp, Razorpay and Vercel. It has never run on a hosted database, a real domain or a real phone.
+Work from top to bottom. The app is built and tested on a computer with stand-ins for WhatsApp, Razorpay and Vercel. A test site also runs on hosted Supabase and Vercel (`docs/SETUP.md`). It has never run on a real domain or a real phone.
 
 ## 1. Must be built first
 
@@ -23,7 +23,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 ## 4. Accounts
 
 - [ ] Supabase live project in Mumbai, on a plan with daily backups. Restore one backup once, to know that it works
-- [ ] Vercel project on a plan that allows business use, functions in Mumbai (`bom1`), the platform domain and its wildcard `*.platform-domain`
+- [ ] Vercel project on a paid plan (the free Hobby plan is for non-commercial use), functions in Mumbai (`bom1`), the platform domain and its wildcard `*.platform-domain`
 - [ ] Vercel token limited to that team, for connecting brokers' domains
 - [ ] Razorpay account with finished KYC
 - [ ] WhatsApp Business account and approved templates (`docs/WHATSAPP.md`), if you want automatic messages from day one
@@ -33,6 +33,8 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 
 - [ ] Send the schema and load `reference.sql` only, never `sample.sql` (`docs/SETUP.md`)
 - [ ] Phone login on, email login off, no test numbers, SMS hook set
+- [ ] Raise Supabase's limits for sending and checking login codes: all logins reach it from Vercel's few addresses, so the normal limit is shared by everybody
+- [ ] A branch for production, and `git.deploymentEnabled` removed from `vercel.json`
 - [ ] All variables from `docs/SETUP.md`, with new secrets that were not used for testing
 - [ ] `sender_url` and `sender_secret` in Supabase Vault
 - [ ] First platform admin added by hand

@@ -38,6 +38,10 @@ The code for every sample login is `123456`.
 
 ## Test site for a real phone
 
+One exists already: Supabase project `brick9-test` (Mumbai) and Vercel project `brick9`, as a preview deployment. Its addresses are `brick9-platform`, `brick9-namuna`, `brick9-udaharan` and `brick9-naya`, each followed by `.vercel.app`. The last one is for trying sign-up: choose `naya` as the web address. The login code is not `123456` there and is not written down here, because this repository is public; it is in Supabase under Authentication, Phone.
+
+Pushing does not deploy (`git.deploymentEnabled` in `vercel.json`), because Vercel treats the repository's default branch as production. The steps below are for making another one.
+
 Use a separate Supabase project for testing, never the one real tenants will use.
 
 **1. Supabase project** (Mumbai region)

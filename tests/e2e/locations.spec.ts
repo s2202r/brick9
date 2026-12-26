@@ -12,7 +12,7 @@ async function add(page: Page, level: string, name: string) {
 test('a new state, city and area can be used on a plot with no deploy', async ({ browser }) => {
   const admin = await (await browser.newContext({ storageState: state('admin') })).newPage()
   const owner = await (await browser.newContext({ storageState: state('ownerA') })).newPage()
-  await admin.goto(`${PLATFORM}/admin`)
+  await admin.goto(`${PLATFORM}/admin/locations`)
   await add(admin, 'state', 'Naya Pradesh')
   await admin.getByRole('link', { name: /^Naya Pradesh/ }).click()
   await add(admin, 'district', 'Naya Zila')
@@ -48,7 +48,7 @@ test('a new state, city and area can be used on a plot with no deploy', async ({
   await expect(owner.getByText('₹18.08 lakh')).toBeVisible()
 
   // Switching the state off hides it from new plots; the plot stays.
-  await admin.goto(`${PLATFORM}/admin`)
+  await admin.goto(`${PLATFORM}/admin/locations`)
   await admin.getByRole('link', { name: 'Badlein: Naya Pradesh' }).click()
   await admin.getByRole('button', { name: 'Switch off' }).click()
   await expect(admin.getByRole('button', { name: 'Switch on' })).toBeVisible()

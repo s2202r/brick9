@@ -46,8 +46,8 @@ export async function fillPapers(owner: Page) {
   }
 }
 
-export async function publishPlot(owner: Page, size: string, rate: string, point: string) {
-  await owner.goto(`${A}/app/plots/new`)
+export async function publishPlot(owner: Page, size: string, rate: string, point: string, origin = A) {
+  await owner.goto(`${origin}/app/plots/new`)
   await owner.getByLabel('Area').selectOption({ label: 'Kalyanpur' })
   await owner.getByLabel('Size').fill(size)
   await owner.getByLabel('Rate per gaj').fill(rate)

@@ -36,7 +36,7 @@ export default async function Credits({ params }: { params: Promise<{ site: stri
   const open = provider !== null && terms.open && site.status !== 'suspended'
   const details = (
     <FormSheet title={t('credits.billTo')} trigger={<Button variant={bill.data ? 'secondary' : 'primary'} size={bill.data ? 'sm' : 'lg'} block={!bill.data}>{t(bill.data ? 'common.edit' : 'credits.addBill')}</Button>} action={saveBillingDetails} submit={t('common.save')}>
-      <Field label={t('credits.billName')} name="name" required maxLength={160} defaultValue={bill.data?.name ?? settings.data!.legal_name} />
+      <Field label={t('credits.billName')} name="name" required maxLength={160} defaultValue={bill.data?.name ?? (settings.data!.legal_name || site.name)} />
       <TextField label={t('credits.billAddress')} name="address" required minLength={5} maxLength={400} rows={3} defaultValue={bill.data?.address ?? settings.data!.address} />
       <SelectField label={t('credits.billState')} name="state" required defaultValue={bill.data?.state_code ?? ''}><option value="" disabled>{t('common.choose')}</option>{states.data!.map((s) => <option key={s.code} value={s.code}>{s.name_en}</option>)}</SelectField>
       <Field label={t('credits.gstin')} name="gstin" maxLength={15} autoCapitalize="characters" autoComplete="off" defaultValue={bill.data?.gstin ?? ''} hint={t('credits.gstinHelp')} />

@@ -62,7 +62,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`${request.nextUrl.protocol}//${site.primaryHost}${port}${pathname}${search}`), 308)
   }
 
-  const needsSession = /^\/(app|admin|onboarding)(\/|$)/.test(pathname)
+  const needsSession = /^\/(app|admin|signup|onboarding)(\/|$)/.test(pathname)
   const changed = needsSession ? await refreshSession(request) : []
 
   const headers = new Headers(request.headers)
@@ -70,7 +70,7 @@ export async function proxy(request: NextRequest) {
 
   // A suspended broker's plots are not shown. Their own app, and the pages a buyer has a right to, stay open.
   if (site?.status === 'suspended' && !OPEN_WHEN_SUSPENDED.test(pathname)) {
-    return NextResponse.rewrite(to(`/t/${encodeURIComponent(host)}/closed`), { status: 503, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } })
+    return NextResponse.rewrite(to(`/t/${encodeURIComponent(host)}/closed`), { request: { headers }, status: 503, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } })
   }
 
   // A folder named sitemap.xml is special to Next.js and would be built once for everybody.
@@ -79,7 +79,7 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.rewrite(to(prefix + inside), { request: { headers } })
   for (const { name, value, options } of changed) response.cookies.set(name, value, options)
   if (needsSession) response.headers.set('Cache-Control', 'private, no-store')
-  if (needsSession || (isPlatform ? !/^\/(pricing|terms|signup|robots\.txt)?$/.test(pathname) : !site || site.kind === 'preview' || site.isSample)) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  if (needsSession || (isPlatform ? !/^\/(pricing|terms|robots\.txt)?$/.test(pathname) : !site || site.kind === 'preview' || site.isSample)) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return response
 }
 

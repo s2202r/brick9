@@ -109,6 +109,8 @@ Added at the user's request: a new look, and a choice of language (H1 in GAPS.md
 
 ## Phase 5: self-serve tenants and billing
 
+Built. Sign-up to live site was tested with DNS mocked; once by hand on a real domain is still to do (`docs/GO-LIVE.md`).
+
 | Area | Contents |
 | --- | --- |
 | New tables | `credit_ledger`, `listing_periods`, `payments`, `invoices`, `webhook_events`, `support_grants`, `abuse_reports` |

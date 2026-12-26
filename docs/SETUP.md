@@ -32,7 +32,7 @@ The code for every sample login is `123456`.
 | 9000000001 | Platform admin |
 | 9000000011 / 12 / 13 | Tenant A owner / manager / agent |
 | 9000000021 | Agent in A and owner of B |
-| 9000000031, 9000000032 | Not in any team; use them to test invites |
+| 9000000031, 9000000032 | Not in any team; use them to test invites and sign-up |
 
 `npm run db:reset`, `npm run test:db` and `npm run test:e2e` wipe the local database and reload the sample data.
 
@@ -85,6 +85,7 @@ Deploy the branch as a Preview deployment. `HOST_ALIASES` is ignored in Producti
 | `JOB_SECRET` | A long random text. It wakes the message sender. Mark it sensitive |
 | `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY`, `PUSH_CONTACT` | For notifications. Make the pair with `npx web-push generate-vapid-keys` and never change it afterwards: every phone would have to switch notifications on again. The contact is `mailto:` and an address you read |
 | `WHATSAPP_...` | Optional, see `docs/WHATSAPP.md`. Without them staff send links from their own WhatsApp |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Optional: test keys, starting `rzp_test_`. Without them buying is closed. Mark the two secrets sensitive |
 | `DESIGN_PREVIEW` | Preview only, optional: `1` shows the two design screens |
 
 If Vercel's Deployment Protection is on, it blocks Supabase's calls to the login hook and to the message sender. Test numbers still work; reminders and most notifications do not.
@@ -104,6 +105,14 @@ On your own computer this is not set up. Messages that a tap causes still go out
 curl -X POST -H "Authorization: Bearer $(grep ^JOB_SECRET= .env.local | cut -d= -f2-)" http://localhost:3000/api/hooks/send-messages
 ```
 
+**4. Razorpay, test mode**
+
+1. In the Razorpay dashboard, switch to Test Mode and make an API key.
+2. Add a webhook to `https://YOUR_PLATFORM_HOST/api/hooks/razorpay` with a secret you make up, and the events `payment.captured`, `payment.failed`, `order.paid` and `refund.processed`.
+3. In the platform admin, **Menu**, **Price and billing**, save a price and the seller details. Buying opens after that.
+
+New tenants get `their-name.YOUR_PLATFORM_HOST`, so that needs a wildcard domain on Vercel. Without one, add each test address by hand.
+
 ## Live project, later
 
 Load `reference.sql` only. Do not add test numbers. The first platform admin is added by hand, once, after that person exists under Authentication, Users:
@@ -112,4 +121,4 @@ Load `reference.sql` only. Do not add test numbers. The first platform admin is 
 insert into public.platform_admins (user_id) select id from auth.users where phone = '91XXXXXXXXXX';
 ```
 
-The app cannot serve real users yet: it has no real OTP provider, and no screen to create a tenant (Phase 5).
+The app cannot serve real users yet. See `docs/GO-LIVE.md`.

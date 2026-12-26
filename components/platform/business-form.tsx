@@ -17,7 +17,7 @@ export function BusinessForm({ base, phone }: { base: string; phone: string }) {
     <ActionForm action={openBusiness} className="space-y-6">
       <Field label={t('signup.business')} name="name" required maxLength={80} autoComplete="organization" value={name} onChange={(e) => setName(e.target.value)} hint={t('signup.businessHelp')} />
       <Field label={t('signup.address')} name="slug" required minLength={3} maxLength={42} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])" autoCapitalize="none" autoComplete="off" spellCheck={false} value={shown} onChange={(e) => setSlug(e.target.value.toLowerCase())}
-        hint={<><b className="font-semibold break-all text-ink">{shown || '…'}.{base}</b><br />{t('signup.addressHelp')}</>} />
+        hint={<>{shown && <><b className="font-semibold break-all text-ink">{shown}.{base}</b><br /></>}{t('signup.addressHelp')}</>} />
       <Field label={t('signup.person')} name="person" required maxLength={80} autoComplete="name" />
       <Field label={t('signup.phone')} name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={phone} hint={t('signup.phoneHelp')} />
       <fieldset>

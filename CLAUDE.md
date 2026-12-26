@@ -7,8 +7,9 @@ Multi-tenant, white-label property sales platform for Indian plot brokers. Each 
 - `docs/GAPS.md`: conflicts in the spec and the approved answers, which override the spec
 - `docs/SETUP.md`: running it locally and on a test site, with sample logins
 - `docs/WHATSAPP.md`: message templates and connecting a number
+- `docs/GO-LIVE.md`: what must be done before real brokers use it
 
-**Status:** Phase 4 is built and waits for the user's test and approval (`docs/TEST-PHASE-4.md`). Do not start Phase 5 without the user's explicit approval.
+**Status:** all five phases are built. Phase 5 waits for the user's test and approval (`docs/TEST-PHASE-5.md`). It is not live: `docs/GO-LIVE.md` lists what is missing. Razorpay stays in test mode until the user says otherwise.
 
 ## Stack
 
@@ -18,7 +19,7 @@ Multi-tenant, white-label property sales platform for Indian plot brokers. Each 
 - Tailwind CSS 4, restyled shadcn/ui, Motion
 - Zod, React Hook Form; TanStack Query only where client caching is needed
 - Vitest (units), Playwright (flows), pgTAP (RLS)
-- Razorpay, phase 5 only
+- Razorpay, test keys only for now
 
 Check current official docs before using an API you are unsure of.
 
@@ -58,7 +59,7 @@ Check current official docs before using an API you are unsure of.
 
 - `proxy.ts`: host to tenant, session refresh. `app/t/[site]` and `app/platform` are only reachable through it; `[site]` is the hostname
 - `lib/server/access.ts`: `staffPage` for pages, `staffAction` for server actions, `platformAdmin` for the platform. Every action checks again
-- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts`, `buyer.ts`, `buyer-actions.ts`, `public.ts`, `limits.ts`, `booking.ts`, `booking-actions.ts`, `domain-actions.ts`, `sender.ts`, `privacy-public.ts` and `app/api/hooks/whatsapp` call
+- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts`, `buyer.ts`, `buyer-actions.ts`, `public.ts`, `limits.ts`, `booking.ts`, `booking-actions.ts`, `domain-actions.ts`, `sender.ts`, `privacy-public.ts`, `signup.ts`, `account.ts`, `abuse.ts`, `platform-admin.ts` and the routes in `app/api/hooks` call
 - Public pages read only through `lib/server/public.ts`. It caches per tenant for 60 seconds; staff actions clear it with `revalidatePath('/', 'layout')`
 - `lib/server/hosting.ts` connects domains (Vercel). `HOSTING_API_URL` points tests at `tests/e2e/hosting-mock.mjs`
 - Client components under `components/public` may use only the word groups in `PUBLIC_GROUPS` (`lib/i18n/index.ts`), to keep public pages light
@@ -68,6 +69,12 @@ Check current official docs before using an API you are unsure of.
 - Forms use `ActionForm`, which keeps input when the server refuses it. `FormSheet` puts one in a bottom sheet and closes it once saved
 - Messages to buyers and staff phones: the database puts a row in `message_outbox`, `lib/server/sender.ts` sends it. Only "retry" (certainly not sent) may go again by itself; a lost answer is `unsure` and waits for a person. Never add another way to send
 - `tests/e2e/message-mock.mjs` stands in for WhatsApp and push services (`WHATSAPP_API_URL`, `PUSH_TEST_HOST`, both ignored when live)
+- Money for credits: only `payment_event`, called by `app/api/hooks/razorpay` after the signature check, adds bought credits. The balance is the sum of `credit_ledger`; `publish_plot` and `renew_listing` spend in the same transaction. Never add another way
+- A listing's paid time is a row in `listing_periods`; a job in the database ends it. Exempt tenants use the same code with a zero entry
+- Platform admin: `admin_tenants()` and `support_view()` decide what the platform may see, which is counts and set-up. Never give the admin a policy on leads, contacts, `plot_private` or `plot_locations`
+- Suspension: `proxy.ts` closes the public site (within 15 seconds), a trigger refuses writes, reading and `/app/export` stay
+- `app/platform/(site)` is the marketing site and sign-up; `app/platform/admin` is the panel
+- `tests/e2e/payment-mock.mjs` stands in for Razorpay (`RAZORPAY_API_URL`, ignored when live)
 - Offline: `app/t/[site]/sw.js` keeps the page `/app/offline`, which holds nobody's data. The day itself is in `lib/client/phone-store.ts` and is wiped on logout
 - Files are private and go through `lib/server/images.ts`, which drops photo location data. Paths start with `<tenant>/<plot>/`
 - Phone numbers reach a screen only through `reveal_phone`, or RLS on `lead_contacts`. Lists show `phone_last3`

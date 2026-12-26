@@ -114,6 +114,16 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H10 | What "delete my details" means | Name, number, note and links go. Visits, deals and commission stay without a name, so the accounts still add up. It is refused while money or a dispute is open. The owner must call the number first, because the form has no code check |
 | H11 | A buyer's WhatsApp replies | Not stored. The team is told to call. STOP and START are obeyed |
 
+| H12 | Is the listing price with or without GST? | Without. GST is added on top and shown before paying |
+| H13 | Do free tenants' listings also end after 30 days? | Yes, so that no old plot stays online by accident. Renewing costs them nothing |
+| H14 | When a listing can be extended | In its last 7 days. The new days are added to the old ones |
+| H15 | Stopping people from collecting free credits | Free credits once per phone number, and at most 3 businesses per number |
+| H16 | What support sees when an owner allows it | Set-up only: plot codes, what is missing, counts, message errors. Never a name, phone number or exact place, not even then. Only the owner can start it, for 1, 24 or 72 hours, and every look is in the owner's log |
+| H17 | One login for all addresses? | No. A login belongs to one web address, so after sign-up the owner gets one more code on the new address |
+| H18 | What a suspended business can still do | See everything, download everything, and delete a buyer's details on request. Nothing else changes, and time that was paid for keeps running |
+| H19 | Refunds | By hand: refund in Razorpay, remove the credits and issue a credit note. The panel lists every refund that waits for this |
+| H20 | Who reads reports from visitors | Only the platform. The broker is not told who reported. A reporter's contact is deleted after 90 days |
+
 ## Sources behind these notes
 
 - [Vercel: configuring domains for multi-tenant platforms](https://vercel.com/docs/platforms/multi-tenant-platforms/configuring-domains)

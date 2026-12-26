@@ -29,7 +29,7 @@ export default async function AdminPayments() {
               const key = `admin.event.${e.outcome}`
               return (
                 <li key={e.event_id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 leading-snug">
-                  <span className="min-w-0 flex-1 basis-64"><span className="block font-semibold">{isMessageKey(key) ? t(key) : e.outcome}</span><span className="tnum block break-all text-ink-soft">{[e.kind, e.order_id, e.provider_payment_id].filter(Boolean).join(' · ')}<br />{when(e.created_at)}</span></span>
+                  <span className="min-w-0 flex-1 basis-64"><span className="block font-semibold">{isMessageKey(key) ? t(key) : e.outcome}</span><span className="tnum block wrap-anywhere text-ink-soft">{[e.kind, e.order_id, e.provider_payment_id].filter(Boolean).join(' · ')}<br />{when(e.created_at)}</span></span>
                   <ActionForm action={settleEvent} confirm={t('admin.settleAsk')}><input type="hidden" name="event" value={e.event_id} /><SubmitButton size="sm" variant="secondary">{t('admin.settle')}</SubmitButton></ActionForm>
                 </li>
               )
@@ -41,7 +41,7 @@ export default async function AdminPayments() {
         <ul className="panel">
           {payments.data!.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 leading-snug">
-              <span className="min-w-0 flex-1 basis-56"><span className="block font-semibold">{p.tenants?.name} · {t('admin.nCredits', { n: p.credits })}</span><span className="tnum block break-all text-ink-soft">{[p.invoices[0]?.number, p.provider_payment_id ?? p.order_id, when(p.created_at)].filter(Boolean).join(' · ')}</span></span>
+              <span className="min-w-0 flex-1 basis-56"><span className="block font-semibold">{p.tenants?.name} · {t('admin.nCredits', { n: p.credits })}</span><span className="tnum block wrap-anywhere text-ink-soft">{[p.invoices[0]?.number, p.provider_payment_id ?? p.order_id, when(p.created_at)].filter(Boolean).join(' · ')}</span></span>
               <Chip tone={p.status === 'paid' ? 'success' : p.last_problem ? 'danger' : 'neutral'}>{p.status === 'paid' ? t('admin.paid') : (p.last_problem ?? t('admin.notPaid'))}</Chip>
               <span className="tnum text-lg font-bold">{billRupees(p.total_paise)}</span>
             </li>

@@ -1,9 +1,10 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PriceCard } from '@/components/platform/price'
 import { Button } from '@/components/ui/button'
-import { getT, pageTitle } from '@/lib/server/lang'
+import { getT } from '@/lib/server/lang'
 
-export const generateMetadata = pageTitle('market.pricing')
+export const generateMetadata = async (): Promise<Metadata> => { const t = await getT(); return { title: t('market.pricing'), description: `${t('market.pricingTitle')}. ${t('market.pricingHelp')}` } }
 
 export default async function Pricing() {
   const t = await getT()

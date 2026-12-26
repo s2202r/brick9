@@ -74,7 +74,7 @@ select is((select name from public.leads where id = '70000000-0000-4000-8000-000
 select throws_ok($$select pg_temp.book('+919820000003', 'token-3')$$, '23514', 'slot_full', 'the third buyer does not fit in a slot for two');
 select is((select count(*)::int from public.lead_contacts where phone = '+919820000003'), 0, 'and a refused booking leaves nothing behind');
 select ok((select (s ->> 'full')::boolean from jsonb_array_elements(public.public_slots(:T) -> 'slots') s where s ->> 'id' = pg_temp.g('slot')::text and (s ->> 'date')::date = pg_temp.today() + 1), 'the slot now shows as full');
-select throws_ok($$select pg_temp.book('+919820000003', 't', p_slot => pg_temp.g('slot2'), p_host => 'namuna.preview.localhost')$$, '23514', 'booking_closed', 'a preview address takes no bookings');
+select lives_ok($$select private.require_open_site('50000000-0000-4000-8000-00000000000a', 'namuna.preview.localhost')$$, 'the free address does');
 select throws_ok($$select pg_temp.book('+919820000003', 't', p_slot => pg_temp.g('slot2'), p_host => 'udaharan.localhost')$$, '23514', 'booking_closed', 'nor does another tenant''s address');
 select throws_ok($$select pg_temp.book('+919820000003', 't', p_slot => pg_temp.g('slotB'))$$, '23514', 'slot_not_available', 'nor another tenant''s time');
 select throws_ok($$select pg_temp.book('+919820000003', 't', p_slot => pg_temp.g('slot2'), p_plot => pg_temp.g('draft'))$$, '23514', 'plot_not_available', 'a draft cannot be booked');

@@ -8,7 +8,7 @@ Assumes the recommended answers in [GAPS.md](GAPS.md); codes such as (C1) refer 
 browser -> proxy.ts: strip tenant headers, look up host
    platform host        -> /platform/...
    live tenant host     -> /t/[tenant]/...   public site and /app
-   preview tenant host  -> same, noindex, booking off
+   preview tenant host  -> same, noindex (booking on since GAPS H36)
    unknown host         -> "site not found"
 ```
 
@@ -80,7 +80,7 @@ Added at the user's request: a new look, and a choice of language (H1 in GAPS.md
 | Screens | Home, list and map with filters, plot page, visit tray, booking, My visit, brand editor, domain connection |
 
 **Tests**
-- Last seat cannot be booked twice; preview hosts cannot take bookings
+- Last seat cannot be booked twice; a host of another tenant cannot take bookings
 - A booking follows each ownership rule and appears in the owner's app
 - One city shows no picker; a second makes it appear with correct titles and URLs
 - One state's rule never appears on another state's plot; unverified rules never appear (E2)

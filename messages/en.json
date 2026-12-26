@@ -844,7 +844,7 @@
   "domain.usingIt": "You are using this domain right now. Log in on another domain first.",
   "domain.removed": "Domain removed",
   "domain.removeAsk": "Remove {host}? That address will stop working.",
-  "domain.preview": "Preview address: {host}. Visits cannot be booked there.",
+  "domain.preview": "Free address: {host}. Visits can be booked there. Google does not list it.",
   "privacy.1": "This website belongs to {tenant}. When you book a visit we take your name, mobile number, the plots you chose, the day and time, and whether you live in the plot's state.",
   "privacy.2": "We use it to arrange the visit, to call or WhatsApp you about it, and to remember which plots you were shown.",
   "privacy.3": "Your details are seen by the team of {tenant} and by the company that runs this website. We do not sell them, and other brokers cannot see them.",

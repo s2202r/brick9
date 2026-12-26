@@ -47,7 +47,6 @@ export default async function Book({ params, searchParams }: { params: Promise<{
       {plots.length < 3 && <p className="mb-8"><Link href={`/${plots[0]!.city.slug}`} className="inline-flex min-h-11 items-center font-semibold text-accent-text underline underline-offset-4">{t('book.addMore')}</Link></p>}
     </>
   )
-  if (site.kind !== 'custom') return shell(<>{chosen}{note(t('error.booking_closed'))}</>)
   if (!slots.some((s) => !s.full)) return shell(<>{chosen}<EmptyState title={t('book.noTimes')} help={t('book.noTimesHelp')} action={call || undefined} /></>)
 
   const states = [...new Map(plots.map((p) => [p.state.id, p.state])).values()]

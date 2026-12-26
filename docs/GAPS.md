@@ -137,6 +137,7 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H33 | Menu pages and language (asked by the user) | Nine pages the owner can switch off; empty ones stay hidden. Each team member's language is kept with their membership |
 | H34 | English first (asked by the user; the spec said Hinglish) | English for visitors, team and messages until somebody picks another language |
 | H35 | All states, districts, cities and areas of India (asked by the user) | From open data: the India Post directory (data.gov.in) and GeoNames (CC BY 4.0). "City" is the town or taluk an area belongs to. Names are English only. New or missing areas can still be asked for |
+| H36 | Booking on the free address (asked by the user; the spec switched it off before the own domain) | Open there too. Search engines are still kept away until the broker has an own domain |
 | H30 | Policies: privacy, terms, DPDP, responsibilities, code of conduct, refunds (asked by the user after Phase 5) | Written from what the software does, for brokers' sites and for the platform. Full text in English, Hinglish and Hindi; other languages get the short version and the English text. Not checked by a lawyer |
 
 ## Sources behind these notes

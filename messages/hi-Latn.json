@@ -951,7 +951,7 @@
   "domain.usingIt": "Aap abhi isi domain par hain. Pehle doosre domain se login karein.",
   "domain.removed": "Domain hata diya",
   "domain.removeAsk": "{host} hatana hai? Yeh address kaam karna band kar dega.",
-  "domain.preview": "Dekhne ke liye address: {host}. Is par booking nahi hoti.",
+  "domain.preview": "Free address: {host}. Yahan visit book ho sakti hai. Google ise nahi dikhata.",
   "privacy.1": "Yeh website {tenant} ki hai. Visit book karte waqt hum aapka naam, mobile number, chune hue plots, din aur time lete hain, aur yeh ki aap plot ke rajya mein rehte hain ya nahi.",
   "privacy.2": "Isse hum visit rakhte hain, aapko phone ya WhatsApp karte hain, aur yaad rakhte hain ki aapko kaunse plots dikhaye gaye.",
   "privacy.3": "Aapki jaankari {tenant} ki team dekhti hai, aur woh company jo yeh website chalati hai. Hum ise bechte nahi hain. Doosre brokers ko yeh nahi dikhti.",

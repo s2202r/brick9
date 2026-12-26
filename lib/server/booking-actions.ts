@@ -26,7 +26,6 @@ const booking = z.object({
 export async function bookVisit(_: ActionState, form: FormData): Promise<ActionState> {
   const [site, host] = [await currentSite(), await requestHost()]
   if (!site || !host) return fail('error.unexpected')
-  if (site.kind !== 'custom') return fail('error.booking_closed')
   if (form.get('agree') !== 'on') return fail('buyer.tickFirst')
   const input = booking.safeParse({ ...Object.fromEntries(form), plots: form.getAll('plots') })
   if (!input.success) return fail(input.error.issues.some((i) => i.path[0] === 'slot') ? 'book.pickTime' : 'error.bad_value')

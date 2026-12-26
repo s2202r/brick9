@@ -14,8 +14,8 @@ async function slot(from: string, to: string, capacity: number) {
 }
 
 /** Everything on the booking page except the last tap. */
-async function fillBooking(page: Page, time: string, name: string, phone: string, plots = 'p-102') {
-  await page.goto(`${A}/book?plots=${plots}`)
+async function fillBooking(page: Page, time: string, name: string, phone: string, plots = 'p-102', site: string = A) {
+  await page.goto(`${site}/book?plots=${plots}`)
   // Tomorrow, so the time of day the tests run at does not matter.
   await page.locator('label:has(input[name=date])').nth(1).click()
   await page.getByText(time, { exact: true }).click()
@@ -119,10 +119,14 @@ test('changed terms and scripts are turned away', async ({ browser }) => {
   expect((await db.from('lead_contacts').select('lead_id').eq('phone', '+919820000020')).data).toEqual([])
 })
 
-test('a preview address shows plots but takes no booking', async ({ page }) => {
-  await page.goto('http://namuna.preview.localhost:3100/book?plots=p-102')
-  await expect(page.getByText('Is address par booking nahi hoti.', { exact: false })).toBeVisible()
-  await expect(page.getByLabel('Aapka naam')).toHaveCount(0)
+test('a visit can be booked on the free address too', async ({ browser }) => {
+  await slot('08:00', '08:30', 1)
+  const page = await visitor(browser)
+  const free = 'http://namuna.preview.localhost:3100'
+  await fillBooking(page, '8:00 am – 8:30 am', 'Free Address Buyer', '9820000030', 'p-102', free)
+  await confirm(page)
+  await expect(page.getByRole('heading', { name: 'Visit confirm ho gayi' })).toBeVisible()
+  await expect(page).toHaveURL(new RegExp(`^${free}`))
 })
 
 test('two brokers never mix, even when both pages come from the cache', async ({ request }) => {

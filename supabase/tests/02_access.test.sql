@@ -68,7 +68,7 @@ select is(pg_temp.n('select 1 from public.plot_private'), 0::bigint, 'agent neve
 select is(pg_temp.n('select 1 from public.plot_locations'), 0::bigint, 'agent has no exact location before the buyer confirms');
 select is(pg_temp.n('select 1 from public.memberships'), 1::bigint, 'agent sees only their own membership');
 select is(pg_temp.n('select 1 from public.tenant_rates'), 0::bigint, 'agent does not see rates');
-select throws_ok($$insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, rate_paise) values ('50000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000011', 1, '20000000-0000-4000-8000-000000000001', 1)$$, '42501', null, 'agent cannot add a plot');
+select lives_ok($$insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, rate_paise) values ('50000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000011', 1, '20000000-0000-4000-8000-000000000001', 1)$$, 'agent can start a draft');
 reset role;
 update public.visits set status = 'confirmed';
 select pg_temp.login('40000000-0000-4000-8000-000000000013');

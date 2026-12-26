@@ -28,12 +28,13 @@ export const hosting = () => {
   return { token, project, team: process.env.HOSTING_TEAM_ID ?? null, url: test ?? 'https://api.vercel.com', isTest: test !== undefined }
 }
 
-/** WhatsApp Cloud API. One platform app; each tenant has its own number. Null until it is set up. */
-export const whatsapp = () => {
-  const [token, appSecret, verifyToken] = [process.env.WHATSAPP_TOKEN, process.env.WHATSAPP_APP_SECRET, process.env.WHATSAPP_VERIFY_TOKEN]
-  if (!token || !appSecret || !verifyToken) return null
-  const langs = (process.env.WHATSAPP_LANGS || 'hi,en').split(',').map((l) => l.trim())
-  return { token, appSecret, verifyToken, langs, url: (isLive() ? undefined : process.env.WHATSAPP_API_URL) ?? `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION || 'v25.0'}` }
+/** WhatsApp settings from the server's environment. `whatsappApp` puts what the admin has saved before these. */
+export const whatsappFromEnv = () => {
+  const version = process.env.WHATSAPP_API_VERSION || 'v25.0'
+  return {
+    token: process.env.WHATSAPP_TOKEN, appSecret: process.env.WHATSAPP_APP_SECRET, verifyToken: process.env.WHATSAPP_VERIFY_TOKEN, version,
+    langs: (process.env.WHATSAPP_LANGS || 'hi,en').split(',').map((l) => l.trim()), url: (isLive() ? undefined : process.env.WHATSAPP_API_URL) ?? `https://graph.facebook.com/${version}`,
+  }
 }
 
 /** Keys for notifications on staff phones. Null until they are set up. */

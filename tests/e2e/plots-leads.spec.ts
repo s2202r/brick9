@@ -51,7 +51,7 @@ test('a plot goes live only after both papers, and its papers stay private', asy
 
   // Now the agent sees the plot, but none of the private facts are in what the server sent.
   const seen = await agent.goto(url)
-  await expect(agent.getByRole('link', { name: 'Is plot ka lead jodein' })).toBeVisible()
+  await expect(agent.getByRole('link', { name: 'Is property ki lead jodein' })).toBeVisible()
   const body = await seen!.text()
   for (const secret of ['12.3456', '77.6543', 'Gupt Seller', 'Sample reason']) expect(body).not.toContain(secret)
   expect(await agent.evaluate(async (path) => (await fetch(path, { redirect: 'manual' })).status, `${new URL(url).pathname}/papers/title`)).toBe(404)

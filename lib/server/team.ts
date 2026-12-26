@@ -4,13 +4,14 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { normaliseEmail } from '@/lib/domain/providers'
 import { getT } from '@/lib/server/lang'
 import { currentUserId, staffAction } from './access'
 import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite, readPhone } from './site'
 import { sessionClient } from './supabase'
 
-const inviteSchema = z.object({ name: z.string().trim().min(1).max(80), phone: z.string().max(30), role: z.enum(['agent', 'manager']) })
+const inviteSchema = z.object({ name: z.string().trim().min(1).max(80), phone: z.string().max(30).optional(), email: z.string().max(254).optional(), role: z.enum(['agent', 'manager']) })
 
 export async function createInvite(_: ActionState, form: FormData): Promise<ActionState> {
   const t = await getT()
@@ -18,12 +19,14 @@ export async function createInvite(_: ActionState, form: FormData): Promise<Acti
   if (!staff) return fail('error.not_allowed')
   const input = inviteSchema.safeParse(Object.fromEntries(form))
   if (!input.success) return fail('error.bad_value')
-  const phone = await readPhone(input.data.phone)
-  if (!phone) return fail('login.badPhone')
+  const email = input.data.email ? normaliseEmail(input.data.email) : null
+  if (input.data.email && !email) return fail('login.badEmail')
+  const phone = email ? null : await readPhone(input.data.phone ?? '')
+  if (!email && !phone) return fail('login.badPhone')
 
   const token = randomBytes(32).toString('base64url')
   const { error } = await staff.db.rpc('create_invite', {
-    p_tenant: staff.site.tenantId, p_phone: phone, p_name: input.data.name, p_role: input.data.role,
+    p_tenant: staff.site.tenantId, p_phone: phone as string, p_email: email as string, p_name: input.data.name, p_role: input.data.role,
     p_token_hash: createHash('sha256').update(token).digest('hex'),
   })
   if (error) return dbFail(error)
@@ -34,7 +37,7 @@ export async function createInvite(_: ActionState, form: FormData): Promise<Acti
   // The link is shown once; only its hash is stored.
   return done('team.inviteReady', {
     link,
-    whatsapp: `https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(t('team.inviteMessage', { name: input.data.name, tenant: staff.site.name, link }))}`,
+    whatsapp: `https://wa.me/${phone?.slice(1) ?? ''}?text=${encodeURIComponent(t('team.inviteMessage', { name: input.data.name, tenant: staff.site.name, link }))}`,
   })
 }
 

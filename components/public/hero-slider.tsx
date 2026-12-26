@@ -6,7 +6,7 @@ import { useT } from '@/lib/i18n/client'
 const EVERY_MS = 6000
 
 /** Home page photos. They change by themselves until the visitor touches them, presses pause, or has asked their phone for less motion. */
-export function HeroSlider({ count, version, className }: { count: number; version: number; className: string }) {
+export function HeroSlider({ count, version }: { count: number; version: number }) {
   const t = useT()
   const strip = useRef<HTMLUListElement>(null)
   const [at, setAt] = useState(0)
@@ -27,20 +27,20 @@ export function HeroSlider({ count, version, className }: { count: number; versi
   const button = 'grid size-11 place-items-center rounded-full'
   const press = (to: number) => () => { setPlaying(false); go(to) }
   return (
-    <div role="group" aria-roledescription="carousel" aria-label={t('slider.label')} className="relative">
+    <div role="group" aria-roledescription="carousel" aria-label={t('slider.label')} className="absolute inset-0">
       <ul ref={strip} tabIndex={0} aria-label={t('slider.label')} onKeyDown={(e) => { if (e.key.startsWith('Arrow')) setPlaying(false) }} onPointerDown={() => setPlaying(false)} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {Array.from({ length: count }, (_, i) => {
           const src = (w: number) => `/media/hero-${i + 1}/${w}?v=${version}`
           return (
             <li key={i} className="w-full shrink-0 snap-center snap-always" aria-hidden={i !== at}>
-              <img src={src(960)} srcSet={`${src(480)} 480w, ${src(960)} 960w, ${src(1600)} 1600w`} sizes="100vw" alt="" fetchPriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} className={className} />
+              <img src={src(960)} srcSet={`${src(480)} 480w, ${src(960)} 960w, ${src(1600)} 1600w`} sizes="100vw" alt="" fetchPriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} className="size-full object-cover" />
             </li>
           )
         })}
       </ul>
       {count > 1 && (
-        <div className="absolute top-3 right-3 flex items-center rounded-full bg-[#000]/60 text-[#fff] lg:right-8">
+        <div className="absolute top-3 right-3 z-10 flex items-center rounded-full bg-[#000]/60 text-[#fff] lg:right-8">
           <button type="button" className={button} aria-label={t('slider.back')} onClick={press(at - 1)}><ChevronLeft aria-hidden /></button>
           <span className="tnum min-w-9 text-center font-semibold"><span className="sr-only">{t('slider.at', { n: at + 1, total: count })}</span><span aria-hidden>{at + 1}/{count}</span></span>
           <button type="button" className={button} aria-label={t('slider.next')} onClick={press(at + 1)}><ChevronRight aria-hidden /></button>

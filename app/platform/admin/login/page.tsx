@@ -1,4 +1,5 @@
 import { LoginForm } from '@/components/forms/login-form'
+import { loginWays } from '@/lib/server/integrations'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { platformName } from '@/lib/server/env'
 
@@ -8,10 +9,10 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   const t = await getT()
   const { next } = await searchParams
   return (
-    <main data-theme="staff" className="mx-auto min-h-dvh max-w-sm px-4 pt-14">
+    <main className="mx-auto min-h-dvh max-w-sm px-4 pt-14">
       <p className="text-xl font-bold">{platformName()}</p>
       <h1 className="mb-6 text-3xl leading-tight font-bold">{t('admin.login')}</h1>
-      <LoginForm next={typeof next === 'string' ? next : undefined} />
+      <LoginForm ways={await loginWays()} next={typeof next === 'string' ? next : undefined} />
     </main>
   )
 }

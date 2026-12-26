@@ -77,7 +77,7 @@ test('lead, buyer confirms, start, check in, complete, deal, payable, paid', asy
   await owner.goto(`${A}/app/leads`)
   await owner.getByRole('link', { name: /Visit Buyer/ }).click()
   await owner.getByRole('button', { name: 'Deal banayein' }).click()
-  await owner.getByLabel('Plot', { exact: true }).selectOption({ label: `${code} · ₹20,00,000` })
+  await owner.getByLabel('Property', { exact: true }).selectOption({ label: `${code} · Plot · ₹20,00,000` })
   await owner.getByLabel('Final daam (₹)').fill('2000000')
   await owner.getByRole('dialog').getByRole('button', { name: 'Deal banayein' }).click()
   await expect(owner.getByText('₹0 mila, ₹20,000 mein se')).toBeVisible()

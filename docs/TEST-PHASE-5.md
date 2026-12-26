@@ -46,6 +46,20 @@ About 20 minutes on the test site. No technical knowledge is needed. Buttons are
 1. As the broker, **Menu**, **Logo, rang aur photos**. Upload a logo, a square tab icon and three photos. Look at the website on your phone and in a browser tab.
 2. As the admin, **Menu**, **Website ka look** does the same for the platform's own website.
 
+## 8. Every kind of property (5 minutes)
+
+1. As an agent (9000000013) on the sample broker's app: **Properties**, **Property jodein**, **Project**. Choose **Jaldi aa raha hai** and save. Then **Is project mein property jodein** and add a villa.
+2. As the owner (9000000011): open both, check the papers, publish. The website shows the project with the villa in it.
+
+## 9. The new look (3 minutes)
+
+1. Open the broker's website. Turn the city with your finger and tap a building.
+2. Tap the sun or moon button (on a phone it is in the menu). Is each theme easy to read outdoors?
+
+## 10. SMS, WhatsApp and email (when you have the accounts)
+
+As the admin: **Menu**, **SMS, WhatsApp and email**. Paste the keys, save, then **Send a test code**. If the test does not arrive, send me the message on the screen, never the key.
+
 ## Tell me
 
 - Anything that was unclear, slow or looked wrong, with a screenshot.

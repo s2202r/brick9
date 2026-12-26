@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
-import { formatPriceShort } from '@/lib/domain/money'
+import { kindText, priceText } from '@/lib/domain/property'
+import { translatorIn } from '@/lib/server/lang'
 import { feet } from '@/lib/domain/search'
 import { deriveAccent } from '@/lib/domain/theme'
 import { livePlot, siteInfo } from '@/lib/server/public'
@@ -17,8 +18,9 @@ export async function GET(_: Request, { params }: { params: Promise<{ site: stri
   if (!plot && what !== 'home') return new Response(null, { status: 404 })
   const info = await siteInfo(site.tenantId)
   const { accent, onAccent } = deriveAccent(site.accent, 'light')
+  const en = translatorIn('en')
   const [big, small] = plot
-    ? [formatPriceShort(plot.pricePaise, { lakh: 'lakh', crore: 'crore' }), [`${plot.size.toLocaleString('en-IN')} ${plot.unit.name_en}`, plot.roadM && `${feet(plot.roadM)} ft road`].filter(Boolean).join(', ')]
+    ? [plot.name && /^[\x20-\x7e]+$/.test(plot.name) ? plot.name : priceText(plot, en), [plot.type !== 'plot' && plot.type !== 'project' && kindText(plot, en), plot.type === 'project' ? priceText(plot, en) : `${plot.size.toLocaleString('en-IN')} ${plot.unit.name_en}`, plot.roadM && `${feet(plot.roadM)} ft road`].filter(Boolean).join(', ')]
     : [site.name, info.cities.map((c) => c.name_en).join(', ')]
   const place = plot ? `${plot.area.name_en}, ${plot.city.name_en}` : ''
   const pegs = [[30, 60], [330, 20], [370, 320], [8, 356]]

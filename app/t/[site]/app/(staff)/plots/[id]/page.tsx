@@ -8,16 +8,17 @@ import { CheckField, Field, SelectField } from '@/components/forms/field'
 import { FileField } from '@/components/forms/file-field'
 import { FormSheet } from '@/components/forms/form-sheet'
 import { PointField } from '@/components/forms/point-field'
+import { Hologram } from '@/components/art/hologram'
 import { PlotOutline } from '@/components/plot/plot-outline'
 import { PlotProgress } from '@/components/plot/plot-progress'
-import { PlotScene } from '@/components/plot/plot-scene'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { formatArea, round } from '@/lib/domain/area'
-import { formatPriceShort, formatRupees } from '@/lib/domain/money'
+import { formatRupees } from '@/lib/domain/money'
 import { localDate, showDate } from '@/lib/domain/time'
-import { LAND_USES, PAPER_KINDS } from '@/lib/domain/types'
+import { fromRow, kindText, priceText, traits } from '@/lib/domain/property'
+import { LAND_USES, papersFor } from '@/lib/domain/types'
 import { MAX_VIDEOS, videoPage, type Video } from '@/lib/domain/video'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
@@ -65,12 +66,22 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   const { data: signed } = media!.length > 0 ? await db.storage.from('plot-media').createSignedUrls(media!.map((m) => m.path), 600) : { data: [] }
   const photos = media!.flatMap((m) => { const url = signed?.find((s) => s.path === m.path)?.signedUrl; return url ? [{ id: m.id, url }] : [] })
 
-  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
+  const kinds = papersFor(p.property_type)
+  const is = traits(p.property_type)
+  const row = fromRow(p)
   const size = `${p.size_entered.toLocaleString('en-IN')} ${t.place(p.land_units)}`
   const place = `${t.place(p.locations)}, ${t.place(p.locations!.parent)}`
   const plot = <input type="hidden" name="plot" value={p.id} />
   const staffView = membership.role !== 'agent'
+  // An agent gets their own draft ready; the owner or a manager checks the papers and publishes it.
+  const preparing = !staffView && p.status === 'draft' && p.created_by === staff.userId
 
+  const [{ data: author }, { data: parent }, units] = await Promise.all([
+    p.created_by && staffView ? db.from('memberships').select('display_name, role').eq('tenant_id', site.tenantId).eq('user_id', p.created_by).maybeSingle() : { data: null },
+    p.project_id ? db.from('plots').select('id, name').eq('tenant_id', site.tenantId).eq('id', p.project_id).maybeSingle() : { data: null },
+    is.project ? db.from('plots').select('id, code, property_type, name, bedrooms, price_paise, status').eq('tenant_id', site.tenantId).eq('project_id', id).order('created_at', { ascending: false }).limit(200) : { data: [], error: null },
+  ])
+  if (units.error) throw new Error(units.error.message)
   const [exact, seller, checks, missing, zone, price] = staffView ? await Promise.all([
     db.from('plot_locations').select('lat, lng').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(),
     db.from('plot_private').select('seller_name, seller_phone, seller_agreement_signed').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(),
@@ -78,7 +89,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
     db.rpc('plot_missing', { p_tenant: site.tenantId, p_plot: id }),
     timeZoneOf(site.tenantId),
     db.rpc('publish_quote', { p_tenant: site.tenantId, p_plot: id }),
-  ]) : [null, null, null, null, null, null]
+  ]) : preparing ? [await db.from('plot_locations').select('lat, lng').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(), null, null, await db.rpc('plot_missing', { p_tenant: site.tenantId, p_plot: id }), null, null] : [null, null, null, null, null, null]
   const failed = exact?.error ?? seller?.error ?? checks?.error ?? missing?.error ?? price?.error
   if (failed) throw new Error(failed.message)
   const quote = price && quoteShape.parse(price.data)
@@ -88,17 +99,18 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   const today = zone && localDate(new Date(), zone)
   const left = missing?.data ?? []
   const legalDone = !left.some((m) => ['land_use', 'municipal', 'rera'].includes(m))
-  const ready = [true, legalDone, ...PAPER_KINDS.map((k) => !left.includes(k)), photos.length > 0, !!exact?.data, !!seller?.data?.seller_name].filter(Boolean).length
+  const ready = [true, legalDone, ...(staffView ? [...kinds.map((k) => !left.includes(k)), !!seller?.data?.seller_name] : []), photos.length > 0, !!exact?.data].filter(Boolean).length
   const noCredits = membership.role === 'owner'
     ? <><p className="mb-3 font-medium">{t('error.no_credits')}</p><Button asChild block size="lg"><Link href="/app/settings/credits">{t('credits.buy')}</Link></Button></>
     : <p className="font-medium">{t('plots.askOwner')}</p>
+  const total = staffView ? 7 : 4
   const editable = p.status !== 'sold' && p.status !== 'archived'
 
   return (
     <>
       <PageTitle
-        title={formatPriceShort(p.price_paise, words)}
-        help={<span className="flex flex-wrap items-center gap-2">{p.code.toUpperCase()} · {size} · {place}<Chip tone={p.status === 'published' ? 'success' : 'neutral'}>{t(`plotStatus.${p.status}`)}</Chip></span>}
+        title={p.name ?? priceText(row, t)}
+        help={<span className="flex flex-wrap items-center gap-2">{p.code.toUpperCase()} · {p.name ? priceText(row, t) : kindText(row, t)} · {size} · {place}<Chip tone={p.status === 'published' ? 'success' : 'neutral'}>{t(`plotStatus.${p.status}`)}</Chip></span>}
       />
       {photos.length > 0 ? (
         <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4" aria-label={t('plots.photos')} tabIndex={0}>
@@ -106,30 +118,45 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
           
           {photos.map((m, i) => <li key={m.id} className={cn('shrink-0 snap-center', photos.length > 1 ? 'w-[85%] lg:w-96' : 'w-full')}><img src={m.url} alt={t('plots.photoAlt', { n: i + 1, code: p.code.toUpperCase() })} className="aspect-[4/3] w-full rounded-lg object-cover" /></li>)}
         </ul>
-      ) : p.front_m && p.depth_m ? (
-        <PlotScene frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} scenery={site.scenery} className="aspect-[4/3] w-full rounded-lg shadow-soft lg:aspect-[2/1]" animate
-          labels={{ front: t('unit.ft', { n: feet(p.front_m) }), depth: t('unit.ft', { n: feet(p.depth_m) }), road: p.road_width_m ? t('plot.road', { n: feet(p.road_width_m) }) : null, alt: t('plots.preview') }} />
-      ) : null}
+      ) : (
+        <Hologram type={p.property_type} code={p.code} frontM={p.front_m} depthM={p.depth_m} sqm={p.size_sqm} labels={p.front_m && p.depth_m ? { front: t('unit.ft', { n: feet(p.front_m) }), depth: t('unit.ft', { n: feet(p.depth_m) }) } : null} alt={t('plots.preview')} className="aspect-[4/3] w-full rounded-xl shadow-soft lg:aspect-[2/1]" />
+      )}
 
       <dl className="tnum card my-5 grid grid-cols-2 gap-x-4 gap-y-4 p-5 sm:grid-cols-3">
         {([
-          [t('plots.price'), formatRupees(p.price_paise)],
-          [t('plot.fact.size'), <>{size}<span className="block text-base font-normal text-ink-soft">{formatArea(p.size_sqm, { sqmFactor: 1, nameEn: t('unit.sqm') })}</span></>],
+          [t('plots.price'), p.price_paise === null ? t('price.ask') : is.project ? priceText(row, t) : formatRupees(p.price_paise)],
+          p.stage && [t('spec.stage'), t(`stage.${p.stage}`)],
+          p.unit_types.length > 0 && [t('spec.types'), p.unit_types.map((x) => t(`type.${x}`)).join(', ')],
+          p.bedrooms && [t('spec.bedrooms'), p.bedrooms], p.bathrooms && [t('spec.bathrooms'), p.bathrooms],
+          p.floor_no !== null && [t('spec.floor'), p.floors ? t('spec.floorOf', { n: p.floor_no, total: p.floors }) : p.floor_no],
+          p.furnishing && [t('spec.furnishing'), t(`furnish.${p.furnishing as 'semi'}`)],
+          p.launch_on && [t('spec.launch'), showDate(p.launch_on, t.lang)], p.possession_on && [t('spec.possession'), showDate(p.possession_on, t.lang)],
+          parent && [t('spec.project'), <Link key="p" href={`/app/plots/${parent.id}`} className="text-accent-text underline underline-offset-4">{parent.name}</Link>],
+          author && [t('plots.addedBy'), author.display_name],
+          [t(is.project ? 'spec.projectLand' : is.carpet ? 'spec.carpet' : is.built ? 'spec.land' : 'plot.fact.size'), <>{size}<span className="block text-base font-normal text-ink-soft">{formatArea(p.size_sqm, { sqmFactor: 1, nameEn: t('unit.sqm') })}</span></>],
           p.road_width_m && [t('plot.fact.road'), t('unit.ft', { n: feet(p.road_width_m) })],
           p.front_m && p.depth_m && [t('plot.fact.dimensions'), `${feet(p.front_m)} × ${t('unit.ft', { n: feet(p.depth_m) })}`],
           p.facing && [t('plot.fact.facing'), t(`facing.${p.facing}`)],
           p.land_use && [t('plots.landUse'), t(`use.${p.land_use}`)],
-        ] as (false | null | 0 | [string, ReactNode])[]).filter((x) => !!x).map(([k, v]) => <div key={k}><dt className="text-base text-ink-soft">{k}</dt><dd className="text-lg leading-snug font-semibold">{v}</dd></div>)}
+        ] as (false | null | 0 | '' | [string, ReactNode])[]).filter((x) => !!x).map(([k, v]) => <div key={k}><dt className="text-base text-ink-soft">{k}</dt><dd className="text-lg leading-snug font-semibold">{v}</dd></div>)}
       </dl>
       {p.description && <p className="mb-5 max-w-[60ch] whitespace-pre-line">{p.description}</p>}
 
       {(p.status === 'published' || p.status === 'paused') && <Button asChild variant={staffView ? 'secondary' : 'primary'} block><Link href={`/app/leads/new?plot=${p.id}`}>{t('plots.addLead')}</Link></Button>}
 
-      {staffView && (
+      {is.project && (
+        <section className="mb-5">
+          <h2 className="text-xl font-bold">{t('project.units')}</h2>
+          {units.data!.length > 0 && <ul className="panel mt-3">{units.data!.map((u) => <li key={u.id}><Link href={`/app/plots/${u.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2"><span className="tnum leading-snug"><span className="block font-semibold">{kindText(fromRow(u), t)}, {priceText(fromRow(u), t)}</span><span className="block text-ink-soft">{u.code.toUpperCase()}</span></span><Chip tone={u.status === 'published' ? 'success' : 'neutral'}>{t(`plotStatus.${u.status}`)}</Chip></Link></li>)}</ul>}
+          {p.status !== 'archived' && <Button asChild variant="secondary" block className="mt-3"><Link href={`/app/plots/new?project=${p.id}`}>{t('plots.addUnit')}</Link></Button>}
+        </section>
+      )}
+
+      {(staffView || preparing) && (
         <section className="mt-6">
           <div className="flex items-center gap-4">
-            <PlotProgress done={ready} total={7} label={t('plots.ready', { done: ready, total: 7 })} />
-            <div><h2 className="text-xl font-bold">{t('plots.setup')}</h2><p className="tnum text-ink-soft" aria-hidden>{t('plots.ready', { done: ready, total: 7 })}</p></div>
+            <PlotProgress done={ready} total={total} label={t('plots.ready', { done: ready, total })} />
+            <div><h2 className="text-xl font-bold">{t('plots.setup')}</h2><p className="tnum text-ink-soft" aria-hidden>{t('plots.ready', { done: ready, total })}</p></div>
           </div>
           <ul className="mt-3 panel">
             <Step done title={t('plots.facts')} detail={`${size} · ${place}`}>
@@ -153,7 +180,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
                 </FormSheet>
               )}
             </Step>
-            {PAPER_KINDS.map((kind) => {
+            {staffView && kinds.map((kind) => {
               const check = checks!.data!.find((c) => c.kind === kind)
               return (
                 <Step key={kind} done={!left.includes(kind)} title={t(`paper.${kind}`)} detail={check
@@ -189,7 +216,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
                 </FormSheet>
               )}
             </Step>
-            <Step done={!!seller!.data?.seller_name} title={t('plots.seller')} detail={seller!.data?.seller_name ? `${seller!.data.seller_name} · ${t(seller!.data.seller_agreement_signed ? 'plots.signed' : 'plots.notSigned')}` : t('plots.sellerHelp')}>
+            {staffView && <Step done={!!seller!.data?.seller_name} title={t('plots.seller')} detail={seller!.data?.seller_name ? `${seller!.data.seller_name} · ${t(seller!.data.seller_agreement_signed ? 'plots.signed' : 'plots.notSigned')}` : t('plots.sellerHelp')}>
               {editable && (
                 <FormSheet title={t('plots.seller')} trigger={edit(t('plots.seller'))} action={savePlotSeller} submit={t('common.save')}>
                   {plot}
@@ -199,7 +226,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
                   <CheckField name="signed" defaultChecked={seller!.data?.seller_agreement_signed} label={t('plots.agreement')} />
                 </FormSheet>
               )}
-            </Step>
+            </Step>}
           </ul>
 
           {photos.length > 0 && editable && (
@@ -246,7 +273,8 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
             )}
           </div>
 
-          <div className="mt-6 space-y-3">
+          {preparing && <p className="mt-6 rounded-md bg-accent-soft px-4 py-3 font-medium text-accent-text">{t('plots.agentDraft')}</p>}
+          {staffView && <div className="mt-6 space-y-3">
             {(p.status === 'draft' || p.status === 'paused') && (left.length === 0 ? (
               <div className="space-y-3">
                 {quote!.otherLand && <p className="rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t('plots.otherLand')}</p>}
@@ -267,7 +295,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
             {p.status === 'published' && <ActionForm action={setPlotStatus}>{plot}<input type="hidden" name="status" value="paused" /><SubmitButton block variant="secondary">{t('plots.pause')}</SubmitButton></ActionForm>}
             {(p.status === 'paused' || p.status === 'archived') && <ActionForm action={setPlotStatus} confirm={t('plots.toDraftConfirm')}>{plot}<input type="hidden" name="status" value="draft" /><SubmitButton block variant="secondary">{t('plots.toDraft')}</SubmitButton></ActionForm>}
             {(p.status === 'paused' || p.status === 'draft') && <ActionForm action={setPlotStatus} confirm={t('plots.archiveConfirm')}>{plot}<input type="hidden" name="status" value="archived" /><SubmitButton block variant="quiet">{t('plots.archive')}</SubmitButton></ActionForm>}
-          </div>
+          </div>}
         </section>
       )}
     </>

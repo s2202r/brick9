@@ -1,4 +1,4 @@
-import { formatPriceShort } from '@/lib/domain/money'
+import { fromRow, kindText, priceText } from '@/lib/domain/property'
 import { nextDate, type AwayData } from '@/lib/domain/offline'
 import { localDate } from '@/lib/domain/time'
 import { ROLES } from '@/lib/domain/types'
@@ -19,7 +19,7 @@ export async function GET() {
   const [visits, plots, areas, team] = await Promise.all([
     db.from('visits').select('id, visit_date, status, mode, lead_id, agent_membership_id, leads(name), visit_slots(starts_at, ends_at), visit_plots(position, plots(id, code, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi, parent:parent_id(name_en, name_hi))))')
       .eq('tenant_id', site.tenantId).in('visit_date', [today, nextDate(today)]).not('status', 'in', '(completed,cancelled,no_show)').limit(100),
-    db.from('plots').select('id, code, price_paise, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).eq('status', 'published').order('created_at', { ascending: false }).limit(100),
+    db.from('plots').select('id, code, property_type, name, bedrooms, price_to_paise, price_paise, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).eq('status', 'published').order('created_at', { ascending: false }).limit(100),
     db.from('tenant_locations').select('location_id, sort_order, locations!inner(name_en, name_hi, level, parent:parent_id(name_en, name_hi))').eq('tenant_id', site.tenantId).eq('locations.level', 'area').order('sort_order'),
     db.from('memberships').select('id, display_name').eq('tenant_id', site.tenantId),
   ])
@@ -31,7 +31,6 @@ export async function GET() {
   ])
   if (places.error ?? phones.error) throw new Error((places.error ?? phones.error)!.message)
   const size = (p: { size_entered: number; land_units: Parameters<typeof t.place>[0] }) => `${p.size_entered.toLocaleString('en-IN')} ${t.place(p.land_units)}`
-  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   const data: AwayData = {
     v: 1, member: membership.id, savedAt: now.toISOString(), zone,
     visits: visits.data!.map((v) => ({
@@ -43,7 +42,7 @@ export async function GET() {
         return { code: p!.code.toUpperCase(), size: size(p!), place: `${t.place(p!.locations)}, ${t.place(p!.locations?.parent)}`, lat: at?.lat ?? null, lng: at?.lng ?? null }
       }),
     })),
-    plots: plots.data!.map((p) => ({ id: p.id, code: p.code.toUpperCase(), size: size(p), place: t.place(p.locations), price: formatPriceShort(p.price_paise, words) })),
+    plots: plots.data!.map((p) => ({ id: p.id, code: p.code.toUpperCase(), size: `${kindText(fromRow(p), t)}, ${size(p)}`, place: t.place(p.locations), price: priceText(fromRow(p), t) })),
     areas: areas.data!.map((a) => ({ id: a.location_id, name: `${t.place(a.locations)}, ${t.place(a.locations.parent)}` })),
   }
   return Response.json(data, { headers })

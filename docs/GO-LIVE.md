@@ -4,7 +4,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 
 ## 1. Must be built first
 
-- [ ] **Real login codes by SMS.** Choose a provider and register the sender and the message text (DLT). The code has a place for the provider, but no provider is connected, so nobody outside the test numbers can log in. This is the one missing piece of software.
+- [ ] **Real login codes.** The software is built: the admin pastes the keys in `/admin/integrations` (MSG91 or Fast2SMS for SMS, Brevo or Resend for email). The request formats come from search results, not from the companies' own pages, so press **Send a test code** first. Choose a provider and register the sender and the message text (DLT). Until SMS is ready, email login is enough, but it also needs an account and a sender address on your own domain.
 
 ## 2. Decisions only you can make
 
@@ -17,7 +17,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 ## 3. Checks by professionals
 
 - [ ] **Accountant:** the GST rate, the SAC code and a sample bill. Ask about the signature on the bill, CGST/SGST wording for union territories, e-invoicing, credit notes and the yearly number series. I could not open the official text of Rule 46 from here
-- [ ] **Lawyer:** terms and privacy pages of the platform and of the brokers' sites, the words "Papers checked by", who counts as responsible for false plots, data protection duties, and the land-buying rule for each state from the law itself
+- [ ] **Lawyer:** terms and privacy pages of the platform and of the brokers' sites, the words "Papers checked by", who counts as responsible for false plots, data protection duties, whether a "coming soon" project may be advertised before its RERA number (the app asks for the number or a reason, and does not refuse), and the land-buying rule for each state from the law itself
 - [ ] **Native readers** for Punjabi, Marathi and Gujarati
 
 ## 4. Accounts
@@ -32,7 +32,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 ## 5. Set-up
 
 - [ ] Send the schema and load `reference.sql` only, never `sample.sql` (`docs/SETUP.md`)
-- [ ] Phone login on, email login off, no test numbers, SMS hook set
+- [ ] Phone and email login on, no test numbers, SMS hook, email hook and password hook set
 - [ ] Raise Supabase's limits for sending and checking login codes: all logins reach it from Vercel's few addresses, so the normal limit is shared by everybody
 - [ ] A branch for production, and `git.deploymentEnabled` removed from `vercel.json`
 - [ ] All variables from `docs/SETUP.md`, with new secrets that were not used for testing

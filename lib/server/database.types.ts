@@ -337,16 +337,30 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"invites": {
+                },"integrations": {
                   Row: {
-                    "accepted_at": string | null,"created_at": string,"created_by": string,"display_name": string,"expires_at": string,"id": string,"phone": string,"revoked_at": string | null,"role": Database["public"]['Enums']["membership_role"],"tenant_id": string,"token_hash": string,"updated_at": string
+                    "config": NonNullable<Json>,"hints": NonNullable<Json>,"is_active": boolean,"kind": string,"provider": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"created_at"?: string,"created_by": string,"display_name": string,"expires_at"?: string,"id"?: string,"phone": string,"revoked_at"?: string | null,"role": Database["public"]['Enums']["membership_role"],"tenant_id": string,"token_hash": string,"updated_at"?: string
+                    "config"?: NonNullable<Json>,"hints"?: NonNullable<Json>,"is_active"?: boolean,"kind": string,"provider": string,"updated_at"?: string
                   }
                   Update: {
-                    "accepted_at"?: string | null,"created_at"?: string,"created_by"?: string,"display_name"?: string,"expires_at"?: string,"id"?: string,"phone"?: string,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["membership_role"],"tenant_id"?: string,"token_hash"?: string,"updated_at"?: string
+                    "config"?: NonNullable<Json>,"hints"?: NonNullable<Json>,"is_active"?: boolean,"kind"?: string,"provider"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"invites": {
+                  Row: {
+                    "accepted_at": string | null,"created_at": string,"created_by": string,"display_name": string,"email": string | null,"expires_at": string,"id": string,"phone": string | null,"revoked_at": string | null,"role": Database["public"]['Enums']["membership_role"],"tenant_id": string,"token_hash": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"created_at"?: string,"created_by": string,"display_name": string,"email"?: string | null,"expires_at"?: string,"id"?: string,"phone"?: string | null,"revoked_at"?: string | null,"role": Database["public"]['Enums']["membership_role"],"tenant_id": string,"token_hash": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"created_at"?: string,"created_by"?: string,"display_name"?: string,"email"?: string | null,"expires_at"?: string,"id"?: string,"phone"?: string | null,"revoked_at"?: string | null,"role"?: Database["public"]['Enums']["membership_role"],"tenant_id"?: string,"token_hash"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -619,14 +633,14 @@ isOneToOne: false
                   ]
                 },"memberships": {
                   Row: {
-                    "created_at": string,"display_name": string,"id": string,"phone": string,"role": Database["public"]['Enums']["membership_role"],"status": Database["public"]['Enums']["membership_status"],"tenant_id": string,"updated_at": string,"user_id": string
+                    "created_at": string,"display_name": string,"email": string | null,"id": string,"phone": string | null,"role": Database["public"]['Enums']["membership_role"],"status": Database["public"]['Enums']["membership_status"],"tenant_id": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"id"?: string,"phone": string,"role": Database["public"]['Enums']["membership_role"],"status"?: Database["public"]['Enums']["membership_status"],"tenant_id": string,"updated_at"?: string,"user_id": string
+                    "created_at"?: string,"display_name": string,"email"?: string | null,"id"?: string,"phone"?: string | null,"role": Database["public"]['Enums']["membership_role"],"status"?: Database["public"]['Enums']["membership_status"],"tenant_id": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"id"?: string,"phone"?: string,"role"?: Database["public"]['Enums']["membership_role"],"status"?: Database["public"]['Enums']["membership_status"],"tenant_id"?: string,"updated_at"?: string,"user_id"?: string
+                    "created_at"?: string,"display_name"?: string,"email"?: string | null,"id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["membership_role"],"status"?: Database["public"]['Enums']["membership_status"],"tenant_id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -837,14 +851,14 @@ isOneToOne: false
                   ]
                 },"plots": {
                   Row: {
-                    "approx_lat": number | null,"approx_lng": number | null,"code": string,"created_at": string,"depth_m": number | null,"description": string,"facing": Database["public"]['Enums']["facing"] | null,"front_m": number | null,"id": string,"inside_municipal": boolean | null,"land_use": Database["public"]['Enums']["land_use"] | null,"location_id": string,"price_paise": number,"published_at": string | null,"rate_paise": number,"rera_not_needed_reason": string | null,"rera_project_number": string | null,"road_width_m": number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"status": Database["public"]['Enums']["plot_status"],"tenant_id": string,"updated_at": string
+                    "approx_lat": number | null,"approx_lng": number | null,"asking_paise": number | null,"bathrooms": number | null,"bedrooms": number | null,"built_sqm": number | null,"code": string,"created_at": string,"created_by": string | null,"depth_m": number | null,"description": string,"developer": string | null,"facing": Database["public"]['Enums']["facing"] | null,"floor_no": number | null,"floors": number | null,"front_m": number | null,"furnishing": string | null,"id": string,"inside_municipal": boolean | null,"land_use": Database["public"]['Enums']["land_use"] | null,"launch_on": string | null,"location_id": string,"name": string | null,"parking": number | null,"possession_on": string | null,"price_paise": number | null,"price_to_paise": number | null,"project_id": string | null,"property_type": Database["public"]['Enums']["property_type"],"published_at": string | null,"rate_paise": number | null,"rera_not_needed_reason": string | null,"rera_project_number": string | null,"road_width_m": number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"stage": Database["public"]['Enums']["project_stage"] | null,"status": Database["public"]['Enums']["plot_status"],"tenant_id": string,"unit_count": number | null,"unit_types": (Database["public"]['Enums']["property_type"])[],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approx_lat"?: number | null,"approx_lng"?: number | null,"code": string,"created_at"?: string,"depth_m"?: number | null,"description"?: string,"facing"?: Database["public"]['Enums']["facing"] | null,"front_m"?: number | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"location_id": string,"price_paise": number,"published_at"?: string | null,"rate_paise": number,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id": string,"updated_at"?: string
+                    "approx_lat"?: number | null,"approx_lng"?: number | null,"asking_paise"?: number | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_sqm"?: number | null,"code": string,"created_at"?: string,"created_by"?: string | null,"depth_m"?: number | null,"description"?: string,"developer"?: string | null,"facing"?: Database["public"]['Enums']["facing"] | null,"floor_no"?: number | null,"floors"?: number | null,"front_m"?: number | null,"furnishing"?: string | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"launch_on"?: string | null,"location_id": string,"name"?: string | null,"parking"?: number | null,"possession_on"?: string | null,"price_paise"?: number | null,"price_to_paise"?: number | null,"project_id"?: string | null,"property_type"?: Database["public"]['Enums']["property_type"],"published_at"?: string | null,"rate_paise"?: number | null,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"stage"?: Database["public"]['Enums']["project_stage"] | null,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id": string,"unit_count"?: number | null,"unit_types"?: (Database["public"]['Enums']["property_type"])[],"updated_at"?: string
                   }
                   Update: {
-                    "approx_lat"?: number | null,"approx_lng"?: number | null,"code"?: string,"created_at"?: string,"depth_m"?: number | null,"description"?: string,"facing"?: Database["public"]['Enums']["facing"] | null,"front_m"?: number | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"location_id"?: string,"price_paise"?: number,"published_at"?: string | null,"rate_paise"?: number,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered"?: number,"size_sqm"?: number,"size_unit_id"?: string,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id"?: string,"updated_at"?: string
+                    "approx_lat"?: number | null,"approx_lng"?: number | null,"asking_paise"?: number | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_sqm"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"depth_m"?: number | null,"description"?: string,"developer"?: string | null,"facing"?: Database["public"]['Enums']["facing"] | null,"floor_no"?: number | null,"floors"?: number | null,"front_m"?: number | null,"furnishing"?: string | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"launch_on"?: string | null,"location_id"?: string,"name"?: string | null,"parking"?: number | null,"possession_on"?: string | null,"price_paise"?: number | null,"price_to_paise"?: number | null,"project_id"?: string | null,"property_type"?: Database["public"]['Enums']["property_type"],"published_at"?: string | null,"rate_paise"?: number | null,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered"?: number,"size_sqm"?: number,"size_unit_id"?: string,"stage"?: Database["public"]['Enums']["project_stage"] | null,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id"?: string,"unit_count"?: number | null,"unit_types"?: (Database["public"]['Enums']["property_type"])[],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -865,6 +879,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "plots_tenant_id_project_id_fkey"
+      columns: ["tenant_id","project_id"]
+isOneToOne: false
+      referencedRelation: "plots"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"privacy_requests": {
@@ -1272,6 +1292,9 @@ isOneToOne: false
             "accept_invite":
 { Args: { "p_tenant": string,"p_token": string }; Returns: string
                            },
+"active_integrations":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "adjust_credits":
 { Args: { "p_delta": number,"p_note": string,"p_tenant": string }; Returns: undefined
                            },
@@ -1339,7 +1362,7 @@ isOneToOne: false
 { Args: { "p_agent"?: string,"p_lead": string,"p_plot": string,"p_price_paise": number,"p_reason"?: string,"p_tenant": string }; Returns: string
                            },
 "create_invite":
-{ Args: { "p_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["membership_role"],"p_tenant": string,"p_token_hash": string }; Returns: string
+{ Args: { "p_email"?: string,"p_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["membership_role"],"p_tenant": string,"p_token_hash": string }; Returns: string
                            },
 "create_tenant":
 { Args: { "p_accent": string,"p_base_host": string,"p_contact": string,"p_lang": string,"p_name": string,"p_person": string,"p_slug": string,"p_terms": string,"p_user": string }; Returns: string
@@ -1374,6 +1397,9 @@ isOneToOne: false
 "import_locations":
 { Args: { "p_commit": boolean,"p_country": string,"p_rows": Json }; Returns: Json
                            },
+"integration_secret":
+{ Args: { "p_kind": string }; Returns: Json
+                           },
 "issue_visit_link":
 { Args: { "p_device": string,"p_tenant": string,"p_token_hash": string,"p_visit": string }; Returns: undefined
                            },
@@ -1388,6 +1414,9 @@ isOneToOne: false
                            },
 "may_receive_code":
 { Args: { "p_phone": string,"p_tenant": string }; Returns: boolean
+                           },
+"may_receive_email_code":
+{ Args: { "p_email": string,"p_tenant": string }; Returns: boolean
                            },
 "merge_location":
 { Args: { "p_from": string,"p_to": string }; Returns: undefined
@@ -1474,6 +1503,9 @@ isOneToOne: false
 "record_receipt":
 { Args: { "p_amount_paise": number,"p_deal": string,"p_received_on": string,"p_side": string,"p_tenant": string }; Returns: undefined
                            },
+"refuse_password_login":
+{ Args: { "event": Json }; Returns: Json
+                           },
 "register_lead":
 { Args: { "p_area"?: string,"p_name": string,"p_note"?: string,"p_phone": string,"p_plot"?: string,"p_source": Database["public"]['Enums']["lead_source"],"p_tenant": string }; Returns: Json
                            },
@@ -1522,6 +1554,9 @@ isOneToOne: false
 "save_billing_settings":
 { Args: { "p_days": number,"p_free": number,"p_gst_bps": number,"p_prefix": string,"p_price": number,"p_seller": Json }; Returns: undefined
                            },
+"save_integration":
+{ Args: { "p_config": Json,"p_kind": string,"p_needed": (string)[],"p_provider": string,"p_secrets": Json }; Returns: undefined
+                           },
 "save_live_point":
 { Args: { "p_accuracy": number,"p_lat": number,"p_lng": number,"p_tenant": string,"p_visit": string }; Returns: undefined
                            },
@@ -1545,6 +1580,9 @@ isOneToOne: false
                            },
 "set_domain_status":
 { Args: { "p_error": string,"p_host": string,"p_records": Json,"p_status": Database["public"]['Enums']["domain_status"],"p_tenant": string }; Returns: undefined
+                           },
+"set_integration":
+{ Args: { "p_active": boolean,"p_kind": string }; Returns: undefined
                            },
 "set_member_cities":
 { Args: { "p_cities": (string)[],"p_membership": string,"p_tenant": string }; Returns: undefined
@@ -1600,7 +1638,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "domain_kind": "preview"|"custom","domain_status": "waiting_dns"|"verified"|"live"|"error","facing": "north"|"north_east"|"east"|"south_east"|"south"|"south_west"|"west"|"north_west","land_use": "residential"|"agricultural"|"horticultural"|"commercial"|"industrial"|"mixed","lead_source": "agent"|"website"|"walk_in"|"phone","lead_stage": "new"|"contacted"|"visit_planned"|"visited"|"negotiating"|"won"|"lost","location_approval": "approved"|"pending"|"merged","location_level": "country"|"state"|"district"|"city"|"area","membership_role": "owner"|"manager"|"agent","membership_status": "active"|"disabled","plot_status": "draft"|"published"|"paused"|"sold"|"archived","scenery": "hills"|"plains"|"city"|"photo","tenant_status": "onboarding"|"active"|"suspended","visit_mode": "on_site"|"video","visit_status": "requested"|"awaiting_buyer"|"confirmed"|"started"|"checked_in"|"completed"|"cancelled"|"no_show"
+            "domain_kind": "preview"|"custom","domain_status": "waiting_dns"|"verified"|"live"|"error","facing": "north"|"north_east"|"east"|"south_east"|"south"|"south_west"|"west"|"north_west","land_use": "residential"|"agricultural"|"horticultural"|"commercial"|"industrial"|"mixed","lead_source": "agent"|"website"|"walk_in"|"phone","lead_stage": "new"|"contacted"|"visit_planned"|"visited"|"negotiating"|"won"|"lost","location_approval": "approved"|"pending"|"merged","location_level": "country"|"state"|"district"|"city"|"area","membership_role": "owner"|"manager"|"agent","membership_status": "active"|"disabled","plot_status": "draft"|"published"|"paused"|"sold"|"archived","project_stage": "coming_soon"|"new_launch"|"under_construction"|"ready","property_type": "plot"|"house"|"villa"|"floor"|"apartment"|"farmhouse"|"shop"|"office"|"warehouse"|"project","scenery": "hills"|"plains"|"city"|"photo","tenant_status": "onboarding"|"active"|"suspended","visit_mode": "on_site"|"video","visit_status": "requested"|"awaiting_buyer"|"confirmed"|"started"|"checked_in"|"completed"|"cancelled"|"no_show"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1716,7 +1754,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "domain_kind": ["preview", "custom"],"domain_status": ["waiting_dns", "verified", "live", "error"],"facing": ["north", "north_east", "east", "south_east", "south", "south_west", "west", "north_west"],"land_use": ["residential", "agricultural", "horticultural", "commercial", "industrial", "mixed"],"lead_source": ["agent", "website", "walk_in", "phone"],"lead_stage": ["new", "contacted", "visit_planned", "visited", "negotiating", "won", "lost"],"location_approval": ["approved", "pending", "merged"],"location_level": ["country", "state", "district", "city", "area"],"membership_role": ["owner", "manager", "agent"],"membership_status": ["active", "disabled"],"plot_status": ["draft", "published", "paused", "sold", "archived"],"scenery": ["hills", "plains", "city", "photo"],"tenant_status": ["onboarding", "active", "suspended"],"visit_mode": ["on_site", "video"],"visit_status": ["requested", "awaiting_buyer", "confirmed", "started", "checked_in", "completed", "cancelled", "no_show"]
+            "domain_kind": ["preview", "custom"],"domain_status": ["waiting_dns", "verified", "live", "error"],"facing": ["north", "north_east", "east", "south_east", "south", "south_west", "west", "north_west"],"land_use": ["residential", "agricultural", "horticultural", "commercial", "industrial", "mixed"],"lead_source": ["agent", "website", "walk_in", "phone"],"lead_stage": ["new", "contacted", "visit_planned", "visited", "negotiating", "won", "lost"],"location_approval": ["approved", "pending", "merged"],"location_level": ["country", "state", "district", "city", "area"],"membership_role": ["owner", "manager", "agent"],"membership_status": ["active", "disabled"],"plot_status": ["draft", "published", "paused", "sold", "archived"],"project_stage": ["coming_soon", "new_launch", "under_construction", "ready"],"property_type": ["plot", "house", "villa", "floor", "apartment", "farmhouse", "shop", "office", "warehouse", "project"],"scenery": ["hills", "plains", "city", "photo"],"tenant_status": ["onboarding", "active", "suspended"],"visit_mode": ["on_site", "video"],"visit_status": ["requested", "awaiting_buyer", "confirmed", "started", "checked_in", "completed", "cancelled", "no_show"]
           }
         }
 } as const

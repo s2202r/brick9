@@ -10,8 +10,9 @@ import { createInvite } from '@/lib/server/team'
 
 type Ready = { link: string; whatsapp: string }
 
-export function InviteForm() {
+export function InviteForm({ ways }: { ways: { first: 'phone' | 'email'; both: boolean } }) {
   const t = useT()
+  const [way, setWay] = useState(ways.first)
   const [ready, setReady] = useState<Ready | null>(null)
   const [open, setOpen] = useState(false)
   const show = useCallback((state: { data?: unknown }) => setReady(state.data as Ready), [])
@@ -27,7 +28,10 @@ export function InviteForm() {
       ) : (
         <ActionForm action={createInvite} onDone={show} className="space-y-4">
           <Field label={t('team.name')} name="name" required maxLength={80} autoComplete="off" />
-          <Field label={t('login.phone')} name="phone" type="tel" inputMode="tel" required autoComplete="off" />
+          {ways.both && (
+            <SelectField label={t('team.loginBy')} value={way} onChange={(e) => setWay(e.target.value as 'phone' | 'email')}><option value="phone">{t('login.phone')}</option><option value="email">{t('login.email')}</option></SelectField>
+          )}
+          {way === 'email' ? <Field key="email" label={t('login.email')} name="email" type="email" required maxLength={254} autoComplete="off" /> : <Field key="phone" label={t('login.phone')} name="phone" type="tel" inputMode="tel" required autoComplete="off" />}
           <SelectField label={t('team.role')} name="role" defaultValue="agent">
             <option value="agent">{t('role.agent')}</option>
             <option value="manager">{t('role.manager')}</option>

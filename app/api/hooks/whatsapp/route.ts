@@ -1,13 +1,13 @@
 import { z } from 'zod'
 import { buyerWish } from '@/lib/domain/messages'
-import { whatsapp } from '@/lib/server/env'
+import { whatsappApp } from '@/lib/server/integrations'
 import { serviceClient } from '@/lib/server/supabase'
 import { sameSecret, verifyMeta } from '@/lib/server/webhook'
 
 /** WhatsApp asks this once, when the address is entered in its settings. */
-export function GET(request: Request) {
+export async function GET(request: Request) {
   const q = new URL(request.url).searchParams
-  const ok = q.get('hub.mode') === 'subscribe' && sameSecret(q.get('hub.verify_token'), whatsapp()?.verifyToken ?? null)
+  const ok = q.get('hub.mode') === 'subscribe' && sameSecret(q.get('hub.verify_token'), (await whatsappApp())?.verifyToken ?? null)
   return new Response(ok ? q.get('hub.challenge') : null, { status: ok ? 200 : 403, headers: { 'Content-Type': 'text/plain' } })
 }
 
@@ -17,7 +17,7 @@ const value = z.object({ metadata: z.object({ phone_number_id: z.string() }), st
 const payload = z.object({ entry: z.array(z.object({ changes: z.array(z.object({ value: z.unknown() })) })) })
 
 export async function POST(request: Request) {
-  const env = whatsapp()
+  const env = await whatsappApp()
   const body = await request.text()
   if (!env || !verifyMeta(body, request.headers.get('x-hub-signature-256'), env.appSecret)) return new Response(null, { status: 401 })
   let json: unknown

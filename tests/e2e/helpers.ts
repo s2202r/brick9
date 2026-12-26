@@ -30,14 +30,14 @@ export async function addLead(page: Page, phone: string, name: string) {
 }
 
 /** On a draft plot's page: everything that publishing asks for. */
-export async function fillPapers(owner: Page) {
+export async function fillPapers(owner: Page, papers = ['Layout approval', 'Title papers']) {
   await owner.getByRole('button', { name: 'Badlein: Zameen aur RERA' }).click()
   await owner.getByLabel('Land use').selectOption('residential')
   await owner.getByLabel('Nagar seema').selectOption('outside')
   await owner.getByLabel('RERA number nahi hai to kyun').fill('Sample reason')
   await owner.getByRole('button', { name: 'Save karein' }).click()
   await expect(owner.getByRole('dialog')).toHaveCount(0)
-  for (const paper of ['Layout approval', 'Title papers']) {
+  for (const paper of papers) {
     await owner.getByRole('button', { name: `Badlein: ${paper}` }).click()
     await owner.getByLabel('Document', { exact: true }).setInputFiles({ name: 'paper.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%sample\n') })
     await expect(owner.getByText('1 file taiyaar')).toBeVisible()

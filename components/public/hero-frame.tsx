@@ -1,0 +1,28 @@
+import type { ReactNode } from 'react'
+import { City, type CityItem } from '@/components/art/city'
+import { cn } from '@/lib/utils'
+import { HeroSlider } from './hero-slider'
+
+type Props = { count: number; version: number; title: string; text: string; city: { items: CityItem[]; label: string; hint: string }; children: ReactNode }
+
+/** The words beside a city of the broker's own listings. Uploaded photos take the whole width instead, and the city follows below them. */
+export function HeroFrame({ count, version, title, text, city, children }: Props) {
+  const photos = count > 0
+  const words = (
+    <div className={photos ? 'max-w-3xl' : 'relative z-10 max-lg:pointer-events-none'}>
+      <h1 className="max-w-[12ch] text-[2.625rem] leading-[1.02] font-extrabold sm:text-6xl lg:text-[3.25rem] xl:text-[4rem]">{title}</h1>
+      <p className="mt-5 max-w-[34ch] text-xl leading-snug text-on-night-soft lg:text-[1.375rem]">{text}</p>
+    </div>
+  )
+  const model = city.items.length > 0 && <City {...city} className={photos ? 'h-[24rem] pb-14 lg:h-[38rem] lg:pb-0 lg:pt-10' : 'h-[22rem] sm:h-[28rem] max-lg:mb-16 lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[56%]'} />
+  return (
+    <>
+      <section className={cn('grid-field overflow-hidden bg-night text-on-night', photos && 'deep')}>
+        {photos && <><HeroSlider count={count} version={version} /><div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-b from-night/85 via-night/70 to-night lg:bg-linear-to-r lg:from-night/95 lg:via-night/65 lg:to-night/20" /></>}
+        <div className={cn('relative mx-auto max-w-7xl px-4 pt-12 lg:flex lg:min-h-[40rem] lg:items-center lg:px-8 lg:pt-0 lg:pb-24', photos && 'pointer-events-none min-h-[34rem] pb-36')}>{words}{!photos && <div className="-mx-4 lg:static lg:mx-0">{model}</div>}</div>
+      </section>
+      <div className="relative z-10 mx-auto mt-6 max-w-7xl px-3 lg:-mt-20 lg:px-8"><div className="card lit rounded-xl p-5 sm:p-7">{children}</div></div>
+      {photos && model && <section className="grid-field mt-14 overflow-hidden bg-night text-on-night">{model}</section>}
+    </>
+  )
+}

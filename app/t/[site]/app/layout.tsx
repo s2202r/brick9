@@ -11,5 +11,5 @@ export async function generateMetadata({ params }: { params: Promise<{ site: str
 }
 
 export default function StaffShell({ children }: { children: React.ReactNode }) {
-  return <StaffWords><div data-theme="staff" className="min-h-dvh"><AppShell /><OfflineBanner />{children}<Toaster /></div></StaffWords>
+  return <StaffWords><div className="min-h-dvh"><AppShell /><OfflineBanner />{children}<Toaster /></div></StaffWords>
 }

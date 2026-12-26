@@ -59,7 +59,7 @@ Check current official docs before using an API you are unsure of.
 
 - `proxy.ts`: host to tenant, session refresh. `app/t/[site]` and `app/platform` are only reachable through it; `[site]` is the hostname
 - `lib/server/access.ts`: `staffPage` for pages, `staffAction` for server actions, `platformAdmin` for the platform. Every action checks again
-- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts`, `buyer.ts`, `buyer-actions.ts`, `public.ts`, `limits.ts`, `booking.ts`, `booking-actions.ts`, `domain-actions.ts`, `sender.ts`, `privacy-public.ts`, `signup.ts`, `account.ts`, `abuse.ts`, `platform-admin.ts` and the routes in `app/api/hooks` call
+- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts`, `buyer.ts`, `buyer-actions.ts`, `public.ts`, `limits.ts`, `booking.ts`, `booking-actions.ts`, `domain-actions.ts`, `integrations.ts`, `sender.ts`, `privacy-public.ts`, `signup.ts`, `account.ts`, `abuse.ts`, `platform-admin.ts` and the routes in `app/api/hooks` call
 - Public pages read only through `lib/server/public.ts`. It caches per tenant for 60 seconds; staff actions clear it with `revalidatePath('/', 'layout')`
 - `lib/server/hosting.ts` connects domains (Vercel). `HOSTING_API_URL` points tests at `tests/e2e/hosting-mock.mjs`
 - Client components under `components/public` may use only the word groups in `PUBLIC_GROUPS` (`lib/i18n/index.ts`), to keep public pages light
@@ -78,6 +78,10 @@ Check current official docs before using an API you are unsure of.
 - Offline: `app/t/[site]/sw.js` keeps the page `/app/offline`, which holds nobody's data. The day itself is in `lib/client/phone-store.ts` and is wiped on logout
 - Videos on a plot are `plot_videos` rows: a kind and a code, never a web address. `lib/domain/video.ts` reads pasted links and builds the player address; nothing loads from YouTube or Instagram before the visitor presses play
 - Logo, tab icon and up to five home page photos: `lib/server/brand.ts`, for a broker (`/app/settings/brand`, columns on `tenants`) and for the platform's own website (`/admin/look`, `platform_settings` key `look`). The admin does not edit a broker's pictures
+- Everything for sale is a row in `plots`: `property_type` says plot, villa, shop, project and so on, and `project_id` puts it in a project. `lib/domain/property.ts` holds which fields, papers and price kind each type has. An agent may add and prepare drafts; papers, seller and publishing stay with owner and manager
+- SMS, email and WhatsApp accounts: the platform admin pastes keys in `/admin/integrations`. They lie in Supabase Vault and only `lib/server/integrations.ts` reads them; a key never goes back to a screen. Formats are in `lib/domain/providers.ts`; `PROVIDER_API_URL` points tests at `message-mock.mjs`
+- Login is a code by phone or email (`loginWays()` decides which is offered). A database hook refuses password logins
+- The look: `components/art/city.tsx` (3D city of listings) and `components/art/hologram.tsx` (one property) draw with CSS and SVG only. Light and dark come from the phone or from `ModeButton` (cookie `mode`, `data-mode` on `<html>`); `.deep` is a band that is dark in both. Colours are in `app/globals.css` and `lib/domain/theme.ts`; change both together
 - Files are private and go through `lib/server/images.ts`, which drops photo location data. Paths start with `<tenant>/<plot>/`
 - Phone numbers reach a screen only through `reveal_phone`, or RLS on `lead_contacts`. Lists show `phone_last3`
 

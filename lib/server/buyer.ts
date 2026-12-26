@@ -2,7 +2,8 @@ import 'server-only'
 import { cache } from 'react'
 import { z } from 'zod'
 import { bpsToPercent, showTime } from '@/lib/domain/visits'
-import { formatPriceShort } from '@/lib/domain/money'
+import { kindText, priceText } from '@/lib/domain/property'
+import { PROPERTY_TYPES } from '@/lib/domain/types'
 import { showDate } from '@/lib/domain/time'
 import type { Translate } from '@/lib/i18n'
 import type { Site } from './site'
@@ -12,7 +13,7 @@ import { serviceClient } from './supabase'
 const visitSchema = z.object({
   agent: z.string().nullable(), buyerBps: z.number(), status: z.string(), date: z.string(), from: z.string(), to: z.string(), mode: z.enum(['on_site', 'video']),
   expired: z.boolean(), confirmed: z.boolean(), seen: z.boolean(),
-  plots: z.array(z.object({ id: z.string(), code: z.string(), size: z.number(), unit: z.string(), pricePaise: z.number(), area: z.string(), city: z.string() })),
+  plots: z.array(z.object({ id: z.string(), code: z.string(), size: z.number(), unit: z.string(), pricePaise: z.number().nullable(), area: z.string(), city: z.string(), type: z.enum(PROPERTY_TYPES).default('plot'), name: z.string().nullable().default(null), bedrooms: z.number().nullable().default(null) })),
 })
 export type BuyerVisit = z.infer<typeof visitSchema>
 
@@ -27,11 +28,10 @@ export const buyerVisit = cache(async (tenantId: string, token: string, device: 
 
 /** The words the buyer agrees to. The page shows these lines, and the same lines are stored when they tap Confirm. */
 export function agreement(v: BuyerVisit, site: Site, t: Translate): { lines: string[]; consent: string } {
-  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   return {
     lines: [
       t('buyer.line.visit', { date: showDate(v.date, t.lang), from: showTime(v.from), to: showTime(v.to), tenant: site.name, agent: v.agent ?? site.name }),
-      ...v.plots.map((p) => t('buyer.line.plot', { code: p.code.toUpperCase(), size: `${p.size.toLocaleString('en-IN')} ${p.unit}`, place: `${p.area}, ${p.city}`, price: formatPriceShort(p.pricePaise, words) })),
+      ...v.plots.map((p) => t('buyer.line.plot', { code: p.code.toUpperCase(), what: kindText(p, t), size: `${p.size.toLocaleString('en-IN')} ${p.unit}`, place: `${p.area}, ${p.city}`, price: priceText(p, t) })),
       t('buyer.line.brokerage', { percent: bpsToPercent(v.buyerBps), tenant: site.name }),
     ],
     consent: t('buyer.consent', { tenant: site.name }),

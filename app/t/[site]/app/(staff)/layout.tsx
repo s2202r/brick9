@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
 import { QueuedLeads } from '@/components/away/queued-leads'
 import { StaffPhone } from '@/components/away/staff-phone'
+import { Avatar } from '@/components/ui/avatar'
 import { BottomNav, type NavItem } from '@/components/ui/bottom-nav'
 import { PermissionDenied } from '@/components/ui/states'
 import { getT } from '@/lib/server/lang'
@@ -34,6 +35,12 @@ export default async function StaffLayout({ children, params }: { children: Reac
   return (
     <div className="pb-32 lg:pb-10 lg:pl-60">
       <StaffPhone member={staff.membership.id} lang={t.lang} />
+      <header className="sticky top-0 z-20 border-b border-line bg-surface shadow-soft lg:hidden print:hidden">
+        <div className="flex min-h-14 items-center justify-between gap-3 px-4">
+          <Link href="/app" className="wide inline-flex min-h-11 min-w-0 items-center text-lg leading-tight font-extrabold"><span className="line-clamp-1">{site.name}</span></Link>
+          <Link href="/app/profile" aria-label={staff.membership.display_name} className="grid size-11 shrink-0 place-items-center"><Avatar name={staff.membership.display_name} /></Link>
+        </div>
+      </header>
       <main className="rise mx-auto max-w-3xl px-4 pt-6 lg:px-10 lg:pt-8"><QueuedLeads />
         {suspended !== null && (
           <div role="status" className="mb-6 rounded-lg bg-danger-soft px-4 py-4 text-danger print:hidden">

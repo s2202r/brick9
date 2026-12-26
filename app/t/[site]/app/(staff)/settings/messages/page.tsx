@@ -7,7 +7,7 @@ import { messageTone } from '@/components/visit/message-line'
 import { showDateTime } from '@/lib/domain/time'
 import type { MessageKey } from '@/lib/i18n'
 import { staffPage } from '@/lib/server/access'
-import { whatsapp } from '@/lib/server/env'
+import { whatsappApp } from '@/lib/server/integrations'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { saveReminders, settleMessage } from '@/lib/server/message-actions'
 import { getSite } from '@/lib/server/site'
@@ -29,7 +29,7 @@ export default async function Messages({ params }: { params: Promise<{ site: str
   ])
   const failed = number.error ?? settings.error ?? trouble.error ?? recent.error
   if (failed) throw new Error(failed.message)
-  const on = number.data?.is_active && whatsapp() !== null
+  const on = number.data?.is_active && (await whatsappApp()) !== null
   const name = (m: { kind: string }) => t(`message.${m.kind}` as MessageKey)
   // Numbers WhatsApp gives with a refusal mean nothing to people, except these.
   const why = (code: string | null) => t(code === '131026' ? 'messages.why.noWhatsapp' : code === '131047' || code === '131049' || code === '131050' ? 'messages.why.notNow' : 'messages.why.other')

@@ -1,34 +1,59 @@
+import { MapPin } from 'lucide-react'
 import Link from 'next/link'
-import { PlotPlan } from '@/components/plot/plot-plan'
-import { formatPriceShort } from '@/lib/domain/money'
-import { feet, plotPath, type PublicPlot } from '@/lib/domain/search'
+import { Chip } from '@/components/ui/chip'
+import { priceText, stageTone, whatText } from '@/lib/domain/property'
+import { plotPath, type PublicPlot } from '@/lib/domain/search'
 import type { Translate } from '@/lib/i18n'
+import { PropertyPicture } from './property-picture'
+import { shortSpecs } from './specs'
 import { AddToVisit } from './tray'
+import { cn } from '@/lib/utils'
 
-export const sizeText = (p: Pick<PublicPlot, 'size' | 'unit'>, t: Translate) => `${p.size.toLocaleString('en-IN')} ${t.place(p.unit)}`
-export const trayPlot = (p: PublicPlot) => ({ code: p.code, size: p.size < 10_000 ? String(Math.round(p.size)) : '' })
+export const trayPlot = (p: PublicPlot) => ({ code: p.code, size: p.type === 'plot' && p.size < 10_000 ? String(Math.round(p.size)) : '' })
+export const typesText = (p: PublicPlot, t: Translate) => p.unitTypes.map((x) => t(`type.${x}`)).join(', ')
 
-/** A plot in a list: the photo if there is one, else its plan drawn to the same scale as its neighbours. */
-export function PlotCard({ plot: p, t, showCity, eager }: { plot: PublicPlot; t: Translate; showCity?: boolean; eager?: boolean }) {
-  const facts = [p.roadM && t('plot.road', { n: feet(p.roadM) }), p.facing && t(`facing.${p.facing}`)].filter(Boolean).join(' · ')
+/** One property in a list. The whole card is the link; the button on it is its own. */
+export function PlotCard({ plot: p, t, showCity, eager, wide }: { plot: PublicPlot; t: Translate; showCity?: boolean; eager?: boolean; wide?: boolean }) {
+  const specs = shortSpecs(p, t)
   return (
-    <li className="card relative flex overflow-hidden sm:flex-col">
-      <div className="relative w-[36%] shrink-0 self-stretch overflow-hidden sm:aspect-[4/3] sm:w-full">
-        {p.photo
-          ? <img src={`/media/${p.photo}/480`} srcSet={`/media/${p.photo}/480 480w, /media/${p.photo}/960 960w`} sizes="(min-width: 640px) 24rem, 36vw" alt="" loading={eager ? 'eager' : 'lazy'} className="absolute inset-0 size-full object-cover" />
-          : <PlotPlan {...p} className="absolute inset-0 size-full" />}
+    <li className={cn('card lift relative flex flex-col overflow-hidden rounded-xl', wide && 'sm:col-span-2 sm:flex-row lg:col-span-2')}>
+      <div className={cn('relative aspect-[4/3] overflow-hidden', wide && 'sm:aspect-auto sm:w-3/5')}>
+        <div className="zoom absolute inset-0"><PropertyPicture plot={p} eager={eager} sizes="(min-width: 1024px) 30rem, (min-width: 640px) 46vw, 94vw" /></div>
+        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pr-12">
+          <Chip className="bg-surface font-semibold shadow-soft">{t(`type.${p.type}`)}</Chip>
+          {p.stage && <Chip tone={stageTone(p.stage)} className="font-semibold shadow-soft">{t(`stage.${p.stage}`)}</Chip>}
+        </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
-        <h3 className="tnum wide text-2xl leading-tight font-extrabold">
-          <Link href={plotPath(p)} className="after:absolute after:inset-0">{formatPriceShort(p.pricePaise, { lakh: t('unit.lakh'), crore: t('unit.crore') })}<span className="sr-only">, {p.code.toUpperCase()}</span></Link>
+      <div className="flex min-w-0 flex-1 flex-col p-5">
+        <h3 className={cn('tnum wide text-[1.625rem] leading-tight font-extrabold', wide && 'lg:mt-4 lg:text-4xl')}>
+          <Link href={plotPath(p)} className="after:absolute after:inset-0">{priceText(p, t)}<span className="sr-only">, {p.code.toUpperCase()}</span></Link>
         </h3>
-        <p className="tnum leading-snug font-semibold">{sizeText(p, t)}</p>
-        <p className="leading-snug text-ink-soft">{t.place(p.area)}{showCity && `, ${t.place(p.city)}`}</p>
-        {facts && <p className="tnum leading-snug text-ink-soft">{facts}</p>}
-        <div className="relative z-[1] mt-auto pt-2"><AddToVisit plot={trayPlot(p)} /></div>
+        <p className="tnum mt-1 text-lg leading-snug font-semibold">{whatText(p, t)}</p>
+        {p.unitTypes.length > 0 && <p className="leading-snug text-ink-soft">{typesText(p, t)}</p>}
+        {p.project && <p className="leading-snug text-ink-soft">{t('plot.inProject', { name: p.project.name })}</p>}
+        <p className="mt-1.5 flex items-start gap-1.5 leading-snug text-ink-soft"><MapPin className="mt-0.5 size-4.5 shrink-0 text-accent-text" aria-hidden />{t.place(p.area)}{showCity && `, ${t.place(p.city)}`}</p>
+        {specs.length > 0 && <ul className="tnum mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 font-medium">{specs.map(([Icon, text]) => <li key={text + Icon.displayName} className="flex items-center gap-1.5"><Icon className="size-4.5 text-ink-soft" aria-hidden />{text}</li>)}</ul>}
+        <div className="relative z-[1] mt-auto pt-4"><AddToVisit plot={trayPlot(p)} /></div>
       </div>
     </li>
   )
 }
 
-export const cardGrid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5'
+/** A project is shown larger, with its name on the picture. */
+export function ProjectCard({ plot: p, t }: { plot: PublicPlot; t: Translate }) {
+  return (
+    <li className={cn(p.photo && 'deep', 'lift relative isolate flex aspect-[4/5] w-[84%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl border border-line bg-night text-on-night sm:aspect-[5/4] sm:w-[30rem]')}>
+      <div className="zoom absolute inset-0 -z-10"><PropertyPicture plot={p} sizes="(min-width: 640px) 30rem, 84vw" /></div>
+      <div className="absolute inset-0 -z-10 bg-linear-to-t from-night from-15% via-night/70 via-45% to-transparent to-75%" />
+      {p.stage && <Chip tone={stageTone(p.stage)} className="absolute top-4 left-4 px-3 py-1 text-base font-bold shadow-soft">{t(`stage.${p.stage}`)}</Chip>}
+      <div className="p-5 sm:p-7">
+        <h3 className="text-3xl leading-tight font-extrabold"><Link href={plotPath(p)} className="after:absolute after:inset-0">{p.name}</Link></h3>
+        <p className="mt-1 flex items-center gap-1.5 text-on-night-soft"><MapPin className="size-4.5 shrink-0" aria-hidden />{t.place(p.area)}, {t.place(p.city)}</p>
+        {p.unitTypes.length > 0 && <p className="mt-2 font-medium">{typesText(p, t)}</p>}
+        <p className="tnum mt-2 text-2xl font-extrabold">{priceText(p, t)}</p>
+      </div>
+    </li>
+  )
+}
+
+export const cardGrid = 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-7'

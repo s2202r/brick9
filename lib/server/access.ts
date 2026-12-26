@@ -20,14 +20,14 @@ const membershipIn = cache(async (tenantId: string) => {
   return data
 })
 
-export type Staff = { site: Site; db: Awaited<ReturnType<typeof sessionClient>>; membership: { id: string; role: Role; display_name: string } }
+export type Staff = { site: Site; db: Awaited<ReturnType<typeof sessionClient>>; membership: { id: string; role: Role; display_name: string }; userId: string }
 
 /** For pages. Sends people who are not logged in to the login screen; returns null when their role is not enough. */
 export async function staffPage(site: Site, roles?: Role[]): Promise<Staff | null> {
   if (!(await currentUserId())) redirect('/app/login')
   const membership = await membershipIn(site.tenantId)
   if (!membership || (roles && !roles.includes(membership.role))) return null
-  return { site, db: await sessionClient(), membership }
+  return { site, db: await sessionClient(), membership, userId: (await currentUserId())! }
 }
 
 /** For server actions. Never trust the page that showed the form: check again. */
@@ -36,7 +36,7 @@ export async function staffAction(roles: Role[]): Promise<Staff | null> {
   if (!site) return null
   const membership = await membershipIn(site.tenantId)
   if (!membership || !roles.includes(membership.role)) return null
-  return { site, db: await sessionClient(), membership }
+  return { site, db: await sessionClient(), membership, userId: (await currentUserId())! }
 }
 
 /** Platform admin session, or null. Works for pages and actions. */

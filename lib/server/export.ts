@@ -45,7 +45,7 @@ export async function* exportFiles(staff: Staff): AsyncGenerator<{ name: string;
     for (const l of data) places.set(l.id, l.name_en)
   }
   yield sheet('leads', kept.get('leads')!.map((l) => ({ name: l.name, phone: phones.get(l.id)?.phone, area: places.get(l.interest_location_id), stage: l.stage, source: l.source, agent: team.get(l.owner_membership_id)?.display_name, brought_by: team.get(l.brought_by_membership_id)?.display_name, note: l.note, created_at: l.created_at })))
-  yield sheet('plots', kept.get('plots')!.map((p) => ({ code: p.code, status: p.status, area: places.get(p.location_id), size_sqm: p.size_sqm, price_rupees: Number(p.price_paise) / 100, seller: sellers.get(p.id)?.seller_name, seller_phone: sellers.get(p.id)?.seller_phone, lat: points.get(p.id)?.lat, lng: points.get(p.id)?.lng, description: p.description })))
+  yield sheet('plots', kept.get('plots')!.map((p) => ({ code: p.code, type: p.property_type, name: p.name, stage: p.stage, bedrooms: p.bedrooms, status: p.status, area: places.get(p.location_id), size_sqm: p.size_sqm, price_rupees: p.price_paise === null ? null : Number(p.price_paise) / 100, seller: sellers.get(p.id)?.seller_name, seller_phone: sellers.get(p.id)?.seller_phone, lat: points.get(p.id)?.lat, lng: points.get(p.id)?.lng, description: p.description })))
   for (const [table, rows] of kept) yield { ...sheet(table, rows), name: `tables/${table}.csv` }
 
   const codes = new Map(kept.get('plots')!.map((p) => [p.id, String(p.code)]))

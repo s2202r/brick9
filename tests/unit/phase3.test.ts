@@ -10,7 +10,8 @@ import { jsonLd, whatsappLink } from '@/lib/server/website'
 const place = (slug: string) => ({ id: slug, slug, name_en: slug, name_hi: '' })
 const plot = (n: number, o: Partial<PublicPlot> = {}): PublicPlot => ({
   id: `id${n}`, code: `p-${n}`, size: 100, unit: { name_en: 'gaj', name_hi: 'गज' }, sqm: 83.6127, pricePaise: n * 10_000_000, ratePaise: 1, roadM: 6.1, frontM: null, depthM: null, facing: null,
-  lat: null, lng: null, publishedAt: `2026-01-${10 + n}T00:00:00Z`, photo: null, area: place('north'), city: place('one'), ...o,
+  lat: null, lng: null, publishedAt: `2026-01-${10 + n}T00:00:00Z`, photo: null, area: place('north'), city: place('one'),
+  type: 'plot', bedrooms: null, bathrooms: null, floorNo: null, floors: null, parking: null, furnishing: null, builtSqm: null, name: null, developer: null, stage: null, unitTypes: [], priceToPaise: null, unitCount: null, launchOn: null, possessionOn: null, project: null, ...o,
 })
 const none = readFilters({})
 const codes = (list: PublicPlot[]) => list.map((p) => p.code)

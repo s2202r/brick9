@@ -1,6 +1,8 @@
 import { LoginForm } from '@/components/forms/login-form'
-import { PlotScene } from '@/components/plot/plot-scene'
+import { Hologram } from '@/components/art/hologram'
+import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
+import { loginWays } from '@/lib/server/integrations'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { getSite } from '@/lib/server/site'
 
@@ -11,13 +13,13 @@ export default async function Login({ params, searchParams }: { params: Promise<
   const site = await getSite((await params).site)
   const { next } = await searchParams
   return (
-    <main className="relative mx-auto max-w-md pb-10 lg:pt-10">
-      <PlotScene animate frontM={12} depthM={14} roadM={6} scenery={site.scenery} labels={{ front: '', depth: '', road: null, alt: '' }} className="h-[34dvh] min-h-52 w-full lg:rounded-t-xl" />
-      <LanguagePicker className="absolute top-4 right-4 shadow-lift lg:top-14" />
-      <div className="card relative mx-3 -mt-10 rounded-xl p-6 shadow-lift">
+    <main className="relative isolate flex min-h-dvh flex-col justify-end bg-night px-3 pt-40 pb-6 lg:items-center lg:justify-center lg:py-16">
+      <Hologram type="project" code={site.name} className="absolute inset-x-0 top-0 -z-10 h-[52dvh] w-full lg:h-full" />
+      <div className="absolute top-4 right-4 flex gap-2"><ModeButton className="shadow-lift" /><LanguagePicker className="shadow-lift" /></div>
+      <div className="card lit w-full max-w-md rounded-xl p-6 shadow-lift sm:p-8 max-lg:mx-auto">
         <p className="font-semibold text-accent-text">{site.name}</p>
         <h1 className="mb-6 text-[2.125rem] leading-[1.1] font-extrabold">{t('login.title')}</h1>
-        <LoginForm next={typeof next === 'string' ? next : undefined} />
+        <LoginForm ways={await loginWays()} next={typeof next === 'string' ? next : undefined} />
         <p className="mt-6 text-base text-ink-soft">{t('login.inviteOnly')}</p>
       </div>
     </main>

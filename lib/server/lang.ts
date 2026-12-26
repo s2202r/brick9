@@ -20,6 +20,12 @@ export const currentLang = cache(async (): Promise<Lang> => {
   return isLang(chosen) ? chosen : DEFAULT_LANG
 })
 
+/** Light or dark, if the visitor chose. Otherwise the page follows the phone. */
+export async function chosenMode(): Promise<'light' | 'dark' | undefined> {
+  const mode = (await cookies()).get('mode')?.value
+  return mode === 'light' || mode === 'dark' ? mode : undefined
+}
+
 /** The words for this request. Every server component and action asks for its own. */
 export const getT = cache(async (): Promise<Translate> => translatorIn(await currentLang()))
 

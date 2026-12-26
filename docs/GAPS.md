@@ -125,6 +125,13 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H20 | Who reads reports from visitors | Only the platform. The broker is not told who reported. A reporter's contact is deleted after 90 days |
 | H21 | Brokers want Instagram Reels, YouTube Shorts and YouTube videos on a listing (asked by the user after Phase 5) | Owner and manager paste a public link, up to 6 for each plot, optional for publishing. Only the video's code is kept. The player loads after the visitor presses play. A reminder asks the broker to check that the exact place, owner and phone number are not shown; the software cannot check this |
 | H22 | "Admin" uploading logo, favicon and hero slider (asked by the user after Phase 5) can mean a broker's owner or the platform admin | Both, each for their own website. A tab icon, and up to five home page photos that change by themselves, with a pause button and no movement for people who ask for less motion |
+| H23 | Agents may add properties, projects, coming soon and new launch (asked by the user after Phase 5) | An agent makes and prepares drafts. Only owner and manager see the seller, check papers and publish. A draft's papers must be checked again if its area, size, unit or type changes |
+| H24 | What a project is | A listing of its own, with a stage (coming soon, new launch, under construction, ready). Properties inside it are normal listings. Each one costs one credit, the project page too |
+| H25 | Price of a villa, flat or shop | The full price, because a rate per gaj misleads for buildings. A plot keeps rate and total. "Ask for the price" is allowed |
+| H26 | Papers for different kinds | A building needs its approved plan or completion certificate where a plot needs the layout approval. Title papers are needed for all |
+| H27 | Login before SMS works | By a code to an email address, for staff, sign-up and admin. A person has one login for each phone or address, so whoever changes later is invited again |
+| H28 | Where the keys for SMS, WhatsApp and email are kept | Pasted by the platform admin, encrypted in the database vault, never shown again. The admin can switch each one off |
+| H29 | A look unlike other property websites, in light and dark | A 3D city made of the broker's own listings, and a drawing for a listing without photos, always marked as a drawing. The phone's setting decides between light and dark until the visitor taps the button |
 
 ## Sources behind these notes
 

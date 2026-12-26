@@ -96,8 +96,3 @@ test('CSV import previews before saving', async ({ browser }) => {
   await expect(page.getByText('1 areas added')).toBeVisible()
 })
 
-test('an agent cannot open the plot form', async ({ browser }) => {
-  const page = await (await browser.newContext({ storageState: state('agentA') })).newPage()
-  await page.goto(`${A}/app/plots/new`)
-  await expect(page.getByRole('heading', { name: 'Yeh aapke liye nahi hai' })).toBeVisible()
-})

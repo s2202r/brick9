@@ -7,41 +7,97 @@
 
 :root {
   color-scheme: light;
-  --ground: #f1f4f2;
+  --ground: #edf2f4;
   --surface: #ffffff;
-  --sunken: #e4e9e6;
-  --ink: #13201b;
-  --ink-soft: #4c5a53;
-  --line: #dce3df;
-  --line-strong: #7b8a82;
-  --success: #12693f;
-  --success-soft: #dbf1e4;
-  --warning: #7a4d00;
-  --warning-soft: #fdebc8;
-  --danger: #a81c2c;
-  --danger-soft: #fde2e3;
-  --shade: 19 32 27;
+  --sunken: #dfe7ea;
+  --ink: #0d1a1f;
+  --ink-soft: #475a62;
+  --line: #d0dbdf;
+  --line-strong: #71858c;
+  --success: #0c6440;
+  --success-soft: #d5f1e3;
+  --warning: #734700;
+  --warning-soft: #ffebc4;
+  --danger: #a4162a;
+  --danger-soft: #ffe0e3;
+  --shade: 13 32 40;
+  /* The stage the drawings stand on. In the light theme it is a white architect's model. */
+  --night: #e3ebee;
+  --on-night: #0d1a1f;
+  --on-night-soft: #42555d;
+  --model: #ffffff;
+  --model-line: #93a9b1;
+  --model-road: #ccd9de;
+  --model-grid: #c3d1d6;
+  --model-pane: #c4d4da;
+  --lamp: #ffc861;
 }
-
-/* Only the staff app has a dark theme; the public site is light only. */
+/* The same dark values twice: for a phone that is set to dark, and for a visitor who chose it. */
 @media (prefers-color-scheme: dark) {
-  :root:has([data-theme='staff']) {
+  :root:not([data-mode='light']) {
     color-scheme: dark;
-    --ground: #0e1412;
-    --surface: #18201d;
-    --sunken: #26302c;
-    --ink: #edf3ef;
-    --ink-soft: #aab8b0;
-    --line: #2a3530;
-    --line-strong: #7d8c84;
-    --success: #7ed3a2;
-    --success-soft: #173425;
-    --warning: #f0c269;
-    --warning-soft: #3a2c0f;
-    --danger: #f5a3a8;
-    --danger-soft: #451d20;
+    --ground: #060a0c;
+    --surface: #0e1619;
+    --sunken: #182328;
+    --ink: #eef7f5;
+    --ink-soft: #a5b8b8;
+    --line: #223137;
+    --line-strong: #6f8a8f;
+    --success: #7fe0b0;
+    --success-soft: #0f3024;
+    --warning: #f5cb74;
+    --warning-soft: #33280e;
+    --danger: #ffa8ae;
+    --danger-soft: #451d22;
     --shade: 0 0 0;
+    --night: #070d10;
+    --on-night: #f0f8f6;
+    --on-night-soft: #b2c5c4;
+    --model: #0a1417;
+    --model-line: #355760;
+    --model-road: #142a31;
+    --model-grid: #23424b;
+    --model-pane: #24454e;
+    --lamp: #ffe0a3;
   }
+}
+:root[data-mode='dark'] {
+  color-scheme: dark;
+  --ground: #060a0c;
+  --surface: #0e1619;
+  --sunken: #182328;
+  --ink: #eef7f5;
+  --ink-soft: #a5b8b8;
+  --line: #223137;
+  --line-strong: #6f8a8f;
+  --success: #7fe0b0;
+  --success-soft: #0f3024;
+  --warning: #f5cb74;
+  --warning-soft: #33280e;
+  --danger: #ffa8ae;
+  --danger-soft: #451d22;
+  --shade: 0 0 0;
+  --night: #070d10;
+  --on-night: #f0f8f6;
+  --on-night-soft: #b2c5c4;
+  --model: #0a1417;
+  --model-line: #355760;
+  --model-road: #142a31;
+  --model-grid: #23424b;
+  --model-pane: #24454e;
+  --lamp: #ffe0a3;
+}
+/* A band that stays dark in both themes: the footer, and words over a photo. */
+.deep {
+  --night: #070d10;
+  --on-night: #f0f8f6;
+  --on-night-soft: #b2c5c4;
+  --model: #0a1417;
+  --model-line: #355760;
+  --model-road: #142a31;
+  --model-grid: #23424b;
+  --model-pane: #24454e;
+  --lamp: #ffe0a3;
 }
 
 @theme inline {
@@ -63,6 +119,9 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-night: var(--night);
+  --color-on-night: var(--on-night);
+  --color-on-night-soft: var(--on-night-soft);
   --color-transparent: transparent;
   --color-current: currentColor;
   --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Gurmukhi Variable', 'Anek Gujarati Variable', system-ui, sans-serif;
@@ -74,18 +133,30 @@
   --shadow-lift: 0 2px 6px rgb(var(--shade) / 0.08), 0 18px 40px -14px rgb(var(--shade) / 0.35);
 }
 
+/* Cut corners, like a machined part. A browser that does not know them shows the same corners rounded. */
+@layer base { .rounded-md, .rounded-lg, .rounded-xl, .rounded-t-xl, .card, .panel, .cut { corner-shape: bevel round bevel round; } }
+
 @layer base {
-  html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  html { background: var(--ground); color: var(--ink); scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
   h1, h2, h3 { text-wrap: balance; }
-  h1 { font-stretch: 112%; letter-spacing: -0.015em; }
-  h2 { font-stretch: 106%; letter-spacing: -0.01em; }
+  h1 { font-stretch: 125%; letter-spacing: -0.03em; }
+  h2 { font-stretch: 125%; letter-spacing: -0.025em; }
   :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
   button:not(:disabled), [role='button'] { cursor: pointer; }
 }
 
+/* The button shows the theme one tap away. */
+.when-dark { display: none; }
+:root[data-mode='dark'] .when-dark { display: block; }
+:root[data-mode='dark'] .when-light { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) .when-dark { display: block; }
+  :root:not([data-mode='light']) .when-light { display: none; }
+}
+
 @utility tnum { font-variant-numeric: tabular-nums; }
-@utility wide { font-stretch: 112%; letter-spacing: -0.015em; }
+@utility wide { font-stretch: 125%; letter-spacing: -0.02em; }
 @utility card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
 /* A list whose rows sit together on one card. */
 @utility panel {
@@ -93,6 +164,14 @@
   & > * { padding-inline: 1rem; }
   & > * + * { border-top: 1px solid var(--line); }
 }
+/* A card that answers the pointer: it lifts and its picture moves closer. */
+@utility lift {
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 260ms;
+  & .zoom { transition: transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  @media (hover: hover) { &:hover { transform: translateY(-5px); box-shadow: var(--shadow-lift); } &:hover .zoom { transform: scale(1.06); } }
+}
+/* `position` keeps hidden inputs and labels inside the strip, so they cannot widen the page. */
+@utility strip { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 @utility press { transition: transform 150ms, background-color 150ms, border-color 150ms; &:active { transform: scale(0.98); } }
 /* Field boundaries seen from above, in the text colour of whatever they lie on. */
 @utility survey {
@@ -102,12 +181,39 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 260' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M-10 70 90 40l110 26 90-38 140 30M-10 160l80-22 118 34 104-30 140 26M-10 236l96-18 120 28 98-20 126 24M90 40 70 138l16 80 -10 50M200 66l-12 106 18 74M290 28l2 114 12 84M390 46l-8 110 14 90'/%3E%3Cg fill='%23000' stroke='none'%3E%3Ccircle cx='90' cy='40' r='4'/%3E%3Ccircle cx='200' cy='66' r='4'/%3E%3Ccircle cx='290' cy='28' r='4'/%3E%3Ccircle cx='70' cy='138' r='4'/%3E%3Ccircle cx='188' cy='172' r='4'/%3E%3Ccircle cx='292' cy='142' r='4'/%3E%3C/g%3E%3C/svg%3E") top right / max(420px, 100%) auto;
   }
 }
+/* A lit edge, for the few things that matter most. */
+@utility lit { border-color: color-mix(in srgb, var(--glow) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 25%, transparent), 0 0 44px -10px color-mix(in srgb, var(--glow) 60%, transparent); }
+/* A fine grid that fades out, as on a surveyor's screen. */
+@utility grid-field {
+  position: relative; isolation: isolate;
+  &::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0.55;
+    background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 48px 48px;
+    mask: radial-gradient(ellipse 70% 75% at 65% 45%, #000, transparent);
+  }
+}
 @utility pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
 
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+
+@keyframes run-x { from { transform: translateX(-90px); } to { transform: translateX(660px); } }
+@keyframes run-y { from { transform: translateY(-90px); } to { transform: translateY(660px); } }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes glow { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.45; } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+@keyframes drive { from { transform: translateX(-240px); } to { transform: translateX(1700px); } }
+@keyframes reveal { from { transform: translateY(44px); } to { transform: none; } }
+.twinkle { animation: twinkle 5s ease-in-out infinite; }
+.glow { animation: glow 5s ease-in-out infinite; }
+.hover-pin { animation: bob 3.6s ease-in-out infinite; }
+.drive { animation: drive 24s linear infinite; }
+/* Sections come up as they are scrolled to, where the browser can do it without a script. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) { .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 32%; } }
+}
 
 /* The plot boundary draws itself once when a plot page opens. */
 .boundary-draw { stroke-dasharray: 1; animation: draw 900ms cubic-bezier(0.6, 0, 0.2, 1) 150ms both; }
@@ -123,3 +229,24 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The city is real 3D made of plain boxes. Each box is laid on the ground and given walls. */
+.city { perspective: 1500px; touch-action: pan-y; cursor: grab; --s: 0.5; }
+.city:active { cursor: grabbing; }
+@media (min-width: 640px) { .city { --s: 0.8; } }
+@media (min-width: 1280px) { .city { --s: 0.88; } }
+.city-ground { position: absolute; left: 50%; top: 60%; width: 600px; height: 600px; margin: -300px; transform-style: preserve-3d; transform: scale(var(--s)) rotateX(57deg) rotateZ(var(--spin, 40deg)); }
+.city-ground *:not(.city-tag, .city-tag *) { position: absolute; }
+.city-floor { inset: -220px; background: linear-gradient(var(--model-grid) 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, var(--model-grid) 1px, transparent 1px) 0 0 / 40px 40px; mask: radial-gradient(closest-side, #000 45%, transparent); }
+.city-road { background: linear-gradient(var(--dir), var(--model-road), var(--model-grid), var(--model-road)); overflow: hidden; }
+.city-light { width: 90px; height: 3px; background: linear-gradient(90deg, transparent, var(--glow)); }
+.city-light.y { width: 3px; height: 90px; background: linear-gradient(transparent, var(--glow)); }
+.city-box { transform-style: preserve-3d; --edge: var(--model-line); --wall: var(--model); --roof: color-mix(in srgb, var(--model-line) 22%, var(--model)); --pane: var(--model-pane); }
+.city-box.on { --edge: var(--glow); --wall: color-mix(in srgb, var(--glow) 22%, var(--model)); --roof: color-mix(in srgb, var(--glow) 42%, var(--model)); --pane: var(--lamp); }
+.city-box > i { box-sizing: border-box; border: 1px solid var(--edge); }
+.city-box > .w {
+  background: repeating-linear-gradient(90deg, var(--wall) 0 7px, transparent 7px 13px), repeating-linear-gradient(0deg, var(--wall) 0 8px, transparent 8px 15px), linear-gradient(115deg, var(--pane) 30%, var(--wall) 32% 48%, var(--pane) 50% 72%, var(--wall) 74%);
+}
+.city-box > .r { background: var(--roof); }
+.city-lot { box-sizing: border-box; border: 3px solid var(--glow); background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--glow) 34%, transparent) 0 5px, transparent 5px 14px); box-shadow: 0 0 34px color-mix(in srgb, var(--glow) 70%, transparent); }
+.city-tag { position: absolute; transform-origin: 50% 100%; }

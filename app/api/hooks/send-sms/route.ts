@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { otpProvider } from '@/lib/server/sms'
+import { sendCodeByPhone } from '@/lib/server/integrations'
 import { verifyWebhook } from '@/lib/server/webhook'
 
 const payload = z.object({ user: z.object({ phone: z.string().min(8) }), sms: z.object({ otp: z.string().min(4) }) })
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
 
   try {
     const phone = parsed.data.user.phone
-    await otpProvider().sendCode(phone.startsWith('+') ? phone : `+${phone}`, parsed.data.sms.otp)
+    await sendCodeByPhone(phone.startsWith('+') ? phone : `+${phone}`, parsed.data.sms.otp)
   } catch (error) {
     console.error('OTP was not sent', error instanceof Error ? error.message : error)
     return Response.json({ error: { http_code: 502, message: 'Could not send the code' } }, { status: 502 })

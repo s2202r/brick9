@@ -20,3 +20,11 @@ export async function areaOptions({ db, site }: Staff): Promise<AreaOption[]> {
   })))
   return usable.map((l) => ({ id: l.id, name: l.name_en, city: l.parent!.name_en, units: unitsByCity.get(l.parent!.id)! })).filter((a) => a.units.length > 0)
 }
+
+export type ProjectOption = { id: string; name: string; area: string }
+/** Projects a unit may belong to. An agent sees the live ones and their own drafts; RLS decides. */
+export async function projectOptions({ db, site }: Staff): Promise<ProjectOption[]> {
+  const { data, error } = await db.from('plots').select('id, name, location_id').eq('tenant_id', site.tenantId).eq('property_type', 'project').not('status', 'in', '(archived,sold)').order('name').limit(200)
+  if (error) throw new Error(error.message)
+  return data.map((p) => ({ id: p.id, name: p.name!, area: p.location_id }))
+}

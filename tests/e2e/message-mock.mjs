@@ -16,6 +16,15 @@ createServer(async (request, response) => {
     return send(request.url.includes('gone') ? 410 : 201, {})
   }
   const body = JSON.parse(text)
+  // SMS and email companies. A key that starts with "bad" is refused, in the way each of them refuses.
+  if (request.url.startsWith('/provider/')) {
+    const key = request.headers.authkey ?? request.headers['api-key'] ?? request.headers.authorization ?? ''
+    const bad = key.replace('Bearer ', '').startsWith('bad')
+    if (request.url.includes('msg91')) return bad ? send(200, { type: 'error', message: `Invalid authkey ${key}` }) : (log.push({ provider: request.url, key }), send(200, { type: 'success' }))
+    if (bad) return send(401, { message: 'Key not found' })
+    log.push({ provider: request.url, key, ...body })
+    return send(200, { messageId: '<1@test>', id: '1', return: true })
+  }
   if (request.headers.authorization !== 'Bearer test') return send(401, { error: { code: 190 } })
   const last = body.to.slice(-1)
   if (last === '3' && !slowed.has(body.to)) { slowed.add(body.to); return send(429, { error: { code: 130429 } }) }

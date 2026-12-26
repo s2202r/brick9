@@ -3,20 +3,20 @@ import { expect, test } from '@playwright/test'
 import { A, B, PLATFORM, state } from './helpers'
 
 const screens = [
-  ...['/', '/plots', '/plots?view=map', '/dehradun/bhauwala', '/dehradun/bhauwala/100-gaj-p-102', '/book', '/book?plots=p-102,p-103', '/my-visit/not-a-real-token-000000', '/contact', '/privacy', '/privacy/request', '/terms', '/report?plot=p-102', '/nothing-here'].map((path) => [undefined, A + path] as const),
+  ...['/', '/plots', '/plots?view=map', '/dehradun/bhauwala', '/dehradun/bhauwala/100-gaj-p-102', '/book', '/book?plots=p-102,p-103', '/my-visit/not-a-real-token-000000', '/contact', '/privacy', '/privacy/request', '/terms', '/report?plot=p-102', '/plots?type=plots', '/nothing-here'].map((path) => [undefined, A + path] as const),
   [undefined, `${A}/app/login`],
   ['ownerA', `${A}/app/settings/public-page`], ['ownerA', `${A}/app/settings/brand`], ['ownerA', `${A}/app/settings/domain`],
-  ['ownerA', `${A}/app`], ['ownerA', `${A}/app/plots`], ['ownerA', `${A}/app/plots/new`], ['ownerA', `${A}/app/leads`], ['ownerA', `${A}/app/leads/new`], ['ownerA', `${A}/app/profile`], ['ownerA', `${A}/app/visits`], ['ownerA', `${A}/app/deals`], ['ownerA', `${A}/app/commission`], ['ownerA', `${A}/app/agents`], ['ownerA', `${A}/app/settings/slots`], ['ownerA', `${A}/app/settings/rates`], ['agentA', `${A}/app/install`], ['ownerA', `${A}/app/team`], ['ownerA', `${A}/app/settings/locations`],
+  ['ownerA', `${A}/app`], ['ownerA', `${A}/app/plots`], ['ownerA', `${A}/app/plots/new`], ['ownerA', `${A}/app/leads`], ['ownerA', `${A}/app/leads/new`], ['ownerA', `${A}/app/profile`], ['ownerA', `${A}/app/visits`], ['ownerA', `${A}/app/deals`], ['ownerA', `${A}/app/commission`], ['ownerA', `${A}/app/agents`], ['ownerA', `${A}/app/settings/slots`], ['ownerA', `${A}/app/settings/rates`], ['agentA', `${A}/app/install`], ['agentA', `${A}/app/plots/new`], ['ownerA', `${A}/app/team`], ['ownerA', `${A}/app/settings/locations`],
   ['ownerA', `${A}/app/reports`], ['ownerA', `${A}/app/notifications`], ['ownerA', `${A}/app/settings/messages`], ['ownerA', `${A}/app/privacy-requests`], ['admin', `${PLATFORM}/admin/messages`],
   ['admin', `${PLATFORM}/admin/locations`], ['admin', `${PLATFORM}/admin/locations/import`], ['admin', `${PLATFORM}/admin/land-units`], ['admin', `${PLATFORM}/admin/state-rules`],
-  ...['/', '/pricing', '/terms', '/signup'].map((path) => [undefined, PLATFORM + path] as const), ['admin', `${PLATFORM}/onboarding`],
+  ...['/', '/pricing', '/terms', '/signup', '/admin/login'].map((path) => [undefined, PLATFORM + path] as const), ['admin', `${PLATFORM}/onboarding`],
   ...['credits', 'invoices', 'support-access'].map((path) => ['ownerA', `${A}/app/settings/${path}`] as const), ['partner', `${B}/app/settings/credits`], ['ownerA', `${A}/app/export`],
-  ...['', '/tenants', '/tenants/50000000-0000-4000-8000-00000000000a', '/domains', '/credits', '/payments', '/abuse'].map((path) => ['admin', `${PLATFORM}/admin${path}`] as const),
+  ...['', '/tenants', '/tenants/50000000-0000-4000-8000-00000000000a', '/domains', '/credits', '/payments', '/abuse', '/integrations', '/look'].map((path) => ['admin', `${PLATFORM}/admin${path}`] as const),
 ] as const
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const [who, url] of screens) {
-    test(`${scheme}: ${new URL(url).host}${new URL(url).pathname}${new URL(url).search}`, async ({ browser }) => {
+    test(`${scheme}: ${who ?? 'visitor'} ${new URL(url).host}${new URL(url).pathname}${new URL(url).search}`, async ({ browser }) => {
       const page = await (await browser.newContext({ storageState: who && state(who), colorScheme: scheme, viewport: { width: 390, height: 844 } })).newPage()
       await page.goto(url)
       // The real screen, not its loading state.
@@ -46,7 +46,7 @@ for (const lang of ['en', 'hi', 'pa', 'mr', 'gu']) {
       await expect(page.locator('h1')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0)
     }
-    for (const path of ['', '/leads', '/plots', '/visits', '/profile', '/agents', '/settings/rates', '/settings/public-page', '/settings/domain', '/install', '/reports', '/notifications', '/settings/messages', '/privacy-requests', '/settings/credits', '/settings/support-access', '/export']) {
+    for (const path of ['', '/leads', '/plots', '/plots/new', '/visits', '/profile', '/agents', '/settings/rates', '/settings/public-page', '/settings/domain', '/install', '/reports', '/notifications', '/settings/messages', '/privacy-requests', '/settings/credits', '/settings/support-access', '/export']) {
       await page.goto(`${A}/app${path}`)
       await expect(page.locator('h1')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0)

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { HAND_STAGES } from '@/lib/domain/leads'
+import { fromRow, kindText } from '@/lib/domain/property'
 import { formatRupees } from '@/lib/domain/money'
 import { showTime } from '@/lib/domain/visits'
 import { daysUntil, localDateTime, showDate, showDateTime } from '@/lib/domain/time'
@@ -39,7 +40,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
     timeZoneOf(site.tenantId),
     db.from('visits').select('id, visit_date, status, visit_slots(starts_at)').eq('tenant_id', site.tenantId).eq('lead_id', id).order('visit_date', { ascending: false }).limit(20),
     db.from('deals').select('id, price_paise, status').eq('tenant_id', site.tenantId).eq('lead_id', id).order('created_at', { ascending: false }),
-    membership.role === 'agent' ? { data: [], error: null } : db.from('plots').select('id, code, price_paise').eq('tenant_id', site.tenantId).in('status', ['published', 'paused']).order('created_at', { ascending: false }).limit(200),
+    membership.role === 'agent' ? { data: [], error: null } : db.from('plots').select('id, code, price_paise, property_type, name, bedrooms').eq('tenant_id', site.tenantId).neq('property_type', 'project').in('status', ['published', 'paused']).order('created_at', { ascending: false }).limit(200),
   ])
   const failed = visits.error ?? deals.error ?? plots.error ?? lead.error ?? contact.error ?? events.error ?? team.error ?? disputes.error
   if (failed) throw new Error(failed.message)
@@ -90,7 +91,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             <p className="text-ink-soft">{t('deals.warn')}</p>
             <SelectField label={t('plots.one')} name="plot" required defaultValue={plots.data!.some((p) => p.id === l.interest_plot_id) ? l.interest_plot_id! : ''}>
               <option value="" disabled>{t('common.choose')}</option>
-              {plots.data!.map((p) => <option key={p.id} value={p.id}>{p.code.toUpperCase()} · {formatRupees(p.price_paise)}</option>)}
+              {plots.data!.map((p) => <option key={p.id} value={p.id}>{p.code.toUpperCase()} · {kindText(fromRow(p), t)} · {p.price_paise === null ? t('price.ask') : formatRupees(p.price_paise)}</option>)}
             </SelectField>
             <Field label={t('deals.price')} name="price" type="number" inputMode="decimal" step="any" min="1" required />
             {isOwner && <>

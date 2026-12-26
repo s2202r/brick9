@@ -16,7 +16,8 @@ import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { directionsUrl } from '@/lib/domain/maps'
 import { localDate, showDate, showDateTime } from '@/lib/domain/time'
 import { showTime, visitCanMove } from '@/lib/domain/visits'
-import { whatsapp } from '@/lib/server/env'
+import { whatsappApp } from '@/lib/server/integrations'
+import { fromRow, kindText } from '@/lib/domain/property'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
@@ -35,7 +36,7 @@ export default async function Visit({ params }: { params: Promise<{ site: string
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
   const { data: v, error } = await db.from('visits')
-    .select('*, leads(id, name, stage, erased_at), visit_slots(starts_at, ends_at), visit_plots(position, seen_before, checked_in_at, override_reason, plots(id, code, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)))')
+    .select('*, leads(id, name, stage, erased_at), visit_slots(starts_at, ends_at), visit_plots(position, seen_before, checked_in_at, override_reason, plots(id, code, property_type, name, bedrooms, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)))')
     .eq('tenant_id', site.tenantId).eq('id', id).maybeSingle()
   if (error) throw new Error(error.message)
   if (!v) notFound()
@@ -72,7 +73,7 @@ export default async function Visit({ params }: { params: Promise<{ site: string
         {message.data && <MessageLine kind={message.data.kind} status={message.data.status} time={showDateTime(message.data.updated_at, zone, t.lang)} t={t} />}
         {v.cancel_reason && <p className="rounded-md bg-sunken px-4 py-3">{t('visits.reasonShown', { reason: v.cancel_reason })}</p>}
 
-        {(may('awaiting_buyer') || v.status === 'awaiting_buyer') && !(seen && isAgent) && <BuyerLink visit={v.id} again={v.status === 'awaiting_buyer'} automatic={number.data !== null && whatsapp() !== null} />}
+        {(may('awaiting_buyer') || v.status === 'awaiting_buyer') && !(seen && isAgent) && <BuyerLink visit={v.id} again={v.status === 'awaiting_buyer'} automatic={number.data !== null && (await whatsappApp()) !== null} />}
         {may('started') && (v.visit_date === today ? <StartVisit visit={v.id} video={v.mode === 'video'} /> : <p className="rounded-md bg-sunken px-4 py-3 font-medium">{t('visits.notToday', { date: showDate(v.visit_date, t.lang) })}</p>)}
         {!['cancelled', 'no_show', 'completed'].includes(v.status) && <ContactButtons lead={v.leads!.id} quiet />}
       </div>
@@ -86,10 +87,10 @@ export default async function Visit({ params }: { params: Promise<{ site: string
             return (
               <li key={plot.id} className="py-4">
                 <div className="flex items-center gap-4">
-                  <PlotOutline state={p.checked_in_at ? 'done' : running ? 'selected' : 'empty'} label={plot.size_entered < 10_000 ? String(Math.round(plot.size_entered)) : undefined} />
+                  <PlotOutline state={p.checked_in_at ? 'done' : running ? 'selected' : 'empty'} label={plot.property_type === 'plot' && plot.size_entered < 10_000 ? String(Math.round(plot.size_entered)) : undefined} />
                   <div className="min-w-0 flex-1 leading-snug">
                     <p className="font-semibold"><Link href={`/app/plots/${plot.id}`}>{plot.code.toUpperCase()}</Link> {p.seen_before && <Chip tone="warning">{t('visits.seenBefore')}</Chip>}</p>
-                    <p className="tnum text-ink-soft">{plot.size_entered.toLocaleString('en-IN')} {t.place(plot.land_units)} · {t.place(plot.locations)}</p>
+                    <p className="tnum text-ink-soft">{kindText(fromRow(plot), t)} · {plot.size_entered.toLocaleString('en-IN')} {t.place(plot.land_units)} · {t.place(plot.locations)}</p>
                     {p.checked_in_at && <p className="font-medium text-success">{p.override_reason ? t('visits.overridden', { reason: p.override_reason }) : t('visits.arrived', { time: showDateTime(p.checked_in_at, zone, t.lang) })}</p>}
                     {!place && isAgent && v.mode === 'on_site' && !['completed', 'cancelled', 'no_show'].includes(v.status) && !may('started') && !running && <p className="text-ink-soft">{t('visits.hiddenPlace')}</p>}
                   </div>

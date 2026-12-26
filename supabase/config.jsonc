@@ -228,7 +228,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 1000,
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -253,12 +253,12 @@
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
       // To block new signups only, set enable_signup = false under [auth] instead.
-      "enabled": false,
+      "enabled": true,
       // If enabled, a user will be required to confirm any email change on both the old, and new email
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -269,7 +269,7 @@
       // Number of characters used in the email OTP.
       "otp_length": 6,
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      "otp_expiry": 600,
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -282,13 +282,11 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // The code itself, never a link: a link opens in the mail app and loses the page that asked.
+      "template": {
+        "confirmation": { "subject": "Your login code", "content_path": "./supabase/templates/code.html" },
+        "magic_link": { "subject": "Your login code", "content_path": "./supabase/templates/code.html" }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -330,6 +328,11 @@
         "enabled": true,
         "uri": "http://host.docker.internal:3000/api/hooks/send-sms",
         "secrets": "env(SEND_SMS_HOOK_SECRET)"
+      },
+      // Nobody has a password here, so nobody may log in with one.
+      "custom_access_token": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/refuse_password_login"
       }
     },
 

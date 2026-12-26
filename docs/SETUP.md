@@ -70,8 +70,16 @@ Use a separate Supabase project for testing, never the one real tenants will use
    PGOPTIONS="-c app.allow_sample_data=yes" psql "$TEST_DB_URL" -f supabase/seeds/sample.sql
    ```
 
-3. In Authentication, turn on Phone login, turn off Email login, and add the numbers above as test numbers with the code `123456`. Set an end date on them.
+   A listing of every kind and two projects, for looking at the design (safe to run again):
+
+   ```bash
+   psql "$TEST_DB_URL" -f supabase/seeds/showcase.sql
+   ```
+
+3. In Authentication, turn on Phone and Email login, set both email templates (confirm signup, magic link) to `supabase/templates/code.html`, and add the numbers above as test numbers with the code `123456`. Set an end date on them.
 4. In Authentication, Hooks, add a Send SMS hook of type HTTPS: `https://YOUR_PLATFORM_HOST/api/hooks/send-sms`. Copy its secret. Test numbers do not use the hook.
+5. Add a Send Email hook in the same way: `https://YOUR_PLATFORM_HOST/api/hooks/send-email`. From then on Supabase sends no email itself, so email login works once an email company is connected in `/admin/integrations`.
+6. Add a Customize Access Token hook of type Postgres: `public.refuse_password_login`.
 
 **2. Vercel project**
 
@@ -83,6 +91,7 @@ Deploy the branch as a Preview deployment. `HOST_ALIASES` is ignored in Producti
 | `SUPABASE_PUBLISHABLE_KEY` | Publishable key |
 | `SUPABASE_SECRET_KEY` | Secret key. Mark it sensitive |
 | `SEND_SMS_HOOK_SECRET` | The hook secret, starting `v1,whsec_`. Mark it sensitive |
+| `SEND_EMAIL_HOOK_SECRET` | The same for the email hook |
 | `SMS_PROVIDER` | `console` for testing. It is refused in Production |
 | `PLATFORM_HOST` | The platform hostname, without `https://` |
 | `PLATFORM_NAME` | The platform's name |

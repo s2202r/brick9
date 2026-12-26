@@ -5,7 +5,7 @@ import { cache } from 'react'
 import { z } from 'zod'
 import type { PublicPlot } from '@/lib/domain/search'
 import type { StateRule } from '@/lib/domain/rules'
-import { FACINGS, LAND_USES } from '@/lib/domain/types'
+import { FACINGS, FURNISHINGS, LAND_USES, PROJECT_STAGES, PROPERTY_TYPES } from '@/lib/domain/types'
 import { VIDEO_KINDS } from '@/lib/domain/video'
 import type { Json } from './database.types'
 import type { Site } from './site'
@@ -29,9 +29,13 @@ function cached<A extends string[], T>(name: string, read: (tenantId: string, ..
 const named = { name_en: z.string(), name_hi: z.string() }
 const place = z.object({ id: z.string(), ...named, slug: z.string() })
 const listed = z.object({
-  id: z.string(), code: z.string(), size: z.number(), unit: z.object(named), sqm: z.number(), pricePaise: z.number(), ratePaise: z.number(),
+  id: z.string(), code: z.string(), size: z.number(), unit: z.object(named), sqm: z.number(), pricePaise: z.number().nullable(), ratePaise: z.number().nullable(),
   roadM: z.number().nullable(), frontM: z.number().nullable(), depthM: z.number().nullable(), facing: z.enum(FACINGS).nullable(),
   lat: z.number().nullable(), lng: z.number().nullable(), publishedAt: z.string(), photo: z.string().nullable(), area: place, city: place,
+  // A new field needs a default: for a minute after a release the cache still holds rows saved without it.
+  type: z.enum(PROPERTY_TYPES).default('plot'), bedrooms: z.number().nullable().default(null), bathrooms: z.number().nullable().default(null), floorNo: z.number().nullable().default(null), floors: z.number().nullable().default(null), parking: z.number().nullable().default(null), furnishing: z.enum(FURNISHINGS).nullable().default(null), builtSqm: z.number().nullable().default(null),
+  name: z.string().nullable().default(null), developer: z.string().nullable().default(null), stage: z.enum(PROJECT_STAGES).nullable().default(null), unitTypes: z.array(z.enum(PROPERTY_TYPES)).default([]), priceToPaise: z.number().nullable().default(null), unitCount: z.number().nullable().default(null), launchOn: z.string().nullable().default(null), possessionOn: z.string().nullable().default(null),
+  project: z.object({ id: z.string(), code: z.string(), name: z.string() }).nullable().default(null),
 }) satisfies z.ZodType<PublicPlot>
 
 const rule = z.object({
@@ -41,7 +45,6 @@ const rule = z.object({
 export type PublicRule = z.infer<typeof rule>
 
 const detailed = listed.extend({
-  // A new field needs a default: for a minute after a release the cache still holds plots saved without it.
   description: z.string(), landUse: z.enum(LAND_USES), insideMunicipal: z.boolean(), reraProject: z.string().nullable(), reraNumber: z.string().nullable(), photos: z.array(z.string()), videos: z.array(z.object({ kind: z.enum(VIDEO_KINDS), code: z.string() })).default([]),
   checkedOn: z.string().nullable(), state: z.object({ id: z.string(), ...named }), today: z.string(), rules: z.array(rule),
 })

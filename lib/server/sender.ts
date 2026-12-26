@@ -4,11 +4,11 @@ import { after } from 'next/server'
 import { z } from 'zod'
 import { BUYER_MESSAGES, newsLink, templateValues, type Outcome } from '@/lib/domain/messages'
 import { isLang, translator, type Lang } from '@/lib/i18n'
-import { originOf, webPush, whatsapp } from './env'
+import { originOf, webPush } from './env'
 import { isMessageKey, messagesIn } from './lang'
 import { pushTo } from './push'
 import { serviceClient } from './supabase'
-import { messenger } from './whatsapp'
+import { messenger, type BuyerMessenger } from './whatsapp'
 
 const lang = z.string().transform((l) => (isLang(l) ? l : ('hi-Latn' as const)))
 const shared = { id: z.uuid(), tenant: z.string(), host: z.string().nullable(), lead: z.string().nullable(), leadId: z.uuid().nullable(), visitId: z.uuid().nullable(), lang }
@@ -18,7 +18,7 @@ const waiting = z.discriminatedUnion('channel', [
 ])
 type Waiting = z.infer<typeof waiting>
 
-async function attempt(m: Waiting): Promise<Outcome> {
+async function attempt(m: Waiting, buyers: BuyerMessenger | null): Promise<Outcome> {
   if (m.channel === 'push') {
     const t = translator(messagesIn(m.lang), m.lang)
     const key = `alert.${m.kind}`
@@ -35,12 +35,14 @@ async function attempt(m: Waiting): Promise<Outcome> {
     if (error || !data) return { result: 'retry', error: 'no_link' }
     last = `${originOf(m.host)}/${m.kind === 'visit_confirm' ? 'v' : 'my-visit'}/${token}`
   }
-  return messenger()!.send({ id: m.id, from: m.from_id, to: m.phone, template: m.kind, lang: m.lang, values: templateValues(m, last, m.lang) })
+  if (!buyers) return { result: 'retry', error: 'no_provider' }
+  return buyers.send({ id: m.id, from: m.from_id, to: m.phone, template: m.kind, lang: m.lang, values: templateValues(m, last, m.lang) })
 }
 
 /** Sends what is due. Any number of these may run at once: the database gives each message to one of them only. */
 export async function sendDue(maxMs = 40_000): Promise<number> {
-  const channels = [...(whatsapp() ? ['whatsapp'] : []), ...(webPush() ? ['push'] : [])]
+  const buyers = await messenger()
+  const channels = [...(buyers ? ['whatsapp'] : []), ...(webPush() ? ['push'] : [])]
   const until = Date.now() + maxMs
   let done = 0
   // Small batches, so that a killed process leaves few messages in doubt.
@@ -52,7 +54,7 @@ export async function sendDue(maxMs = 40_000): Promise<number> {
     await Promise.all(batch.map(async (m) => {
       // One damaged row must not hold up the others.
       const row = waiting.safeParse(m)
-      const o: Outcome = row.success ? await attempt(row.data) : { result: 'refused', error: 'bad_row' }
+      const o: Outcome = row.success ? await attempt(row.data, buyers) : { result: 'refused', error: 'bad_row' }
       const { error: lost } = await serviceClient().rpc('finish_message', { p_message: m.id, p_outcome: o.result, p_provider_id: (o.result === 'accepted' ? o.id : null) as string, p_error: (o.result === 'accepted' ? null : o.error) as string })
       // The row stays "sending" and becomes "unsure" by itself. It is not sent again.
       if (lost) console.error('Could not note a sent message', lost.message)

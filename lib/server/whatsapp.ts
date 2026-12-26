@@ -1,7 +1,7 @@
 import 'server-only'
 import { z } from 'zod'
 import { outcomeOfError, outcomeOfWhatsApp, type Outcome } from '@/lib/domain/messages'
-import { whatsapp } from './env'
+import { whatsappApp } from './integrations'
 
 /** What the app needs from whoever carries messages to buyers. */
 export interface BuyerMessenger {
@@ -12,8 +12,8 @@ export interface BuyerMessenger {
 const answer = z.object({ messages: z.array(z.object({ id: z.string() })).optional(), error: z.object({ code: z.number() }).optional() })
 
 /** WhatsApp Cloud API. */
-export function messenger(): BuyerMessenger | null {
-  const env = whatsapp()
+export async function messenger(): Promise<BuyerMessenger | null> {
+  const env = await whatsappApp()
   if (!env) return null
   return {
     async send({ id, from, to, template, lang, values }) {

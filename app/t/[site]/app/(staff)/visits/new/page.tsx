@@ -6,7 +6,7 @@ import { Field, SelectField } from '@/components/forms/field'
 import { PlotPicker } from '@/components/visit/plot-picker'
 import { Button } from '@/components/ui/button'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
-import { formatPriceShort } from '@/lib/domain/money'
+import { fromRow, kindText, priceText } from '@/lib/domain/property'
 import { localDate } from '@/lib/domain/time'
 import { showTime } from '@/lib/domain/visits'
 import { getT, pageTitle } from '@/lib/server/lang'
@@ -33,7 +33,7 @@ export default async function VisitForm({ params, searchParams }: { params: Prom
   const [lead, slots, plots, zone] = await Promise.all([
     db.from('leads').select('id, name, interest_plot_id').eq('tenant_id', site.tenantId).eq('id', leadId).maybeSingle(),
     db.from('visit_slots').select('id, starts_at, ends_at').eq('tenant_id', site.tenantId).eq('is_active', true).order('starts_at'),
-    db.from('plots').select('id, code, size_entered, price_paise, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).eq('status', 'published').order('created_at', { ascending: false }).limit(200),
+    db.from('plots').select('id, code, property_type, name, bedrooms, price_to_paise, size_entered, price_paise, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).eq('status', 'published').order('created_at', { ascending: false }).limit(200),
     timeZoneOf(site.tenantId),
   ])
   const failed = lead.error ?? slots.error ?? plots.error
@@ -41,7 +41,6 @@ export default async function VisitForm({ params, searchParams }: { params: Prom
   if (!lead.data) notFound()
   const isAgent = membership.role === 'agent'
   const now = new Date()
-  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   const chosen = visit ? visit.visit_plots.toSorted((a, b) => a.position - b.position).map((p) => p.plot_id) : lead.data.interest_plot_id ? [lead.data.interest_plot_id] : []
   const live = new Set(plots.data!.map((p) => p.id))
 
@@ -60,8 +59,8 @@ export default async function VisitForm({ params, searchParams }: { params: Prom
         </div>
         {!visit && <SelectField label={t('visits.mode')} name="mode" defaultValue="on_site"><option value="on_site">{t('visits.on_site')}</option><option value="video">{t('visits.video')}</option></SelectField>}
         <PlotPicker legend={t('visits.choosePlots')} chosen={chosen.filter((id) => live.has(id))} plots={plots.data!.map((p) => ({
-          id: p.id, code: p.code.toUpperCase(), size: p.size_entered < 10_000 ? String(Math.round(p.size_entered)) : '',
-          detail: `${p.size_entered.toLocaleString('en-IN')} ${t.place(p.land_units)} · ${t.place(p.locations)} · ${formatPriceShort(p.price_paise, words)}`,
+          id: p.id, code: p.code.toUpperCase(), size: p.property_type === 'plot' && p.size_entered < 10_000 ? String(Math.round(p.size_entered)) : '',
+          detail: `${kindText(fromRow(p), t)} · ${p.size_entered.toLocaleString('en-IN')} ${t.place(p.land_units)} · ${t.place(p.locations)} · ${priceText(fromRow(p), t)}`,
         }))} />
         <SubmitButton block size="lg">{t(visit ? 'common.save' : 'visits.book')}</SubmitButton>
       </ActionForm>

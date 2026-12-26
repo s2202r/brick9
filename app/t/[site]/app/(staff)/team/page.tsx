@@ -7,6 +7,7 @@ import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { ROLES } from '@/lib/domain/types'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
+import { loginWays } from '@/lib/server/integrations'
 import { getSite } from '@/lib/server/site'
 import { revokeInvite, updateMember } from '@/lib/server/team'
 import { InviteForm } from './invite-form'
@@ -20,8 +21,8 @@ export default async function Team({ params }: { params: Promise<{ site: string 
   if (!staff) return <PermissionDenied />
   const own = { column: 'tenant_id' as const, value: site.tenantId }
   const [members, invites, cities, covers] = await Promise.all([
-    staff.db.from('memberships').select('id, display_name, phone, role, status').eq(own.column, own.value).order('created_at'),
-    staff.db.from('invites').select('id, display_name, phone, role, expires_at').eq(own.column, own.value).is('accepted_at', null).is('revoked_at', null).order('created_at', { ascending: false }),
+    staff.db.from('memberships').select('id, display_name, phone, email, role, status').eq(own.column, own.value).order('created_at'),
+    staff.db.from('invites').select('id, display_name, phone, email, role, expires_at').eq(own.column, own.value).is('accepted_at', null).is('revoked_at', null).order('created_at', { ascending: false }),
     staff.db.from('tenant_locations').select('location_id, locations!inner(name_en, name_hi, level)').eq(own.column, own.value).eq('locations.level', 'city').order('sort_order'),
     staff.db.from('membership_locations').select('membership_id, location_id').eq(own.column, own.value),
   ])
@@ -31,7 +32,7 @@ export default async function Team({ params }: { params: Promise<{ site: string 
 
   return (
     <>
-      <PageTitle title={t('nav.team')} help={t('team.help')} action={<InviteForm />} />
+      <PageTitle title={t('nav.team')} help={t('team.help')} action={<InviteForm ways={await loginWays()} />} />
       <ul className="panel">
         {members.data!.map((m) => {
           const mine = new Set(covers.data!.filter((c) => c.membership_id === m.id).map((c) => c.location_id))
@@ -39,7 +40,7 @@ export default async function Team({ params }: { params: Promise<{ site: string 
             <li key={m.id} className="flex items-center gap-3 py-3">
               <div className="min-w-0 flex-1 leading-snug">
                 <p className="flex flex-wrap items-center gap-2 font-semibold">{m.display_name}{m.status === 'disabled' && <Chip tone="danger">{t('team.disabled')}</Chip>}</p>
-                <p className="tnum text-ink-soft">{t(`role.${m.role}`)} · {m.phone}</p>
+                <p className="tnum text-ink-soft">{t(`role.${m.role}`)} · {m.phone ?? m.email}</p>
               </div>
               <Sheet title={m.display_name} trigger={<Button variant="secondary" size="sm" aria-label={`${t('common.edit')}: ${m.display_name}`}>{t('common.edit')}</Button>}>
                 <ActionForm action={updateMember} className="space-y-4">
@@ -69,7 +70,7 @@ export default async function Team({ params }: { params: Promise<{ site: string 
               <li key={i.id} className="flex items-center gap-3 py-3">
                 <div className="min-w-0 flex-1 leading-snug">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">{i.display_name}{i.expires_at <= now && <Chip tone="warning">{t('team.expired')}</Chip>}</p>
-                  <p className="tnum text-ink-soft">{t(`role.${i.role}`)} · {i.phone}</p>
+                  <p className="tnum text-ink-soft">{t(`role.${i.role}`)} · {i.phone ?? i.email}</p>
                 </div>
                 <ActionForm action={revokeInvite}>
                   <input type="hidden" name="id" value={i.id} />

@@ -38,17 +38,19 @@ function untilReadable(colour: string, backgrounds: string[], toward: string, ra
   return toward
 }
 
+/** The same values as in globals.css. */
 export const GROUND = {
-  light: { ground: '#f1f4f2', surface: '#ffffff', ink: '#13201b' },
-  dark: { ground: '#0e1412', surface: '#18201d', ink: '#edf3ef' },
+  light: { ground: '#edf2f4', surface: '#ffffff', ink: '#0d1a1f' },
+  dark: { ground: '#060a0c', surface: '#0e1619', ink: '#eef7f5' },
 } as const
 
 export const DEFAULT_ACCENT = '#a53a20'
 
+type Mode = keyof typeof GROUND
 export type AccentShades = { accent: string; onAccent: string; accentText: string; accentSoft: string }
 
-/** From the tenant's one accent, derives shades that meet WCAG AA (4.5:1) in both themes. */
-export function deriveAccent(input: string, mode: 'light' | 'dark'): AccentShades {
+/** From the tenant's one accent, derives shades that meet WCAG AA (4.5:1) in every theme. */
+export function deriveAccent(input: string, mode: Mode): AccentShades {
   const base = parseHex(input) ? input.toLowerCase() : DEFAULT_ACCENT
   const { ground, surface } = GROUND[mode]
   const toward = mode === 'light' ? '#000000' : '#ffffff'
@@ -69,10 +71,20 @@ export function deriveAccent(input: string, mode: 'light' | 'dark'): AccentShade
   return { accent, onAccent, accentText, accentSoft }
 }
 
+/** The lit line of the drawings: the same hue at full strength, readable (4.8:1) on the theme's own ground. A grey stays grey. */
+export function glowOf(input: string, mode: Mode): string {
+  const base = parseHex(input) ? input : DEFAULT_ACCENT
+  const rgb = parseHex(base)!
+  const [low, high] = [Math.min(...rgb), Math.max(...rgb)]
+  const pure = high - low < 24 ? base : toHex(rgb.map((c) => ((c - low) / (high - low)) * 255) as Rgb)
+  return untilReadable(pure, [GROUND[mode].surface, GROUND[mode].ground], mode === 'light' ? '#000000' : '#ffffff', 4.8)
+}
+
+/** Follows the phone, unless the visitor chose a theme. `.deep` is a band that is dark in both. */
 export function themeCss(accent: string): string {
-  const vars = (mode: 'light' | 'dark') => {
+  const vars = (mode: Mode) => {
     const s = deriveAccent(accent, mode)
-    return `--accent:${s.accent};--on-accent:${s.onAccent};--accent-text:${s.accentText};--accent-soft:${s.accentSoft};`
+    return `--accent:${s.accent};--on-accent:${s.onAccent};--accent-text:${s.accentText};--accent-soft:${s.accentSoft};--glow:${glowOf(accent, mode)};`
   }
-  return `:root{${vars('light')}}@media (prefers-color-scheme:dark){:root:has([data-theme=staff]){${vars('dark')}}}`
+  return `:root,:root[data-mode=light]{${vars('light')}}@media (prefers-color-scheme:dark){:root:not([data-mode=light]){${vars('dark')}}}:root[data-mode=dark]{${vars('dark')}}.deep{--glow:${glowOf(accent, 'dark')}}`
 }

@@ -21,7 +21,7 @@ export default async function TodayDesign({ params }: { params: Promise<{ site: 
     { href: '/app/profile', label: t('nav.profile'), icon: <User /> },
   ]
   return (
-    <div data-theme="staff" className="min-h-dvh pb-28 lg:pb-10 lg:pl-56">
+    <div className="min-h-dvh pb-28 lg:pb-10 lg:pl-56">
       <header className="mx-auto max-w-5xl px-4 pt-4 lg:px-10 lg:pt-8">
         <p className="text-base text-ink-soft">{site.name} · {t('today.greeting', { name: day.agent })}</p>
         <h1 className="text-3xl leading-tight font-bold">{t('today.title')}</h1>

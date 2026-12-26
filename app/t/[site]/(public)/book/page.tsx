@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BookForm } from '@/components/public/book-form'
-import { sizeText, trayPlot } from '@/components/public/plot-card'
+import { trayPlot } from '@/components/public/plot-card'
 import { RuleNotes } from '@/components/public/rules'
 import { RemoveFromVisit, TraySync } from '@/components/public/tray-sync'
-import { PlotPlan } from '@/components/plot/plot-plan'
+import { PropertyPicture } from '@/components/public/property-picture'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/states'
-import { formatPriceShort } from '@/lib/domain/money'
+import { priceText, whatText } from '@/lib/domain/property'
 import { plotPath } from '@/lib/domain/search'
 import { bookingLines, chosenPlots, rulesFor, sealOf } from '@/lib/server/booking'
 import { makeTicket } from '@/lib/server/human'
@@ -31,7 +31,6 @@ export default async function Book({ params, searchParams }: { params: Promise<{
 
   if (plots.length === 0) return shell(<>{lost && note(t('book.lost'))}{wanted && <TraySync plots={[]} />}<EmptyState title={t('tray.empty')} help={t('book.emptyHelp')} action={<Button asChild><Link href="/plots">{t('site.backToPlots')}</Link></Button>} /></>)
   const { slots, buyerBps } = await openSlots(site.tenantId)
-  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   const chosen = (
     <>
       {lost && note(t('book.lost'))}
@@ -39,8 +38,8 @@ export default async function Book({ params, searchParams }: { params: Promise<{
       <ul className={plots.length < 3 ? 'panel mb-2' : 'panel mb-8'}>
         {plots.map((p) => (
           <li key={p.id} className="flex items-center gap-4 py-3">
-            <PlotPlan {...p} compass={false} className="h-16 w-20 shrink-0 rounded-md" />
-            <Link href={plotPath(p)} className="min-w-0 flex-1 leading-snug"><span className="tnum block text-lg font-bold">{formatPriceShort(p.pricePaise, words)}</span><span className="tnum block text-ink-soft">{sizeText(p, t)}, {t.place(p.area)}</span></Link>
+            <span className="relative h-18 w-24 shrink-0 overflow-hidden rounded-md"><PropertyPicture plot={{ ...p, photo: p.photos[0] ?? null }} sizes="6rem" /></span>
+            <Link href={plotPath(p)} className="min-w-0 flex-1 leading-snug"><span className="tnum block text-lg font-bold">{priceText(p, t)}</span><span className="tnum block text-ink-soft">{whatText(p, t)}, {t.place(p.area)}</span></Link>
             <RemoveFromVisit plot={p.code} rest={codes.filter((c) => c !== p.code)} />
           </li>
         ))}

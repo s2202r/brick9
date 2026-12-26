@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
 import { OfflineBanner } from '@/components/ui/offline-banner'
 import { platformName } from '@/lib/server/env'
@@ -8,25 +9,25 @@ import { platformLook, platformTerms } from '@/lib/server/public'
 
 export default async function PlatformSite({ children }: { children: React.ReactNode }) {
   const [t, { seller }, look] = [await getT(), await platformTerms(), await platformLook()]
-  const link = 'inline-flex min-h-11 items-center underline decoration-line-strong underline-offset-4'
+  const link = 'inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
   return (
-    <>
+    <div>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:shadow-lift">{t('site.skip')}</a>
       <OfflineBanner />
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 lg:px-8 lg:py-3">
-          <Link href="/" className="wide mr-auto inline-flex min-h-11 items-center gap-3 text-xl leading-tight font-extrabold">{look.logo && <img src={`/media/logo/480?v=${look.version}`} alt="" className="h-10 w-auto max-w-32 object-contain" />}{platformName()}</Link>
+      <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-soft">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4 lg:px-8 lg:py-3.5">
+          <Link href="/" className="wide mr-auto inline-flex min-h-11 min-w-0 items-center gap-3 text-xl leading-tight font-extrabold">{look.logo && <img src={`/media/logo/480?v=${look.version}`} alt="" className="h-10 w-auto max-w-32 object-contain" />}{platformName()}</Link>
           <Link href="/pricing" className="inline-flex min-h-11 items-center px-1 font-semibold">{t('market.pricing')}</Link>
-          <LanguagePicker />
-          <Button asChild size="sm" className="hidden sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>
+          <LanguagePicker compact /><ModeButton />
+          <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>
         </div>
       </header>
       <main id="main">{children}</main>
-      <footer className="mt-16 border-t border-line bg-surface">
-        <div className="mx-auto grid max-w-6xl gap-x-12 gap-y-6 px-4 py-10 sm:grid-cols-2 lg:px-8">
+      <footer className="deep mt-20 bg-night text-on-night">
+        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 sm:grid-cols-2 lg:px-8 lg:py-20">
           <div>
-            <p className="wide text-xl font-extrabold">{platformName()}</p>
-            {seller && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-ink-soft">{seller.name}{'\n'}{seller.address}</p>}
+            <p className="wide text-3xl font-extrabold">{platformName()}</p>
+            {seller && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-on-night-soft">{seller.name}{'\n'}{seller.address}</p>}
           </div>
           <ul>
             {seller?.phone && <li><a className={link} href={`tel:${seller.phone}`}>{seller.phone}</a></li>}
@@ -37,6 +38,6 @@ export default async function PlatformSite({ children }: { children: React.React
           </ul>
         </div>
       </footer>
-    </>
+    </div>
   )
 }

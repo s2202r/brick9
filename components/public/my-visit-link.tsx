@@ -20,5 +20,5 @@ export function MyVisitLink() {
   const t = useT()
   const token = useSyncExternalStore((l) => { window.addEventListener('storage', l); return () => window.removeEventListener('storage', l) }, read, () => '')
   if (!token) return null
-  return <Link href={`/my-visit/${token}`} prefetch={false} className="inline-flex min-h-11 items-center gap-1.5 px-1 font-semibold text-accent-text"><CalendarCheck className="size-5" aria-hidden />{t('book.mine')}</Link>
+  return <Link href={`/my-visit/${token}`} prefetch={false} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 px-1 font-semibold text-accent-text"><CalendarCheck className="size-5" aria-hidden /><span className="max-sm:sr-only">{t('book.mine')}</span></Link>
 }

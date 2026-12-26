@@ -186,7 +186,7 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
 })
 
 test('two plots published at once with one credit: one goes live', async () => {
-  const user = await db.auth.admin.createUser({ phone: '919000000961', password: 'sample-password-1', phone_confirm: true })
+  const user = await db.auth.admin.createUser({ phone: '919000000961', phone_confirm: true, email: 'one-credit@example.com', email_confirm: true })
   const { error } = await db.rpc('create_tenant', { p_user: user.data.user!.id, p_person: 'Sample', p_name: 'Ek Credit', p_slug: 'ek-credit', p_accent: '#1f6b4a', p_contact: null, p_lang: 'hi-Latn', p_base_host: 'localhost', p_terms: '2026-12' })
   expect(error).toBeNull()
   const { data: t } = await db.from('tenants').select('id, memberships(id)').eq('slug', 'ek-credit').single()
@@ -206,7 +206,9 @@ test('two plots published at once with one credit: one goes live', async () => {
     expect((await db.from('plot_checks').insert(papers.data!.map((c) => ({ ...c, id: randomUUID(), plot_id: id, tenant_id: tenant, checked_by: user.data.user!.id })))).error).toBeNull()
   }
   const me = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } })
-  await me.auth.signInWithPassword({ phone: '919000000961', password: 'sample-password-1' })
+  // Passwords are refused everywhere, so the token comes from an email code.
+  const link = await db.auth.admin.generateLink({ type: 'magiclink', email: 'one-credit@example.com' })
+  expect((await me.auth.verifyOtp({ type: 'email', token_hash: link.data.properties!.hashed_token })).error).toBeNull()
   // The owner's own token, straight at the database, as an attacker would.
   expect((await me.from('credit_ledger').insert({ tenant_id: tenant, kind: 'adjust', delta: 100, note: 'mine' })).error).not.toBeNull()
   const answers = await Promise.all(ids.map((id) => me.rpc('publish_plot', { p_tenant: tenant, p_plot: id })))
@@ -261,8 +263,8 @@ test('the platform sees counts, and set-up only while an owner allows it', async
 test('a visitor reports a plot to the platform, and the broker does not see it', async ({ browser }) => {
   const visitor = await (await browser.newContext()).newPage()
   await visitor.goto(`${A}/dehradun/bhauwala/100-gaj-p-102`)
-  await visitor.getByRole('link', { name: 'Is plot mein kuch galat hai?' }).click()
-  await visitor.getByText('Plot bik chuka hai').click()
+  await visitor.getByRole('link', { name: 'Is property mein kuch galat hai?' }).click()
+  await visitor.getByText('Property bik chuki hai').click()
   await visitor.getByLabel('Apne shabdon mein batayein').fill('Sample shikayat 77')
   await visitor.waitForTimeout(2_100)
   await visitor.getByRole('button', { name: 'Bhejein' }).click()

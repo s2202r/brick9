@@ -6,7 +6,7 @@ import { SlotPicker } from '@/components/public/slot-picker'
 import { PlotOutline } from '@/components/plot/plot-outline'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/toast'
-import { formatPriceShort } from '@/lib/domain/money'
+import { kindText, priceText } from '@/lib/domain/property'
 import { showDate } from '@/lib/domain/time'
 import { bpsToPercent, showTime } from '@/lib/domain/visits'
 import { myVisit } from '@/lib/server/booking'
@@ -24,7 +24,6 @@ export default async function MyVisit({ params }: { params: Promise<{ site: stri
   const { site: segment, token } = await params
   const site = await getSite(segment)
   const [v, info] = await Promise.all([myVisit(site.tenantId, token), siteInfo(site.tenantId)])
-  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   const contact = (
     <div className="mt-4 flex flex-wrap gap-3">
       {site.contactPhone && <Button asChild variant="secondary" className="flex-1"><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
@@ -48,7 +47,7 @@ export default async function MyVisit({ params }: { params: Promise<{ site: stri
       )}
       {!over && <p className="mt-4 text-lg">{v.agent ? t('book.agent', { agent: v.agent }) : t('book.agentSoon', { tenant: site.name })}</p>}
       <ul className="mt-4 panel">
-        {v.plots.map((p) => <li key={p.id} className="flex items-center gap-4 py-3"><PlotOutline state={over ? 'empty' : 'selected'} label={p.size < 10_000 ? String(Math.round(p.size)) : undefined} /><span className="tnum leading-snug"><span className="block font-bold">{formatPriceShort(p.pricePaise, words)}</span><span className="block text-ink-soft">{p.code.toUpperCase()} · {p.size.toLocaleString('en-IN')} {p.unit}, {p.area}</span></span></li>)}
+        {v.plots.map((p) => <li key={p.id} className="flex items-center gap-4 py-3"><PlotOutline state={over ? 'empty' : 'selected'} label={p.type === 'plot' && p.size < 10_000 ? String(Math.round(p.size)) : undefined} /><span className="tnum leading-snug"><span className="block font-bold">{priceText(p, t)}</span><span className="block text-ink-soft">{p.code.toUpperCase()} · {kindText(p, t)} · {p.size.toLocaleString('en-IN')} {p.unit}, {p.area}</span></span></li>)}
       </ul>
       {!over && <p className="mt-3 text-base text-ink-soft">{t('buyer.line.brokerage', { percent: bpsToPercent(v.buyerBps), tenant: site.name })}</p>}
       {!over && <p className="mt-3 rounded-lg bg-sunken px-4 py-3 font-medium">{t('book.keepLink')}</p>}

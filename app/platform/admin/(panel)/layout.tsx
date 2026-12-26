@@ -1,3 +1,4 @@
+import { ModeButton } from '@/components/ui/mode'
 import { Building2, Flag, Inbox, IndianRupee, Menu } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { BottomNav } from '@/components/ui/bottom-nav'
@@ -14,12 +15,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!(await currentUserId())) redirect('/admin/login')
   const admin = await platformAdmin()
   const out = <form action={logout}><Button type="submit" variant="quiet" size="sm">{t('profile.logout')}</Button></form>
-  if (!admin) return <div data-theme="staff" className="min-h-dvh"><PermissionDenied />{out}</div>
+  if (!admin) return <div className="min-h-dvh"><PermissionDenied />{out}</div>
   return (
-    <div data-theme="staff" className="min-h-dvh pb-28 lg:pb-10 lg:pl-56">
+    <div className="min-h-dvh pb-28 lg:pb-10 lg:pl-56">
       <OfflineBanner />
-      <div className="mx-auto max-w-4xl px-4 pt-4 lg:px-10 lg:pt-6">
-        <div className="mb-3 flex items-center justify-between"><p className="text-base text-ink-soft">{t('admin.title')}</p>{out}</div>
+      <header className="sticky top-0 z-20 border-b border-line bg-surface shadow-soft"><div className="mx-auto flex min-h-14 max-w-4xl items-center justify-between gap-3 px-4 lg:px-10"><p className="mr-auto font-bold">{t('admin.title')}</p><ModeButton />{out}</div></header>
+      <div className="mx-auto max-w-4xl px-4 pt-6 lg:px-10">
         <main>{children}</main>
       </div>
       <BottomNav brand={platformName()} label={t('admin.title')} items={[

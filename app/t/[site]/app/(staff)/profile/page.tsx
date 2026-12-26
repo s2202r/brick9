@@ -2,6 +2,7 @@ import { BellRing, ChartNoAxesColumn, ChartSpline, Download, LifeBuoy, MessageCi
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
 import { Avatar } from '@/components/ui/avatar'
+import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
 import { PermissionDenied } from '@/components/ui/states'
 import type { Role } from '@/lib/domain/types'
@@ -60,7 +61,7 @@ export default async function Profile({ params }: { params: Promise<{ site: stri
           </li>
         ))}
       </ul>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3"><p className="text-ink-soft">{t('lang.help')}</p><LanguagePicker /></div>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3"><p className="text-ink-soft">{t('lang.help')}</p><span className="flex flex-wrap gap-2"><LanguagePicker /><ModeButton words /></span></div>
       <LogoutButton />
     </>
   )

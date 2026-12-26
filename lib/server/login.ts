@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { safeNextPath } from '@/lib/domain/host'
 import { normalisePhone } from '@/lib/domain/phone'
+import { normaliseEmail } from '@/lib/domain/providers'
 import { platformHost } from './env'
 import { looksHuman } from './human'
 import { allowed, clientAddress } from './limits'
@@ -11,14 +12,27 @@ import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite, phoneFormats, requestHost } from './site'
 import { serviceClient, sessionClient } from './supabase'
 
-async function readPhone(form: FormData): Promise<string | null> {
+type Who = { phone: string } | { email: string }
+/** The form sends either a phone or an email. */
+async function readWho(form: FormData): Promise<Who | null> {
+  const typed = z.string().max(254).safeParse(form.get('email') ?? '')
+  if (typed.success && typed.data) { const email = normaliseEmail(typed.data); return email ? { email } : null }
   const input = z.string().max(30).safeParse(form.get('phone'))
   if (!input.success) return null
   for (const format of await phoneFormats()) {
     const phone = normalisePhone(input.data, format)
-    if (phone) return phone
+    if (phone) return { phone }
   }
   return null
+}
+const nameOf = (who: Who) => ('phone' in who ? who.phone : who.email)
+const badWho = (form: FormData) => fail(form.get('email') ? 'login.badEmail' : 'login.badPhone')
+
+async function sendCode(who: Who): Promise<ActionState> {
+  const { error } = await (await sessionClient()).auth.signInWithOtp(who)
+  if (!error) return null
+  console.error('Code request failed', error.code)
+  return fail(error.status === 429 ? 'login.tooMany' : 'login.notSent')
 }
 
 /** The tenant id, null for the platform's own site, or undefined when the host is neither. */
@@ -30,48 +44,38 @@ async function loginScope(): Promise<string | null | undefined> {
 export async function requestCode(_: ActionState, form: FormData): Promise<ActionState> {
   const scope = await loginScope()
   if (scope === undefined) return fail('error.not_allowed')
-  const phone = await readPhone(form)
-  if (!phone) return fail('login.badPhone')
-  if (!(await allowed('otp-ip', await clientAddress(), 20, 3600)) || !(await allowed('otp-phone', phone, 5, 3600))) return fail('login.tooMany')
+  const who = await readWho(form)
+  if (!who) return badWho(form)
+  if (!(await allowed('otp-ip', await clientAddress(), 20, 3600)) || !(await allowed('otp-phone', nameOf(who), 5, 3600))) return fail('login.tooMany')
 
-  const { data: may, error } = await serviceClient().rpc('may_receive_code', { p_phone: phone, p_tenant: scope as string })
+  const { data: may, error } = 'phone' in who ? await serviceClient().rpc('may_receive_code', { p_phone: who.phone, p_tenant: scope as string })
+    : await serviceClient().rpc('may_receive_email_code', { p_email: who.email, p_tenant: scope as string })
   if (error) return dbFail(error)
-  if (may) {
-    const { error: sendError } = await (await sessionClient()).auth.signInWithOtp({ phone })
-    if (sendError) {
-      console.error('Code request failed', sendError.code)
-      return fail(sendError.status === 429 ? 'login.tooMany' : 'login.notSent')
-    }
-  }
+  const failed = may ? await sendCode(who) : null
   // The same answer either way, so the form does not reveal who works here.
-  return done('login.sent', { phone })
+  return failed ?? done('login.sent', { to: nameOf(who) })
 }
 
 /** On the platform's own address anyone may ask for a code, to open a business. Hence the bot check, and tighter limits. */
 export async function requestSignupCode(_: ActionState, form: FormData): Promise<ActionState> {
   const host = await requestHost()
   if (!host || host !== platformHost()) return fail('error.not_allowed')
-  const phone = await readPhone(form)
-  if (!phone) return fail('login.badPhone')
+  const who = await readWho(form)
+  if (!who) return badWho(form)
   if (!(await looksHuman(host, form))) return fail('book.tryAgain')
-  if (!(await allowed('signup-ip', await clientAddress(), 10, 3600)) || !(await allowed('signup-all', 'codes', 300, 3600)) || !(await allowed('otp-phone', phone, 5, 3600))) return fail('login.tooMany')
-  const { error } = await (await sessionClient()).auth.signInWithOtp({ phone })
-  if (error) {
-    console.error('Code request failed', error.code)
-    return fail(error.status === 429 ? 'login.tooMany' : 'login.notSent')
-  }
-  return done('login.sent', { phone })
+  if (!(await allowed('signup-ip', await clientAddress(), 10, 3600)) || !(await allowed('signup-all', 'codes', 300, 3600)) || !(await allowed('otp-phone', nameOf(who), 5, 3600))) return fail('login.tooMany')
+  return (await sendCode(who)) ?? done('login.sent', { to: nameOf(who) })
 }
 
 export async function verifyCode(_: ActionState, form: FormData): Promise<ActionState> {
   const scope = await loginScope()
   if (scope === undefined) return fail('error.not_allowed')
-  const phone = await readPhone(form)
+  const who = await readWho(form)
   const token = z.string().trim().regex(/^\d{6}$/).safeParse(form.get('code'))
-  if (!phone || !token.success) return fail('login.badCode')
-  if (!(await allowed('verify-phone', phone, 10, 900)) || !(await allowed('verify-ip', await clientAddress(), 40, 900))) return fail('login.tooMany')
+  if (!who || !token.success) return fail('login.badCode')
+  if (!(await allowed('verify-phone', nameOf(who), 10, 900)) || !(await allowed('verify-ip', await clientAddress(), 40, 900))) return fail('login.tooMany')
 
-  const { error } = await (await sessionClient()).auth.verifyOtp({ phone, token: token.data, type: 'sms' })
+  const { error } = await (await sessionClient()).auth.verifyOtp('phone' in who ? { phone: who.phone, token: token.data, type: 'sms' } : { email: who.email, token: token.data, type: 'email' })
   if (error) return fail('login.badCode')
   redirect(safeNextPath(form.get('next')?.toString(), scope === null ? '/admin' : '/app'))
 }

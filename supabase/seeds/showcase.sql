@@ -1,0 +1,39 @@
+-- SAMPLE. One listing of every kind for the first sample broker, to look at the design. None of them exists.
+-- Not part of a reset, because the tests count the plots in sample.sql. Run it by hand on a local or test database only; a second run changes nothing.
+begin;
+do $$
+declare
+  t constant uuid := '50000000-0000-4000-8000-00000000000a';
+  who constant uuid := '40000000-0000-4000-8000-000000000011';
+  gaj constant uuid := '20000000-0000-4000-8000-000000000001';
+  sqft constant uuid := '20000000-0000-4000-8000-000000000002';
+  a1 constant uuid := '10000000-0000-4000-8000-000000000011';
+  a2 constant uuid := '10000000-0000-4000-8000-000000000012';
+  a3 constant uuid := '10000000-0000-4000-8000-000000000013';
+  note constant text := 'SAMPLE: yeh property asli nahi hai.';
+  greens uuid; heights uuid; made uuid[]; one uuid; entry uuid;
+begin
+  if exists (select 1 from public.plots where tenant_id = t and property_type = 'project') then return; end if;
+  insert into public.plots (tenant_id, location_id, property_type, name, developer, stage, unit_types, size_entered, size_unit_id, asking_paise, price_to_paise, unit_count, launch_on, possession_on, road_width_m, land_use, inside_municipal, rera_not_needed_reason, description)
+    values (t, a1, 'project', 'Namuna Greens', 'Sample Developers', 'new_launch', '{villa,apartment,shop}', 12000, gaj, 420000000, 1850000000, 140, current_date - 20, current_date + 700, 12.19, 'residential', true, 'SAMPLE', note) returning id into greens;
+  insert into public.plots (tenant_id, location_id, property_type, name, developer, stage, unit_types, size_entered, size_unit_id, unit_count, launch_on, road_width_m, land_use, inside_municipal, rera_not_needed_reason, description)
+    values (t, a3, 'project', 'Udaharan Heights', 'Sample Developers', 'coming_soon', '{apartment}', 6500, gaj, 96, current_date + 60, 9.14, 'residential', true, 'SAMPLE', note) returning id into heights;
+  with units as (
+    insert into public.plots (tenant_id, location_id, property_type, project_id, size_entered, size_unit_id, asking_paise, bedrooms, bathrooms, floor_no, floors, parking, furnishing, built_sqm, front_m, depth_m, road_width_m, facing, land_use, inside_municipal, rera_not_needed_reason, description) values
+      (t, a1, 'villa', greens, 240, gaj, 1650000000, 4, 4, null, 2, 2, 'semi', 297.3, 12.19, 16.46, 9.14, 'east', 'residential', true, 'SAMPLE', note),
+      (t, a1, 'apartment', greens, 1180, sqft, 640000000, 3, 2, 5, 9, 1, 'unfurnished', 139.4, null, null, 9.14, 'north_east', 'residential', true, 'SAMPLE', note),
+      (t, a2, 'house', null, 150, gaj, 780000000, 3, 3, null, 2, 1, 'semi', 185.8, 9.14, 13.72, 6.10, 'north', 'residential', true, 'SAMPLE', note),
+      (t, a1, 'shop', null, 320, sqft, 385000000, null, 1, 0, 2, null, 'unfurnished', null, null, null, 18.29, 'west', 'commercial', true, 'SAMPLE', note),
+      (t, a3, 'warehouse', null, 1100, gaj, 2450000000, null, 2, null, 1, 6, null, 743.2, 24.38, 37.80, 12.19, 'south', 'commercial', false, 'SAMPLE', note)
+    returning id) select array_agg(id) into made from units;
+  made := made || greens || heights;
+  insert into public.plot_checks (tenant_id, plot_id, kind, reference, document_path, checked_by, checked_on)
+    select t, p, k, 'SAMPLE', 'sample', who, current_date - 5 from unnest(made) p, unnest(array['layout_approval', 'building_approval', 'title']) k
+    where k = any (select unnest(private.paper_kinds(property_type)) from public.plots where id = p);
+  foreach one in array made loop
+    update public.plots set status = 'published', published_at = now() - make_interval(mins => array_position(made, one) * 7) where id = one;
+    insert into public.credit_ledger (tenant_id, kind, delta, plot_id, note) values (t, 'opening', 0, one, 'SAMPLE') returning id into entry;
+    insert into public.listing_periods (tenant_id, plot_id, ledger_id, starts_at, ends_at, location_id, size_sqm) select t, id, entry, now(), now() + interval '30 days', location_id, size_sqm from public.plots where id = one;
+  end loop;
+end $$;
+commit;

@@ -19,7 +19,7 @@ export function PlotMap({ groups, widthM, plots }: { groups: MapGroup[]; widthM:
   const scaleKm = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500].findLast((km) => (km * 1000) / widthM <= 0.4) ?? 0.5
   return (
     <div className="gap-5 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-      <div className="card survey relative aspect-square overflow-hidden bg-[#e3ead8]! text-[#5f7350]">
+      <div className="card grid-field relative aspect-square overflow-hidden bg-night!">
         {groups.map((g, i) => {
           const first = by.get(g.codes[0]!)
           return (

@@ -26,13 +26,15 @@ export default async function Plots({ params }: { params: Promise<{ site: string
       {data.length === 0 && <EmptyState title={t('plots.empty')} help={t(add ? 'plots.emptyHelp' : 'plots.emptyAgent')} action={add} />}
       <ul className="divide-y divide-line">
         {data.map((p) => (
-          <li key={p.id} className="flex items-center gap-4 py-3">
-            <PlotOutline className="size-14" label={p.size_entered < 10_000 ? String(Math.round(p.size_entered)) : undefined} />
+          <li key={p.id}>
+            <Link href={`/app/plots/${p.id}`} className="flex items-center gap-4 py-3">
+            <PlotOutline className="size-14" state={p.status === 'published' ? 'done' : 'empty'} label={p.size_entered < 10_000 ? String(Math.round(p.size_entered)) : undefined} />
             <div className="min-w-0 flex-1 leading-snug">
               <p className="tnum text-lg font-bold">{formatPriceShort(p.price_paise, words)}</p>
               <p className="tnum text-ink-soft">{p.size_entered.toLocaleString('en-IN')} {p.land_units?.name_en} · {p.locations?.name_en}, {p.locations?.parent?.name_en}</p>
             </div>
-            <div className="text-right"><p className="font-medium">{p.code.toUpperCase()}</p><Chip>{t(`plotStatus.${p.status}`)}</Chip></div>
+            <div className="text-right"><p className="font-medium">{p.code.toUpperCase()}</p><Chip tone={p.status === 'published' ? 'success' : 'neutral'}>{t(`plotStatus.${p.status}`)}</Chip></div>
+            </Link>
           </li>
         ))}
       </ul>

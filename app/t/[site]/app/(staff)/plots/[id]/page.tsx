@@ -1,0 +1,217 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import type { ReactNode } from 'react'
+import { z } from 'zod'
+import { ActionForm, SubmitButton } from '@/components/forms/action-form'
+import { CheckField, Field, SelectField } from '@/components/forms/field'
+import { FileField } from '@/components/forms/file-field'
+import { FormSheet } from '@/components/forms/form-sheet'
+import { PointField } from '@/components/forms/point-field'
+import { PlotOutline } from '@/components/plot/plot-outline'
+import { PlotScene } from '@/components/plot/plot-scene'
+import { Button } from '@/components/ui/button'
+import { Chip } from '@/components/ui/chip'
+import { PageTitle, PermissionDenied } from '@/components/ui/states'
+import { formatArea, round } from '@/lib/domain/area'
+import { formatPriceShort, formatRupees } from '@/lib/domain/money'
+import { localDate, showDate } from '@/lib/domain/time'
+import { LAND_USES, PAPER_KINDS } from '@/lib/domain/types'
+import { t } from '@/lib/i18n'
+import { staffPage } from '@/lib/server/access'
+import { addPlotPhotos, publishPlot, recordCheck, removePlotPhoto, savePlotLegal, savePlotLocation, savePlotSeller, setPlotStatus } from '@/lib/server/plots'
+import { getSite } from '@/lib/server/site'
+import { timeZoneOf } from '@/lib/server/time'
+import { cn } from '@/lib/utils'
+
+export const metadata = { title: t('plots.one') }
+
+const feet = (m: number) => round(m / 0.3048, 1)
+
+function Step({ done, title, detail, children }: { done: boolean; title: string; detail: ReactNode; children?: ReactNode }) {
+  return (
+    <li className="flex items-center gap-4 py-3">
+      <PlotOutline state={done ? 'done' : 'empty'} className="size-10" />
+      <div className="min-w-0 flex-1 leading-snug">
+        <p className="font-semibold">{title}<span className="sr-only">: {t(done ? 'plots.stepDone' : 'plots.stepLeft')}</span></p>
+        <p className="text-ink-soft">{detail}</p>
+      </div>
+      {children}
+    </li>
+  )
+}
+
+const edit = (title: string) => <Button variant="secondary" size="sm" aria-label={`${t('common.edit')}: ${title}`}>{t('common.edit')}</Button>
+
+export default async function Plot({ params }: { params: Promise<{ site: string; id: string }> }) {
+  const { site: segment, id } = await params
+  const site = await getSite(segment)
+  const staff = await staffPage(site)
+  if (!staff) return <PermissionDenied />
+  if (!z.uuid().safeParse(id).success) notFound()
+  const { db, membership } = staff
+  const [{ data: p, error }, { data: media, error: mediaError }] = await Promise.all([
+    db.from('plots').select('*, land_units(name_en), locations(name_en, parent:parent_id(name_en))').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
+    db.from('plot_media').select('id, path, alt').eq('tenant_id', site.tenantId).eq('plot_id', id).eq('kind', 'photo').order('sort_order'),
+  ])
+  if (error ?? mediaError) throw new Error((error ?? mediaError)!.message)
+  if (!p) notFound()
+  const { data: signed } = media!.length > 0 ? await db.storage.from('plot-media').createSignedUrls(media!.map((m) => m.path), 600) : { data: [] }
+  const photos = media!.flatMap((m) => { const url = signed?.find((s) => s.path === m.path)?.signedUrl; return url ? [{ id: m.id, url }] : [] })
+
+  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
+  const size = `${p.size_entered.toLocaleString('en-IN')} ${p.land_units!.name_en}`
+  const place = `${p.locations!.name_en}, ${p.locations!.parent!.name_en}`
+  const plot = <input type="hidden" name="plot" value={p.id} />
+  const staffView = membership.role !== 'agent'
+
+  const [exact, seller, checks, missing, zone] = staffView ? await Promise.all([
+    db.from('plot_locations').select('lat, lng').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(),
+    db.from('plot_private').select('seller_name, seller_phone, seller_agreement_signed').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(),
+    db.from('plot_checks').select('kind, reference, checked_on, document_path').eq('tenant_id', site.tenantId).eq('plot_id', id),
+    db.rpc('plot_missing', { p_tenant: site.tenantId, p_plot: id }),
+    timeZoneOf(site.tenantId),
+  ]) : [null, null, null, null, null]
+  const failed = exact?.error ?? seller?.error ?? checks?.error ?? missing?.error
+  if (failed) throw new Error(failed.message)
+  const today = zone && localDate(new Date(), zone)
+  const left = missing?.data ?? []
+  const editable = p.status !== 'sold' && p.status !== 'archived'
+
+  return (
+    <>
+      <PageTitle
+        title={formatPriceShort(p.price_paise, words)}
+        help={<span className="flex flex-wrap items-center gap-2">{p.code.toUpperCase()} · {size} · {place}<Chip tone={p.status === 'published' ? 'success' : 'neutral'}>{t(`plotStatus.${p.status}`)}</Chip></span>}
+      />
+      {photos.length > 0 ? (
+        <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4" aria-label={t('plots.photos')} tabIndex={0}>
+          {/* Signed links change every time, so the image optimiser could never reuse them. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {photos.map((m, i) => <li key={m.id} className={cn('shrink-0 snap-center', photos.length > 1 ? 'w-[85%] lg:w-96' : 'w-full')}><img src={m.url} alt={t('plots.photoAlt', { n: i + 1, code: p.code.toUpperCase() })} className="aspect-[4/3] w-full rounded-lg object-cover" /></li>)}
+        </ul>
+      ) : p.front_m && p.depth_m ? (
+        <PlotScene frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} scenery={site.scenery} className="aspect-[4/3] w-full rounded-lg lg:aspect-[2/1]"
+          labels={{ front: t('unit.ft', { n: feet(p.front_m) }), depth: t('unit.ft', { n: feet(p.depth_m) }), road: p.road_width_m ? t('plot.road', { n: feet(p.road_width_m) }) : null, alt: t('plots.preview') }} />
+      ) : null}
+
+      <dl className="tnum my-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+        {([
+          [t('plots.price'), formatRupees(p.price_paise)],
+          [t('plot.fact.size'), <>{size}<span className="block text-base font-normal text-ink-soft">{formatArea(p.size_sqm, { sqmFactor: 1, nameEn: t('unit.sqm') })}</span></>],
+          p.road_width_m && [t('plot.fact.road'), t('unit.ft', { n: feet(p.road_width_m) })],
+          p.front_m && p.depth_m && [t('plot.fact.dimensions'), `${feet(p.front_m)} × ${t('unit.ft', { n: feet(p.depth_m) })}`],
+          p.facing && [t('plot.fact.facing'), t(`facing.${p.facing}`)],
+          p.land_use && [t('plots.landUse'), t(`use.${p.land_use}`)],
+        ] as (false | null | 0 | [string, ReactNode])[]).filter((x) => !!x).map(([k, v]) => <div key={k}><dt className="text-base text-ink-soft">{k}</dt><dd className="text-lg leading-snug font-semibold">{v}</dd></div>)}
+      </dl>
+      {p.description && <p className="mb-5 max-w-[60ch] whitespace-pre-line">{p.description}</p>}
+
+      {(p.status === 'published' || p.status === 'paused') && <Button asChild variant={staffView ? 'secondary' : 'primary'} block><Link href={`/app/leads/new?plot=${p.id}`}>{t('plots.addLead')}</Link></Button>}
+
+      {staffView && (
+        <section className="mt-6">
+          <h2 className="text-xl font-bold">{t('plots.setup')}</h2>
+          <ul className="mt-1 divide-y divide-line border-y border-line">
+            <Step done title={t('plots.facts')} detail={`${size} · ${place}`}>
+              {editable && <Button asChild variant="secondary" size="sm"><Link href={`/app/plots/${p.id}/edit`} aria-label={`${t('common.edit')}: ${t('plots.facts')}`}>{t('common.edit')}</Link></Button>}
+            </Step>
+            <Step done={!left.some((m) => ['land_use', 'municipal', 'rera'].includes(m))} title={t('plots.legal')} detail={left.filter((m) => ['land_use', 'municipal', 'rera'].includes(m)).map((m) => t(`missing.${m as 'rera'}`)).join(', ') || t('plots.stepDone')}>
+              {editable && (
+                <FormSheet title={t('plots.legal')} trigger={edit(t('plots.legal'))} action={savePlotLegal} submit={t('common.save')}>
+                  {plot}
+                  <SelectField label={t('plots.landUse')} name="land_use" defaultValue={p.land_use ?? ''}>
+                    <option value="">{t('common.choose')}</option>
+                    {LAND_USES.map((u) => <option key={u} value={u}>{t(`use.${u}`)}</option>)}
+                  </SelectField>
+                  <SelectField label={t('plots.municipal')} name="municipal" defaultValue={p.inside_municipal === null ? '' : p.inside_municipal ? 'inside' : 'outside'}>
+                    <option value="">{t('common.choose')}</option>
+                    <option value="inside">{t('plots.municipal.inside')}</option>
+                    <option value="outside">{t('plots.municipal.outside')}</option>
+                  </SelectField>
+                  <Field label={t('plots.rera')} name="rera" maxLength={100} defaultValue={p.rera_project_number ?? ''} />
+                  <Field label={t('plots.noRera')} name="no_rera" maxLength={300} defaultValue={p.rera_not_needed_reason ?? ''} hint={t('plots.noReraHelp')} />
+                </FormSheet>
+              )}
+            </Step>
+            {PAPER_KINDS.map((kind) => {
+              const check = checks!.data!.find((c) => c.kind === kind)
+              return (
+                <Step key={kind} done={!left.includes(kind)} title={t(`paper.${kind}`)} detail={check
+                  ? <>{t('rules.checkedOn', { date: showDate(check.checked_on) })}{check.reference && ` · ${check.reference}`}{' · '}{check.document_path
+                    ? <a className="font-medium text-accent-text underline" href={`/app/plots/${p.id}/papers/${kind}`} target="_blank" rel="noreferrer">{t('plots.openPaper')}</a> : t('plots.noDocument')}</>
+                  : t(membership.role === 'owner' ? 'plots.notChecked' : 'plots.ownerChecks')}>
+                  {editable && membership.role === 'owner' && (
+                    <FormSheet title={t(`paper.${kind}`)} trigger={edit(t(`paper.${kind}`))} action={recordCheck} submit={t('plots.saveCheck')}>
+                      {plot}<input type="hidden" name="kind" value={kind} />
+                      <p className="text-ink-soft">{t(`paper.${kind}.help`)}</p>
+                      <FileField label={t('plots.document')} name="document" accept="application/pdf,image/*" hint={t(check?.document_path ? 'plots.documentKeep' : 'plots.documentHelp')} />
+                      <Field label={t('plots.reference')} name="reference" maxLength={200} defaultValue={check?.reference} />
+                      <Field label={t('plots.checkedOn')} name="checked_on" type="date" required max={today!} defaultValue={check?.checked_on ?? today!} />
+                    </FormSheet>
+                  )}
+                </Step>
+              )
+            })}
+            <Step done={photos.length > 0} title={t('plots.photos')} detail={photos.length > 0 ? t('plots.photoCount', { n: photos.length }) : t('plots.photosHelp')}>
+              {editable && (
+                <FormSheet title={t('plots.photos')} trigger={edit(t('plots.photos'))} action={addPlotPhotos} submit={t('plots.addPhotos')}>
+                  {plot}
+                  <FileField label={t('plots.choosePhotos')} name="photos" accept="image/*" multiple hint={t('plots.photoPrivacy')} />
+                </FormSheet>
+              )}
+            </Step>
+            <Step done={!!exact!.data} title={t('plots.exact')} detail={t(exact!.data ? 'plots.exactSaved' : 'plots.exactHelp')}>
+              {editable && (
+                <FormSheet title={t('plots.exact')} trigger={edit(t('plots.exact'))} action={savePlotLocation} submit={t('common.save')}>
+                  {plot}
+                  <p className="text-ink-soft">{t('plots.exactPrivate')}</p>
+                  <PointField value={exact!.data ? `${exact!.data.lat}, ${exact!.data.lng}` : ''} />
+                </FormSheet>
+              )}
+            </Step>
+            <Step done={!!seller!.data?.seller_name} title={t('plots.seller')} detail={seller!.data?.seller_name ? `${seller!.data.seller_name} · ${t(seller!.data.seller_agreement_signed ? 'plots.signed' : 'plots.notSigned')}` : t('plots.sellerHelp')}>
+              {editable && (
+                <FormSheet title={t('plots.seller')} trigger={edit(t('plots.seller'))} action={savePlotSeller} submit={t('common.save')}>
+                  {plot}
+                  <p className="text-ink-soft">{t('plots.sellerPrivate')}</p>
+                  <Field label={t('team.name')} name="name" maxLength={120} autoComplete="off" defaultValue={seller!.data?.seller_name ?? ''} />
+                  <Field label={t('login.phone')} name="phone" type="tel" inputMode="tel" autoComplete="off" defaultValue={seller!.data?.seller_phone ?? ''} />
+                  <CheckField name="signed" defaultChecked={seller!.data?.seller_agreement_signed} label={t('plots.agreement')} />
+                </FormSheet>
+              )}
+            </Step>
+          </ul>
+
+          {photos.length > 0 && editable && (
+            <details className="mt-3">
+              <summary className="min-h-11 cursor-pointer py-2 font-medium text-accent-text">{t('plots.removePhotos')}</summary>
+              <ul className="grid grid-cols-3 gap-3">
+                {photos.map((m, i) => (
+                  <li key={m.id}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.url} alt="" className="aspect-square w-full rounded-md object-cover" />
+                    <ActionForm action={removePlotPhoto} confirm={t('plots.removePhotoConfirm')}>
+                      {plot}<input type="hidden" name="photo" value={m.id} />
+                      <SubmitButton variant="quiet" size="sm" block aria-label={`${t('common.remove')}: ${i + 1}`}>{t('common.remove')}</SubmitButton>
+                    </ActionForm>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <div className="mt-6 space-y-3">
+            {(p.status === 'draft' || p.status === 'paused') && (left.length === 0 ? (
+              <ActionForm action={publishPlot}>{plot}<SubmitButton block size="lg">{t('plots.publish')}</SubmitButton></ActionForm>
+            ) : (
+              <p className="rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t('plots.blocked', { list: left.map((m) => t(`missing.${m as 'rera'}`)).join(', ') })}</p>
+            ))}
+            {p.status === 'published' && <ActionForm action={setPlotStatus}>{plot}<input type="hidden" name="status" value="paused" /><SubmitButton block variant="secondary">{t('plots.pause')}</SubmitButton></ActionForm>}
+            {(p.status === 'paused' || p.status === 'archived') && <ActionForm action={setPlotStatus} confirm={t('plots.toDraftConfirm')}>{plot}<input type="hidden" name="status" value="draft" /><SubmitButton block variant="secondary">{t('plots.toDraft')}</SubmitButton></ActionForm>}
+            {(p.status === 'paused' || p.status === 'draft') && <ActionForm action={setPlotStatus} confirm={t('plots.archiveConfirm')}>{plot}<input type="hidden" name="status" value="archived" /><SubmitButton block variant="quiet">{t('plots.archive')}</SubmitButton></ActionForm>}
+          </div>
+        </section>
+      )}
+    </>
+  )
+}

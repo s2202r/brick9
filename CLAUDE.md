@@ -7,7 +7,7 @@ Multi-tenant, white-label property sales platform for Indian plot brokers. Each 
 - `docs/GAPS.md`: conflicts in the spec and the approved answers, which override the spec
 - `docs/SETUP.md`: running it locally and on a test site, with sample logins
 
-**Status:** Phase 1 is built and waits for the user's hand test. Do not start Phase 2 without the user's explicit approval.
+**Status:** Phase 2 is approved. Checkpoint A (plots and leads) is built and waits for the user's look. Checkpoint B (visits, deals, commission, PWA) has its database rules and tests, but no screens yet. Do not start Phase 3 without the user's explicit approval.
 
 ## Stack
 
@@ -59,7 +59,9 @@ Check current official docs before using an API you are unsure of.
 - `lib/server/supabase.ts`: `sessionClient` obeys RLS. `loginServiceClient` skips it and is for `login.ts` only
 - Database errors are short codes (`last_owner`); add `error.<code>` to `messages/` to give one a sentence
 - `private.*` SQL functions are helpers; `public.*` functions are the API, and each needs an explicit grant
-- Forms use `ActionForm`, which keeps input when the server refuses it
+- Forms use `ActionForm`, which keeps input when the server refuses it. `FormSheet` puts one in a bottom sheet and closes it once saved
+- Files are private and go through `lib/server/images.ts`, which drops photo location data. Paths start with `<tenant>/<plot>/`
+- Phone numbers reach a screen only through `reveal_phone`, or RLS on `lead_contacts`. Lists show `phone_last3`
 
 ## UI rules
 

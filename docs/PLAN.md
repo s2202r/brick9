@@ -49,8 +49,8 @@ supabase          migrations, reference seed, sample seed, tests
 
 | Area | Contents |
 | --- | --- |
-| New tables | `alerts`, `buyer_links`, `consents`, `deals`, `deal_receipts`, `commissions`, `disputes` |
-| Database functions | `register_lead`, `assign_lead`, `reveal_phone`, `publish_plot`, `create_visit`, `confirm_visit`, `check_in`, `override_check_in`, `record_receipt`, `mark_commission_paid`, claim expiry and 24-hour alert jobs |
+| New tables | `alerts`, `consents`, `deals`, `deal_terms` (rates, owner only), `deal_receipts`, `commissions`, `commission_payments`, `disputes`. Buyer links use `visit_confirmations` |
+| Database functions | `register_lead`, `assign_lead`, `reveal_phone`, `publish_plot`, `create_visit`, `issue_visit_link`, `buyer_confirm`, `check_in`, `override_check_in`, `create_deal`, `record_receipt`, `pay_commission`, claim expiry and 24-hour alert jobs |
 | Routes, staff | `/app/plots`, `/app/plots/[id]`, `/app/leads`, `/app/leads/new`, `/app/leads/[id]`, `/app/visits`, `/app/visits/[id]`, `/app/agents`, `/app/deals`, `/app/deals/[id]`, `/app/commission`, `/app/profile`, `/app/settings/slots`, `/app/settings/rates` |
 | Routes, buyer | `/v/[token]` confirmation |
 | Screens | Owner Today; 3-step plot form; paper checks; lead board, list and timeline; day view; live visit; agents; deals; agent Today; quick add lead; location permission; install guide |

@@ -1,4 +1,4 @@
-import { CalendarCheck, LandPlot, MapPinned, User, Users } from 'lucide-react'
+import { CalendarCheck, Contact, LandPlot, Menu, Plus } from 'lucide-react'
 import { BottomNav, type NavItem } from '@/components/ui/bottom-nav'
 import { Button } from '@/components/ui/button'
 import { PermissionDenied } from '@/components/ui/states'
@@ -18,15 +18,12 @@ export default async function StaffLayout({ children, params }: { children: Reac
       </>
     )
   }
-  const { role } = staff.membership
   const items: NavItem[] = [
     { href: '/app', label: t('nav.today'), icon: <CalendarCheck /> },
+    { href: '/app/leads', label: t('nav.leads'), icon: <Contact /> },
+    { href: '/app/leads/new', label: t('nav.add'), icon: <Plus />, primary: true },
     { href: '/app/plots', label: t('nav.plots'), icon: <LandPlot /> },
-    ...(role === 'owner' ? [
-      { href: '/app/team', label: t('nav.team'), icon: <Users /> },
-      { href: '/app/settings/locations', label: t('nav.areas'), icon: <MapPinned /> },
-    ] : []),
-    { href: '/app/profile', label: t('nav.profile'), icon: <User /> },
+    { href: '/app/profile', label: t('nav.menu'), icon: <Menu /> },
   ]
   return (
     <div className="pb-28 lg:pb-10 lg:pl-56">

@@ -5,7 +5,51 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_log": {
+            "alerts": {
+                  Row: {
+                    "actor_membership_id": string | null,"created_at": string,"dedupe_key": string,"id": string,"kind": string,"lead_id": string | null,"membership_id": string | null,"read_at": string | null,"tenant_id": string,"updated_at": string,"visit_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_membership_id"?: string | null,"created_at"?: string,"dedupe_key": string,"id"?: string,"kind": string,"lead_id"?: string | null,"membership_id"?: string | null,"read_at"?: string | null,"tenant_id": string,"updated_at"?: string,"visit_id"?: string | null
+                  }
+                  Update: {
+                    "actor_membership_id"?: string | null,"created_at"?: string,"dedupe_key"?: string,"id"?: string,"kind"?: string,"lead_id"?: string | null,"membership_id"?: string | null,"read_at"?: string | null,"tenant_id"?: string,"updated_at"?: string,"visit_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "alerts_tenant_id_actor_membership_id_fkey"
+      columns: ["tenant_id","actor_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "alerts_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "alerts_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "alerts_tenant_id_membership_id_fkey"
+      columns: ["tenant_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "alerts_tenant_id_visit_id_fkey"
+      columns: ["tenant_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"actor_user_id": string | null,"created_at": string,"detail": NonNullable<Json>,"entity": string,"entity_id": string | null,"id": string,"tenant_id": string | null,"updated_at": string
                   }
@@ -23,6 +67,176 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "tenants"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"commission_payments": {
+                  Row: {
+                    "amount_paise": number,"commission_id": string,"created_at": string,"id": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"commission_id": string,"created_at"?: string,"id"?: string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"commission_id"?: string,"created_at"?: string,"id"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "commission_payments_tenant_id_commission_id_fkey"
+      columns: ["tenant_id","commission_id"]
+isOneToOne: false
+      referencedRelation: "commissions"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"commissions": {
+                  Row: {
+                    "created_at": string,"deal_id": string,"id": string,"membership_id": string,"paid_at": string | null,"paid_paise": number,"payable_paise": number,"status": string,"tenant_id": string,"total_paise": number | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deal_id": string,"id"?: string,"membership_id": string,"paid_at"?: string | null,"paid_paise"?: number,"payable_paise"?: number,"status"?: string,"tenant_id": string,"total_paise"?: number | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"deal_id"?: string,"id"?: string,"membership_id"?: string,"paid_at"?: string | null,"paid_paise"?: number,"payable_paise"?: number,"status"?: string,"tenant_id"?: string,"total_paise"?: number | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "commissions_tenant_id_deal_id_fkey"
+      columns: ["tenant_id","deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "commissions_tenant_id_membership_id_fkey"
+      columns: ["tenant_id","membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"consents": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"lead_id": string,"tenant_id": string,"updated_at": string,"visit_id": string | null,"wording": string,"wording_version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"lead_id": string,"tenant_id": string,"updated_at"?: string,"visit_id"?: string | null,"wording": string,"wording_version": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"lead_id"?: string,"tenant_id"?: string,"updated_at"?: string,"visit_id"?: string | null,"wording"?: string,"wording_version"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consents_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "consents_tenant_id_visit_id_fkey"
+      columns: ["tenant_id","visit_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"deal_receipts": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"deal_id": string,"id": string,"received_on": string,"recorded_by_membership_id": string,"side": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"deal_id": string,"id"?: string,"received_on": string,"recorded_by_membership_id": string,"side": string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"deal_id"?: string,"id"?: string,"received_on"?: string,"recorded_by_membership_id"?: string,"side"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deal_receipts_tenant_id_deal_id_fkey"
+      columns: ["tenant_id","deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deal_receipts_tenant_id_recorded_by_membership_id_fkey"
+      columns: ["tenant_id","recorded_by_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"deal_terms": {
+                  Row: {
+                    "agent_change_reason": string | null,"agent_share_bps": number | null,"agent_share_kind": string,"buyer_brokerage_bps": number,"buyer_due_paise": number,"created_at": string,"deal_id": string,"seller_brokerage_bps": number,"seller_due_paise": number,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_change_reason"?: string | null,"agent_share_bps"?: number | null,"agent_share_kind": string,"buyer_brokerage_bps": number,"buyer_due_paise": number,"created_at"?: string,"deal_id": string,"seller_brokerage_bps": number,"seller_due_paise": number,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agent_change_reason"?: string | null,"agent_share_bps"?: number | null,"agent_share_kind"?: string,"buyer_brokerage_bps"?: number,"buyer_due_paise"?: number,"created_at"?: string,"deal_id"?: string,"seller_brokerage_bps"?: number,"seller_due_paise"?: number,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deal_terms_tenant_id_deal_id_fkey"
+      columns: ["tenant_id","deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"deals": {
+                  Row: {
+                    "created_at": string,"created_by_membership_id": string,"id": string,"lead_id": string,"plot_id": string,"price_paise": number,"status": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by_membership_id": string,"id"?: string,"lead_id": string,"plot_id": string,"price_paise": number,"status"?: string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by_membership_id"?: string,"id"?: string,"lead_id"?: string,"plot_id"?: string,"price_paise"?: number,"status"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "deals_tenant_id_created_by_membership_id_fkey"
+      columns: ["tenant_id","created_by_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deals_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "deals_tenant_id_plot_id_fkey"
+      columns: ["tenant_id","plot_id"]
+isOneToOne: false
+      referencedRelation: "plots"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"disputes": {
+                  Row: {
+                    "created_at": string,"id": string,"lead_id": string,"reason": string,"resolution": string | null,"resolved_at": string | null,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"lead_id": string,"reason": string,"resolution"?: string | null,"resolved_at"?: string | null,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"lead_id"?: string,"reason"?: string,"resolution"?: string | null,"resolved_at"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "disputes_tenant_id_lead_id_fkey"
+      columns: ["tenant_id","lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
+      referencedColumns: ["tenant_id","id"]
     }
                   ]
                 },"invites": {
@@ -113,14 +327,14 @@ isOneToOne: false
                   ]
                 },"leads": {
                   Row: {
-                    "brought_by_membership_id": string | null,"claim_expires_at": string | null,"created_at": string,"id": string,"interest_location_id": string | null,"interest_plot_id": string | null,"name": string,"next_follow_up_at": string | null,"owner_membership_id": string | null,"source": Database["public"]['Enums']["lead_source"],"stage": Database["public"]['Enums']["lead_stage"],"tenant_id": string,"updated_at": string
+                    "assigned_at": string | null,"brought_by_membership_id": string | null,"claim_expires_at": string | null,"created_at": string,"id": string,"interest_location_id": string | null,"interest_plot_id": string | null,"lapsed_at": string | null,"last_activity_at": string,"linked_lead_id": string | null,"name": string,"next_follow_up_at": string | null,"note": string,"owner_membership_id": string | null,"phone_last3": string,"source": Database["public"]['Enums']["lead_source"],"stage": Database["public"]['Enums']["lead_stage"],"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "brought_by_membership_id"?: string | null,"claim_expires_at"?: string | null,"created_at"?: string,"id"?: string,"interest_location_id"?: string | null,"interest_plot_id"?: string | null,"name": string,"next_follow_up_at"?: string | null,"owner_membership_id"?: string | null,"source": Database["public"]['Enums']["lead_source"],"stage"?: Database["public"]['Enums']["lead_stage"],"tenant_id": string,"updated_at"?: string
+                    "assigned_at"?: string | null,"brought_by_membership_id"?: string | null,"claim_expires_at"?: string | null,"created_at"?: string,"id"?: string,"interest_location_id"?: string | null,"interest_plot_id"?: string | null,"lapsed_at"?: string | null,"last_activity_at"?: string,"linked_lead_id"?: string | null,"name": string,"next_follow_up_at"?: string | null,"note"?: string,"owner_membership_id"?: string | null,"phone_last3"?: string,"source": Database["public"]['Enums']["lead_source"],"stage"?: Database["public"]['Enums']["lead_stage"],"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "brought_by_membership_id"?: string | null,"claim_expires_at"?: string | null,"created_at"?: string,"id"?: string,"interest_location_id"?: string | null,"interest_plot_id"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"owner_membership_id"?: string | null,"source"?: Database["public"]['Enums']["lead_source"],"stage"?: Database["public"]['Enums']["lead_stage"],"tenant_id"?: string,"updated_at"?: string
+                    "assigned_at"?: string | null,"brought_by_membership_id"?: string | null,"claim_expires_at"?: string | null,"created_at"?: string,"id"?: string,"interest_location_id"?: string | null,"interest_plot_id"?: string | null,"lapsed_at"?: string | null,"last_activity_at"?: string,"linked_lead_id"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"note"?: string,"owner_membership_id"?: string | null,"phone_last3"?: string,"source"?: Database["public"]['Enums']["lead_source"],"stage"?: Database["public"]['Enums']["lead_stage"],"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -146,6 +360,12 @@ isOneToOne: false
       columns: ["tenant_id","interest_plot_id"]
 isOneToOne: false
       referencedRelation: "plots"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "leads_tenant_id_linked_lead_id_fkey"
+      columns: ["tenant_id","linked_lead_id"]
+isOneToOne: false
+      referencedRelation: "leads"
       referencedColumns: ["tenant_id","id"]
     },{
       foreignKeyName: "leads_tenant_id_owner_membership_id_fkey"
@@ -363,14 +583,14 @@ isOneToOne: false
                   ]
                 },"plots": {
                   Row: {
-                    "approx_lat": number | null,"approx_lng": number | null,"code": string,"created_at": string,"depth_m": number | null,"description": string,"facing": Database["public"]['Enums']["facing"] | null,"front_m": number | null,"id": string,"inside_municipal": boolean | null,"land_use": Database["public"]['Enums']["land_use"] | null,"location_id": string,"price_paise": number,"rate_paise": number,"road_width_m": number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"status": Database["public"]['Enums']["plot_status"],"tenant_id": string,"updated_at": string
+                    "approx_lat": number | null,"approx_lng": number | null,"code": string,"created_at": string,"depth_m": number | null,"description": string,"facing": Database["public"]['Enums']["facing"] | null,"front_m": number | null,"id": string,"inside_municipal": boolean | null,"land_use": Database["public"]['Enums']["land_use"] | null,"location_id": string,"price_paise": number,"published_at": string | null,"rate_paise": number,"rera_not_needed_reason": string | null,"rera_project_number": string | null,"road_width_m": number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"status": Database["public"]['Enums']["plot_status"],"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approx_lat"?: number | null,"approx_lng"?: number | null,"code": string,"created_at"?: string,"depth_m"?: number | null,"description"?: string,"facing"?: Database["public"]['Enums']["facing"] | null,"front_m"?: number | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"location_id": string,"price_paise": number,"rate_paise": number,"road_width_m"?: number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id": string,"updated_at"?: string
+                    "approx_lat"?: number | null,"approx_lng"?: number | null,"code": string,"created_at"?: string,"depth_m"?: number | null,"description"?: string,"facing"?: Database["public"]['Enums']["facing"] | null,"front_m"?: number | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"location_id": string,"price_paise": number,"published_at"?: string | null,"rate_paise": number,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "approx_lat"?: number | null,"approx_lng"?: number | null,"code"?: string,"created_at"?: string,"depth_m"?: number | null,"description"?: string,"facing"?: Database["public"]['Enums']["facing"] | null,"front_m"?: number | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"location_id"?: string,"price_paise"?: number,"rate_paise"?: number,"road_width_m"?: number | null,"size_entered"?: number,"size_sqm"?: number,"size_unit_id"?: string,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id"?: string,"updated_at"?: string
+                    "approx_lat"?: number | null,"approx_lng"?: number | null,"code"?: string,"created_at"?: string,"depth_m"?: number | null,"description"?: string,"facing"?: Database["public"]['Enums']["facing"] | null,"front_m"?: number | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"location_id"?: string,"price_paise"?: number,"published_at"?: string | null,"rate_paise"?: number,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered"?: number,"size_sqm"?: number,"size_unit_id"?: string,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -521,14 +741,14 @@ isOneToOne: false
                   ]
                 },"tenant_settings": {
                   Row: {
-                    "area_title_template": string,"created_at": string,"headline_template": string,"home_title_template": string,"lead_claim_days": number,"tenant_id": string,"updated_at": string
+                    "area_title_template": string,"created_at": string,"headline_template": string,"home_title_template": string,"lead_claim_days": number,"max_leads_per_agent_day": number,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_title_template"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"tenant_id": string,"updated_at"?: string
+                    "area_title_template"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"max_leads_per_agent_day"?: number,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "area_title_template"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"tenant_id"?: string,"updated_at"?: string
+                    "area_title_template"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"max_leads_per_agent_day"?: number,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -555,14 +775,14 @@ isOneToOne: true
                   ]
                 },"visit_confirmations": {
                   Row: {
-                    "confirmed_at": string | null,"created_at": string,"expires_at": string,"id": string,"opened_at": string | null,"shown_text": string,"tenant_id": string,"token_hash": string,"updated_at": string,"visit_id": string
+                    "confirmed_at": string | null,"created_at": string,"expires_at": string,"flagged": boolean,"id": string,"issuer_device": string | null,"opened_at": string | null,"opened_device": string | null,"revoked_at": string | null,"shown_text": string | null,"snapshot": NonNullable<Json>,"tenant_id": string,"token_hash": string,"updated_at": string,"visit_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "confirmed_at"?: string | null,"created_at"?: string,"expires_at": string,"id"?: string,"opened_at"?: string | null,"shown_text": string,"tenant_id": string,"token_hash": string,"updated_at"?: string,"visit_id": string
+                    "confirmed_at"?: string | null,"created_at"?: string,"expires_at": string,"flagged"?: boolean,"id"?: string,"issuer_device"?: string | null,"opened_at"?: string | null,"opened_device"?: string | null,"revoked_at"?: string | null,"shown_text"?: string | null,"snapshot"?: NonNullable<Json>,"tenant_id": string,"token_hash": string,"updated_at"?: string,"visit_id": string
                   }
                   Update: {
-                    "confirmed_at"?: string | null,"created_at"?: string,"expires_at"?: string,"id"?: string,"opened_at"?: string | null,"shown_text"?: string,"tenant_id"?: string,"token_hash"?: string,"updated_at"?: string,"visit_id"?: string
+                    "confirmed_at"?: string | null,"created_at"?: string,"expires_at"?: string,"flagged"?: boolean,"id"?: string,"issuer_device"?: string | null,"opened_at"?: string | null,"opened_device"?: string | null,"revoked_at"?: string | null,"shown_text"?: string | null,"snapshot"?: NonNullable<Json>,"tenant_id"?: string,"token_hash"?: string,"updated_at"?: string,"visit_id"?: string
                   }
                   Relationships: [
                     {
@@ -575,14 +795,14 @@ isOneToOne: false
                   ]
                 },"visit_locations": {
                   Row: {
-                    "accuracy_m": number,"created_at": string,"id": string,"kind": string,"lat": number,"lng": number,"membership_id": string,"recorded_at": string,"tenant_id": string,"updated_at": string,"visit_id": string
+                    "accuracy_m": number,"created_at": string,"distance_m": number | null,"id": string,"kind": string,"lat": number,"lng": number,"membership_id": string,"plot_id": string | null,"recorded_at": string,"tenant_id": string,"updated_at": string,"visit_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy_m": number,"created_at"?: string,"id"?: string,"kind": string,"lat": number,"lng": number,"membership_id": string,"recorded_at"?: string,"tenant_id": string,"updated_at"?: string,"visit_id": string
+                    "accuracy_m": number,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind": string,"lat": number,"lng": number,"membership_id": string,"plot_id"?: string | null,"recorded_at"?: string,"tenant_id": string,"updated_at"?: string,"visit_id": string
                   }
                   Update: {
-                    "accuracy_m"?: number,"created_at"?: string,"id"?: string,"kind"?: string,"lat"?: number,"lng"?: number,"membership_id"?: string,"recorded_at"?: string,"tenant_id"?: string,"updated_at"?: string,"visit_id"?: string
+                    "accuracy_m"?: number,"created_at"?: string,"distance_m"?: number | null,"id"?: string,"kind"?: string,"lat"?: number,"lng"?: number,"membership_id"?: string,"plot_id"?: string | null,"recorded_at"?: string,"tenant_id"?: string,"updated_at"?: string,"visit_id"?: string
                   }
                   Relationships: [
                     {
@@ -590,6 +810,12 @@ isOneToOne: false
       columns: ["tenant_id","membership_id"]
 isOneToOne: false
       referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "visit_locations_tenant_id_plot_id_fkey"
+      columns: ["tenant_id","plot_id"]
+isOneToOne: false
+      referencedRelation: "plots"
       referencedColumns: ["tenant_id","id"]
     },{
       foreignKeyName: "visit_locations_tenant_id_visit_id_fkey"
@@ -601,14 +827,14 @@ isOneToOne: false
                   ]
                 },"visit_plots": {
                   Row: {
-                    "created_at": string,"plot_id": string,"position": number,"tenant_id": string,"updated_at": string,"visit_id": string
+                    "checked_in_at": string | null,"created_at": string,"override_reason": string | null,"plot_id": string,"position": number,"seen_before": boolean,"tenant_id": string,"updated_at": string,"visit_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"plot_id": string,"position": number,"tenant_id": string,"updated_at"?: string,"visit_id": string
+                    "checked_in_at"?: string | null,"created_at"?: string,"override_reason"?: string | null,"plot_id": string,"position": number,"seen_before"?: boolean,"tenant_id": string,"updated_at"?: string,"visit_id": string
                   }
                   Update: {
-                    "created_at"?: string,"plot_id"?: string,"position"?: number,"tenant_id"?: string,"updated_at"?: string,"visit_id"?: string
+                    "checked_in_at"?: string | null,"created_at"?: string,"override_reason"?: string | null,"plot_id"?: string,"position"?: number,"seen_before"?: boolean,"tenant_id"?: string,"updated_at"?: string,"visit_id"?: string
                   }
                   Relationships: [
                     {
@@ -647,19 +873,25 @@ isOneToOne: false
                   ]
                 },"visits": {
                   Row: {
-                    "agent_membership_id": string | null,"created_at": string,"id": string,"lead_id": string,"mode": Database["public"]['Enums']["visit_mode"],"slot_id": string,"status": Database["public"]['Enums']["visit_status"],"tenant_id": string,"updated_at": string,"visit_date": string
+                    "agent_membership_id": string | null,"cancel_reason": string | null,"completed_at": string | null,"created_at": string,"created_by_membership_id": string | null,"id": string,"lead_id": string,"mode": Database["public"]['Enums']["visit_mode"],"slot_id": string,"started_at": string | null,"status": Database["public"]['Enums']["visit_status"],"tenant_id": string,"updated_at": string,"visit_date": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agent_membership_id"?: string | null,"created_at"?: string,"id"?: string,"lead_id": string,"mode"?: Database["public"]['Enums']["visit_mode"],"slot_id": string,"status"?: Database["public"]['Enums']["visit_status"],"tenant_id": string,"updated_at"?: string,"visit_date": string
+                    "agent_membership_id"?: string | null,"cancel_reason"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by_membership_id"?: string | null,"id"?: string,"lead_id": string,"mode"?: Database["public"]['Enums']["visit_mode"],"slot_id": string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["visit_status"],"tenant_id": string,"updated_at"?: string,"visit_date": string
                   }
                   Update: {
-                    "agent_membership_id"?: string | null,"created_at"?: string,"id"?: string,"lead_id"?: string,"mode"?: Database["public"]['Enums']["visit_mode"],"slot_id"?: string,"status"?: Database["public"]['Enums']["visit_status"],"tenant_id"?: string,"updated_at"?: string,"visit_date"?: string
+                    "agent_membership_id"?: string | null,"cancel_reason"?: string | null,"completed_at"?: string | null,"created_at"?: string,"created_by_membership_id"?: string | null,"id"?: string,"lead_id"?: string,"mode"?: Database["public"]['Enums']["visit_mode"],"slot_id"?: string,"started_at"?: string | null,"status"?: Database["public"]['Enums']["visit_status"],"tenant_id"?: string,"updated_at"?: string,"visit_date"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "visits_tenant_id_agent_membership_id_fkey"
       columns: ["tenant_id","agent_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "visits_tenant_id_created_by_membership_id_fkey"
+      columns: ["tenant_id","created_by_membership_id"]
 isOneToOne: false
       referencedRelation: "memberships"
       referencedColumns: ["tenant_id","id"]
@@ -689,17 +921,65 @@ isOneToOne: false
 "approve_area":
 { Args: { "p_location": string }; Returns: undefined
                            },
+"assign_lead":
+{ Args: { "p_lead": string,"p_member": string,"p_reason"?: string,"p_tenant": string }; Returns: undefined
+                           },
+"buyer_confirm":
+{ Args: { "p_consent": string,"p_device": string,"p_shown_text": string,"p_staff_session": boolean,"p_tenant": string,"p_token": string,"p_wording_version": string }; Returns: string
+                           },
+"buyer_seen_before":
+{ Args: { "p_plots": (string)[],"p_tenant": string,"p_token": string }; Returns: string
+                           },
+"buyer_visit":
+{ Args: { "p_device": string,"p_tenant": string,"p_token": string }; Returns: Json
+                           },
+"cancel_deal":
+{ Args: { "p_deal": string,"p_reason": string,"p_tenant": string }; Returns: undefined
+                           },
+"check_in":
+{ Args: { "p_accuracy": number,"p_lat": number,"p_lng": number,"p_plot": string,"p_tenant": string,"p_visit": string }; Returns: Json
+                           },
+"close_visit":
+{ Args: { "p_reason": string,"p_status": Database["public"]['Enums']["visit_status"],"p_tenant": string,"p_visit": string }; Returns: undefined
+                           },
+"complete_visit":
+{ Args: { "p_tenant": string,"p_visit": string }; Returns: undefined
+                           },
+"create_deal":
+{ Args: { "p_agent"?: string,"p_lead": string,"p_plot": string,"p_price_paise": number,"p_reason"?: string,"p_tenant": string }; Returns: string
+                           },
 "create_invite":
 { Args: { "p_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["membership_role"],"p_tenant": string,"p_token_hash": string }; Returns: string
                            },
+"create_visit":
+{ Args: { "p_date": string,"p_lead": string,"p_mode": Database["public"]['Enums']["visit_mode"],"p_plots": (string)[],"p_slot": string,"p_tenant": string }; Returns: string
+                           },
+"extend_claim":
+{ Args: { "p_days": number,"p_lead": string,"p_tenant": string }; Returns: undefined
+                           },
 "import_locations":
 { Args: { "p_commit": boolean,"p_country": string,"p_rows": Json }; Returns: Json
+                           },
+"issue_visit_link":
+{ Args: { "p_device": string,"p_tenant": string,"p_token_hash": string,"p_visit": string }; Returns: undefined
+                           },
+"link_leads":
+{ Args: { "p_lead": string,"p_other_phone": string,"p_reason": string,"p_tenant": string }; Returns: string
                            },
 "may_receive_code":
 { Args: { "p_phone": string,"p_tenant": string }; Returns: boolean
                            },
 "merge_location":
 { Args: { "p_from": string,"p_to": string }; Returns: undefined
+                           },
+"open_dispute":
+{ Args: { "p_lead": string,"p_reason": string,"p_tenant": string }; Returns: string
+                           },
+"override_check_in":
+{ Args: { "p_plot": string,"p_reason": string,"p_tenant": string,"p_visit": string }; Returns: undefined
+                           },
+"pay_commission":
+{ Args: { "p_commission": string,"p_expected_paise": number,"p_tenant": string }; Returns: undefined
                            },
 "pending_areas":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -711,17 +991,50 @@ isOneToOne: false
               "pattern": string,"prefix": string
             }[]
                            },
+"plot_missing":
+{ Args: { "p_plot": string,"p_tenant": string }; Returns: (string)[]
+                           },
+"publish_plot":
+{ Args: { "p_plot": string,"p_tenant": string }; Returns: undefined
+                           },
+"read_alert":
+{ Args: { "p_alert": string,"p_tenant": string }; Returns: undefined
+                           },
+"record_plot_check":
+{ Args: { "p_checked_on": string,"p_document": string,"p_kind": string,"p_plot": string,"p_reference": string,"p_tenant": string }; Returns: undefined
+                           },
+"record_receipt":
+{ Args: { "p_amount_paise": number,"p_deal": string,"p_received_on": string,"p_side": string,"p_tenant": string }; Returns: undefined
+                           },
+"register_lead":
+{ Args: { "p_area"?: string,"p_name": string,"p_note"?: string,"p_phone": string,"p_plot"?: string,"p_source": Database["public"]['Enums']["lead_source"],"p_tenant": string }; Returns: Json
+                           },
 "reorder_locations":
 { Args: { "p_locations": (string)[],"p_tenant": string }; Returns: undefined
                            },
 "request_area":
 { Args: { "p_city": string,"p_name_en": string,"p_name_hi"?: string,"p_tenant": string }; Returns: Json
                            },
+"reschedule_visit":
+{ Args: { "p_date": string,"p_plots": (string)[],"p_slot": string,"p_tenant": string,"p_visit": string }; Returns: undefined
+                           },
+"resolve_dispute":
+{ Args: { "p_dispute": string,"p_resolution": string,"p_tenant": string }; Returns: undefined
+                           },
 "resolve_host":
 { Args: { "p_host": string }; Returns: Json
                            },
+"reveal_phone":
+{ Args: { "p_lead": string,"p_reason": string,"p_tenant": string }; Returns: string
+                           },
 "revoke_invite":
 { Args: { "p_invite": string,"p_tenant": string }; Returns: undefined
+                           },
+"save_live_point":
+{ Args: { "p_accuracy": number,"p_lat": number,"p_lng": number,"p_tenant": string,"p_visit": string }; Returns: undefined
+                           },
+"set_deal_share":
+{ Args: { "p_deal": string,"p_share_bps": number,"p_tenant": string }; Returns: undefined
                            },
 "set_default_city":
 { Args: { "p_city": string,"p_tenant": string }; Returns: undefined
@@ -729,13 +1042,25 @@ isOneToOne: false
 "set_member_cities":
 { Args: { "p_cities": (string)[],"p_membership": string,"p_tenant": string }; Returns: undefined
                            },
+"set_plot_status":
+{ Args: { "p_plot": string,"p_status": Database["public"]['Enums']["plot_status"],"p_tenant": string }; Returns: undefined
+                           },
+"start_visit":
+{ Args: { "p_tenant": string,"p_visit": string }; Returns: undefined
+                           },
 "take_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_seconds": number }; Returns: boolean
+                           },
+"tenant_time_zone":
+{ Args: { "p_tenant": string }; Returns: string
                            },
 "units_for_location":
 { Args: { "p_location": string }; Returns: {
               "code": string,"id": string,"is_default": boolean,"name_en": string,"name_hi": string,"sqm_factor": number
             }[]
+                           },
+"update_lead":
+{ Args: { "p_follow_up": string,"p_lead": string,"p_note": string,"p_stage": Database["public"]['Enums']["lead_stage"],"p_tenant": string }; Returns: undefined
                            },
 "update_member":
 { Args: { "p_membership": string,"p_role": Database["public"]['Enums']["membership_role"],"p_status": Database["public"]['Enums']["membership_status"],"p_tenant": string }; Returns: undefined

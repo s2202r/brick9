@@ -4,11 +4,10 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
-import { normalisePhone } from '@/lib/domain/phone'
 import { t } from '@/lib/i18n'
 import { currentUserId, staffAction } from './access'
 import { dbFail, done, fail, type ActionState } from './result'
-import { currentSite, phoneFormats } from './site'
+import { currentSite, readPhone } from './site'
 import { sessionClient } from './supabase'
 
 const inviteSchema = z.object({ name: z.string().trim().min(1).max(80), phone: z.string().max(30), role: z.enum(['agent', 'manager']) })
@@ -18,7 +17,7 @@ export async function createInvite(_: ActionState, form: FormData): Promise<Acti
   if (!staff) return fail('error.not_allowed')
   const input = inviteSchema.safeParse(Object.fromEntries(form))
   if (!input.success) return fail('error.bad_value')
-  const phone = (await phoneFormats()).map((f) => normalisePhone(input.data.phone, f)).find((p) => p !== null)
+  const phone = await readPhone(input.data.phone)
   if (!phone) return fail('login.badPhone')
 
   const token = randomBytes(32).toString('base64url')

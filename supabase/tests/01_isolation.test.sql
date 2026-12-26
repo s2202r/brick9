@@ -10,7 +10,7 @@ insert into ids values
 
 -- One row in every tenant table, for both tenants.
 create function pg_temp.fill(t uuid, owner_user uuid, member uuid, city uuid, area uuid, state uuid) returns void language plpgsql as $$
-declare p uuid; l uuid; s uuid; v uuid; m uuid;
+declare p uuid; l uuid; s uuid; v uuid; m uuid; d uuid; c uuid;
 begin
   select id into p from public.plots where tenant_id = t limit 1;
   insert into public.invites (tenant_id, phone, display_name, role, token_hash, created_by) values (t, '+919000000099', 'x', 'agent', md5(t::text), owner_user);
@@ -29,6 +29,14 @@ begin
   insert into public.visit_confirmations (tenant_id, visit_id, token_hash, shown_text, expires_at) values (t, v, md5(t::text || 'c'), 'x', now());
   insert into public.visit_locations (tenant_id, visit_id, membership_id, kind, lat, lng, accuracy_m) values (t, v, member, 'check_in', 1, 1, 5);
   insert into public.audit_log (tenant_id, action, entity) values (t, 'x', 'x');
+  insert into public.alerts (tenant_id, kind, dedupe_key) values (t, 'x', 'x');
+  insert into public.consents (tenant_id, lead_id, kind, wording_version, wording) values (t, l, 'x', '1', 'x');
+  insert into public.deals (tenant_id, plot_id, lead_id, price_paise, created_by_membership_id) values (t, p, l, 100, member) returning id into d;
+  insert into public.deal_terms (deal_id, tenant_id, buyer_brokerage_bps, seller_brokerage_bps, buyer_due_paise, seller_due_paise, agent_share_kind) values (d, t, 1, 1, 1, 1, 'none');
+  insert into public.deal_receipts (tenant_id, deal_id, side, amount_paise, received_on, recorded_by_membership_id) values (t, d, 'buyer', 1, current_date, member);
+  insert into public.commissions (tenant_id, deal_id, membership_id) values (t, d, member) returning id into c;
+  insert into public.commission_payments (tenant_id, commission_id, amount_paise) values (t, c, 1);
+  insert into public.disputes (tenant_id, lead_id, reason) values (t, l, 'xxx');
 end $$;
 select pg_temp.fill('50000000-0000-4000-8000-00000000000a', '40000000-0000-4000-8000-000000000011', '60000000-0000-4000-8000-000000000013',
   '10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000002');

@@ -98,6 +98,12 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | G4 | "Test on a real phone" needs HTTPS for location and PWA | Test on a Vercel preview with a separate staging Supabase project |
 | G5 | Map provider is not in the stack | Choose at Phase 3 behind an interface, with a budget from you |
 
+## H. Changes the user asked for later
+
+| # | Change | How it is built |
+| --- | --- | --- |
+| H1 | Let people choose their language. The spec planned Hinglish first and more in Phase 4 | Hinglish (default), English, Hindi, Punjabi, Marathi and Gujarati, chosen on the login page, the menu and the buyer page, and remembered on that phone. Punjabi, Marathi and Gujarati are computer translated and need a native reader. The buyer's confirmation stores the exact words shown |
+
 ## Sources behind these notes
 
 - [Vercel: configuring domains for multi-tenant platforms](https://vercel.com/docs/platforms/multi-tenant-platforms/configuring-domains)

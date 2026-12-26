@@ -90,7 +90,7 @@ export default async function Deal({ params }: { params: Promise<{ site: string;
           <section className="mt-7">
             <h2 className="text-xl font-bold">{t('commission.title')}</h2>
             {!c ? <p className="mt-1 text-ink-soft">{t('commission.none')}</p> : (
-              <div className="mt-2 rounded-lg border border-line-strong bg-surface p-4">
+              <div className="mt-2 card p-4">
                 <p className="flex items-center justify-between gap-3"><span className="text-lg font-semibold">{c.memberships?.display_name}</span><Chip tone={c.status === 'paid' ? 'success' : c.status === 'payable' || c.status === 'rate_needed' ? 'warning' : 'neutral'}>{t(c.status === 'payable' ? 'commission.st_payable' : c.status === 'paid' ? 'commission.st_paid' : `commission.${c.status as 'waiting'}`)}</Chip></p>
                 {c.total_paise !== null && <p className="tnum text-ink-soft">{t('commission.total', { amount: formatRupees(c.total_paise) })} · {t('commission.of', { percent: bpsToPercent(terms_.agent_share_bps ?? 0) })} · {t('commission.paidOwner')} {formatRupees(c.paid_paise)}</p>}
                 {active && c.status === 'rate_needed' && (

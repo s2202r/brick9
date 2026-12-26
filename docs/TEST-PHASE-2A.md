@@ -8,9 +8,9 @@ Numbers and addresses are in [SETUP.md](SETUP.md). Run `npm run db:reset` first,
 4. **Exact place.** Stand outside, tap "Exact jagah", then "Main abhi plot par hoon".
 5. **Seller.** Add a seller name. Publish.
 6. **What an agent sees.** Log in as the agent (9000000013) and open the plot. No seller, no exact place, no papers.
-7. **First come, first served.** As the agent, add a lead. Log in as 9000000021 on A and add the same number: "pehle se registered hai", with no hint whose it is. The owner's Aaj page shows an alert.
+7. **First come, first served.** As the agent, add a lead. Log in as 9000000021 on A and add the same number: "pehle se registered hai", with no hint whose it is. The owner's first page shows an alert.
 8. **Company lead.** As the manager (9000000012), add a lead, then "Agent chunein". The agent sees only the last 3 digits, until they tap "Phone karein". That tap goes into the history.
 9. **Take a lead back.** As the owner, give an agent's own lead to someone else. It asks for a reason. The manager cannot do this at all.
-10. **Next call.** Set "Agla phone" to a time today. It shows on that person's Aaj page, red once late.
+10. **Next call.** Set "Agla phone" to a time today. It shows on that person's first page, red once late.
 
-Not built yet: visits, buyer links, check-in, deals, commission, installing the app.
+The second half and the new look are in [TEST-PHASE-2.md](TEST-PHASE-2.md).

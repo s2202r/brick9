@@ -8,6 +8,7 @@ import { formatPriceShort } from '@/lib/domain/money'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
+import { cn } from '@/lib/utils'
 
 export const generateMetadata = pageTitle('nav.plots')
 
@@ -43,7 +44,7 @@ export default async function Plots({ params }: { params: Promise<{ site: string
                   {photo ? <img src={photo} alt="" loading="lazy" className="size-full object-cover" />
                     : p.front_m && p.depth_m ? <PlotScene frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} scenery={site.scenery} labels={{ front: '', depth: '', road: null, alt: '' }} className="size-full" />
                       : <span className="survey grid size-full place-items-center text-ink"><PlotOutline className="size-24" state="selected" /></span>}
-                  <Chip tone={p.status === 'published' ? 'success' : 'neutral'} className="absolute top-3 left-3 font-semibold shadow-soft">{t(`plotStatus.${p.status}`)}</Chip>
+                  <Chip tone={p.status === 'published' ? 'success' : 'neutral'} className={cn('absolute top-3 left-3 font-semibold shadow-soft', p.status !== 'published' && 'bg-surface')}>{t(`plotStatus.${p.status}`)}</Chip>
                 </span>
                 <span className="block p-4 leading-snug">
                   <span className="flex items-baseline justify-between gap-3"><span className="tnum wide text-2xl font-extrabold">{formatPriceShort(p.price_paise, words)}</span><span className="shrink-0 font-medium text-ink-soft">{p.code.toUpperCase()}</span></span>

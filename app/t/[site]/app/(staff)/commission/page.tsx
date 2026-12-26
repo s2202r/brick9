@@ -33,7 +33,7 @@ export default async function Commission({ params }: { params: Promise<{ site: s
               const row = (
                 <span className="flex min-h-16 items-center justify-between gap-4 py-3 leading-snug">
                   <span><span className="block text-lg font-semibold">{isOwner ? c.memberships?.display_name : c.plots?.code.toUpperCase()}</span><span className="tnum block text-ink-soft">{isOwner && `${c.plots?.code.toUpperCase()} · `}{t.place(c.plots?.locations)}{c.total_paise !== null && ` · ${t('commission.total', { amount: formatRupees(c.total_paise) })}`}</span></span>
-                  <Chip tone={c.status === 'paid' ? 'success' : c.status === 'payable' || c.status === 'rate_needed' ? 'warning' : 'neutral'}>{t(c.status === 'payable' ? 'commission.st_payable' : c.status === 'paid' ? 'commission.st_paid' : `commission.${c.status as 'waiting'}`)}</Chip>
+                  <Chip className="shrink-0" tone={c.status === 'paid' ? 'success' : c.status === 'payable' || c.status === 'rate_needed' ? 'warning' : 'neutral'}>{t(c.status === 'payable' ? 'commission.st_payable' : c.status === 'paid' ? 'commission.st_paid' : `commission.${c.status as 'waiting'}`)}</Chip>
                 </span>
               )
               return <li key={c.id}>{isOwner ? <Link href={`/app/deals/${c.deal_id}`}>{row}</Link> : row}</li>

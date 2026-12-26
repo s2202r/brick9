@@ -52,7 +52,7 @@ export default async function VisitForm({ params, searchParams }: { params: Prom
       <PageTitle title={t(visit ? 'visits.move' : 'visits.book')} help={visit ? t('visits.moveNote') : lead.data.name} />
       <ActionForm action={saveVisit} className="space-y-5">
         {visit ? <input type="hidden" name="visit" value={visit.id} /> : <input type="hidden" name="lead" value={lead.data.id} />}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
           <Field label={t('visits.date')} name="date" type="date" required min={localDate(now, zone)} max={localDate(new Date(now.getTime() + 90 * 86_400_000), zone)} defaultValue={visit?.visit_date ?? localDate(now, zone)} />
           <SelectField label={t('visits.slot')} name="slot" required defaultValue={visit?.slot_id}>
             {slots.data!.map((s) => <option key={s.id} value={s.id}>{showTime(s.starts_at)} – {showTime(s.ends_at)}</option>)}

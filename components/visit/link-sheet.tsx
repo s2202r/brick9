@@ -13,7 +13,7 @@ export function BuyerLink({ visit, again }: { visit: string; again: boolean }) {
   const show = useCallback((s: { data?: unknown }) => setReady(s.data as typeof ready), [])
   if (ready) {
     return (
-      <div className="space-y-3 rounded-lg border border-line-strong bg-surface p-4">
+      <div className="space-y-3 card p-4">
         <p role="status" className="font-semibold text-success">{t('visits.linkReady')}</p>
         <p className="text-ink-soft">{t('visits.linkOnce')}</p>
         <Button asChild block size="lg"><a href={ready.whatsapp} target="_blank" rel="noreferrer"><MessageCircle />{t('team.sendWhatsapp')}</a></Button>

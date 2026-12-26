@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils'
 
 export type NavItem = { href: string; label: string; icon: ReactNode; primary?: boolean }
 
-/** A floating bar on phones, a side rail on wide screens. */
+/** A floating bar on phones, a side rail on wide screens. Pages reached through the menu, the last item, light it up. */
 export function BottomNav({ items, label, brand, active }: { items: NavItem[]; label: string; brand: string; active?: string }) {
   const path = usePathname()
-  const best = active ?? items.map((i) => i.href).filter((h) => path === h || path.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0]
+  const best = active ?? items.map((i) => i.href).filter((h) => path === h || (h !== '/app' && path.startsWith(`${h}/`))).sort((a, b) => b.length - a.length)[0] ?? items.at(-1)?.href
   return (
     <nav aria-label={label} className="fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-20 mx-auto max-w-lg rounded-xl border border-line bg-surface shadow-lift lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:mx-0 lg:w-60 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:px-3 lg:pt-8 lg:shadow-none">
       <p className="wide mb-6 hidden px-3 text-2xl leading-tight font-extrabold lg:block">{brand}</p>

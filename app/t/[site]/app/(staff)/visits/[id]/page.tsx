@@ -68,7 +68,7 @@ export default async function Visit({ params }: { params: Promise<{ site: string
 
         {(may('awaiting_buyer') || v.status === 'awaiting_buyer') && !(seen && isAgent) && <BuyerLink visit={v.id} again={v.status === 'awaiting_buyer'} />}
         {may('started') && (v.visit_date === today ? <StartVisit visit={v.id} video={v.mode === 'video'} /> : <p className="rounded-md bg-sunken px-4 py-3 font-medium">{t('visits.notToday', { date: showDate(v.visit_date, t.lang) })}</p>)}
-        {!['cancelled', 'no_show', 'completed'].includes(v.status) && <ContactButtons lead={v.leads!.id} quiet={v.status !== 'awaiting_buyer'} />}
+        {!['cancelled', 'no_show', 'completed'].includes(v.status) && <ContactButtons lead={v.leads!.id} quiet />}
       </div>
 
       <section className="mt-7">

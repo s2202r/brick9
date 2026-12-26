@@ -45,7 +45,9 @@ supabase          migrations, reference seed, sample seed, tests
 
 ## Phase 2: leads and visits
 
-**Checkpoint A: plots and leads.** **Checkpoint B: visits, deals and commission (B8).**
+**Checkpoint A: plots and leads.** **Checkpoint B: visits, deals and commission (B8).** Both are built.
+
+Added at the user's request: a new look, and a choice of language (H1 in GAPS.md).
 
 | Area | Contents |
 | --- | --- |

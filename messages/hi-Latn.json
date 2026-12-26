@@ -302,7 +302,7 @@
   "rules.to": "Effective to",
   "rules.checked": "Last checked",
   "rules.checkedHelp": "Leave empty until a lawyer has confirmed it. An empty date hides the rule.",
-  "rules.checkedOn": "Checked {date}",
+  "rules.checkedOn": "{date} ko check kiya",
   "rules.unchecked": "Not checked, hidden",
   "rules.note": "Internal note",
   "use.residential": "Residential",

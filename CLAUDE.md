@@ -7,7 +7,7 @@ Multi-tenant, white-label property sales platform for Indian plot brokers. Each 
 - `docs/GAPS.md`: conflicts in the spec and the approved answers, which override the spec
 - `docs/SETUP.md`: running it locally and on a test site, with sample logins
 
-**Status:** Phase 2 is approved. Checkpoint A (plots and leads) is built and waits for the user's look. Checkpoint B (visits, deals, commission, PWA) has its database rules and tests, but no screens yet. Do not start Phase 3 without the user's explicit approval.
+**Status:** Phase 2 is built and waits for the user's test and approval (`docs/TEST-PHASE-2.md`). Do not start Phase 3 without the user's explicit approval.
 
 ## Stack
 
@@ -34,6 +34,7 @@ Check current official docs before using an API you are unsure of.
 | `npm run check:locations` | Fails if a launch place name appears outside seed and test files |
 | `npm run db:reset` | Migrations, reference seed and sample seed, local only |
 | `npm run db:types` | Regenerate database types after a migration |
+| `npm run translate -- ta-IN` | Drafts a new language file with Sarvam (paid, needs `SARVAM_API_KEY`). A person must read the result |
 | `npm run build` | Production build |
 
 ## Architecture rules
@@ -57,6 +58,7 @@ Check current official docs before using an API you are unsure of.
 - `proxy.ts`: host to tenant, session refresh. `app/t/[site]` and `app/platform` are only reachable through it; `[site]` is the hostname
 - `lib/server/access.ts`: `staffPage` for pages, `staffAction` for server actions, `platformAdmin` for the platform. Every action checks again
 - `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts` and `buyer.ts` call
+- Words: `getT()` on the server, `useT()` in client components, `t.place(row)` for place names. Languages are listed in `lib/i18n/index.ts`; every new key goes into every file in `messages/`, and a unit test checks this. The OTP message is never translated
 - Database errors are short codes (`last_owner`); add `error.<code>` to `messages/` to give one a sentence
 - `private.*` SQL functions are helpers; `public.*` functions are the API, and each needs an explicit grant
 - Forms use `ActionForm`, which keeps input when the server refuses it. `FormSheet` puts one in a bottom sheet and closes it once saved

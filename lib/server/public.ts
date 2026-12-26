@@ -6,6 +6,7 @@ import { z } from 'zod'
 import type { PublicPlot } from '@/lib/domain/search'
 import type { StateRule } from '@/lib/domain/rules'
 import { FACINGS, LAND_USES } from '@/lib/domain/types'
+import { VIDEO_KINDS } from '@/lib/domain/video'
 import type { Json } from './database.types'
 import type { Site } from './site'
 import { serviceClient } from './supabase'
@@ -40,7 +41,8 @@ const rule = z.object({
 export type PublicRule = z.infer<typeof rule>
 
 const detailed = listed.extend({
-  description: z.string(), landUse: z.enum(LAND_USES), insideMunicipal: z.boolean(), reraProject: z.string().nullable(), reraNumber: z.string().nullable(), photos: z.array(z.string()),
+  // A new field needs a default: for a minute after a release the cache still holds plots saved without it.
+  description: z.string(), landUse: z.enum(LAND_USES), insideMunicipal: z.boolean(), reraProject: z.string().nullable(), reraNumber: z.string().nullable(), photos: z.array(z.string()), videos: z.array(z.object({ kind: z.enum(VIDEO_KINDS), code: z.string() })).default([]),
   checkedOn: z.string().nullable(), state: z.object({ id: z.string(), ...named }), today: z.string(), rules: z.array(rule),
 })
 export type PlotDetail = z.infer<typeof detailed>

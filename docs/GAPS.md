@@ -123,6 +123,7 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H18 | What a suspended business can still do | See everything, download everything, and delete a buyer's details on request. Nothing else changes, and time that was paid for keeps running |
 | H19 | Refunds | By hand: refund in Razorpay, remove the credits and issue a credit note. The panel lists every refund that waits for this |
 | H20 | Who reads reports from visitors | Only the platform. The broker is not told who reported. A reporter's contact is deleted after 90 days |
+| H21 | Brokers want Instagram Reels, YouTube Shorts and YouTube videos on a listing (asked by the user after Phase 5) | Owner and manager paste a public link, up to 6 for each plot, optional for publishing. Only the video's code is kept. The player loads after the visitor presses play. A reminder asks the broker to check that the exact place, owner and phone number are not shown; the software cannot check this |
 
 ## Sources behind these notes
 

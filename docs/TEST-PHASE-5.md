@@ -36,6 +36,11 @@ About 20 minutes on the test site. No technical knowledge is needed. Buttons are
 2. As the broker, the app shows the reason. **Menu**, **Sab data download** still gives one file with everything.
 3. As the admin, **Lift suspension**.
 
+## 6. Videos (2 minutes)
+
+1. As the broker, open a plot and press **Video jodein**. Paste the link of one of your own Instagram Reels, then a YouTube Short, then a YouTube video.
+2. Open the plot on the website, on your phone. Press play on each. All three must play inside the page.
+
 ## Tell me
 
 - Anything that was unclear, slow or looked wrong, with a screenshot.

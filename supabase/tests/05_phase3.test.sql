@@ -37,7 +37,7 @@ select is((select count(*)::int from jsonb_array_elements(public.public_plots(:T
 select is((select array_agg(k order by k) from jsonb_object_keys(public.public_plots(:T) -> 0) k),
   array['area', 'city', 'code', 'depthM', 'facing', 'frontM', 'id', 'lat', 'lng', 'photo', 'pricePaise', 'publishedAt', 'ratePaise', 'roadM', 'size', 'sqm', 'unit'], 'a listed plot has these fields and no others');
 select is((select array_agg(k order by k) from jsonb_object_keys(public.public_plot(:T, (select code from public.plots where id = pg_temp.g('plot')))) k),
-  array['area', 'checkedOn', 'city', 'code', 'depthM', 'description', 'facing', 'frontM', 'id', 'insideMunicipal', 'landUse', 'lat', 'lng', 'photo', 'photos', 'pricePaise', 'publishedAt', 'ratePaise', 'reraNumber', 'reraProject', 'roadM', 'rules', 'size', 'sqm', 'state', 'today', 'unit'],
+  array['area', 'checkedOn', 'city', 'code', 'depthM', 'description', 'facing', 'frontM', 'id', 'insideMunicipal', 'landUse', 'lat', 'lng', 'photo', 'photos', 'pricePaise', 'publishedAt', 'ratePaise', 'reraNumber', 'reraProject', 'roadM', 'rules', 'size', 'sqm', 'state', 'today', 'unit', 'videos'],
   'nor has a plot page: adding a field must be a decision');
 select ok(public.public_plot(:T, (select code from public.plots where id = pg_temp.g('plot')))::text !~ 'Secret|9811111111|30\.3711|77\.9311', 'the seller and the exact place are not in it');
 select is(public.public_plot(:T, (select code from public.plots where id = pg_temp.g('draft'))), null, 'a draft has no page');

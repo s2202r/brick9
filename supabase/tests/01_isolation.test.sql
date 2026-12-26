@@ -20,6 +20,7 @@ begin
   insert into public.plot_private (plot_id, tenant_id, seller_name) values (p, t, 'x');
   insert into public.plot_checks (tenant_id, plot_id, kind, checked_by, checked_on) values (t, p, 'title', owner_user, current_date);
   insert into public.plot_media (tenant_id, plot_id, kind, path) values (t, p, 'photo', 'x');
+  insert into public.plot_videos (tenant_id, plot_id, kind, code) values (t, p, 'reel', 'Sample_reel');
   insert into public.leads (tenant_id, name, source) values (t, 'x', 'website') returning id into l;
   insert into public.lead_contacts (lead_id, tenant_id, phone) values (l, t, '+919000000098');
   insert into public.lead_events (tenant_id, lead_id, kind) values (t, l, 'created');

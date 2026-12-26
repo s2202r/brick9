@@ -7,6 +7,7 @@ import { round } from '@/lib/domain/area'
 import { parseLatLng } from '@/lib/domain/leads'
 import { rupeesToPaise } from '@/lib/domain/money'
 import { FACINGS, LAND_USES, PAPER_KINDS } from '@/lib/domain/types'
+import { parseVideoLink } from '@/lib/domain/video'
 import { staffAction, type Staff } from './access'
 import { cleanDocument, cleanPhoto } from './images'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -126,6 +127,24 @@ export async function addPlotPhotos(_: ActionState, form: FormData): Promise<Act
     if (error) { await db.storage.from('plot-media').remove([path]); return dbFail(error) }
   }
   return saved()
+}
+
+export async function addPlotVideo(_: ActionState, form: FormData): Promise<ActionState> {
+  const plot = await plotFor(form)
+  if (!plot) return fail('error.not_allowed')
+  const video = parseVideoLink(String(form.get('link') ?? '').slice(0, 2000))
+  if (!video) return fail('plots.badVideo')
+  const { error } = await plot.staff.db.from('plot_videos').insert({ tenant_id: plot.staff.site.tenantId, plot_id: plot.id, ...video })
+  if (error?.code === '23505') return fail('plots.sameVideo')
+  return error ? dbFail(error) : saved()
+}
+
+export async function removePlotVideo(_: ActionState, form: FormData): Promise<ActionState> {
+  const plot = await plotFor(form)
+  const video = z.uuid().safeParse(form.get('video'))
+  if (!plot || !video.success) return fail('error.not_allowed')
+  const { error } = await plot.staff.db.from('plot_videos').delete().eq('tenant_id', plot.staff.site.tenantId).eq('plot_id', plot.id).eq('id', video.data)
+  return error ? dbFail(error) : saved()
 }
 
 export async function removePlotPhoto(_: ActionState, form: FormData): Promise<ActionState> {

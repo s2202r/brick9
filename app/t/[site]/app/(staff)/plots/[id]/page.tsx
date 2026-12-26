@@ -1,3 +1,4 @@
+import { ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -17,9 +18,10 @@ import { formatArea, round } from '@/lib/domain/area'
 import { formatPriceShort, formatRupees } from '@/lib/domain/money'
 import { localDate, showDate } from '@/lib/domain/time'
 import { LAND_USES, PAPER_KINDS } from '@/lib/domain/types'
+import { MAX_VIDEOS, videoPage, type Video } from '@/lib/domain/video'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
-import { addPlotPhotos, publishPlot, recordCheck, removePlotPhoto, renewListing, savePlotLegal, savePlotLocation, savePlotSeller, setPlotStatus } from '@/lib/server/plots'
+import { addPlotPhotos, addPlotVideo, publishPlot, recordCheck, removePlotPhoto, removePlotVideo, renewListing, savePlotLegal, savePlotLocation, savePlotSeller, setPlotStatus } from '@/lib/server/plots'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
@@ -52,11 +54,13 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   if (!staff) return <PermissionDenied />
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
-  const [{ data: p, error }, { data: media, error: mediaError }] = await Promise.all([
+  const [{ data: p, error }, { data: media, error: mediaError }, { data: videos, error: videoError }] = await Promise.all([
     db.from('plots').select('*, land_units(name_en, name_hi), locations(name_en, name_hi, parent:parent_id(name_en, name_hi))').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
     db.from('plot_media').select('id, path, alt').eq('tenant_id', site.tenantId).eq('plot_id', id).eq('kind', 'photo').order('sort_order'),
+    db.from('plot_videos').select('id, kind, code').eq('tenant_id', site.tenantId).eq('plot_id', id).order('created_at'),
   ])
-  if (error ?? mediaError) throw new Error((error ?? mediaError)!.message)
+  const unread = error ?? mediaError ?? videoError
+  if (unread) throw new Error(unread.message)
   if (!p) notFound()
   const { data: signed } = media!.length > 0 ? await db.storage.from('plot-media').createSignedUrls(media!.map((m) => m.path), 600) : { data: [] }
   const photos = media!.flatMap((m) => { const url = signed?.find((s) => s.path === m.path)?.signedUrl; return url ? [{ id: m.id, url }] : [] })
@@ -215,6 +219,32 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
               </ul>
             </details>
           )}
+
+          <div className="card mt-6 p-5">
+            <div className="flex items-start justify-between gap-4">
+              <div><h2 className="text-xl font-bold">{t('plots.videos')}</h2><p className="text-ink-soft">{videos!.length > 0 ? t('plots.videoCount', { n: videos!.length, max: MAX_VIDEOS }) : t('plots.videosHelp')}</p></div>
+              {editable && videos!.length < MAX_VIDEOS && (
+                <FormSheet title={t('plots.addVideo')} trigger={<Button variant="secondary" size="sm" className="shrink-0">{t('plots.addVideo')}</Button>} action={addPlotVideo} submit={t('common.save')}>
+                  {plot}
+                  <Field label={t('plots.videoLink')} name="link" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} required maxLength={2000} hint={t('plots.videoLinkHelp')} />
+                  <p className="rounded-md bg-warning-soft px-4 py-3 text-warning">{t('plots.videoPrivacy')}</p>
+                </FormSheet>
+              )}
+            </div>
+            {videos!.length > 0 && (
+              <ul className="mt-3 divide-y divide-line">
+                {videos!.map((v, i) => {
+                  const name = `${i + 1}. ${t(`plot.video.${v.kind as Video['kind']}`)}`
+                  return (
+                    <li key={v.id} className="flex items-center justify-between gap-3 py-1">
+                      <a href={videoPage(v as Video)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 font-medium text-accent-text underline underline-offset-4">{name}<ExternalLink className="size-4 shrink-0" aria-hidden /></a>
+                      {editable && <ActionForm action={removePlotVideo} confirm={t('plots.removeVideoConfirm')}>{plot}<input type="hidden" name="video" value={v.id} /><SubmitButton variant="quiet" size="sm" aria-label={`${t('common.remove')}: ${name}`}>{t('common.remove')}</SubmitButton></ActionForm>}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
 
           <div className="mt-6 space-y-3">
             {(p.status === 'draft' || p.status === 'paused') && (left.length === 0 ? (

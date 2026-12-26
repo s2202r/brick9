@@ -4,7 +4,7 @@ import type { Staff } from './access'
 
 /** Every table an owner can read, with the column that puts its rows in a fixed order. */
 const TABLES = [
-  ['plots', 'id'], ['plot_private', 'plot_id'], ['plot_locations', 'plot_id'], ['plot_checks', 'id'], ['leads', 'id'], ['lead_contacts', 'lead_id'], ['lead_events', 'id'], ['visits', 'id'], ['visit_plots', 'visit_id'], ['visit_slots', 'id'], ['consents', 'id'],
+  ['plots', 'id'], ['plot_private', 'plot_id'], ['plot_locations', 'plot_id'], ['plot_checks', 'id'], ['plot_videos', 'id'], ['leads', 'id'], ['lead_contacts', 'lead_id'], ['lead_events', 'id'], ['visits', 'id'], ['visit_plots', 'visit_id'], ['visit_slots', 'id'], ['consents', 'id'],
   ['deals', 'id'], ['deal_terms', 'deal_id'], ['deal_receipts', 'id'], ['commissions', 'id'], ['commission_payments', 'id'], ['disputes', 'id'], ['memberships', 'id'], ['privacy_requests', 'id'],
   ['credit_ledger', 'id'], ['listing_periods', 'id'], ['payments', 'id'], ['invoices', 'id'], ['tenant_settings', 'tenant_id'], ['audit_log', 'id'],
 ] as const

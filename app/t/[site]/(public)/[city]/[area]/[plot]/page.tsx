@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { cache } from 'react'
 import { cardGrid, PlotCard, sizeText, trayPlot } from '@/components/public/plot-card'
+import { PlotVideos } from '@/components/public/plot-videos'
 import { RuleNotes } from '@/components/public/rules'
 import { PlotActions } from '@/components/public/tray'
 import { PlotPlan } from '@/components/plot/plot-plan'
@@ -107,7 +108,13 @@ export default async function PlotPage({ params }: Props) {
           </div>
         </div>
 
-        <div className="space-y-9 px-4 pt-9 lg:px-0">
+        <div className="min-w-0 space-y-9 px-4 pt-9 lg:px-0">
+          {plot.videos.length > 0 && (
+            <section>
+              <h2 className="text-2xl font-bold">{t('plot.videos')}</h2>
+              <PlotVideos videos={plot.videos} poster={plot.photos[0] ? `/media/${plot.photos[0]}/480` : null} />
+            </section>
+          )}
           <section>
             <h2 className="flex items-center gap-2 text-2xl font-bold"><FileCheck2 className="size-6 text-success" aria-hidden />{t('plot.papers')}</h2>
             {plot.checkedOn && <p className="mt-1 font-semibold text-success">{t('plot.papersChecked', { tenant: site.name, date: showDate(plot.checkedOn, t.lang) })}</p>}

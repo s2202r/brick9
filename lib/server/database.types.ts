@@ -815,6 +815,26 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"plot_videos": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"kind": string,"plot_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"kind": string,"plot_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"plot_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plot_videos_tenant_id_plot_id_fkey"
+      columns: ["tenant_id","plot_id"]
+isOneToOne: false
+      referencedRelation: "plots"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"plots": {
                   Row: {
                     "approx_lat": number | null,"approx_lng": number | null,"code": string,"created_at": string,"depth_m": number | null,"description": string,"facing": Database["public"]['Enums']["facing"] | null,"front_m": number | null,"id": string,"inside_municipal": boolean | null,"land_use": Database["public"]['Enums']["land_use"] | null,"location_id": string,"price_paise": number,"published_at": string | null,"rate_paise": number,"rera_not_needed_reason": string | null,"rera_project_number": string | null,"road_width_m": number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"status": Database["public"]['Enums']["plot_status"],"tenant_id": string,"updated_at": string

@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { CityPicker } from '@/components/public/city-picker'
 import { MyVisitLink } from '@/components/public/my-visit-link'
 import { NavSheet } from '@/components/public/nav-sheet'
+import { SiteBar } from '@/components/public/site-bar'
+import { SocialLinks } from '@/components/public/social-links'
 import { TrayBar } from '@/components/public/tray'
 import { Button } from '@/components/ui/button'
 import { ModeButton } from '@/components/ui/mode'
@@ -21,6 +23,8 @@ export default async function PublicLayout({ children, params }: { children: Rea
   const [city, plots] = await Promise.all([chosenCity(info), livePlots(site.tenantId)])
   const hasProjects = plots.some((p) => p.type === 'project')
   const links = [...SITE_PAGES.filter((p) => pageIsOpen(p, info, hasProjects)).map((p) => ({ href: pageHref(p), label: t(`pages.${p}`) })), { href: '/contact', label: t('site.contact') }]
+  const menu = [...links, { href: '/app', label: t('home.staff') }]
+  const cities = info.cities.map((c) => ({ slug: c.slug, name: t.place(c) }))
   const link = 'inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
   return (
     <div>
@@ -31,15 +35,15 @@ export default async function PublicLayout({ children, params }: { children: Rea
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-3 lg:gap-5 lg:px-8 lg:py-3.5">
           <Link href="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3">
             {info.hasLogo && <img src={`/media/logo/480?v=${info.assetVersion}`} alt="" className="h-10 w-auto max-w-20 shrink-0 object-contain sm:max-w-32" />}
-            <span className="wide line-clamp-2 text-lg leading-tight font-extrabold sm:text-xl">{site.name}</span>
+            <span className={`wide min-w-0 wrap-anywhere leading-tight font-extrabold sm:text-xl ${site.name.length > 22 ? 'text-base' : 'text-lg'}`}>{site.name}</span>
           </Link>
           <MyVisitLink />
-          {city && info.cities.length > 1 && <CityPicker current={city.slug} cities={info.cities.map((c) => ({ slug: c.slug, name: t.place(c) }))} />}
+          {city && cities.length > 1 && <CityPicker current={city.slug} cities={cities} />}
           <LanguagePicker compact />
           <ModeButton className="max-sm:hidden" />
-          <Link href="/app" prefetch={false} aria-label={t('home.staff')} title={t('home.staff')} className="press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-semibold lg:flex lg:w-auto lg:gap-2 lg:px-4"><UserRound className="size-5" aria-hidden /><span className="hidden lg:inline">{t('login.short')}</span></Link>
+          <Link href="/app" prefetch={false} aria-label={t('home.staff')} title={t('home.staff')} className="press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-semibold max-sm:hidden lg:flex lg:w-auto lg:gap-2 lg:px-4"><UserRound className="size-5" aria-hidden /><span className="hidden lg:inline">{t('login.short')}</span></Link>
           {site.contactPhone && <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
-          <NavSheet links={[...links, { href: '/app', label: t('home.staff') }]} className="lg:hidden" />
+          <NavSheet links={menu} />
         </div>
         <nav aria-label={t('common.menu')} className="hidden border-t border-line lg:block">
           <ul className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-1 px-5">
@@ -55,6 +59,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
             {info.legalName && <p className="mt-2 text-on-night-soft">{info.legalName}</p>}
             {info.address && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-on-night-soft">{info.address}</p>}
             {info.rera.map((r) => <p key={r.number} className="mt-1 text-on-night-soft">{t.place(r)}: {t('site.rera', { number: r.number })}</p>)}
+            <SocialLinks links={info.social} label={t('site.follow')} />
           </div>
           <ul>
             {site.contactPhone && <li><a className={link} href={`tel:${site.contactPhone}`}>{t('home.call')}: {site.contactPhone}</a></li>}
@@ -67,6 +72,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
           </ul>
         </div>
       </footer>
+      <SiteBar words={{ menu: t('common.menu'), home: t('bar.home'), find: t('bar.find'), call: t('home.call'), login: t('login.short') }} phone={site.contactPhone} city={city?.slug} cities={cities} links={menu} />
       <TrayBar />
     </div>
   )

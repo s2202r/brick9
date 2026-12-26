@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 import { PlotOutline } from '@/components/plot/plot-outline'
 import { Button } from '@/components/ui/button'
+import { hasOwnBar } from './site-bar'
 import { useT } from '@/lib/i18n/client'
 
 export type TrayPlot = { code: string; size: string }
@@ -67,11 +68,11 @@ export function TrayBar() {
   const tray = useTray()
   const path = usePathname()
   // A plot page has its own bar, and nothing should cover the booking form.
-  if (tray.length === 0 || /^\/(book|my-visit)(\/|$)/.test(path) || /-p-\d+$/.test(path)) return null
+  if (tray.length === 0 || /^\/my-visit(\/|$)/.test(path) || hasOwnBar(path)) return null
   return (
     <>
       <div className="h-24" />
-      <section aria-label={t('tray.title')} className="sheet-in fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pt-2.5 pb-safe shadow-lift">
+      <section aria-label={t('tray.title')} className="sheet-in fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pt-2.5 pb-safe shadow-lift max-sm:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] max-sm:pb-2.5">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 lg:px-8">
           <Boxes tray={tray} />
           <p className="tnum hidden font-semibold sm:block" aria-live="polite">{t('tray.count', { n: tray.length })}</p>

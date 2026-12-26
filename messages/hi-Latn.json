@@ -1772,5 +1772,11 @@
   "areas.addPicked": "Area jodein ({n})",
   "areas.loadFailed": "List nahi khuli. Internet dekh kar phir se kholein.",
   "areas.nothingHere": "Yahan kuch nahi mila.",
-  "areas.pickOne": "Kam se kam ek area chunein."
+  "areas.pickOne": "Kam se kam ek area chunein.",
+  "page.social": "Social media",
+  "page.socialHelp": "Apne page ka link paste karein, ya @naam likhein. Yeh website ke neeche dikhenge.",
+  "site.follow": "Humein follow karein",
+  "error.bad_social": "Social media ka ek link sahi nahi hai. App mein apna page kholein, link copy karke yahan paste karein.",
+  "bar.home": "Home",
+  "bar.find": "Khojein"
 }

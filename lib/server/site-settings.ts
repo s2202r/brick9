@@ -1,6 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { readSocial, SOCIAL } from '@/lib/domain/social'
 import { HERO_MODELS, MAX_HERO } from '@/lib/domain/hero'
 import { changeSlides } from '@/lib/domain/slides'
 import { parseHex } from '@/lib/domain/theme'
@@ -92,9 +93,16 @@ export async function savePublicPage(_: ActionState, form: FormData): Promise<Ac
   const v = input.data
   const [phone, whatsapp] = [v.phone && (await readPhone(v.phone)), v.whatsapp && (await readPhone(v.whatsapp))]
   if (phone === null || whatsapp === null) return fail('error.bad_phone')
+  const social: Record<string, string> = {}
+  for (const k of SOCIAL) {
+    const typed = form.get(`social_${k}`)?.toString().trim()
+    const link = typed && readSocial(k, typed)
+    if (link === null) return fail('error.bad_social')
+    if (link) social[k] = link
+  }
   const tenant = await staff.db.from('tenants').update({ contact_phone: phone || null, whatsapp_phone: whatsapp || null, contact_email: v.email || null }).eq('id', staff.site.tenantId)
   if (tenant.error) return dbFail(tenant.error)
-  const { error } = await staff.db.from('tenant_settings').update({ headline_template: v.headline, home_title_template: v.homeTitle, area_title_template: v.areaTitle, about: v.about, legal_name: v.legalName, address: v.address }).eq('tenant_id', staff.site.tenantId)
+  const { error } = await staff.db.from('tenant_settings').update({ headline_template: v.headline, home_title_template: v.homeTitle, area_title_template: v.areaTitle, about: v.about, legal_name: v.legalName, address: v.address, social }).eq('tenant_id', staff.site.tenantId)
   return error ? dbFail(error) : saved()
 }
 

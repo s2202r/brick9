@@ -1177,14 +1177,14 @@ isOneToOne: false
                   ]
                 },"tenant_settings": {
                   Row: {
-                    "about": string,"address": string,"area_title_template": string,"buyer_reminders": boolean,"created_at": string,"headline_template": string,"home_title_template": string,"lead_claim_days": number,"legal_name": string,"max_leads_per_agent_day": number,"site_pages": (string)[],"tenant_id": string,"updated_at": string
+                    "about": string,"address": string,"area_title_template": string,"buyer_reminders": boolean,"created_at": string,"headline_template": string,"home_title_template": string,"lead_claim_days": number,"legal_name": string,"max_leads_per_agent_day": number,"site_pages": (string)[],"social": NonNullable<Json>,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "about"?: string,"address"?: string,"area_title_template"?: string,"buyer_reminders"?: boolean,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"site_pages"?: (string)[],"tenant_id": string,"updated_at"?: string
+                    "about"?: string,"address"?: string,"area_title_template"?: string,"buyer_reminders"?: boolean,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"site_pages"?: (string)[],"social"?: NonNullable<Json>,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "about"?: string,"address"?: string,"area_title_template"?: string,"buyer_reminders"?: boolean,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"site_pages"?: (string)[],"tenant_id"?: string,"updated_at"?: string
+                    "about"?: string,"address"?: string,"area_title_template"?: string,"buyer_reminders"?: boolean,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"site_pages"?: (string)[],"social"?: NonNullable<Json>,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

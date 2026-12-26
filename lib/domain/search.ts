@@ -102,8 +102,8 @@ export type MapTile = { z: number; x: number; y: number; left: number; top: numb
 /** The street map pictures that cover a square, `widthM` across, around a point. Places and sizes are percent of the square. */
 export function mapTiles(lat: number, lng: number, widthM: number): MapTile[] {
   const across = 40_075_017 * Math.cos((lat * Math.PI) / 180)
-  // A picture is 256 pixels; at 35 to 70 percent of the square it is sharp on a phone and on a wide screen.
-  const z = Math.min(16, Math.max(3, Math.ceil(Math.log2(across / (widthM * 0.7)))))
+  // A picture is 256 pixels; at half to the whole of the square its words can be read on a phone.
+  const z = Math.min(16, Math.max(3, Math.ceil(Math.log2(across / (widthM)))))
   const n = 2 ** z
   const size = (across / n / widthM) * 100
   const rad = (lat * Math.PI) / 180

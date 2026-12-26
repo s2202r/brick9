@@ -64,8 +64,8 @@ describe('map', () => {
     for (const [lat, lng, width] of [[30.32, 78.03, 3000], [12.97, 77.59, 45_000], [0, 0, 500_000]] as const) {
       const tiles = mapTiles(lat, lng, width)
       expect(tiles.length).toBeLessThanOrEqual(16)
-      expect(tiles[0]!.size).toBeGreaterThan(34)
-      expect(tiles[0]!.size).toBeLessThanOrEqual(70.01)
+      expect(tiles[0]!.size).toBeGreaterThan(49)
+      expect(tiles[0]!.size).toBeLessThanOrEqual(100.01)
       expect(Math.min(...tiles.map((p) => p.left))).toBeLessThanOrEqual(0)
       expect(Math.min(...tiles.map((p) => p.top))).toBeLessThanOrEqual(0)
       expect(Math.max(...tiles.map((p) => p.left + p.size))).toBeGreaterThanOrEqual(100)

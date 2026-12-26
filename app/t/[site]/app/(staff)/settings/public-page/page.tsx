@@ -4,6 +4,7 @@ import { Field, SelectField, TextField } from '@/components/forms/field'
 import { FormSheet } from '@/components/forms/form-sheet'
 import { Button } from '@/components/ui/button'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
+import { SOCIAL, socialName, type Social } from '@/lib/domain/social'
 import { showDate } from '@/lib/domain/time'
 import { staffPage } from '@/lib/server/access'
 import { getT, pageTitle } from '@/lib/server/lang'
@@ -19,13 +20,14 @@ export default async function PublicPage({ params }: { params: Promise<{ site: s
   if (!staff) return <PermissionDenied />
   const [tenant, settings, rera, states] = await Promise.all([
     staff.db.from('tenants').select('contact_phone, whatsapp_phone, contact_email').eq('id', site.tenantId).single(),
-    staff.db.from('tenant_settings').select('headline_template, home_title_template, area_title_template, about, legal_name, address').eq('tenant_id', site.tenantId).single(),
+    staff.db.from('tenant_settings').select('headline_template, home_title_template, area_title_template, about, legal_name, address, social').eq('tenant_id', site.tenantId).single(),
     staff.db.from('tenant_rera_registrations').select('state_id, number, valid_until, locations(name_en, name_hi)').eq('tenant_id', site.tenantId).order('number'),
     staff.db.from('locations').select('id, name_en, name_hi').eq('level', 'state').eq('is_active', true).order('name_en'),
   ])
   const failed = tenant.error ?? settings.error ?? rera.error ?? states.error
   if (failed) throw new Error(failed.message)
   const [c, s] = [tenant.data!, settings.data!]
+  const social = s.social as Partial<Record<Social, string>>
   return (
     <>
       <PageTitle title={t('nav.website')} help={t('page.help')} action={<Button asChild variant="secondary" size="sm"><a href="/" target="_blank" rel="noreferrer"><ExternalLink />{t('page.open')}</a></Button>} />
@@ -38,6 +40,9 @@ export default async function PublicPage({ params }: { params: Promise<{ site: s
         <Field label={t('page.email')} name="email" type="email" defaultValue={c.contact_email ?? ''} />
         <Field label={t('page.legalName')} name="legalName" maxLength={160} defaultValue={s.legal_name} hint={t('page.legalHelp')} />
         <TextField label={t('page.address')} name="address" maxLength={400} rows={3} defaultValue={s.address} />
+        <h2 className="pt-3 text-xl font-bold">{t('page.social')}</h2>
+        <p className="text-ink-soft">{t('page.socialHelp')}</p>
+        {SOCIAL.map((k) => <Field key={k} label={socialName(k)} name={`social_${k}`} maxLength={300} inputMode="url" autoCapitalize="none" autoCorrect="off" defaultValue={social[k] ?? ''} />)}
         <h2 className="pt-3 text-xl font-bold">{t('page.google')}</h2>
         <Field label={t('page.homeTitle')} name="homeTitle" required maxLength={160} defaultValue={s.home_title_template} hint={t('page.templateHelp')} />
         <Field label={t('page.areaTitle')} name="areaTitle" required maxLength={160} defaultValue={s.area_title_template} />

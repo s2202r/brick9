@@ -56,6 +56,7 @@ const city = place.extend({ isDefault: z.boolean(), unit: z.object({ ...named, f
 export type SiteCity = z.infer<typeof city>
 const item = z.object({ id: z.string(), title: z.string(), place: z.string(), body: z.string() })
 const info = z.object({
+  social: z.object({ instagram: z.string(), facebook: z.string(), youtube: z.string(), x: z.string(), linkedin: z.string() }).partial().default({}),
   about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), pages: z.array(z.string()).default([]), testimonials: z.array(item).default([]), jobs: z.array(item).default([]), units: z.array(z.object({ ...named, factor: z.number() })).default([]),
   heroModel: z.enum(HERO_MODELS).default('town'), heroPlots: z.array(z.string()).default([]), assetVersion: z.number(), areaTitle: z.string(),
   rera: z.array(z.object({ number: z.string(), ...named })), cities: z.array(city),

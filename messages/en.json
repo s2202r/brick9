@@ -1509,5 +1509,11 @@
   "areas.addPicked": "Add areas ({n})",
   "areas.loadFailed": "The list did not load. Check the internet and open this again.",
   "areas.nothingHere": "Nothing found here.",
-  "areas.pickOne": "Choose at least one area."
+  "areas.pickOne": "Choose at least one area.",
+  "page.social": "Social media",
+  "page.socialHelp": "Paste the address of your page, or type your @name. They appear at the bottom of your website.",
+  "site.follow": "Follow us",
+  "error.bad_social": "One of the social media addresses is not right. Open your page in the app, copy its link and paste it here.",
+  "bar.home": "Home",
+  "bar.find": "Search"
 }

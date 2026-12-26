@@ -1,7 +1,7 @@
 'use client'
 import { WifiOff } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 
 const subscribe = (notify: () => void) => {
   window.addEventListener('online', notify)
@@ -10,6 +10,7 @@ const subscribe = (notify: () => void) => {
 }
 
 export function OfflineBanner() {
+  const t = useT()
   const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true)
   if (online) return null
   return (

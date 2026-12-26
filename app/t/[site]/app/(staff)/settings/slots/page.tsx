@@ -4,14 +4,15 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { showTime } from '@/lib/domain/visits'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { saveSlot } from '@/lib/server/settings'
 import { getSite } from '@/lib/server/site'
 
-export const metadata = { title: t('nav.slots') }
+export const generateMetadata = pageTitle('nav.slots')
 
 export default async function Slots({ params }: { params: Promise<{ site: string }> }) {
+  const t = await getT()
   const site = await getSite((await params).site)
   const staff = await staffPage(site, ['owner', 'manager'])
   if (!staff) return <PermissionDenied />
@@ -30,7 +31,7 @@ export default async function Slots({ params }: { params: Promise<{ site: string
     <>
       <PageTitle title={t('nav.slots')} help={t('slots.help')} action={<FormSheet title={t('slots.add')} trigger={<Button>{t('slots.add')}</Button>} action={saveSlot} submit={t('common.save')}>{fields()}</FormSheet>} />
       {data.length === 0 && <EmptyState title={t('slots.empty')} />}
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="panel">
         {data.map((s) => {
           const label = `${showTime(s.starts_at)} – ${showTime(s.ends_at)}`
           return (

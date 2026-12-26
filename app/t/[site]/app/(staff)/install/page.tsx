@@ -1,10 +1,11 @@
 import { InstallButton } from '@/components/ui/install'
 import { PageTitle } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 
-export const metadata = { title: t('nav.install') }
+export const generateMetadata = pageTitle('nav.install')
 
-export default function Install() {
+export default async function Install() {
+  const t = await getT()
   return (
     <>
       <PageTitle title={t('nav.install')} help={t('install.help')} />

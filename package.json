@@ -15,6 +15,7 @@
     "test": "vitest run",
     "test:db": "npm run db:reset && supabase test db",
     "test:e2e": "npm run db:reset && playwright test",
+    "translate": "node scripts/translate.mjs",
     "check:locations": "node scripts/check-locations.mjs",
     "db:start": "node scripts/setup-local.mjs",
     "db:reset": "scripts/db-env.sh db reset",
@@ -22,6 +23,8 @@
   },
   "dependencies": {
     "@fontsource-variable/anek-devanagari": "^6.0.0",
+    "@fontsource-variable/anek-gujarati": "6.0.0",
+    "@fontsource-variable/anek-gurmukhi": "6.0.0",
     "@fontsource-variable/anek-latin": "^6.0.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",

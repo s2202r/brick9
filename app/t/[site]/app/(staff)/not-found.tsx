@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getT()
   return (
     <div className="py-10">
       <h1 className="text-2xl font-bold">{t('notFound.item')}</h1>

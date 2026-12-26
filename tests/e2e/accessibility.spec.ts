@@ -22,3 +22,17 @@ for (const scheme of ['light', 'dark'] as const) {
     })
   }
 }
+
+// Longer words must not push the page sideways.
+for (const lang of ['en', 'hi', 'pa', 'mr', 'gu']) {
+  test(`fits the phone in ${lang}`, async ({ browser }) => {
+    const context = await browser.newContext({ storageState: state('ownerA'), viewport: { width: 360, height: 780 } })
+    await context.addCookies([{ name: 'lang', value: lang, url: A }])
+    const page = await context.newPage()
+    for (const path of ['', '/leads', '/plots', '/visits', '/profile', '/agents', '/settings/rates', '/install']) {
+      await page.goto(`${A}/app${path}`)
+      await expect(page.locator('h1')).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0)
+    }
+  })
+}

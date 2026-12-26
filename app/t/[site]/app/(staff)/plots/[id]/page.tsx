@@ -8,6 +8,7 @@ import { FileField } from '@/components/forms/file-field'
 import { FormSheet } from '@/components/forms/form-sheet'
 import { PointField } from '@/components/forms/point-field'
 import { PlotOutline } from '@/components/plot/plot-outline'
+import { PlotProgress } from '@/components/plot/plot-progress'
 import { PlotScene } from '@/components/plot/plot-scene'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
@@ -16,18 +17,19 @@ import { formatArea, round } from '@/lib/domain/area'
 import { formatPriceShort, formatRupees } from '@/lib/domain/money'
 import { localDate, showDate } from '@/lib/domain/time'
 import { LAND_USES, PAPER_KINDS } from '@/lib/domain/types'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { addPlotPhotos, publishPlot, recordCheck, removePlotPhoto, savePlotLegal, savePlotLocation, savePlotSeller, setPlotStatus } from '@/lib/server/plots'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
 
-export const metadata = { title: t('plots.one') }
+export const generateMetadata = pageTitle('plots.one')
 
 const feet = (m: number) => round(m / 0.3048, 1)
 
-function Step({ done, title, detail, children }: { done: boolean; title: string; detail: ReactNode; children?: ReactNode }) {
+async function Step({ done, title, detail, children }: { done: boolean; title: string; detail: ReactNode; children?: ReactNode }) {
+  const t = await getT()
   return (
     <li className="flex items-center gap-4 py-3">
       <PlotOutline state={done ? 'done' : 'empty'} className="size-10" />
@@ -40,9 +42,9 @@ function Step({ done, title, detail, children }: { done: boolean; title: string;
   )
 }
 
-const edit = (title: string) => <Button variant="secondary" size="sm" aria-label={`${t('common.edit')}: ${title}`}>{t('common.edit')}</Button>
-
 export default async function Plot({ params }: { params: Promise<{ site: string; id: string }> }) {
+  const t = await getT()
+  const edit = (title: string) => <Button variant="secondary" size="sm" aria-label={`${t('common.edit')}: ${title}`}>{t('common.edit')}</Button>
   const { site: segment, id } = await params
   const site = await getSite(segment)
   const staff = await staffPage(site)
@@ -50,7 +52,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
   const [{ data: p, error }, { data: media, error: mediaError }] = await Promise.all([
-    db.from('plots').select('*, land_units(name_en), locations(name_en, parent:parent_id(name_en))').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
+    db.from('plots').select('*, land_units(name_en, name_hi), locations(name_en, name_hi, parent:parent_id(name_en, name_hi))').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
     db.from('plot_media').select('id, path, alt').eq('tenant_id', site.tenantId).eq('plot_id', id).eq('kind', 'photo').order('sort_order'),
   ])
   if (error ?? mediaError) throw new Error((error ?? mediaError)!.message)
@@ -59,8 +61,8 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   const photos = media!.flatMap((m) => { const url = signed?.find((s) => s.path === m.path)?.signedUrl; return url ? [{ id: m.id, url }] : [] })
 
   const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
-  const size = `${p.size_entered.toLocaleString('en-IN')} ${p.land_units!.name_en}`
-  const place = `${p.locations!.name_en}, ${p.locations!.parent!.name_en}`
+  const size = `${p.size_entered.toLocaleString('en-IN')} ${t.place(p.land_units)}`
+  const place = `${t.place(p.locations)}, ${t.place(p.locations!.parent)}`
   const plot = <input type="hidden" name="plot" value={p.id} />
   const staffView = membership.role !== 'agent'
 
@@ -75,6 +77,8 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   if (failed) throw new Error(failed.message)
   const today = zone && localDate(new Date(), zone)
   const left = missing?.data ?? []
+  const legalDone = !left.some((m) => ['land_use', 'municipal', 'rera'].includes(m))
+  const ready = [true, legalDone, ...PAPER_KINDS.map((k) => !left.includes(k)), photos.length > 0, !!exact?.data, !!seller?.data?.seller_name].filter(Boolean).length
   const editable = p.status !== 'sold' && p.status !== 'archived'
 
   return (
@@ -90,11 +94,11 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
           {photos.map((m, i) => <li key={m.id} className={cn('shrink-0 snap-center', photos.length > 1 ? 'w-[85%] lg:w-96' : 'w-full')}><img src={m.url} alt={t('plots.photoAlt', { n: i + 1, code: p.code.toUpperCase() })} className="aspect-[4/3] w-full rounded-lg object-cover" /></li>)}
         </ul>
       ) : p.front_m && p.depth_m ? (
-        <PlotScene frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} scenery={site.scenery} className="aspect-[4/3] w-full rounded-lg lg:aspect-[2/1]"
+        <PlotScene frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} scenery={site.scenery} className="aspect-[4/3] w-full rounded-lg shadow-soft lg:aspect-[2/1]" animate
           labels={{ front: t('unit.ft', { n: feet(p.front_m) }), depth: t('unit.ft', { n: feet(p.depth_m) }), road: p.road_width_m ? t('plot.road', { n: feet(p.road_width_m) }) : null, alt: t('plots.preview') }} />
       ) : null}
 
-      <dl className="tnum my-5 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+      <dl className="tnum card my-5 grid grid-cols-2 gap-x-4 gap-y-4 p-5 sm:grid-cols-3">
         {([
           [t('plots.price'), formatRupees(p.price_paise)],
           [t('plot.fact.size'), <>{size}<span className="block text-base font-normal text-ink-soft">{formatArea(p.size_sqm, { sqmFactor: 1, nameEn: t('unit.sqm') })}</span></>],
@@ -110,12 +114,15 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
 
       {staffView && (
         <section className="mt-6">
-          <h2 className="text-xl font-bold">{t('plots.setup')}</h2>
-          <ul className="mt-1 divide-y divide-line border-y border-line">
+          <div className="flex items-center gap-4">
+            <PlotProgress done={ready} total={7} label={t('plots.ready', { done: ready, total: 7 })} />
+            <div><h2 className="text-xl font-bold">{t('plots.setup')}</h2><p className="tnum text-ink-soft" aria-hidden>{t('plots.ready', { done: ready, total: 7 })}</p></div>
+          </div>
+          <ul className="mt-3 panel">
             <Step done title={t('plots.facts')} detail={`${size} · ${place}`}>
               {editable && <Button asChild variant="secondary" size="sm"><Link href={`/app/plots/${p.id}/edit`} aria-label={`${t('common.edit')}: ${t('plots.facts')}`}>{t('common.edit')}</Link></Button>}
             </Step>
-            <Step done={!left.some((m) => ['land_use', 'municipal', 'rera'].includes(m))} title={t('plots.legal')} detail={left.filter((m) => ['land_use', 'municipal', 'rera'].includes(m)).map((m) => t(`missing.${m as 'rera'}`)).join(', ') || t('plots.stepDone')}>
+            <Step done={legalDone} title={t('plots.legal')} detail={left.filter((m) => ['land_use', 'municipal', 'rera'].includes(m)).map((m) => t(`missing.${m as 'rera'}`)).join(', ') || t('plots.stepDone')}>
               {editable && (
                 <FormSheet title={t('plots.legal')} trigger={edit(t('plots.legal'))} action={savePlotLegal} submit={t('common.save')}>
                   {plot}
@@ -137,7 +144,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
               const check = checks!.data!.find((c) => c.kind === kind)
               return (
                 <Step key={kind} done={!left.includes(kind)} title={t(`paper.${kind}`)} detail={check
-                  ? <>{t('rules.checkedOn', { date: showDate(check.checked_on) })}{check.reference && ` · ${check.reference}`}{' · '}{check.document_path
+                  ? <>{t('rules.checkedOn', { date: showDate(check.checked_on, t.lang) })}{check.reference && ` · ${check.reference}`}{' · '}{check.document_path
                     ? <a className="font-medium text-accent-text underline" href={`/app/plots/${p.id}/papers/${kind}`} target="_blank" rel="noreferrer">{t('plots.openPaper')}</a> : t('plots.noDocument')}</>
                   : t(membership.role === 'owner' ? 'plots.notChecked' : 'plots.ownerChecks')}>
                   {editable && membership.role === 'owner' && (

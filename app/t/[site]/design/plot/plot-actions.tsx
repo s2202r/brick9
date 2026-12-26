@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { PlotOutline } from '@/components/plot/plot-outline'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 
 export function PlotActions({ size, already }: { size: string; already: string[] }) {
+  const t = useT()
   const [added, setAdded] = useState(false)
   const chosen = added ? [...already, size] : already
   return (

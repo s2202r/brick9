@@ -1,15 +1,16 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { areaOptions } from '@/lib/server/plot-options'
 import { getSite } from '@/lib/server/site'
 import { PlotForm } from './plot-form'
 
-export const metadata = { title: t('plots.add') }
+export const generateMetadata = pageTitle('plots.add')
 
 export default async function NewPlot({ params }: { params: Promise<{ site: string }> }) {
+  const t = await getT()
   const site = await getSite((await params).site)
   const staff = await staffPage(site, ['owner', 'manager'])
   if (!staff) return <PermissionDenied />

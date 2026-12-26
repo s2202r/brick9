@@ -10,15 +10,16 @@ import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { formatRupees } from '@/lib/domain/money'
 import { localDate, showDate } from '@/lib/domain/time'
 import { bpsToPercent } from '@/lib/domain/visits'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { cancelDeal, payCommission, recordReceipt, setDealShare } from '@/lib/server/deals'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 
-export const metadata = { title: t('deals.one') }
+export const generateMetadata = pageTitle('deals.one')
 
-function Received({ label, got, due }: { label: string; got: number; due: number }) {
+async function Received({ label, got, due }: { label: string; got: number; due: number }) {
+  const t = await getT()
   return (
     <div className="py-3">
       <p className="font-semibold">{label}</p>
@@ -31,6 +32,7 @@ function Received({ label, got, due }: { label: string; got: number; due: number
 }
 
 export default async function Deal({ params }: { params: Promise<{ site: string; id: string }> }) {
+  const t = await getT()
   const { site: segment, id } = await params
   const site = await getSite(segment)
   const staff = await staffPage(site, ['owner', 'manager'])
@@ -38,7 +40,7 @@ export default async function Deal({ params }: { params: Promise<{ site: string;
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
   const [deal, terms, receipts, commission, zone] = await Promise.all([
-    db.from('deals').select('*, plots(id, code, locations(name_en)), leads(id, name)').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
+    db.from('deals').select('*, plots(id, code, locations(name_en, name_hi)), leads(id, name)').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
     db.from('deal_terms').select('*').eq('tenant_id', site.tenantId).eq('deal_id', id).maybeSingle(),
     db.from('deal_receipts').select('id, side, amount_paise, received_on').eq('tenant_id', site.tenantId).eq('deal_id', id).order('created_at', { ascending: false }),
     db.from('commissions').select('id, total_paise, payable_paise, paid_paise, status, memberships(display_name)').eq('tenant_id', site.tenantId).eq('deal_id', id).maybeSingle(),
@@ -60,7 +62,7 @@ export default async function Deal({ params }: { params: Promise<{ site: string;
     <>
       <PageTitle title={formatRupees(d.price_paise)} help={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <Link className="text-accent-text underline" href={`/app/plots/${d.plots!.id}`}>{d.plots!.code.toUpperCase()} · {d.plots!.locations?.name_en}</Link>
+          <Link className="text-accent-text underline" href={`/app/plots/${d.plots!.id}`}>{d.plots!.code.toUpperCase()} · {t.place(d.plots!.locations)}</Link>
           <Link className="text-accent-text underline" href={`/app/leads/${d.leads!.id}`}>{t('deals.buyerName', { name: d.leads!.name })}</Link>
           <Chip tone={active ? 'success' : 'neutral'}>{t(`deals.${d.status as 'active'}`)}</Chip>
         </span>
@@ -68,7 +70,7 @@ export default async function Deal({ params }: { params: Promise<{ site: string;
       {!isOwner && <p className="text-ink-soft">{t('deals.managerNote')}</p>}
       {isOwner && terms_ && (
         <>
-          <section className="divide-y divide-line border-y border-line">
+          <section className="panel">
             <Received label={`${t('deals.buyerSide')} (${bpsToPercent(terms_.buyer_brokerage_bps)}%)`} got={got('buyer')} due={terms_.buyer_due_paise} />
             {terms_.seller_due_paise > 0 ? <Received label={`${t('deals.sellerSide')} (${bpsToPercent(terms_.seller_brokerage_bps)}%)`} got={got('seller')} due={terms_.seller_due_paise} />
               : <p className="py-3 text-ink-soft">{t('deals.noAgreement')}</p>}
@@ -109,8 +111,8 @@ export default async function Deal({ params }: { params: Promise<{ site: string;
           {receipts.data!.length > 0 && (
             <section className="mt-7">
               <h2 className="text-xl font-bold">{t('deals.history')}</h2>
-              <ul className="tnum mt-1 divide-y divide-line border-y border-line">
-                {receipts.data!.map((r) => <li key={r.id} className="flex justify-between gap-4 py-3"><span>{showDate(r.received_on)} · {t(`deals.${r.side as 'buyer'}`)}</span><span className="font-semibold">{r.amount_paise < 0 ? '−' : ''}{formatRupees(Math.abs(r.amount_paise))}</span></li>)}
+              <ul className="tnum mt-3 panel">
+                {receipts.data!.map((r) => <li key={r.id} className="flex justify-between gap-4 py-3"><span>{showDate(r.received_on, t.lang)} · {t(`deals.${r.side as 'buyer'}`)}</span><span className="font-semibold">{r.amount_paise < 0 ? '−' : ''}{formatRupees(Math.abs(r.amount_paise))}</span></li>)}
               </ul>
             </section>
           )}

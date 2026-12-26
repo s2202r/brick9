@@ -1,7 +1,8 @@
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 
-export default function Offline() {
+export default async function Offline() {
+  const t = await getT()
   return (
     <main className="mx-auto max-w-md px-4 py-16">
       <h1 className="text-2xl font-bold">{t('offline.title')}</h1>

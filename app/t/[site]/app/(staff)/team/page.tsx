@@ -5,15 +5,16 @@ import { Chip } from '@/components/ui/chip'
 import { Sheet } from '@/components/ui/sheet'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { ROLES } from '@/lib/domain/types'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
 import { revokeInvite, updateMember } from '@/lib/server/team'
 import { InviteForm } from './invite-form'
 
-export const metadata = { title: t('nav.team') }
+export const generateMetadata = pageTitle('nav.team')
 
 export default async function Team({ params }: { params: Promise<{ site: string }> }) {
+  const t = await getT()
   const site = await getSite((await params).site)
   const staff = await staffPage(site, ['owner'])
   if (!staff) return <PermissionDenied />
@@ -21,7 +22,7 @@ export default async function Team({ params }: { params: Promise<{ site: string 
   const [members, invites, cities, covers] = await Promise.all([
     staff.db.from('memberships').select('id, display_name, phone, role, status').eq(own.column, own.value).order('created_at'),
     staff.db.from('invites').select('id, display_name, phone, role, expires_at').eq(own.column, own.value).is('accepted_at', null).is('revoked_at', null).order('created_at', { ascending: false }),
-    staff.db.from('tenant_locations').select('location_id, locations!inner(name_en, level)').eq(own.column, own.value).eq('locations.level', 'city').order('sort_order'),
+    staff.db.from('tenant_locations').select('location_id, locations!inner(name_en, name_hi, level)').eq(own.column, own.value).eq('locations.level', 'city').order('sort_order'),
     staff.db.from('membership_locations').select('membership_id, location_id').eq(own.column, own.value),
   ])
   const failed = members.error ?? invites.error ?? cities.error ?? covers.error
@@ -31,7 +32,7 @@ export default async function Team({ params }: { params: Promise<{ site: string 
   return (
     <>
       <PageTitle title={t('nav.team')} help={t('team.help')} action={<InviteForm />} />
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="panel">
         {members.data!.map((m) => {
           const mine = new Set(covers.data!.filter((c) => c.membership_id === m.id).map((c) => c.location_id))
           return (
@@ -51,7 +52,7 @@ export default async function Team({ params }: { params: Promise<{ site: string 
                   <fieldset>
                     <legend className="font-medium">{t('team.cities')}</legend>
                     <p className="text-base text-ink-soft">{t('team.citiesHelp')}</p>
-                    {cities.data!.map((c) => <CheckField key={c.location_id} name="cities" value={c.location_id} defaultChecked={mine.has(c.location_id)} label={c.locations.name_en} />)}
+                    {cities.data!.map((c) => <CheckField key={c.location_id} name="cities" value={c.location_id} defaultChecked={mine.has(c.location_id)} label={t.place(c.locations)} />)}
                   </fieldset>
                   <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
                 </ActionForm>

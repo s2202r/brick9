@@ -1,8 +1,9 @@
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 
 export const metadata = { title: 'Site not found' }
 
-export default function SiteNotFound() {
+export default async function SiteNotFound() {
+  const t = await getT()
   return (
     <main className="mx-auto max-w-md px-4 py-24">
       <h1 className="text-3xl font-bold">{t('notFound.site')}</h1>

@@ -4,12 +4,13 @@ import { BottomNav } from '@/components/ui/bottom-nav'
 import { Button } from '@/components/ui/button'
 import { OfflineBanner } from '@/components/ui/offline-banner'
 import { PermissionDenied } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 import { currentUserId, platformAdmin } from '@/lib/server/access'
 import { platformName } from '@/lib/server/env'
 import { logout } from '@/lib/server/login'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const t = await getT()
   if (!(await currentUserId())) redirect('/admin/login')
   const admin = await platformAdmin()
   const out = <form action={logout}><Button type="submit" variant="quiet" size="sm">{t('profile.logout')}</Button></form>

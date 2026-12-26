@@ -61,10 +61,10 @@ export async function updateLead(_: ActionState, form: FormData): Promise<Action
 export async function contactLead(lead: string, how: 'call' | 'whatsapp'): Promise<{ href: string } | { error: string }> {
   const staff = await staffAction(everyone)
   const input = z.object({ lead: z.uuid(), how: z.enum(['call', 'whatsapp']) }).safeParse({ lead, how })
-  const refused = fail('error.not_allowed')!.message!
+  const refused = (await fail('error.not_allowed'))!.message!
   if (!staff || !input.success) return { error: refused }
   const { data, error } = await staff.db.rpc('reveal_phone', { p_tenant: staff.site.tenantId, p_lead: input.data.lead, p_reason: input.data.how })
-  if (error) return { error: dbFail(error)?.message ?? refused }
+  if (error) return { error: (await dbFail(error))?.message ?? refused }
   revalidatePath('/', 'layout')
   return { href: input.data.how === 'call' ? `tel:${data}` : `https://wa.me/${data.slice(1)}` }
 }

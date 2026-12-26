@@ -1,14 +1,15 @@
 import 'server-only'
-import { isMessageKey, t, type MessageKey } from '@/lib/i18n'
+import type { MessageKey } from '@/lib/i18n'
+import { getT, isMessageKey } from './lang'
 
 export type ActionState = { ok: boolean; message?: string; data?: unknown } | null
 export type Action = (previous: ActionState, form: FormData) => Promise<ActionState>
 
-export const fail = (key: MessageKey, values?: Record<string, string | number>): ActionState => ({ ok: false, message: t(key, values) })
-export const done = (key?: MessageKey, data?: unknown): ActionState => ({ ok: true, message: key && t(key), data })
+export const fail = async (key: MessageKey, values?: Record<string, string | number>): Promise<ActionState> => ({ ok: false, message: (await getT())(key, values) })
+export const done = async (key?: MessageKey, data?: unknown): Promise<ActionState> => ({ ok: true, message: key && (await getT())(key), data })
 
 /** Database errors carry short codes such as "last_owner". Anything unexpected is logged and shown in plain words. */
-export function dbFail(error: { message: string; code?: string }): ActionState {
+export async function dbFail(error: { message: string; code?: string }): Promise<ActionState> {
   const key = `error.${error.message}`
   if (isMessageKey(key)) return fail(key)
   if (error.code === '23503') return fail('error.in_use')

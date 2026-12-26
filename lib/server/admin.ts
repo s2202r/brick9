@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { parseLocationCsv } from '@/lib/domain/csv'
-import { isMessageKey } from '@/lib/i18n'
+import { isMessageKey } from '@/lib/server/lang'
 import { platformAdmin } from './access'
 import { dbFail, done, fail, type ActionState } from './result'
 

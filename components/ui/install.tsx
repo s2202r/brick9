@@ -2,7 +2,7 @@
 import Link from 'next/link'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 
 type Prompt = Event & { prompt: () => Promise<unknown> }
 let waiting: Prompt | null = null
@@ -22,6 +22,7 @@ export function AppShell() {
 }
 
 export function InstallButton() {
+  const t = useT()
   const prompt = useSyncExternalStore(subscribe, () => waiting, () => null)
   const done = useSyncExternalStore(subscribe, installed, () => false)
   if (done) return <p role="status" className="font-medium text-success">{t('install.done')}</p>
@@ -32,6 +33,7 @@ const KEY = 'install-card'
 
 /** Offered from the second day the app is opened, and never again once closed. */
 export function InstallCard() {
+  const t = useT()
   const [show, setShow] = useState(false)
   useEffect(() => {
     if (installed()) return

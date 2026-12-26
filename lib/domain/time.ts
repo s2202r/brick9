@@ -25,13 +25,16 @@ export function fromLocal(local: string, zone: string): Date | null {
   return new Date(at)
 }
 
-export function showDateTime(iso: string, zone: string): string {
-  return new Intl.DateTimeFormat('en-IN', { timeZone: zone, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
+/** Month names follow the reader's language; digits stay 0 to 9, as on Indian price tags and phones. */
+const locale = (lang: string) => (lang === 'en' || lang === 'hi-Latn' ? 'en-IN' : `${lang}-IN-u-nu-latn`)
+
+export function showDateTime(iso: string, zone: string, lang = 'en'): string {
+  return new Intl.DateTimeFormat(locale(lang), { timeZone: zone, day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
 }
 
 /** For a plain date such as "2026-01-05", which has no zone. */
-export function showDate(date: string): string {
-  return new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${date}T00:00:00Z`))
+export function showDate(date: string, lang = 'en'): string {
+  return new Intl.DateTimeFormat(locale(lang), { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${date}T00:00:00Z`))
 }
 
 export const daysUntil = (iso: string, now: Date) => Math.max(0, Math.ceil((Date.parse(iso) - now.getTime()) / 86_400_000))

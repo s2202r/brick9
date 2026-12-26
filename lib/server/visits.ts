@@ -5,7 +5,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { ROLES } from '@/lib/domain/types'
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 import { staffAction } from './access'
 import { markDevice } from './device'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -47,6 +47,7 @@ export async function saveVisit(_: ActionState, form: FormData): Promise<ActionS
 }
 
 export async function issueVisitLink(_: ActionState, form: FormData): Promise<ActionState> {
+  const t = await getT()
   const visit = await visitFor(form)
   if (!visit) return fail('error.not_allowed')
   const { staff, args } = visit
@@ -96,11 +97,12 @@ const point = z.object({ visit: z.uuid(), lat: z.number().min(-90).max(90), lng:
 
 /** The phone reports where it is; the database measures the distance and decides. */
 export async function checkIn(input: z.infer<typeof point> & { plot: string }): Promise<{ ok: boolean; message: string }> {
+  const t = await getT()
   const staff = await staffAction(everyone)
   const v = point.extend({ plot: z.uuid() }).safeParse(input)
   if (!staff || !v.success) return { ok: false, message: t('error.not_allowed') }
   const { data, error } = await staff.db.rpc('check_in', { p_tenant: staff.site.tenantId, p_visit: v.data.visit, p_plot: v.data.plot, p_lat: v.data.lat, p_lng: v.data.lng, p_accuracy: v.data.accuracy })
-  if (error) return { ok: false, message: dbFail(error)?.message ?? '' }
+  if (error) return { ok: false, message: (await dbFail(error))?.message ?? '' }
   const r = z.object({ ok: z.boolean(), why: z.enum(['too_far', 'weak_gps', 'no_plot_point']).optional(), distance: z.number().optional(), accuracy: z.number().optional() }).parse(data)
   if (r.ok) refresh()
   return { ok: r.ok, message: r.ok ? t('visits.checkedIn', { n: r.distance ?? 0 }) : t(`visits.why.${r.why!}`, { distance: r.distance ?? 0, accuracy: r.accuracy ?? 0 }) }

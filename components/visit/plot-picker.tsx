@@ -1,18 +1,19 @@
 'use client'
 import { useState } from 'react'
 import { PlotOutline } from '@/components/plot/plot-outline'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 import { cn } from '@/lib/utils'
 
 export type PlotChoice = { id: string; code: string; detail: string; size: string }
 
 /** Up to three plots. Choosing one fills in its boundary. */
 export function PlotPicker({ plots, chosen, legend, max = 3 }: { plots: PlotChoice[]; chosen: string[]; legend: string; max?: number }) {
+  const t = useT()
   const [picked, setPicked] = useState(chosen)
   return (
     <fieldset>
       <legend className="mb-1 font-medium">{legend}</legend>
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="panel">
         {plots.map((p) => {
           const on = picked.includes(p.id)
           const full = !on && picked.length >= max

@@ -1,10 +1,11 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { t } from '@/lib/i18n'
+import { isLang } from '@/lib/i18n'
 import { staffAction } from './access'
 import { agreement, buyerVisit, WORDING_VERSION } from './buyer'
 import { markDevice } from './device'
+import { getT, translatorIn } from './lang'
 import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite } from './site'
 import { serviceClient } from './supabase'
@@ -19,7 +20,9 @@ export async function confirmVisit(_: ActionState, form: FormData): Promise<Acti
   const device = await markDevice()
   const visit = await buyerVisit(site.tenantId, token, device)
   if (!visit) return fail('buyer.invalid')
-  const { lines, consent } = agreement(visit, site, t)
+  // Stored in the language the page was shown in.
+  const shown = form.get('lang')
+  const { lines, consent } = agreement(visit, site, isLang(shown) ? translatorIn(shown) : await getT())
   const { data, error } = await serviceClient().rpc('buyer_confirm', {
     p_tenant: site.tenantId, p_token: token, p_shown_text: lines.join('\n'), p_wording_version: WORDING_VERSION, p_consent: consent, p_device: device,
     p_staff_session: (await staffAction(['owner', 'manager', 'agent'])) !== null,

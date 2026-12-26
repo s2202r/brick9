@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 import { currentUserId, staffAction } from './access'
 import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite, readPhone } from './site'
@@ -13,6 +13,7 @@ import { sessionClient } from './supabase'
 const inviteSchema = z.object({ name: z.string().trim().min(1).max(80), phone: z.string().max(30), role: z.enum(['agent', 'manager']) })
 
 export async function createInvite(_: ActionState, form: FormData): Promise<ActionState> {
+  const t = await getT()
   const staff = await staffAction(['owner'])
   if (!staff) return fail('error.not_allowed')
   const input = inviteSchema.safeParse(Object.fromEntries(form))

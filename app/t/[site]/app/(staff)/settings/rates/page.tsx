@@ -2,14 +2,15 @@ import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field } from '@/components/forms/field'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { bpsToPercent } from '@/lib/domain/visits'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { saveRates } from '@/lib/server/settings'
 import { getSite } from '@/lib/server/site'
 
-export const metadata = { title: t('nav.rates') }
+export const generateMetadata = pageTitle('nav.rates')
 
 export default async function Rates({ params }: { params: Promise<{ site: string }> }) {
+  const t = await getT()
   const site = await getSite((await params).site)
   const staff = await staffPage(site, ['owner'])
   if (!staff) return <PermissionDenied />
@@ -31,6 +32,7 @@ export default async function Rates({ params }: { params: Promise<{ site: string
         <h2 className="pt-3 text-xl font-bold">{t('rates.leads')}</h2>
         <Field label={t('rates.claim')} name="claim_days" type="number" inputMode="numeric" min={1} max={365} required defaultValue={settings.data!.lead_claim_days} />
         <Field label={t('rates.max')} name="max_leads" type="number" inputMode="numeric" min={1} max={500} required defaultValue={settings.data!.max_leads_per_agent_day} />
+        <p className="rounded-lg bg-sunken px-4 py-3">{t('leads.numbersNote')}</p>
         <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
       </ActionForm>
     </>

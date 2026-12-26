@@ -30,7 +30,7 @@ export function agreement(v: BuyerVisit, site: Site, t: Translate): { lines: str
   const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   return {
     lines: [
-      t('buyer.line.visit', { date: showDate(v.date), from: showTime(v.from), to: showTime(v.to), tenant: site.name, agent: v.agent ?? site.name }),
+      t('buyer.line.visit', { date: showDate(v.date, t.lang), from: showTime(v.from), to: showTime(v.to), tenant: site.name, agent: v.agent ?? site.name }),
       ...v.plots.map((p) => t('buyer.line.plot', { code: p.code.toUpperCase(), size: `${p.size.toLocaleString('en-IN')} ${p.unit}`, place: `${p.area}, ${p.city}`, price: formatPriceShort(p.pricePaise, words) })),
       t('buyer.line.brokerage', { percent: bpsToPercent(v.buyerBps), tenant: site.name }),
     ],

@@ -8,9 +8,10 @@ export const buttonStyles = cva(
   {
     variants: {
       variant: {
-        primary: 'bg-accent text-on-accent',
-        secondary: 'border border-line-strong bg-surface text-ink',
+        primary: 'bg-accent text-on-accent shadow-soft',
+        secondary: 'border border-line-strong/45 bg-surface text-ink shadow-soft',
         quiet: 'px-3 text-accent-text',
+        inverse: 'bg-surface text-ink shadow-soft',
         danger: 'border border-danger bg-surface text-danger',
       },
       size: { md: '', lg: 'min-h-14 text-lg', sm: 'min-h-11 px-4 text-base' },

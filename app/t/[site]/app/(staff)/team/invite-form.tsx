@@ -5,12 +5,13 @@ import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field, SelectField } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 import { createInvite } from '@/lib/server/team'
 
 type Ready = { link: string; whatsapp: string }
 
 export function InviteForm() {
+  const t = useT()
   const [ready, setReady] = useState<Ready | null>(null)
   const [open, setOpen] = useState(false)
   const show = useCallback((state: { data?: unknown }) => setReady(state.data as Ready), [])

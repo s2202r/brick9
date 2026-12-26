@@ -1,8 +1,9 @@
 'use client'
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 
 export function ErrorScreen({ reset }: { reset: () => void }) {
+  const t = useT()
   return (
     <div className="mx-auto max-w-md px-4 py-16" role="alert">
       <h1 className="text-2xl font-bold">{t('errorScreen.title')}</h1>

@@ -3,9 +3,10 @@ import { LocateFixed } from 'lucide-react'
 import { useState } from 'react'
 import { Field } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 
 export function PointField({ value: initial }: { value: string }) {
+  const t = useT()
   const [value, setValue] = useState(initial)
   const [note, setNote] = useState('')
   const locate = () => {

@@ -3,10 +3,11 @@ import { useCallback, useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 import { requestCode, verifyCode } from '@/lib/server/login'
 
 export function LoginForm({ next }: { next?: string }) {
+  const t = useT()
   const [phone, setPhone] = useState<string | null>(null)
   const sent = useCallback((state: { data?: unknown }) => setPhone((state.data as { phone: string }).phone), [])
 

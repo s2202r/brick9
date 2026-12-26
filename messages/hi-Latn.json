@@ -719,5 +719,13 @@
   "error.nothing_payable": "Abhi kuch dena baaki nahi hai.",
   "error.amount_changed": "Rakam badal gayi. Page dobara dekh kar karein.",
   "error.deal_has_money": "Is deal mein paisa aa chuka hai, isliye cancel nahi ho sakti.",
-  "today.openVisit": "Visit kholein"
+  "today.openVisit": "Visit kholein",
+  "today.calls": "Phone",
+  "home.call": "Phone karein",
+  "home.staff": "Team login",
+  "lang.title": "Bhasha",
+  "lang.help": "App kis bhasha mein dikhe",
+  "lang.machine": "Yeh anuvaad computer ne kiya hai. Kuch galat lage to English ya Hinglish chunein.",
+  "plots.ready": "{total} mein se {done} taiyaar",
+  "leads.numbersNote": "List mein number ke sirf aakhri 3 ank dikhte hain, aur agent jab bhi number kholta hai woh darj hota hai. Isse galat istemal kam hota hai, par call karte samay agent number dekh sakta hai."
 }

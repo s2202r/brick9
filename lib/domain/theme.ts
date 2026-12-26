@@ -39,8 +39,8 @@ function untilReadable(colour: string, backgrounds: string[], toward: string, ra
 }
 
 export const GROUND = {
-  light: { ground: '#e8e7e2', surface: '#faf9f7', ink: '#1d1c1a' },
-  dark: { ground: '#171614', surface: '#23211e', ink: '#f1efea' },
+  light: { ground: '#f1f4f2', surface: '#ffffff', ink: '#13201b' },
+  dark: { ground: '#0e1412', surface: '#18201d', ink: '#edf3ef' },
 } as const
 
 export const DEFAULT_ACCENT = '#a53a20'

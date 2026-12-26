@@ -4,12 +4,13 @@ import { PlotOutline } from '@/components/plot/plot-outline'
 import { BottomNav } from '@/components/ui/bottom-nav'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 import { designPreviewEnabled } from '@/lib/server/env'
 import { getSite } from '@/lib/server/site'
 import { sampleToday as day } from '@/tests/fixtures/design'
 
 export default async function TodayDesign({ params }: { params: Promise<{ site: string }> }) {
+  const t = await getT()
   if (!designPreviewEnabled()) notFound()
   const site = await getSite((await params).site)
   const nav = [

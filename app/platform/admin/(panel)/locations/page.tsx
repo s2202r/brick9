@@ -8,15 +8,16 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Sheet } from '@/components/ui/sheet'
 import { EmptyState, PageTitle } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { createLocation } from '@/lib/server/admin'
 import { adminDb } from '@/lib/server/admin-reads'
 
-export const metadata = { title: t('admin.locations') }
+export const generateMetadata = pageTitle('admin.locations')
 
 const CHILD = { country: 'state', state: 'district', district: 'city', city: 'area' } as const
 
 export default async function Locations({ searchParams }: { searchParams: Promise<{ parent?: string }> }) {
+  const t = await getT()
   const db = await adminDb()
   const wanted = (await searchParams).parent
   const parentId = wanted === undefined ? null : z.uuid().safeParse(wanted).data

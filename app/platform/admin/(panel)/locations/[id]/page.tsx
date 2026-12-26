@@ -4,13 +4,14 @@ import { z } from 'zod'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field, SelectField } from '@/components/forms/field'
 import { PageTitle } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { deleteLocation, mergeLocation, setLocationActive, updateLocation } from '@/lib/server/admin'
 import { adminDb } from '@/lib/server/admin-reads'
 
-export const metadata = { title: t('admin.editLocation') }
+export const generateMetadata = pageTitle('admin.editLocation')
 
 export default async function EditLocation({ params }: { params: Promise<{ id: string }> }) {
+  const t = await getT()
   const id = z.uuid().safeParse((await params).id)
   if (!id.success) notFound()
   const db = await adminDb()

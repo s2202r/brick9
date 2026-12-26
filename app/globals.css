@@ -1,41 +1,46 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/anek-latin/wght.css';
+@import '@fontsource-variable/anek-latin/standard.css';
 @import '@fontsource-variable/anek-devanagari/wght.css';
+/* The phone downloads one of these only when the page shows its script. */
+@import '@fontsource-variable/anek-gurmukhi/wght.css';
+@import '@fontsource-variable/anek-gujarati/wght.css';
 
 :root {
   color-scheme: light;
-  --ground: #e8e7e2;
-  --surface: #faf9f7;
-  --sunken: #dedcd5;
-  --ink: #1d1c1a;
-  --ink-soft: #57544d;
-  --line: #cbc8bf;
-  --line-strong: #858177;
-  --success: #1f6b45;
-  --success-soft: #dcebe0;
-  --warning: #7d5200;
-  --warning-soft: #f6e6c4;
-  --danger: #a11d2b;
-  --danger-soft: #f8dedf;
+  --ground: #f1f4f2;
+  --surface: #ffffff;
+  --sunken: #e4e9e6;
+  --ink: #13201b;
+  --ink-soft: #4c5a53;
+  --line: #dce3df;
+  --line-strong: #7b8a82;
+  --success: #12693f;
+  --success-soft: #dbf1e4;
+  --warning: #7a4d00;
+  --warning-soft: #fdebc8;
+  --danger: #a81c2c;
+  --danger-soft: #fde2e3;
+  --shade: 19 32 27;
 }
 
 /* Only the staff app has a dark theme; the public site is light only. */
 @media (prefers-color-scheme: dark) {
   :root:has([data-theme='staff']) {
     color-scheme: dark;
-    --ground: #171614;
-    --surface: #23211e;
-    --sunken: #100f0e;
-    --ink: #f1efea;
-    --ink-soft: #b7b2a7;
-    --line: #3b3833;
-    --line-strong: #858177;
-    --success: #7fcb9f;
-    --success-soft: #1c3527;
-    --warning: #ebbd62;
-    --warning-soft: #3b2e13;
-    --danger: #f2a0a5;
-    --danger-soft: #43201f;
+    --ground: #0e1412;
+    --surface: #18201d;
+    --sunken: #26302c;
+    --ink: #edf3ef;
+    --ink-soft: #aab8b0;
+    --line: #2a3530;
+    --line-strong: #7d8c84;
+    --success: #7ed3a2;
+    --success-soft: #173425;
+    --warning: #f0c269;
+    --warning-soft: #3a2c0f;
+    --danger: #f5a3a8;
+    --danger-soft: #451d20;
+    --shade: 0 0 0;
   }
 }
 
@@ -60,30 +65,59 @@
   --color-danger-soft: var(--danger-soft);
   --color-transparent: transparent;
   --color-current: currentColor;
-  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 10px;
+  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Gurmukhi Variable', 'Anek Gujarati Variable', system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-soft: 0 1px 2px rgb(var(--shade) / 0.05), 0 8px 24px -12px rgb(var(--shade) / 0.16);
+  --shadow-lift: 0 2px 6px rgb(var(--shade) / 0.08), 0 18px 40px -14px rgb(var(--shade) / 0.35);
 }
 
 @layer base {
   html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
   h1, h2, h3 { text-wrap: balance; }
+  h1 { font-stretch: 112%; letter-spacing: -0.015em; }
+  h2 { font-stretch: 106%; letter-spacing: -0.01em; }
   :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
   button:not(:disabled), [role='button'] { cursor: pointer; }
 }
 
 @utility tnum { font-variant-numeric: tabular-nums; }
+@utility wide { font-stretch: 112%; letter-spacing: -0.015em; }
+@utility card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
+/* A list whose rows sit together on one card. */
+@utility panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); overflow: hidden;
+  & > * { padding-inline: 1rem; }
+  & > * + * { border-top: 1px solid var(--line); }
+}
+@utility press { transition: transform 150ms, background-color 150ms, border-color 150ms; &:active { transform: scale(0.98); } }
+/* Field boundaries seen from above, in the text colour of whatever they lie on. */
+@utility survey {
+  position: relative; isolation: isolate; overflow: hidden;
+  &::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0.16;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='260' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M-10 70 90 40l110 26 90-38 140 30M-10 160l80-22 118 34 104-30 140 26M-10 236l96-18 120 28 98-20 126 24M90 40 70 138l16 80 -10 50M200 66l-12 106 18 74M290 28l2 114 12 84M390 46l-8 110 14 90'/%3E%3Cg fill='%23000' stroke='none'%3E%3Ccircle cx='90' cy='40' r='4'/%3E%3Ccircle cx='200' cy='66' r='4'/%3E%3Ccircle cx='290' cy='28' r='4'/%3E%3Ccircle cx='70' cy='138' r='4'/%3E%3Ccircle cx='188' cy='172' r='4'/%3E%3Ccircle cx='292' cy='142' r='4'/%3E%3C/g%3E%3C/svg%3E") top right / 420px 260px;
+  }
+}
 @utility pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
 
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 
 /* The plot boundary draws itself once when a plot page opens. */
 .boundary-draw { stroke-dasharray: 1; animation: draw 900ms cubic-bezier(0.6, 0, 0.2, 1) 150ms both; }
 .after-boundary { animation: appear 250ms ease-out 950ms both; }
+/* Sections arrive one after another, all within a third of a second. */
+.rise > * { animation: rise 220ms ease-out both; }
+.rise > :nth-child(2) { animation-delay: 40ms; }
+.rise > :nth-child(3) { animation-delay: 80ms; }
+.rise > :nth-child(n + 4) { animation-delay: 110ms; }
+.toast-in { animation: rise 220ms ease-out; }
 .sheet-in { animation: sheet-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 @media (prefers-reduced-motion: reduce) {

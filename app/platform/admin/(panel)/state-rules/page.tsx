@@ -4,16 +4,17 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Sheet } from '@/components/ui/sheet'
 import { EmptyState, PageTitle } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { saveRule } from '@/lib/server/admin'
 import { adminDb, placesAbove } from '@/lib/server/admin-reads'
 
-export const metadata = { title: t('admin.rules') }
+export const generateMetadata = pageTitle('admin.rules')
 
 const USES = ['residential', 'agricultural', 'horticultural', 'commercial', 'industrial', 'mixed'] as const
 const TYPES = ['buyer_limit', 'notice', 'stamp_duty'] as const
 
 export default async function StateRules() {
+  const t = await getT()
   const [places, rules] = await Promise.all([
     placesAbove(['state', 'district']),
     (await adminDb()).from('state_rules').select('*').order('created_at'),

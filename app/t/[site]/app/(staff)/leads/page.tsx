@@ -1,27 +1,29 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { Avatar } from '@/components/ui/avatar'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { STAGES, type Stage } from '@/lib/domain/leads'
 import { daysUntil, showDateTime } from '@/lib/domain/time'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
 
-export const metadata = { title: t('nav.leads') }
+export const generateMetadata = pageTitle('nav.leads')
 
 const LIMIT = 300
 
 export default async function Leads({ params, searchParams }: { params: Promise<{ site: string }>; searchParams: Promise<{ show?: string }> }) {
+  const t = await getT()
   const site = await getSite((await params).site)
   const staff = await staffPage(site)
   if (!staff) return <PermissionDenied />
   const isAgent = staff.membership.role === 'agent'
   const { show } = await searchParams
   const [{ data, error }, team, zone] = await Promise.all([
-    staff.db.from('leads').select('id, name, stage, phone_last3, owner_membership_id, brought_by_membership_id, claim_expires_at, next_follow_up_at, locations:interest_location_id(name_en), plots!leads_tenant_id_interest_plot_id_fkey(code)')
+    staff.db.from('leads').select('id, name, stage, phone_last3, owner_membership_id, brought_by_membership_id, claim_expires_at, next_follow_up_at, locations:interest_location_id(name_en, name_hi), plots!leads_tenant_id_interest_plot_id_fkey(code)')
       .eq('tenant_id', site.tenantId).order('last_activity_at', { ascending: false }).limit(LIMIT),
     staff.db.from('memberships').select('id, display_name').eq('tenant_id', site.tenantId),
     timeZoneOf(site.tenantId),
@@ -49,7 +51,7 @@ export default async function Leads({ params, searchParams }: { params: Promise<
           <nav aria-label={t('leads.filter')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2">
             {filters.map((f) => (
               <Link key={f.key} href={f.key ? `/app/leads?show=${f.key}` : '/app/leads'} aria-current={f === filter ? 'true' : undefined}
-                className={cn('tnum inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-4 font-medium', f === filter ? 'border-accent bg-accent text-on-accent' : 'border-line-strong bg-surface')}>
+                className={cn('tnum inline-flex min-h-11 shrink-0 items-center gap-2 press rounded-full border px-4 font-semibold', f === filter ? 'border-ink bg-ink text-ground' : 'border-line bg-surface shadow-soft')}>
                 {f.label} <span>{data!.filter(f.test).length}</span>
               </Link>
             ))}
@@ -58,22 +60,23 @@ export default async function Leads({ params, searchParams }: { params: Promise<
           {STAGES.map((stage) => {
             const group = shown.filter((l) => l.stage === stage)
             return group.length > 0 && (
-              <section key={stage} className="mt-5">
+              <section key={stage} className="mt-6">
                 <h2 className="tnum text-xl font-bold">{t(`stage.${stage}`)} <span className="font-medium text-ink-soft">{group.length}</span></h2>
-                <ul className="divide-y divide-line">
+                <ul className="mt-3 panel">
                   {group.map((l) => {
                     const late = l.next_follow_up_at && new Date(l.next_follow_up_at) <= now
                     const claim = l.claim_expires_at && open(l) ? daysUntil(l.claim_expires_at, now) : null
                     return (
                       <li key={l.id}>
                         <Link href={`/app/leads/${l.id}`} className="flex min-h-16 items-center gap-3 py-3">
+                          <Avatar name={l.name} />
                           <span className="min-w-0 flex-1 leading-snug">
                             <span className="block text-lg font-semibold">{l.name}</span>
-                            <span className="tnum block text-ink-soft">{l.plots?.code.toUpperCase() ?? l.locations?.name_en} · •••{l.phone_last3}{!isAgent && l.owner_membership_id && ` · ${names.get(l.owner_membership_id)}`}</span>
+                            <span className="tnum block text-ink-soft">{l.plots?.code.toUpperCase() ?? t.place(l.locations)} · •••{l.phone_last3}{!isAgent && l.owner_membership_id && ` · ${names.get(l.owner_membership_id)}`}</span>
                           </span>
                           <span className="flex shrink-0 flex-col items-end gap-1">
                             {!l.owner_membership_id && <Chip tone="warning">{t('leads.unassigned')}</Chip>}
-                            {l.next_follow_up_at && open(l) && <Chip tone={late ? 'danger' : 'neutral'}>{showDateTime(l.next_follow_up_at, zone)}</Chip>}
+                            {l.next_follow_up_at && open(l) && <Chip tone={late ? 'danger' : 'neutral'}>{showDateTime(l.next_follow_up_at, zone, t.lang)}</Chip>}
                             {isAgent && claim !== null && claim <= 5 && <Chip tone="warning">{t('leads.claimLeft', { n: claim })}</Chip>}
                           </span>
                         </Link>

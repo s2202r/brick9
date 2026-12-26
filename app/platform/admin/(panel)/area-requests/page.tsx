@@ -1,13 +1,14 @@
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { SelectField } from '@/components/forms/field'
 import { EmptyState, PageTitle } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { approveArea, mergeLocation } from '@/lib/server/admin'
 import { adminDb } from '@/lib/server/admin-reads'
 
-export const metadata = { title: t('admin.requests') }
+export const generateMetadata = pageTitle('admin.requests')
 
 export default async function AreaRequests() {
+  const t = await getT()
   const db = await adminDb()
   const { data: pending, error } = await db.rpc('pending_areas')
   if (error) throw new Error(error.message)

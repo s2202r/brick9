@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from 'react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Button } from '@/components/ui/button'
 import { Sheet } from '@/components/ui/sheet'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 import { checkIn, savePoint, startVisit } from '@/lib/server/visits'
 import { cn } from '@/lib/utils'
 
@@ -12,6 +12,7 @@ const read = () => new Promise<GeolocationPosition>((ok, no) => navigator.geoloc
 
 /** Explains the location before the browser asks for it. A video visit starts at once, with no location. */
 export function StartVisit({ visit, video }: { visit: string; video: boolean }) {
+  const t = useT()
   const form = (
     <ActionForm action={startVisit}>
       <input type="hidden" name="visit" value={visit} />
@@ -33,6 +34,7 @@ export function StartVisit({ visit, video }: { visit: string; video: boolean }) 
 
 /** Shown only while the visit runs. Leaving the page, or ending the visit, stops it. */
 export function LiveLocation({ visit }: { visit: string }) {
+  const t = useT()
   const [on, setOn] = useState(true)
   useEffect(() => {
     if (!('geolocation' in navigator)) return
@@ -58,6 +60,7 @@ export function LiveLocation({ visit }: { visit: string }) {
 }
 
 export function CheckInButton({ visit, plot, code }: { visit: string; plot: string; code: string }) {
+  const t = useT()
   const [pending, start] = useTransition()
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
   const go = () => start(async () => {

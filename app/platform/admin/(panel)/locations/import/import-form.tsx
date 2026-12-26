@@ -4,7 +4,8 @@ import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field, SelectField, TextField } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
-import { isMessageKey, t, type MessageKey } from '@/lib/i18n'
+import { type MessageKey } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 import { importLocations } from '@/lib/server/admin'
 
 type Row = { row: number; city: string | null; area: string | null; status: 'new' | 'duplicate' | 'error'; error: string | null; creates: string[] }
@@ -13,6 +14,7 @@ type Result = { committed: boolean; errors: number; rows: Row[]; csv: string }
 const tone = { new: 'success', duplicate: 'neutral', error: 'danger' } as const
 
 export function ImportForm({ countries }: { countries: { id: string; name: string }[] }) {
+  const t = useT()
   const [result, setResult] = useState<Result | null>(null)
   const [country, setCountry] = useState(countries[0]?.id ?? '')
   const show = useCallback((state: { data?: unknown }) => setResult(state.data as Result), [])
@@ -36,7 +38,7 @@ export function ImportForm({ countries }: { countries: { id: string; name: strin
             <tbody className="divide-y divide-line">
               {result.rows.map((r) => {
                 const problem = `import.error.${r.error}`
-                const reason: MessageKey = isMessageKey(problem) ? problem : 'error.bad_value'
+                const reason: MessageKey = t.has(problem) ? problem : 'error.bad_value'
                 return (
                   <tr key={r.row}>
                     <td className="tnum py-2 pr-4">{r.row}</td><td className="py-2 pr-4 font-medium">{r.area}</td><td className="py-2 pr-4">{r.city}</td>

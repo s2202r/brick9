@@ -44,7 +44,7 @@ test('a new state, city and area can be used on a plot with no deploy', async ({
   await owner.getByRole('button', { name: 'Draft save karein' }).click()
   await expect(owner).toHaveURL(/\/app\/plots\/[0-9a-f-]{36}$/)
   await owner.goto(`${A}/app/plots`)
-  await expect(owner.getByText('120.5 gaj · Naya Mohalla, Naya Shehar')).toBeVisible()
+  await expect(owner.getByRole('link', { name: /120\.5 gaj.*Naya Mohalla, Naya Shehar/ })).toBeVisible()
   await expect(owner.getByText('₹18.08 lakh')).toBeVisible()
 
   // Switching the state off hides it from new plots; the plot stays.

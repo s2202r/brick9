@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { Field, SelectField, TextField } from '@/components/forms/field'
 import { FormSheet } from '@/components/forms/form-sheet'
 import { VisitChip } from '@/components/visit/visit-chip'
+import { LeadStages } from '@/components/lead-stages'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
@@ -11,7 +12,7 @@ import { HAND_STAGES } from '@/lib/domain/leads'
 import { formatRupees } from '@/lib/domain/money'
 import { showTime } from '@/lib/domain/visits'
 import { daysUntil, localDateTime, showDate, showDateTime } from '@/lib/domain/time'
-import { isMessageKey, t } from '@/lib/i18n'
+import { getT, isMessageKey, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { createDeal } from '@/lib/server/deals'
 import { assignLead, extendClaim, linkLeads, openDispute, resolveDispute, updateLead } from '@/lib/server/leads'
@@ -19,9 +20,10 @@ import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { ContactButtons } from './contact-buttons'
 
-export const metadata = { title: t('leads.one') }
+export const generateMetadata = pageTitle('leads.one')
 
 export default async function Lead({ params, searchParams }: { params: Promise<{ site: string; id: string }>; searchParams: Promise<{ found?: string }> }) {
+  const t = await getT()
   const { site: segment, id } = await params
   const site = await getSite(segment)
   const staff = await staffPage(site)
@@ -29,7 +31,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
   const [lead, contact, events, team, disputes, zone, visits, deals, plots] = await Promise.all([
-    db.from('leads').select('*, locations:interest_location_id(name_en, parent:parent_id(name_en)), plots!leads_tenant_id_interest_plot_id_fkey(id, code)').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
+    db.from('leads').select('*, locations:interest_location_id(name_en, name_hi, parent:parent_id(name_en, name_hi)), plots!leads_tenant_id_interest_plot_id_fkey(id, code)').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
     db.from('lead_contacts').select('phone').eq('tenant_id', site.tenantId).eq('lead_id', id).maybeSingle(),
     db.from('lead_events').select('id, kind, detail, actor_membership_id, created_at').eq('tenant_id', site.tenantId).eq('lead_id', id).order('created_at', { ascending: false }).limit(200),
     db.from('memberships').select('id, display_name, role, status').eq('tenant_id', site.tenantId).order('display_name'),
@@ -62,12 +64,13 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
         </span>
       } />
       {(found === 'yours' || found === 'exists') && <p role="status" className="mb-4 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t(`leads.found.${found}`)}</p>}
+      <LeadStages stage={l.stage} label={t(`stage.${l.stage}`)} />
       <ContactButtons lead={l.id} />
 
-      <dl className="mt-5 divide-y divide-line border-y border-line">
+      <dl className="mt-5 panel">
         {([
-          [t('leads.interest'), l.plots ? <Link className="text-accent-text underline" href={`/app/plots/${l.plots.id}`}>{l.plots.code.toUpperCase()} · {l.locations?.name_en}</Link> : `${l.locations?.name_en}, ${l.locations?.parent?.name_en}`],
-          [t('leads.followUp'), l.next_follow_up_at ? showDateTime(l.next_follow_up_at, zone) : t('leads.none')],
+          [t('leads.interest'), l.plots ? <Link className="text-accent-text underline" href={`/app/plots/${l.plots.id}`}>{l.plots.code.toUpperCase()} · {t.place(l.locations)}</Link> : `${t.place(l.locations)}, ${t.place(l.locations?.parent)}`],
+          [t('leads.followUp'), l.next_follow_up_at ? showDateTime(l.next_follow_up_at, zone, t.lang) : t('leads.none')],
           !isAgent && [t('leads.handledBy'), l.owner_membership_id ? names.get(l.owner_membership_id) : <Chip tone="warning">{t('leads.unassigned')}</Chip>],
           l.claim_expires_at && [t(isAgent ? 'leads.claim' : 'leads.claimAgent'), t('leads.claimLeft', { n: daysUntil(l.claim_expires_at, new Date()) })],
           l.note && [t('leads.note'), <span key="n" className="whitespace-pre-line">{l.note}</span>],
@@ -96,14 +99,14 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
         )}
       </div>}
       {(visits.data!.length > 0 || deals.data!.length > 0) && (
-        <ul className="mt-5 divide-y divide-line border-y border-line">
+        <ul className="mt-5 panel">
           {deals.data!.map((d) => <li key={d.id}><Link href={`/app/deals/${d.id}`} className="tnum flex min-h-14 items-center justify-between gap-3 py-2 font-semibold">{t('deals.one')} · {formatRupees(d.price_paise)}<Chip tone={d.status === 'active' ? 'success' : 'neutral'}>{t(`deals.${d.status as 'active'}`)}</Chip></Link></li>)}
-          {visits.data!.map((v) => <li key={v.id}><Link href={`/app/visits/${v.id}`} className="tnum flex min-h-14 items-center justify-between gap-3 py-2 font-semibold">{t('visits.one')} · {showDate(v.visit_date)}, {showTime(v.visit_slots!.starts_at)}<VisitChip status={v.status} /></Link></li>)}
+          {visits.data!.map((v) => <li key={v.id}><Link href={`/app/visits/${v.id}`} className="tnum flex min-h-14 items-center justify-between gap-3 py-2 font-semibold">{t('visits.one')} · {showDate(v.visit_date, t.lang)}, {showTime(v.visit_slots!.starts_at)}<VisitChip status={v.status} /></Link></li>)}
         </ul>
       )}
 
       {disputes.data!.map((d) => (
-        <div key={d.id} className="mt-4 rounded-md border border-danger px-4 py-3">
+        <div key={d.id} className="mt-4 rounded-lg bg-danger-soft px-4 py-4">
           <p className="font-semibold text-danger">{t('leads.disputeOpen')}</p>
           <p className="whitespace-pre-line">{d.reason}</p>
           {isOwner && (
@@ -160,9 +163,9 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             const detail = (e.detail ?? {}) as Record<string, string | null>
             const extra = e.kind === 'stage_changed' ? t(`stage.${detail.to as 'new'}`) : e.kind === 'assigned' && !isAgent ? [detail.to ? names.get(detail.to) : t('leads.nobody'), detail.reason].filter(Boolean).join(' · ') : e.kind === 'linked' ? detail.reason : ''
             return (
-              <li key={e.id} className="relative pb-4 leading-snug before:absolute before:top-1.5 before:-left-[1.7rem] before:size-3 before:rounded-full before:border-2 before:border-accent before:bg-surface">
+              <li key={e.id} className="relative pb-4 leading-snug before:absolute before:top-1.5 before:-left-[1.7rem] before:size-3 before:rounded-full before:border-2 before:border-accent before:bg-ground">
                 <p className="font-medium">{isMessageKey(key) ? t(key) : e.kind}{extra && `: ${extra}`}</p>
-                <p className="tnum text-base text-ink-soft">{showDateTime(e.created_at, zone)}{e.actor_membership_id && names.has(e.actor_membership_id) && ` · ${names.get(e.actor_membership_id)}`}</p>
+                <p className="tnum text-base text-ink-soft">{showDateTime(e.created_at, zone, t.lang)}{e.actor_membership_id && names.has(e.actor_membership_id) && ` · ${names.get(e.actor_membership_id)}`}</p>
               </li>
             )
           })}

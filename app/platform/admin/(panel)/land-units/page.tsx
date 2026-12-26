@@ -4,13 +4,14 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Sheet } from '@/components/ui/sheet'
 import { PageTitle } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { saveUnit } from '@/lib/server/admin'
 import { adminDb, placesAbove } from '@/lib/server/admin-reads'
 
-export const metadata = { title: t('admin.units') }
+export const generateMetadata = pageTitle('admin.units')
 
 export default async function LandUnits() {
+  const t = await getT()
   const [places, units] = await Promise.all([
     placesAbove(['country', 'state', 'district']),
     (await adminDb()).from('land_units').select('id, location_id, code, name_en, name_hi, sqm_factor, sort_order, is_active, is_default').order('sort_order').order('code'),

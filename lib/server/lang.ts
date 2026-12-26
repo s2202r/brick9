@@ -1,0 +1,30 @@
+import 'server-only'
+import { cookies } from 'next/headers'
+import { cache } from 'react'
+import { DEFAULT_LANG, isLang, translator, type Lang, type MessageKey, type Messages, type Translate } from '@/lib/i18n'
+import en from '@/messages/en.json'
+import gu from '@/messages/gu.json'
+import hi from '@/messages/hi.json'
+import hinglish from '@/messages/hi-Latn.json'
+import mr from '@/messages/mr.json'
+import pa from '@/messages/pa.json'
+
+export const DICTIONARIES: Record<Lang, Messages> = { 'hi-Latn': hinglish, en, hi, pa, mr, gu }
+
+/** A phrase missing from a language is shown in English. The platform admin screens exist only in English, inside the Hinglish file. */
+export const messagesIn = (lang: Lang): Messages => (lang === DEFAULT_LANG ? hinglish : { ...hinglish, ...en, ...DICTIONARIES[lang] })
+export const translatorIn = (lang: Lang): Translate => translator(messagesIn(lang), lang)
+
+export const currentLang = cache(async (): Promise<Lang> => {
+  const chosen = (await cookies()).get('lang')?.value
+  return isLang(chosen) ? chosen : DEFAULT_LANG
+})
+
+/** The words for this request. Every server component and action asks for its own. */
+export const getT = cache(async (): Promise<Translate> => translatorIn(await currentLang()))
+
+export const pageTitle = (key: MessageKey) => async () => ({ title: (await getT())(key) })
+
+export function isMessageKey(key: string): key is MessageKey {
+  return key in hinglish
+}

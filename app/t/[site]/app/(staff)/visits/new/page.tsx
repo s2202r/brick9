@@ -9,16 +9,17 @@ import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { formatPriceShort } from '@/lib/domain/money'
 import { localDate } from '@/lib/domain/time'
 import { showTime } from '@/lib/domain/visits'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { saveVisit } from '@/lib/server/visits'
 
-export const metadata = { title: t('visits.book') }
+export const generateMetadata = pageTitle('visits.book')
 
 /** ?lead= books a visit, ?visit= moves one. */
 export default async function VisitForm({ params, searchParams }: { params: Promise<{ site: string }>; searchParams: Promise<{ lead?: string; visit?: string }> }) {
+  const t = await getT()
   const site = await getSite((await params).site)
   const staff = await staffPage(site)
   if (!staff) return <PermissionDenied />
@@ -32,7 +33,7 @@ export default async function VisitForm({ params, searchParams }: { params: Prom
   const [lead, slots, plots, zone] = await Promise.all([
     db.from('leads').select('id, name, interest_plot_id').eq('tenant_id', site.tenantId).eq('id', leadId).maybeSingle(),
     db.from('visit_slots').select('id, starts_at, ends_at').eq('tenant_id', site.tenantId).eq('is_active', true).order('starts_at'),
-    db.from('plots').select('id, code, size_entered, price_paise, land_units(name_en), locations(name_en)').eq('tenant_id', site.tenantId).eq('status', 'published').order('created_at', { ascending: false }).limit(200),
+    db.from('plots').select('id, code, size_entered, price_paise, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).eq('status', 'published').order('created_at', { ascending: false }).limit(200),
     timeZoneOf(site.tenantId),
   ])
   const failed = lead.error ?? slots.error ?? plots.error
@@ -60,7 +61,7 @@ export default async function VisitForm({ params, searchParams }: { params: Prom
         {!visit && <SelectField label={t('visits.mode')} name="mode" defaultValue="on_site"><option value="on_site">{t('visits.on_site')}</option><option value="video">{t('visits.video')}</option></SelectField>}
         <PlotPicker legend={t('visits.choosePlots')} chosen={chosen.filter((id) => live.has(id))} plots={plots.data!.map((p) => ({
           id: p.id, code: p.code.toUpperCase(), size: p.size_entered < 10_000 ? String(Math.round(p.size_entered)) : '',
-          detail: `${p.size_entered.toLocaleString('en-IN')} ${p.land_units?.name_en} · ${p.locations?.name_en} · ${formatPriceShort(p.price_paise, words)}`,
+          detail: `${p.size_entered.toLocaleString('en-IN')} ${t.place(p.land_units)} · ${t.place(p.locations)} · ${formatPriceShort(p.price_paise, words)}`,
         }))} />
         <SubmitButton block size="lg">{t(visit ? 'common.save' : 'visits.book')}</SubmitButton>
       </ActionForm>

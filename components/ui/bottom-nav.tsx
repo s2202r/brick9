@@ -6,28 +6,28 @@ import { cn } from '@/lib/utils'
 
 export type NavItem = { href: string; label: string; icon: ReactNode; primary?: boolean }
 
-/** Bottom bar on phones, side rail on wide screens. */
+/** A floating bar on phones, a side rail on wide screens. */
 export function BottomNav({ items, label, brand, active }: { items: NavItem[]; label: string; brand: string; active?: string }) {
   const path = usePathname()
   const best = active ?? items.map((i) => i.href).filter((h) => path === h || path.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0]
   return (
-    <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-56 lg:border-t-0 lg:border-r lg:px-3 lg:pt-8">
-      <p className="mb-6 hidden px-3 text-xl leading-tight font-bold lg:block">{brand}</p>
-      <ul className="mx-auto flex max-w-xl lg:flex-col lg:gap-1">
+    <nav aria-label={label} className="fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-20 mx-auto max-w-lg rounded-xl border border-line bg-surface shadow-lift lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:mx-0 lg:w-60 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:px-3 lg:pt-8 lg:shadow-none">
+      <p className="wide mb-6 hidden px-3 text-2xl leading-tight font-extrabold lg:block">{brand}</p>
+      <ul className="flex px-1.5 lg:flex-col lg:gap-1 lg:px-0">
         {items.map((item) => {
           const current = item.href === best
           return (
-            <li key={item.href} className="flex-1">
+            <li key={item.href} className="min-w-0 flex-1">
               <Link
                 href={item.href}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
-                  'relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-[0.8125rem] leading-tight font-medium text-ink-soft lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-left lg:text-[1.0625rem] [&_svg]:size-6',
-                  current && 'font-semibold text-accent-text lg:bg-accent-soft',
+                  'press flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.8125rem] leading-tight font-medium text-ink-soft lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-left lg:text-[1.0625rem]',
+                  current && 'font-bold text-accent-text lg:bg-accent-soft',
                 )}
               >
-                {item.primary ? <span className="grid size-9 place-items-center rounded-md bg-accent text-on-accent lg:size-8">{item.icon}</span> : item.icon}
-                <span>{item.label}</span>
+                <span className={cn('grid h-8 w-14 place-items-center rounded-full transition-colors duration-200 lg:w-8 [&_svg]:size-6', item.primary ? 'w-11 rounded-md bg-accent text-on-accent' : current && 'bg-accent-soft')}>{item.icon}</span>
+                <span className="max-w-full wrap-break-word">{item.label}</span>
               </Link>
             </li>
           )

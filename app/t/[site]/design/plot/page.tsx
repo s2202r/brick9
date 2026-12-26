@@ -3,15 +3,15 @@ import { ArrowLeft, FileCheck2, Scale } from 'lucide-react'
 import { PlotScene } from '@/components/plot/plot-scene'
 import { PlotOutline } from '@/components/plot/plot-outline'
 import { formatPriceShort, formatRupees } from '@/lib/domain/money'
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 import { designPreviewEnabled } from '@/lib/server/env'
 import { getSite } from '@/lib/server/site'
 import { samplePlot as plot } from '@/tests/fixtures/design'
 import { PlotActions } from './plot-actions'
 
-const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
-
 export default async function PlotDesign({ params }: { params: Promise<{ site: string }> }) {
+  const t = await getT()
+  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   if (!designPreviewEnabled()) notFound()
   const site = await getSite((await params).site)
   const facts = [

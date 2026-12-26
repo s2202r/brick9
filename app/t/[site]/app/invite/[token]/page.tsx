@@ -2,15 +2,16 @@ import { redirect } from 'next/navigation'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { PlotOutline } from '@/components/plot/plot-outline'
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { getT } from '@/lib/server/lang'
 import { currentUserId } from '@/lib/server/access'
 import { logout } from '@/lib/server/login'
 import { getSite } from '@/lib/server/site'
 import { acceptInvite } from '@/lib/server/team'
 
-export const metadata = { title: t('invite.title'), referrer: 'no-referrer' as const }
+export const generateMetadata = async () => ({ title: (await getT())('invite.title'), referrer: 'no-referrer' as const })
 
 export default async function Invite({ params }: { params: Promise<{ site: string; token: string }> }) {
+  const t = await getT()
   const { site: segment, token } = await params
   const site = await getSite(segment)
   if (!(await currentUserId())) redirect(`/app/login?next=${encodeURIComponent(`/app/invite/${token}`)}`)

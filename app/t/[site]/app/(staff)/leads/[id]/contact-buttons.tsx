@@ -2,10 +2,11 @@
 import { MessageCircle, Phone } from 'lucide-react'
 import { useState, useTransition } from 'react'
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 import { contactLead } from '@/lib/server/leads'
 
 export function ContactButtons({ lead, quiet }: { lead: string; quiet?: boolean }) {
+  const t = useT()
   const [pending, start] = useTransition()
   const [error, setError] = useState('')
   const go = (how: 'call' | 'whatsapp') => start(async () => {

@@ -4,10 +4,11 @@ import { useCallback, useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 import { issueVisitLink } from '@/lib/server/visits'
 
 export function BuyerLink({ visit, again }: { visit: string; again: boolean }) {
+  const t = useT()
   const [ready, setReady] = useState<{ link: string; whatsapp: string } | null>(null)
   const show = useCallback((s: { data?: unknown }) => setReady(s.data as typeof ready), [])
   if (ready) {

@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { PageTitle } from '@/components/ui/states'
-import { t } from '@/lib/i18n'
+import { getT, pageTitle } from '@/lib/server/lang'
 import { placesAbove } from '@/lib/server/admin-reads'
 import { ImportForm } from './import-form'
 
-export const metadata = { title: t('admin.import') }
+export const generateMetadata = pageTitle('admin.import')
 
 export default async function Import() {
+  const t = await getT()
   const countries = await placesAbove(['country'])
   return (
     <>

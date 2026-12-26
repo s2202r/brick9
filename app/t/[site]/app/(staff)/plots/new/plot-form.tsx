@@ -6,7 +6,7 @@ import { PlotScene } from '@/components/plot/plot-scene'
 import { formatArea, toSqm } from '@/lib/domain/area'
 import { formatRupees, plotPricePaise, rupeesToPaise } from '@/lib/domain/money'
 import { FACINGS, type Scenery } from '@/lib/domain/types'
-import { t } from '@/lib/i18n'
+import { useT } from '@/lib/i18n/client'
 import type { AreaOption } from '@/lib/server/plot-options'
 import { createDraftPlot, updatePlot } from '@/lib/server/plots'
 
@@ -16,6 +16,7 @@ export type PlotStart = { id: string; landLocked: boolean; area: string; unit: s
 const FT = 0.3048
 
 export function PlotForm({ areas, scenery, start }: { areas: AreaOption[]; scenery: Scenery; start?: PlotStart }) {
+  const t = useT()
   const locked = start?.landLocked
   const [area, setArea] = useState(areas.find((a) => a.id === start?.area) ?? areas[0]!)
   const [unitId, setUnitId] = useState<string | null>(start?.unit ?? null)

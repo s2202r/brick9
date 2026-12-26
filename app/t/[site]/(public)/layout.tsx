@@ -39,7 +39,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
           <LanguagePicker compact />
           <ModeButton className="max-sm:hidden" />
           {site.contactPhone && <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
-          <NavSheet links={links} className="lg:hidden" />
+          <NavSheet links={[...links, { href: '/app', label: t('home.staff') }]} className="lg:hidden" />
         </div>
       </header>
       <main id="main">{children}</main>

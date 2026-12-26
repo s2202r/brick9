@@ -45,7 +45,7 @@ export default async function Leads({ params, searchParams }: { params: Promise<
   return (
     <>
       <LiveRefresh />
-      <PageTitle title={t('nav.leads')} />
+      <PageTitle wide title={t('nav.leads')} />
       {data!.length === 0 ? (
         <EmptyState title={t('leads.empty')} help={t(isAgent ? 'leads.emptyAgent' : 'leads.emptyStaff')} action={<Button asChild><Link href="/app/leads/new">{t('nav.add')}</Link></Button>} />
       ) : (

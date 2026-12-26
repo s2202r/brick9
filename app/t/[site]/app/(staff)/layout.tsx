@@ -1,10 +1,12 @@
-import { CalendarCheck, Contact, LandPlot, MapPinned, Menu, Plus } from 'lucide-react'
+import { CalendarCheck, Contact, ExternalLink, LandPlot, MapPinned, Menu, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
 import { QueuedLeads } from '@/components/away/queued-leads'
+import { menuFor } from '@/components/away/staff-menu'
 import { StaffPhone } from '@/components/away/staff-phone'
 import { Avatar } from '@/components/ui/avatar'
 import { BottomNav, type NavItem } from '@/components/ui/bottom-nav'
+import { ModeButton } from '@/components/ui/mode'
 import { PermissionDenied } from '@/components/ui/states'
 import { getT } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
@@ -33,7 +35,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
     { href: '/app/profile', label: t('nav.menu'), icon: <Menu /> },
   ]
   return (
-    <div className="pb-32 lg:pb-10 lg:pl-60">
+    <div className="pb-32 lg:pb-10 lg:pl-68">
       <StaffPhone member={staff.membership.id} lang={t.lang} />
       <header className="sticky top-0 z-20 border-b border-line bg-surface shadow-soft lg:hidden print:hidden">
         <div className="flex min-h-14 items-center justify-between gap-3 px-4">
@@ -41,7 +43,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
           <Link href="/app/profile" aria-label={staff.membership.display_name} className="grid size-11 shrink-0 place-items-center"><Avatar name={staff.membership.display_name} /></Link>
         </div>
       </header>
-      <main className="rise mx-auto max-w-3xl px-4 pt-6 lg:px-10 lg:pt-8"><QueuedLeads />
+      <main className="rise mx-auto max-w-3xl px-4 pt-6 has-[.wide-page]:max-w-7xl lg:px-10 lg:pt-10"><QueuedLeads />
         {suspended !== null && (
           <div role="status" className="mb-6 rounded-lg bg-danger-soft px-4 py-4 text-danger print:hidden">
             <p className="text-lg font-bold">{t('suspended.title')}</p>
@@ -50,7 +52,10 @@ export default async function StaffLayout({ children, params }: { children: Reac
           </div>
         )}
         {children}</main>
-      <BottomNav items={items} label={t('nav.label')} brand={site.name} />
+      <BottomNav items={items} label={t('nav.label')}
+        brand={<Link href="/app" className="flex items-center gap-3">{site.logoPath && <img src="/media/logo/480" alt="" className="h-10 w-auto max-w-24 object-contain" />}<span className="line-clamp-2 min-w-0">{site.name}</span></Link>}
+        groups={menuFor(staff.membership.role).map((g) => ({ title: t(g.title), items: g.items.filter((i) => !items.some((x) => x.href === i.href)).map((i) => ({ href: i.href, label: t(i.label), icon: <i.Icon aria-hidden /> })) }))}
+        foot={<div className="flex items-center gap-2"><a href="/" target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-3 font-semibold text-accent-text hover:bg-sunken"><ExternalLink className="size-5 shrink-0" aria-hidden />{t('page.open')}</a><ModeButton /></div>} />
     </div>
   )
 }

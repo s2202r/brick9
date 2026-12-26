@@ -58,7 +58,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
 
   return (
     <>
-      <PageTitle title={t('nav.reports')} help={t('reports.help')} />
+      <PageTitle wide title={t('nav.reports')} help={t('reports.help')} />
       <form className="mb-6 grid grid-cols-2 items-end gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <SelectField label={t('reports.period')} name="days" defaultValue={days}>{PERIODS.map((p) => <option key={p} value={p}>{t('reports.days', { n: p })}</option>)}</SelectField>
         <SelectField label={t('reports.place')} name="place" defaultValue={place ?? ''}>
@@ -91,7 +91,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
       {r.areas.length > 0 && (
         <section className="mt-9">
           <h2 className="text-xl font-bold">{t('reports.byArea')}</h2>
-          <div className="mt-3 card overflow-x-auto">
+          <div role="region" tabIndex={0} aria-label={t('reports.byArea')} className="mt-3 card overflow-x-auto">
             <table className="tnum w-full text-right">
               <thead className="text-ink-soft"><tr className="border-b border-line"><th scope="col" className="p-3 text-left font-medium">{t('reports.area')}</th>{(['reports.live', 'nav.leads', 'nav.visits', 'nav.deals'] as const).map((k) => <th key={k} scope="col" className="p-3 font-medium">{t(k)}</th>)}</tr></thead>
               <tbody>{r.areas.map((a) => <tr key={a.id} className="border-b border-line last:border-0"><th scope="row" className="p-3 text-left leading-snug font-semibold">{t.place(a)}<span className="block font-normal text-ink-soft">{t.place({ name_en: a.city_en, name_hi: a.city_hi })}</span></th>{[a.live, a.leads, a.visits, a.deals].map((v, i) => <td key={i} className="p-3">{v}</td>)}</tr>)}</tbody>
@@ -102,7 +102,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
       {r.agents.length > 0 && (
         <section className="mt-9">
           <h2 className="text-xl font-bold">{t('reports.byAgent')}</h2>
-          <div className="mt-3 card overflow-x-auto">
+          <div role="region" tabIndex={0} aria-label={t('reports.byAgent')} className="mt-3 card overflow-x-auto">
             <table className="tnum w-full text-right">
               <thead className="text-ink-soft"><tr className="border-b border-line"><th scope="col" className="p-3 text-left font-medium">{t('role.agent')}</th>{(['nav.leads', 'reports.visitsDone', 'visit.no_show'] as const).map((k) => <th key={k} scope="col" className="p-3 font-medium">{t(k)}</th>)}</tr></thead>
               <tbody>{r.agents.map((a) => <tr key={a.id} className="border-b border-line last:border-0"><th scope="row" className="p-3 text-left font-semibold">{a.name}</th>{[a.leads, a.visits, a.no_shows].map((v, i) => <td key={i} className="p-3">{v}</td>)}</tr>)}</tbody>

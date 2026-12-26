@@ -32,7 +32,10 @@ export default async function Team({ params }: { params: Promise<{ site: string 
 
   return (
     <>
-      <PageTitle title={t('nav.team')} help={t('team.help')} action={<InviteForm ways={await loginWays()} />} />
+      <PageTitle wide title={t('nav.team')} help={t('team.help')} action={<InviteForm ways={await loginWays()} />} />
+      <ol className="mb-7 grid gap-3 sm:grid-cols-3">
+        {(['team.step1', 'team.step2', 'team.step3'] as const).map((key, i) => <li key={key} className="card flex items-start gap-3 p-4"><span className="tnum wide text-3xl leading-none font-extrabold text-accent-text" aria-hidden>{i + 1}</span><span className="leading-snug">{t(key)}</span></li>)}
+      </ol>
       <ul className="panel">
         {members.data!.map((m) => {
           const mine = new Set(covers.data!.filter((c) => c.membership_id === m.id).map((c) => c.location_id))

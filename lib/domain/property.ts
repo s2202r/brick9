@@ -46,3 +46,6 @@ type Row = { property_type: PropertyType; name: string | null; bedrooms: number 
 /** A row of the staff app in the same words as the website. */
 export const fromRow = (r: Row) => ({ type: r.property_type, name: r.name, bedrooms: r.bedrooms, pricePaise: r.price_paise ?? null, priceToPaise: r.price_to_paise ?? null })
 export const stageTone = (s: ProjectStage) => (s === 'ready' ? 'success' : s === 'coming_soon' ? 'warning' : 'accent') as 'success' | 'warning' | 'accent'
+
+/** A town with nobody's property in it, for a business that has none online yet. No names and no prices, so nobody takes it for an offer. */
+export const EMPTY_CITY = (['project', 'apartment', 'house', 'villa', 'warehouse', 'shop'] as const).map((type) => ({ key: type, type }))

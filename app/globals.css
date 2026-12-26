@@ -161,6 +161,7 @@
 /* A list whose rows sit together on one card. */
 @utility panel {
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); overflow: hidden;
+  &:empty { display: none; }
   & > * { padding-inline: 1rem; }
   & > * + * { border-top: 1px solid var(--line); }
 }

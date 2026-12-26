@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import type { PropertyType } from '@/lib/domain/types'
 
-export type CityItem = { key: string; type: PropertyType; title: string; detail?: string; href?: string }
+export type CityItem = { key: string; type: PropertyType; title?: string; detail?: string; href?: string }
 
 /** Boxes of one property on its 100 x 100 lot: left, top, width, depth, height. Land has none; its boundary is lit instead. */
 type Box = [number, number, number, number, number]
@@ -41,7 +41,7 @@ const Block = ({ box: [x, y, w, d, h], on }: { box: Box; on?: boolean }) => {
  * The broker's own listings as a small city that turns under the finger. Plain boxes and CSS, no 3D library, so it is light enough for a cheap phone.
  * Where a building stands says nothing about where the property is.
  */
-export function City({ items, label, hint, className }: { items: CityItem[]; label: string; hint: string; className?: string }) {
+export function City({ items, label, hint, className }: { items: CityItem[]; label?: string; hint?: string; className?: string }) {
   const ground = useRef<HTMLDivElement>(null)
   const spin = useRef(40)
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
@@ -75,7 +75,7 @@ export function City({ items, label, hint, className }: { items: CityItem[]; lab
   const taken = new Set(shown.map(({ place }) => `${place[0]},${place[1]}`))
 
   return (
-    <div role="group" aria-label={label} className={className}>
+    <div role={label ? 'group' : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={className}>
       <div className="city relative size-full select-none" onPointerDown={down} onPointerMove={move}
         onClickCapture={(e) => { if (drag.current?.moved) { e.preventDefault(); e.stopPropagation() } }} onDragStart={(e) => e.preventDefault()}>
         <div ref={ground} className="city-ground">
@@ -95,16 +95,16 @@ export function City({ items, label, hint, className }: { items: CityItem[]; lab
               <div key={item.key} style={{ left: LOTS[a], top: LOTS[b], width: 100, height: 100, transformStyle: 'preserve-3d' }}>
                 <div aria-hidden className="city-lot" style={{ inset: item.type === 'plot' ? 0 : -6 }} />
                 {boxes.map((x) => <Block key={x.join()} box={x} on />)}
-                <div className={phone ? 'city-tag' : 'city-tag max-sm:hidden'} style={{ left: 50, top: 50, transform: `translate(-50%, -100%) translateZ(${top}px) rotateZ(calc(-1 * var(--spin, 40deg))) rotateX(-57deg) scale(calc(1 / var(--s)))` }}>
+                {item.title && <div className={phone ? 'city-tag' : 'city-tag max-sm:hidden'} style={{ left: 50, top: 50, transform: `translate(-50%, -100%) translateZ(${top}px) rotateZ(calc(-1 * var(--spin, 40deg))) rotateX(-57deg) scale(calc(1 / var(--s)))` }}>
                   {item.href ? <Link href={item.href} draggable={false} className={`${box} hover:bg-accent hover:text-on-accent hover:[&_span]:text-on-accent`}>{tag}</Link> : <span className={box}>{tag}</span>}
                   <span aria-hidden className="mx-auto block h-4 w-px bg-(--glow)" />
-                </div>
+                </div>}
               </div>
             )
           })}
         </div>
       </div>
-      <p className="pointer-events-none relative px-4 pt-1 text-center lg:-mt-30 text-base text-on-night-soft">{hint}</p>
+      {hint && <p className="pointer-events-none relative px-4 pt-1 text-center lg:-mt-30 text-base text-on-night-soft">{hint}</p>}
     </div>
   )
 }

@@ -20,7 +20,7 @@ export default async function Agents({ params }: { params: Promise<{ site: strin
   if (error) throw new Error(error.message)
   return (
     <>
-      <PageTitle title={t('nav.agents')} />
+      <PageTitle wide title={t('nav.agents')} />
       {data.length === 0 && <EmptyState title={t('agents.empty')} help={t('team.help')} action={isOwner && <Button asChild><Link href="/app/team">{t('nav.team')}</Link></Button>} />}
       <ul className="panel">
         {data.map((a) => (

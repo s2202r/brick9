@@ -1,0 +1,29 @@
+import { BellRing, ChartNoAxesColumn, ChartSpline, Clock, Download, Globe, Handshake, IndianRupee, LandPlot, LifeBuoy, Link2, MapPin, MapPinned, MessageCircle, Palette, Percent, ReceiptIndianRupee, ShieldCheck, Smartphone, Ticket, Users, type LucideIcon } from 'lucide-react'
+import type { Role } from '@/lib/domain/types'
+import type { MessageKey } from '@/lib/i18n'
+
+type Entry = { href: string; label: MessageKey; help: MessageKey; roles: Role[]; Icon: LucideIcon }
+const e = (href: string, label: MessageKey, help: MessageKey, roles: Role[], Icon: LucideIcon): Entry => ({ href, label, help, roles, Icon })
+const [owner, office, all]: Role[][] = [['owner'], ['owner', 'manager'], ['owner', 'manager', 'agent']]
+
+/** Every screen a role may open, apart from those in the bar. The screens check the role again themselves. */
+const GROUPS: { title: MessageKey; items: Entry[] }[] = [
+  { title: 'menu.groupWork', items: [
+    e('/app/visits', 'nav.visits', 'menu.visits', office!, MapPinned), e('/app/plots', 'nav.plots', 'menu.plots', ['agent'], LandPlot),
+    e('/app/deals', 'nav.deals', 'menu.deals', office!, Handshake), e('/app/commission', 'commission.title', 'menu.commissionOwner', owner!, IndianRupee), e('/app/commission', 'commission.title', 'menu.commissionAgent', ['agent'], IndianRupee),
+    e('/app/reports', 'nav.reports', 'menu.reports', office!, ChartSpline),
+  ] },
+  { title: 'menu.groupTeam', items: [
+    e('/app/team', 'nav.team', 'menu.team', owner!, Users), e('/app/agents', 'nav.agents', 'menu.agents', office!, ChartNoAxesColumn),
+    e('/app/settings/rates', 'nav.rates', 'menu.rates', owner!, Percent), e('/app/settings/slots', 'nav.slots', 'menu.slots', office!, Clock),
+  ] },
+  { title: 'menu.groupWebsite', items: [
+    e('/app/settings/public-page', 'nav.website', 'menu.website', owner!, Globe), e('/app/settings/brand', 'nav.brand', 'menu.brand', owner!, Palette), e('/app/settings/locations', 'nav.areas', 'menu.areas', owner!, MapPin),
+    e('/app/settings/domain', 'nav.domain', 'menu.domain', owner!, Link2), e('/app/settings/messages', 'nav.messages', 'menu.messages', office!, MessageCircle),
+  ] },
+  { title: 'menu.groupAccount', items: [
+    e('/app/settings/credits', 'nav.credits', 'menu.credits', owner!, Ticket), e('/app/settings/invoices', 'nav.invoices', 'menu.invoices', owner!, ReceiptIndianRupee), e('/app/privacy-requests', 'nav.requests', 'menu.requests', owner!, ShieldCheck),
+    e('/app/export', 'nav.export', 'menu.export', owner!, Download), e('/app/settings/support-access', 'nav.support', 'menu.support', owner!, LifeBuoy), e('/app/notifications', 'nav.notify', 'menu.notify', all!, BellRing), e('/app/install', 'nav.install', 'menu.install', all!, Smartphone),
+  ] },
+]
+export const menuFor = (role: Role) => GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.roles.includes(role)) })).filter((g) => g.items.length > 0)

@@ -28,7 +28,9 @@ export function headline(site: Site, t: Translate, city: SiteCity | null): strin
   const own = site.headline && site.headline !== standard['home.headline'] ? site.headline : null
   // A name in another script would look odd in the middle of the broker's sentence.
   const latin = own && !/[\u0900-\u0dff]/.test(own)
-  return fillTemplate(own ?? t('home.headline'), { brand: site.name, city: city && (latin ? city.name_en : t.place(city)) })
+  const text = fillTemplate(own ?? t('home.headline'), { brand: site.name, city: city && (latin ? city.name_en : t.place(city)) })
+  // Without a city the sentence starts in the middle.
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 export const homeTitle = (site: Site, t: Translate, city: SiteCity | null) => fillTemplate(site.homeTitle ?? '{brand}', { brand: site.name, city: city && t.place(city) })
 export const whatsappLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`

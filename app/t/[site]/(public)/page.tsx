@@ -6,7 +6,8 @@ import { HeroFrame } from '@/components/public/hero-frame'
 import { cardGrid, PlotCard, ProjectCard } from '@/components/public/plot-card'
 import { QuickSearch } from '@/components/public/quick-search'
 import { Button } from '@/components/ui/button'
-import { GROUP_KEYS, inGroup, priceText } from '@/lib/domain/property'
+import { EmptyState } from '@/components/ui/states'
+import { EMPTY_CITY, GROUP_KEYS, inGroup, priceText } from '@/lib/domain/property'
 import { areaPath, plotPath, type PublicPlot } from '@/lib/domain/search'
 import { getT } from '@/lib/server/lang'
 import { chosenCity, livePlots, siteInfo } from '@/lib/server/public'
@@ -45,7 +46,7 @@ export default async function Home({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@type': 'RealEstateAgent', name: site.name, url: base, telephone: site.contactPhone ?? undefined, email: info.email ?? undefined, address: info.address || undefined, areaServed: info.cities.map((c) => c.name_en) })} />
-      <HeroFrame count={info.slides} version={info.assetVersion} title={headline(site, t, city)} text={t('home.promise')} city={{ items: models, label: t('city.label'), hint: t('city.hint') }}>
+      <HeroFrame count={info.slides} version={info.assetVersion} title={headline(site, t, city)} text={t('home.promise')} city={models.length > 0 ? { items: models, label: t('city.label'), hint: t('city.hint') } : { items: EMPTY_CITY }}>
         {city && here.length > 0
           ? <QuickSearch city={city.slug} groups={GROUP_KEYS.filter((g) => here.some((p) => inGroup(p, g)))} areas={areas.map((a) => ({ slug: a.slug, name: t.place(a) }))} t={t} />
           : site.contactPhone && <Button asChild size="lg" block><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}: {site.contactPhone}</a></Button>}
@@ -54,7 +55,7 @@ export default async function Home({ params }: Props) {
       <div className="space-y-20 pt-16 lg:space-y-28 lg:pt-24">
         <section className={wide}>
           {heading(t('home.newest'), here.length > 0 && more(city ? `/${city.slug}` : '/plots', t('home.seeAll', { n: here.length })))}
-          {fresh.length === 0 ? <p className="text-lg text-ink-soft">{t('find.noneYet')}</p> : <ul className={cn(cardGrid, 'reveal')}>{fresh.slice(0, 7).map((p, i) => <PlotCard key={p.id} plot={p} t={t} eager={i === 0} wide={i === 0 && fresh.length > 2} />)}</ul>}
+          {fresh.length === 0 ? <EmptyState title={t('home.soon')} help={t('find.noneYetHelp')} action={site.contactPhone && <Button asChild size="lg"><a href={whatsappLink(site.contactPhone)} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a></Button>} /> : <ul className={cn(cardGrid, 'reveal')}>{fresh.slice(0, 7).map((p, i) => <PlotCard key={p.id} plot={p} t={t} eager={i === 0} wide={i === 0 && fresh.length > 2} />)}</ul>}
         </section>
 
         {projects.length > 0 && (

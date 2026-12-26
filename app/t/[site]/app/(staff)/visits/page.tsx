@@ -37,7 +37,7 @@ export default async function Visits({ params }: { params: Promise<{ site: strin
   return (
     <>
       <LiveRefresh />
-      <PageTitle title={t('nav.visits')} />
+      <PageTitle wide title={t('nav.visits')} />
       {rows.length === 0 && <EmptyState title={t('visits.empty')} help={t('visits.emptyHelp')} action={<Button asChild><Link href="/app/leads">{t('nav.leads')}</Link></Button>} />}
       {groups.filter((g) => g.list.length > 0).map((g) => (
         <section key={g.key} className="mb-7">

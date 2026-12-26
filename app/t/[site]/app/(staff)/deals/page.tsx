@@ -19,7 +19,7 @@ export default async function Deals({ params }: { params: Promise<{ site: string
   const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   return (
     <>
-      <PageTitle title={t('nav.deals')} />
+      <PageTitle wide title={t('nav.deals')} />
       {data.length === 0 && <EmptyState title={t('deals.empty')} help={t('deals.emptyHelp')} action={<Button asChild><Link href="/app/leads">{t('nav.leads')}</Link></Button>} />}
       <ul className="panel">
         {data.map((d) => (

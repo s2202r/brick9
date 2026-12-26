@@ -3,7 +3,7 @@ import { City, type CityItem } from '@/components/art/city'
 import { cn } from '@/lib/utils'
 import { HeroSlider } from './hero-slider'
 
-type Props = { count: number; version: number; title: string; text: string; city: { items: CityItem[]; label: string; hint: string }; children: ReactNode }
+type Props = { count: number; version: number; title: string; text: string; city: { items: CityItem[]; label?: string; hint?: string }; children: ReactNode }
 
 /** The words beside a city of the broker's own listings. Uploaded photos take the whole width instead, and the city follows below them. */
 export function HeroFrame({ count, version, title, text, city, children }: Props) {

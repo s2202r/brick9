@@ -36,9 +36,9 @@ export default async function Plots({ params }: { params: Promise<{ site: string
   const add = <Button asChild><Link href="/app/plots/new">{t('plots.add')}</Link></Button>
   return (
     <>
-      <PageTitle title={t('nav.plots')} action={data.length > 0 && add} />
+      <PageTitle wide title={t('nav.plots')} action={data.length > 0 && add} />
       {data.length === 0 && <EmptyState title={t('plots.empty')} help={t(staff.membership.role === 'agent' ? 'plots.emptyAgent' : 'plots.emptyHelp')} action={add} />}
-      <ul className="grid gap-4 sm:grid-cols-2">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 lg:gap-5">
         {data.map((p) => {
           const photo = covers.get(p.id)
           return (

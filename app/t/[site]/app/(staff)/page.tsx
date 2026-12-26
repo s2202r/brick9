@@ -1,6 +1,7 @@
-import { BellRing, MapPinned, Phone } from 'lucide-react'
+import { BellRing, Globe, LandPlot, MapPinned, Phone, Plus, UserPlus } from 'lucide-react'
 import Link from 'next/link'
 import { z } from 'zod'
+import { City } from '@/components/art/city'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { SetupCard } from '@/components/away/setup-card'
 import { PushCard } from '@/components/away/push'
@@ -10,9 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { Chip } from '@/components/ui/chip'
 import { LiveRefresh } from '@/components/ui/live-refresh'
-import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
+import { EmptyState, PermissionDenied } from '@/components/ui/states'
 import { newsLink } from '@/lib/domain/messages'
-import { formatRupees } from '@/lib/domain/money'
+import { formatPriceShort, formatRupees } from '@/lib/domain/money'
 import { showTime } from '@/lib/domain/visits'
 import { fromLocal, localDate, showDate, showDateTime } from '@/lib/domain/time'
 import { webPush } from '@/lib/server/env'
@@ -21,6 +22,7 @@ import { staffPage } from '@/lib/server/access'
 import { readAlert } from '@/lib/server/leads'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
+import { EMPTY_CITY } from '@/lib/domain/property'
 import { cn } from '@/lib/utils'
 
 export default async function Today({ params }: { params: Promise<{ site: string }> }) {
@@ -37,7 +39,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
 
   const followUps = db.from('leads').select('id, name, phone_last3, next_follow_up_at, locations:interest_location_id(name_en, name_hi)').eq('tenant_id', site.tenantId)
     .not('stage', 'in', '(won,lost)').lte('next_follow_up_at', endOfDay.toISOString()).order('next_follow_up_at').limit(30)
-  const [calls, alerts, unassigned, drafts, team, any, visits, money] = await Promise.all([
+  const [calls, alerts, unassigned, drafts, team, any, visits, money, live] = await Promise.all([
     // Owners see their own calls here; an agent's late calls reach them as alerts.
     followUps.eq('owner_membership_id', membership.id),
     db.from('alerts').select('id, kind, lead_id, visit_id, actor_membership_id, created_at, leads(name)').eq('tenant_id', site.tenantId).is('read_at', null).order('created_at', { ascending: false }).limit(30),
@@ -47,8 +49,9 @@ export default async function Today({ params }: { params: Promise<{ site: string
     db.from('leads').select('id').eq('tenant_id', site.tenantId).limit(1),
     db.from('visits').select('id, status, mode, agent_membership_id, leads(name), visit_slots(starts_at, ends_at), visit_plots(plots(code, locations(name_en, name_hi)))').eq('tenant_id', site.tenantId).eq('visit_date', localDate(now, zone)).not('status', 'in', '(completed,cancelled,no_show)').limit(50),
     membership.role === 'owner' ? db.rpc('money_summary', { p_tenant: site.tenantId }) : { data: null, error: null },
+    db.from('plots').select('id, code, name, property_type, price_paise', { count: 'exact' }).eq('tenant_id', site.tenantId).eq('status', 'published').order('published_at', { ascending: false }).limit(6),
   ])
-  const failed = visits.error ?? money.error ?? calls.error ?? alerts.error ?? unassigned.error ?? drafts.error ?? team.error ?? any.error
+  const failed = visits.error ?? money.error ?? calls.error ?? alerts.error ?? unassigned.error ?? drafts.error ?? team.error ?? any.error ?? live.error
   if (failed) throw new Error(failed.message)
   const names = new Map(team.data!.map((m) => [m.id, m.display_name]))
   const cash = z.object({ receivable: z.number(), payable: z.number(), rate_needed: z.number() }).nullable().parse(money.data)
@@ -58,13 +61,31 @@ export default async function Today({ params }: { params: Promise<{ site: string
   const [next, ...later] = day
   const quiet = site.status !== 'onboarding' && !next && !owed && calls.data!.length === 0 && alerts.data!.length === 0 && (isAgent || unassigned.data!.length === 0)
 
+  const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
+  const models = live.data!.map((p) => ({ key: p.id, type: p.property_type, title: p.name ?? (p.price_paise === null ? p.code.toUpperCase() : formatPriceShort(p.price_paise, words)), detail: `${p.code.toUpperCase()} · ${t(`type.${p.property_type}`)}`, href: `/app/plots/${p.id}` }))
+  const quick = [
+    ['/app/leads/new', t('nav.add'), Plus], ['/app/plots/new', t('plots.add'), LandPlot],
+    ...(membership.role === 'owner' ? [['/app/team', t('nav.team'), UserPlus], ['/app/settings/public-page', t('nav.website'), Globe]] as const : [['/app/visits', t('nav.visits'), MapPinned]] as const),
+  ] as const
+
   return (
     <>
       <LiveRefresh />
-      <PageTitle title={t('today.greeting', { name: membership.display_name })} help={showDate(localDate(now, zone), t.lang)} />
+      {/* The day at a glance, beside what is on the website right now. */}
+      <section className="wide-page card lit grid-field mb-6 overflow-hidden rounded-xl bg-night text-on-night lg:grid lg:min-h-[25rem] lg:grid-cols-[1fr_1.15fr] lg:mb-8">
+        <div className="relative z-10 flex flex-col justify-center p-5 lg:p-9">
+          <p className="tnum text-on-night-soft">{showDate(localDate(now, zone), t.lang)}</p>
+          <h1 className="mt-1 text-[2rem] leading-[1.08] font-extrabold lg:text-5xl">{t('today.greeting', { name: membership.display_name })}</h1>
+          <p className="tnum mt-3 flex flex-wrap gap-x-5 gap-y-1 text-lg text-on-night-soft"><Link href="/app/plots" className="inline-flex min-h-11 items-center gap-2 underline decoration-line-strong underline-offset-4"><b className="wide text-2xl text-on-night">{live.count ?? 0}</b>{t('today.live')}</Link>{!isAgent && (drafts.count ?? 0) > 0 && <Link href="/app/plots" className="inline-flex min-h-11 items-center gap-2 underline decoration-line-strong underline-offset-4"><b className="wide text-2xl text-on-night">{drafts.count}</b>{t('today.draft')}</Link>}</p>
+          <ul className="mt-4 grid grid-cols-2 gap-2.5">
+            {quick.map(([href, label, Icon], i) => <li key={href}><Link href={href} className={cn('press flex h-full min-h-14 items-center gap-3 rounded-md border px-3.5 leading-tight font-semibold', i === 0 ? 'border-accent bg-accent text-on-accent' : 'border-line-strong bg-surface text-ink')}><Icon className="size-5 shrink-0" aria-hidden />{label}</Link></li>)}
+          </ul>
+        </div>
+        {models.length > 0 ? <City items={models} label={t('city.label')} className="mt-12 h-[19rem] lg:mt-0 lg:h-full lg:pt-8 lg:[&_.city]:[--s:0.6]!" /> : <City items={EMPTY_CITY} className="h-[17rem] lg:h-full lg:[&_.city]:[--s:0.68]!" />}
+      </section>
       {membership.role === 'owner' && site.status === 'onboarding' && <SetupCard staff={staff} />}
       {any.data!.length > 0 && (
-        <ul className="mb-6 grid grid-cols-3 gap-2.5">
+        <ul className="mb-6 grid grid-cols-3 gap-2.5 lg:gap-5">
           {([
             ['/app/visits', t('nav.visits'), day.length, <MapPinned key="i" />, false],
             ['/app/leads?show=call', t('today.calls'), calls.data!.length, <Phone key="i" />, calls.data!.some((l) => new Date(l.next_follow_up_at!) <= now)],
@@ -102,6 +123,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
         </section>
       )}
 
+      <div className="grid items-start gap-x-8 lg:grid-cols-2 [&>*]:mt-7">
       {alerts.data!.length > 0 && (
         <section id="alerts" className="scroll-mt-4">
           <h2 className="text-xl font-bold">{t('today.alerts')}</h2>
@@ -170,7 +192,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
         </section>
       )}
 
-      {!isAgent && (drafts.count ?? 0) > 0 && <p className="mt-7"><Link className="inline-flex min-h-11 items-center font-medium text-accent-text underline" href="/app/plots">{t('today.drafts', { n: drafts.count! })}</Link></p>}
+      </div>
     </>
   )
 }

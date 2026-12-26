@@ -21,7 +21,7 @@ export default async function Commission({ params }: { params: Promise<{ site: s
   const live = data.filter((c) => c.status !== 'cancelled')
   return (
     <>
-      <PageTitle title={t('commission.title')} />
+      <PageTitle wide title={t('commission.title')} />
       {data.length === 0 ? <EmptyState title={t('commission.empty')} help={isOwner ? undefined : t('commission.emptyHelp')} /> : (
         <>
           <dl className="tnum grid grid-cols-2 gap-3">

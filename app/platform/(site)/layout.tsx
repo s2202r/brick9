@@ -19,6 +19,7 @@ export default async function PlatformSite({ children }: { children: React.React
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4 lg:px-8 lg:py-3.5">
           <Link href="/" className="wide mr-auto inline-flex min-h-11 min-w-0 items-center gap-3 text-xl leading-tight font-extrabold">{look.logo && <img src={`/media/logo/480?v=${look.version}`} alt="" className="h-10 w-auto max-w-32 object-contain" />}{platformName()}</Link>
           <Link href="/pricing" className="inline-flex min-h-11 items-center px-1 font-semibold">{t('market.pricing')}</Link>
+          <Link href="/signup" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('market.login')}</Link>
           <LanguagePicker compact /><ModeButton />
           <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>
         </div>

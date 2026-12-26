@@ -7,8 +7,9 @@ import { cardGrid, PlotCard, ProjectCard } from '@/components/public/plot-card'
 import { QuickSearch } from '@/components/public/quick-search'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/states'
-import { EMPTY_CITY, GROUP_KEYS, inGroup, priceText } from '@/lib/domain/property'
-import { areaPath, plotPath, type PublicPlot } from '@/lib/domain/search'
+import { heroListings } from '@/lib/domain/hero'
+import { GROUP_KEYS, inGroup, priceText } from '@/lib/domain/property'
+import { areaPath, plotPath } from '@/lib/domain/search'
 import { getT } from '@/lib/server/lang'
 import { chosenCity, livePlots, siteInfo } from '@/lib/server/public'
 import { getSite } from '@/lib/server/site'
@@ -35,18 +36,14 @@ export default async function Home({ params }: Props) {
   const [projects, single] = [here.filter((p) => p.type === 'project'), here.filter((p) => p.type !== 'project')]
   // Projects have their own strip. When they are all there is, they fill the list as well.
   const fresh = single.length > 0 ? single : here
-  // One of each kind first, so the city has more than one sort of building in it.
-  const kinds = new Set<string>()
-  const models = here
-    .reduce<PublicPlot[]>((list, p) => (kinds.has(p.type) ? [...list, p] : (kinds.add(p.type), [...list.slice(0, kinds.size - 1), p, ...list.slice(kinds.size - 1)])), [])
-    .slice(0, 6).map((p) => ({ key: p.id, type: p.type, title: p.name ?? priceText(p, t), detail: t(`type.${p.type}`), href: plotPath(p) }))
+  const models = heroListings(info.heroModel, info.heroPlots, here).map((p) => ({ ...p, key: p.id, title: p.name ?? priceText(p, t), detail: t(`type.${p.type}`), href: plotPath(p) }))
   const wide = 'mx-auto max-w-7xl px-4 lg:px-8'
   const heading = (title: string, link?: ReactNode) => <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-1 lg:mb-9"><h2 className="text-4xl leading-[1.05] font-extrabold lg:text-5xl">{title}</h2>{link}</div>
   const more = (href: string, label: string) => <Link href={href} className="inline-flex min-h-11 items-center gap-1.5 text-lg font-semibold text-accent-text">{label}<ArrowRight className="size-5" aria-hidden /></Link>
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@type': 'RealEstateAgent', name: site.name, url: base, telephone: site.contactPhone ?? undefined, email: info.email ?? undefined, address: info.address || undefined, areaServed: info.cities.map((c) => c.name_en) })} />
-      <HeroFrame count={info.slides} version={info.assetVersion} title={headline(site, t, city)} text={t('home.promise')} city={models.length > 0 ? { items: models, label: t('city.label'), hint: t('city.hint') } : { items: EMPTY_CITY }}>
+      <HeroFrame count={info.slides} version={info.assetVersion} title={headline(site, t, city)} text={t('home.promise')} model={{ kind: info.heroModel, items: models.map(({ key, type, title, detail, href, code, frontM, depthM, sqm }) => ({ key, type, title, detail, href, code, frontM, depthM, sqm })), label: t('city.label'), hint: t('city.hint') }}>
         {city && here.length > 0
           ? <QuickSearch city={city.slug} groups={GROUP_KEYS.filter((g) => here.some((p) => inGroup(p, g)))} areas={areas.map((a) => ({ slug: a.slug, name: t.place(a) }))} t={t} />
           : site.contactPhone && <Button asChild size="lg" block><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}: {site.contactPhone}</a></Button>}

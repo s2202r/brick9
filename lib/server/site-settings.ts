@@ -1,6 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { HERO_MODELS, MAX_HERO } from '@/lib/domain/hero'
 import { changeSlides } from '@/lib/domain/slides'
 import { parseHex } from '@/lib/domain/theme'
 import { staffAction } from './access'
@@ -10,24 +11,42 @@ import { readPhone } from './site'
 
 const saved = () => { revalidatePath('/', 'layout'); return done('common.saved') }
 
-const look = z.object({ name: z.string().trim().min(2).max(80), accent: z.string().refine((v) => parseHex(v) !== null), scenery: z.enum(['hills', 'plains', 'city', 'photo']) })
+const look = z.object({ name: z.string().trim().min(2).max(80), accent: z.string().refine((v) => parseHex(v) !== null) })
 
-/** Name, colour, logo, tab icon and what the home page shows behind its first words. */
+/** Name, colour, logo and tab icon. */
 export async function saveBrand(_: ActionState, form: FormData): Promise<ActionState> {
   const staff = await staffAction(['owner'])
   if (!staff) return fail('error.not_allowed')
   const input = look.safeParse(Object.fromEntries(form))
   if (!input.success) return fail('error.bad_value')
   const id = staff.site.tenantId
-  const now = await staff.db.from('tenants').select('logo_path, icon_path, hero_paths').eq('id', id).single()
+  const now = await staff.db.from('tenants').select('logo_path, icon_path').eq('id', id).single()
   if (now.error) return dbFail(now.error)
-  if (input.data.scenery === 'photo' && now.data.hero_paths.length === 0) return fail('look.heroNeeded')
   const marks = await marksFrom(staff.db, id, form, { logo: now.data.logo_path, icon: now.data.icon_path })
   if ('failed' in marks) return marks.failed
   const { error } = await staff.db.from('tenants').update({ ...input.data, logo_path: marks.logo, icon_path: marks.icon }).eq('id', id)
   if (error) { await removePictures(staff.db, marks.added); return dbFail(error) }
   await removePictures(staff.db, marks.old)
   return saved()
+}
+
+const hero = z.object({ model: z.enum(HERO_MODELS), plots: z.array(z.uuid()).max(MAX_HERO) })
+
+/** The 3D picture on the home page and whether the uploaded photos are shown. Picks that are not this broker's are dropped here and would never be drawn. */
+export async function saveHero(_: ActionState, form: FormData): Promise<ActionState> {
+  const staff = await staffAction(['owner'])
+  if (!staff) return fail('error.not_allowed')
+  const input = hero.safeParse({ model: form.get('model'), plots: form.getAll('plots') })
+  if (!input.success) return fail('error.bad_value')
+  const id = staff.site.tenantId
+  const [now, own] = await Promise.all([staff.db.from('tenants').select('scenery, hero_paths').eq('id', id).single(), staff.db.from('plots').select('id').eq('tenant_id', id).in('id', input.data.plots)])
+  if (now.error ?? own.error) return dbFail((now.error ?? own.error)!)
+  const photos = now.data!.hero_paths.length > 0 && form.get('photos') === 'on'
+  const { error } = await staff.db.from('tenants').update({
+    hero_model: input.data.model, hero_plots: input.data.plots.filter((x) => own.data!.some((p) => p.id === x)),
+    ...(photos ? { scenery: 'photo' } : now.data!.scenery === 'photo' && { scenery: 'hills' }),
+  }).eq('id', id)
+  return error ? dbFail(error) : saved()
 }
 
 /** The first photos also turn the slider on, so nobody uploads and sees no change. */

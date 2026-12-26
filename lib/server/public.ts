@@ -1,4 +1,5 @@
 import 'server-only'
+import { HERO_MODELS } from '@/lib/domain/hero'
 import { unstable_cache } from 'next/cache'
 import { cookies } from 'next/headers'
 import { cache } from 'react'
@@ -53,7 +54,7 @@ export type PlotDetail = z.infer<typeof detailed>
 const city = place.extend({ isDefault: z.boolean(), unit: z.object({ ...named, factor: z.number() }).nullable(), areas: z.array(place) })
 export type SiteCity = z.infer<typeof city>
 const info = z.object({
-  about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), assetVersion: z.number(), areaTitle: z.string(),
+  about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), heroModel: z.enum(HERO_MODELS).default('town'), heroPlots: z.array(z.string()).default([]), assetVersion: z.number(), areaTitle: z.string(),
   rera: z.array(z.object({ number: z.string(), ...named })), cities: z.array(city),
 })
 export type SiteInfo = z.infer<typeof info>

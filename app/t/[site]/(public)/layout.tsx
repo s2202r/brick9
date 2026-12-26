@@ -1,4 +1,4 @@
-import { Phone } from 'lucide-react'
+import { Phone, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { CityPicker } from '@/components/public/city-picker'
 import { MyVisitLink } from '@/components/public/my-visit-link'
@@ -38,6 +38,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
           {city && info.cities.length > 1 && <CityPicker current={city.slug} cities={info.cities.map((c) => ({ slug: c.slug, name: t.place(c) }))} />}
           <LanguagePicker compact />
           <ModeButton className="max-sm:hidden" />
+          <Link href="/app" prefetch={false} aria-label={t('home.staff')} title={t('home.staff')} className="press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-semibold lg:flex lg:w-auto lg:gap-2 lg:px-4"><UserRound className="size-5" aria-hidden /><span className="hidden lg:inline">{t('login.short')}</span></Link>
           {site.contactPhone && <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
           <NavSheet links={[...links, { href: '/app', label: t('home.staff') }]} className="lg:hidden" />
         </div>

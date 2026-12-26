@@ -3,6 +3,9 @@ import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
 import { A, B, get, open, PLATFORM } from './helpers'
 
+// These tests dress the same websites, so they take turns.
+test.describe.configure({ mode: 'default' })
+
 const picture = async (background: string, width = 1600, height = 900) => ({ name: 'p.png', mimeType: 'image/png', buffer: await sharp({ create: { width, height, channels: 3, background } }).png().toBuffer() })
 const middle = async (body: Buffer) => { const { data } = await sharp(body).resize(1, 1).removeAlpha().raw().toBuffer({ resolveWithObject: true }); return [...data] }
 const near = (a: number[], b: number[]) => a.every((x, i) => Math.abs(x - b[i]!) < 30)
@@ -59,6 +62,33 @@ test('an owner sets the tab icon and a photo slider, and only their own site cha
   }
   await page.reload()
   await expect(slider).toHaveCount(0)
+})
+
+test('an owner chooses, changes and switches off the 3D view', async ({ browser }) => {
+  const owner = await open(browser, 'partner')
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage()
+  const choose = async (name: RegExp, pick?: boolean) => {
+    await owner.goto(`${B}/app/settings/brand`)
+    await owner.getByRole('radio', { name }).check()
+    if (pick) await owner.getByRole('checkbox', { name: /P-\d+/ }).last().check()
+    await owner.getByRole('button', { name: '3D view lagayein' }).click()
+    await expect(owner.getByText('Save ho gaya').first()).toBeVisible()
+    await page.goto(`${B}/`)
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
+    expect(violations.map((v) => v.id)).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - screen.width)).toBeLessThanOrEqual(0)
+  }
+  const city = page.getByRole('group', { name: 'Properties ka 3D sheher' })
+  await choose(/^Ek property/, true)
+  await expect(city).toHaveCount(0)
+  await expect(page.locator('section').first().getByRole('link')).toHaveCount(1)
+  await choose(/^3D band/)
+  await expect(page.locator('section').first().locator('svg, .city')).toHaveCount(0)
+  await choose(/^Sirf 3D sheher/)
+  await expect(page.locator('.city')).toHaveCount(1)
+  await expect(page.locator('section').first().getByRole('link')).toHaveCount(0)
+  await choose(/^3D sheher, meri/)
+  await expect(city.getByRole('link').first()).toBeVisible()
 })
 
 test('the platform admin dresses the platform website, and a broker\'s stays as it is', async ({ browser, request }) => {

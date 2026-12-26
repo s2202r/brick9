@@ -1,0 +1,16 @@
+import type { PropertyType } from './types'
+
+/** The 3D picture on top of a broker's home page: a town of own listings, one listing, a town with nobody's listings, or none. */
+export const HERO_MODELS = ['town', 'one', 'plain', 'off'] as const
+export type HeroModel = (typeof HERO_MODELS)[number]
+export const MAX_HERO = 6
+
+/** The listings to show: those the owner picked that are still there, or else the newest, one of each kind first so the town is not all of one sort. */
+export function heroListings<T extends { id: string; type: PropertyType }>(model: HeroModel, picked: string[], live: T[]): T[] {
+  if (model === 'plain' || model === 'off') return []
+  const chosen = picked.flatMap((id) => live.find((p) => p.id === id) ?? [])
+  const kinds = new Set<string>()
+  const firsts = live.filter((p) => !kinds.has(p.type) && kinds.add(p.type))
+  const all = chosen.length > 0 ? chosen : [...firsts, ...live.filter((p) => !firsts.includes(p))]
+  return all.slice(0, model === 'one' ? 1 : MAX_HERO)
+}

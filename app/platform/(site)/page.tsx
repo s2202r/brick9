@@ -20,7 +20,7 @@ export default async function Marketing() {
   const start = <Button asChild size="lg"><Link href="/signup">{t('market.start')}<ArrowRight aria-hidden /></Link></Button>
   return (
     <>
-      <HeroFrame count={look.slides.length} version={look.version} title={t('market.headline')} text={t('market.promise')} city={{ label: t('city.label'), hint: t('market.cityHint'), items: (['apartment', 'villa', 'shop', 'plot', 'warehouse', 'project'] as const).map((x) => ({ key: x, type: x, title: t(`type.${x}`) })) }}>
+      <HeroFrame count={look.slides.length} version={look.version} title={t('market.headline')} text={t('market.promise')} model={{ kind: 'town', label: t('city.label'), hint: t('market.cityHint'), items: (['apartment', 'villa', 'shop', 'plot', 'warehouse', 'project'] as const).map((x) => ({ key: x, type: x, title: t(`type.${x}`), code: x, frontM: null, depthM: null, sqm: 100 })) }}>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {terms.freeCredits > 0 && <p className="text-xl leading-snug font-bold lg:max-w-[34ch] lg:text-2xl">{t('market.free', { n: terms.freeCredits })}</p>}
           <div className="flex flex-col gap-3 sm:flex-row">{start}<Button asChild size="lg" variant="secondary"><Link href="/pricing">{t('market.seePrice')}</Link></Button></div>

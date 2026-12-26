@@ -20,7 +20,7 @@ export default async function Login({ params, searchParams }: { params: Promise<
         <p className="font-semibold text-accent-text">{site.name}</p>
         <h1 className="mb-6 text-[2.125rem] leading-[1.1] font-extrabold">{t('login.title')}</h1>
         <LoginForm ways={await loginWays()} next={typeof next === 'string' ? next : undefined} />
-        <p className="mt-6 text-base text-ink-soft">{t('login.inviteOnly')}</p>
+        <div className="mt-6 space-y-2 text-base text-ink-soft"><p>{t('login.owner')}</p><p>{t('login.inviteOnly')}</p></div>
       </div>
     </main>
   )

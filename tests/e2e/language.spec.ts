@@ -5,7 +5,7 @@ test('a visitor and a team member can each read in their own language', async ({
   const visitor = await (await browser.newContext()).newPage()
   await visitor.goto(`${A}/`)
   await expect(visitor.locator('html')).toHaveAttribute('lang', 'hi-Latn')
-  for (const [name, code, login] of [['हिन्दी', 'hi', 'टीम लॉगिन'], ['English', 'en', 'Team login'], ['ગુજરાતી', 'gu', null]] as const) {
+  for (const [name, code, login] of [['हिन्दी', 'hi', 'मालिक और टीम लॉगिन'], ['English', 'en', 'Owner and team login'], ['ગુજરાતી', 'gu', null]] as const) {
     await visitor.goto(`${A}/app/login`)
     await visitor.getByRole('button', { name: /(Bhasha|भाषा|Language|ભાષા): / }).click()
     await visitor.getByRole('button', { name, exact: true }).click()

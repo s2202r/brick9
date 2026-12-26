@@ -32,6 +32,17 @@ update public.tenants set hero_paths = '{}' where id = :T;
 reset role;
 select is((select cardinality(hero_paths) from public.tenants where id = :T), 2, 'a manager changes nothing');
 
+select pg_temp.login(:OWNER);
+select lives_ok(format('update public.tenants set hero_model = ''one'', hero_plots = array[gen_random_uuid()] where id = %L', :T), 'an owner chooses the 3D picture');
+select throws_ok(format('update public.tenants set hero_model = ''video'' where id = %L', :T), '23514', null, 'only a kind that exists');
+select throws_ok(format('update public.tenants set hero_plots = array_fill(gen_random_uuid(), array[7]) where id = %L', :T), '23514', null, 'and six listings at most');
+update public.tenants set hero_model = 'off' where id = :B;
+reset role;
+select is((select hero_model from public.tenants where id = :B), 'town', 'another broker''s picture stays');
+select pg_temp.login(:MANAGER);
+update public.tenants set hero_model = 'off' where id = :T;
+reset role;
+select is(public.public_site(:T) ->> 'heroModel', 'one', 'a manager does not change it, and the website learns the choice');
 select is((public.public_site(:T) ->> 'slides')::int, 2, 'the website learns how many photos there are');
 select ok((public.public_site(:T) ->> 'hasIcon')::boolean and public.public_site(:T)::text !~ '\.webp', 'and that there is an icon, but no file name');
 select is(array[public.public_brand_image(:T, 'hero-2'), public.public_brand_image(:T, 'icon'), public.public_brand_image(:T, 'hero-3'), public.public_brand_image(:T, 'hero-x')], array[pg_temp.pic(:T, 2), pg_temp.pic(:T, 3), null, null], 'each address leads to its own picture or to nothing');

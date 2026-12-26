@@ -33,3 +33,43 @@ insert into public.state_rules (id, location_id, rule_type, buyer_scope, land_us
    'Buyers from outside the state may buy up to 250 sq m of residential land outside municipal limits. Take legal advice before you buy.',
    'TO BE VERIFIED BY A LAWYER. Press reports on the 2025 amendment also describe a ban on agricultural and horticultural purchases by outsiders in 11 of 13 districts, and an affidavit.')
 on conflict (id) do nothing;
+
+-- States and union territories with their GST codes, for invoices.
+insert into public.gst_states (code, name_en) values
+  ('01', 'Jammu and Kashmir'),
+  ('02', 'Himachal Pradesh'),
+  ('03', 'Punjab'),
+  ('04', 'Chandigarh'),
+  ('05', 'Uttarakhand'),
+  ('06', 'Haryana'),
+  ('07', 'Delhi'),
+  ('08', 'Rajasthan'),
+  ('09', 'Uttar Pradesh'),
+  ('10', 'Bihar'),
+  ('11', 'Sikkim'),
+  ('12', 'Arunachal Pradesh'),
+  ('13', 'Nagaland'),
+  ('14', 'Manipur'),
+  ('15', 'Mizoram'),
+  ('16', 'Tripura'),
+  ('17', 'Meghalaya'),
+  ('18', 'Assam'),
+  ('19', 'West Bengal'),
+  ('20', 'Jharkhand'),
+  ('21', 'Odisha'),
+  ('22', 'Chhattisgarh'),
+  ('23', 'Madhya Pradesh'),
+  ('24', 'Gujarat'),
+  ('26', 'Dadra and Nagar Haveli and Daman and Diu'),
+  ('27', 'Maharashtra'),
+  ('29', 'Karnataka'),
+  ('30', 'Goa'),
+  ('31', 'Lakshadweep'),
+  ('32', 'Kerala'),
+  ('33', 'Tamil Nadu'),
+  ('34', 'Puducherry'),
+  ('35', 'Andaman and Nicobar Islands'),
+  ('36', 'Telangana'),
+  ('37', 'Andhra Pradesh'),
+  ('38', 'Ladakh')
+on conflict (code) do nothing;

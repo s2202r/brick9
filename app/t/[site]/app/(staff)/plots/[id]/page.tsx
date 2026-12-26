@@ -19,13 +19,14 @@ import { localDate, showDate } from '@/lib/domain/time'
 import { LAND_USES, PAPER_KINDS } from '@/lib/domain/types'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
-import { addPlotPhotos, publishPlot, recordCheck, removePlotPhoto, savePlotLegal, savePlotLocation, savePlotSeller, setPlotStatus } from '@/lib/server/plots'
+import { addPlotPhotos, publishPlot, recordCheck, removePlotPhoto, renewListing, savePlotLegal, savePlotLocation, savePlotSeller, setPlotStatus } from '@/lib/server/plots'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
 
 export const generateMetadata = pageTitle('plots.one')
 
+const quoteShape = z.object({ paidUntil: z.string().nullable(), otherLand: z.boolean(), exempt: z.boolean(), enough: z.boolean(), days: z.number(), renewable: z.boolean().nullable() })
 const feet = (m: number) => round(m / 0.3048, 1)
 
 async function Step({ done, title, detail, children }: { done: boolean; title: string; detail: ReactNode; children?: ReactNode }) {
@@ -66,19 +67,27 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   const plot = <input type="hidden" name="plot" value={p.id} />
   const staffView = membership.role !== 'agent'
 
-  const [exact, seller, checks, missing, zone] = staffView ? await Promise.all([
+  const [exact, seller, checks, missing, zone, price] = staffView ? await Promise.all([
     db.from('plot_locations').select('lat, lng').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(),
     db.from('plot_private').select('seller_name, seller_phone, seller_agreement_signed').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(),
     db.from('plot_checks').select('kind, reference, checked_on, document_path').eq('tenant_id', site.tenantId).eq('plot_id', id),
     db.rpc('plot_missing', { p_tenant: site.tenantId, p_plot: id }),
     timeZoneOf(site.tenantId),
-  ]) : [null, null, null, null, null]
-  const failed = exact?.error ?? seller?.error ?? checks?.error ?? missing?.error
+    db.rpc('publish_quote', { p_tenant: site.tenantId, p_plot: id }),
+  ]) : [null, null, null, null, null, null]
+  const failed = exact?.error ?? seller?.error ?? checks?.error ?? missing?.error ?? price?.error
   if (failed) throw new Error(failed.message)
+  const quote = price && quoteShape.parse(price.data)
+  const paidUntil = quote?.paidUntil && showDate(localDate(new Date(quote.paidUntil), zone!), t.lang)
+  // Publishing now costs nothing when the time already paid for is still running and it is the same land.
+  const costs = quote && (!quote.paidUntil || quote.otherLand)
   const today = zone && localDate(new Date(), zone)
   const left = missing?.data ?? []
   const legalDone = !left.some((m) => ['land_use', 'municipal', 'rera'].includes(m))
   const ready = [true, legalDone, ...PAPER_KINDS.map((k) => !left.includes(k)), photos.length > 0, !!exact?.data, !!seller?.data?.seller_name].filter(Boolean).length
+  const noCredits = membership.role === 'owner'
+    ? <><p className="mb-3 font-medium">{t('error.no_credits')}</p><Button asChild block size="lg"><Link href="/app/settings/credits">{t('credits.buy')}</Link></Button></>
+    : <p className="font-medium">{t('plots.askOwner')}</p>
   const editable = p.status !== 'sold' && p.status !== 'archived'
 
   return (
@@ -209,10 +218,22 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
 
           <div className="mt-6 space-y-3">
             {(p.status === 'draft' || p.status === 'paused') && (left.length === 0 ? (
-              <ActionForm action={publishPlot}>{plot}<SubmitButton block size="lg">{t('plots.publish')}</SubmitButton></ActionForm>
+              <div className="space-y-3">
+                {quote!.otherLand && <p className="rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t('plots.otherLand')}</p>}
+                <p className="text-ink-soft">{!costs ? t('plots.paidUntil', { date: paidUntil! }) : quote!.exempt ? t('plots.noCharge', { days: quote!.days }) : t('plots.oneCredit', { days: quote!.days })}</p>
+                {costs && !quote!.enough ? noCredits : (
+                  <ActionForm action={publishPlot} confirm={quote!.otherLand ? t('plots.otherLandAsk') : undefined}>{plot}{quote!.otherLand && <input type="hidden" name="other_land" value="yes" />}<SubmitButton block size="lg">{t(quote!.otherLand ? 'plots.publishOther' : 'plots.publish')}</SubmitButton></ActionForm>
+                )}
+              </div>
             ) : (
               <p className="rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t('plots.blocked', { list: left.map((m) => t(`missing.${m as 'rera'}`)).join(', ') })}</p>
             ))}
+            {p.status === 'published' && paidUntil && (
+              <div className={cn('rounded-lg p-4', quote!.renewable ? 'bg-warning-soft text-warning' : 'bg-sunken')}>
+                <p className="font-semibold">{t('plots.liveUntil', { date: paidUntil })}</p>
+                {quote!.renewable && <div className="mt-3">{quote!.enough ? <ActionForm action={renewListing}>{plot}<SubmitButton block>{t(quote!.exempt ? 'plots.renewFree' : 'plots.renew', { days: quote!.days })}</SubmitButton></ActionForm> : noCredits}</div>}
+              </div>
+            )}
             {p.status === 'published' && <ActionForm action={setPlotStatus}>{plot}<input type="hidden" name="status" value="paused" /><SubmitButton block variant="secondary">{t('plots.pause')}</SubmitButton></ActionForm>}
             {(p.status === 'paused' || p.status === 'archived') && <ActionForm action={setPlotStatus} confirm={t('plots.toDraftConfirm')}>{plot}<input type="hidden" name="status" value="draft" /><SubmitButton block variant="secondary">{t('plots.toDraft')}</SubmitButton></ActionForm>}
             {(p.status === 'paused' || p.status === 'draft') && <ActionForm action={setPlotStatus} confirm={t('plots.archiveConfirm')}>{plot}<input type="hidden" name="status" value="archived" /><SubmitButton block variant="quiet">{t('plots.archive')}</SubmitButton></ActionForm>}

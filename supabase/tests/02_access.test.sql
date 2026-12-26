@@ -4,6 +4,10 @@ create extension if not exists pgtap with schema extensions;
 select no_plan();
 -- These tests build their own live plots.
 delete from public.plot_checks where reference = 'SAMPLE';
+alter table public.credit_ledger disable trigger append_only;
+delete from public.listing_periods;
+delete from public.credit_ledger where plot_id is not null;
+alter table public.credit_ledger enable trigger append_only;
 delete from public.plots where rera_not_needed_reason = 'SAMPLE';
 
 create function pg_temp.login(uid uuid) returns void language plpgsql as $$

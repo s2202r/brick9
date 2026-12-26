@@ -1,0 +1,38 @@
+'use client'
+import { useState } from 'react'
+import { ActionForm, SubmitButton } from '@/components/forms/action-form'
+import { CheckField, Field } from '@/components/forms/field'
+import { slugFrom } from '@/lib/domain/slug'
+import { useT } from '@/lib/i18n/client'
+import { openBusiness } from '@/lib/server/signup'
+
+const COLOURS = ['#a53a20', '#1f6b4a', '#1d5fa8', '#8a5a00', '#7a2e4d', '#30424d']
+
+export function BusinessForm({ base, phone }: { base: string; phone: string }) {
+  const t = useT()
+  const [name, setName] = useState('')
+  const [slug, setSlug] = useState<string | null>(null)
+  const shown = slug ?? slugFrom(name)
+  return (
+    <ActionForm action={openBusiness} className="space-y-6">
+      <Field label={t('signup.business')} name="name" required maxLength={80} autoComplete="organization" value={name} onChange={(e) => setName(e.target.value)} hint={t('signup.businessHelp')} />
+      <Field label={t('signup.address')} name="slug" required minLength={3} maxLength={42} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])" autoCapitalize="none" autoComplete="off" spellCheck={false} value={shown} onChange={(e) => setSlug(e.target.value.toLowerCase())}
+        hint={<><b className="font-semibold break-all text-ink">{shown || '…'}.{base}</b><br />{t('signup.addressHelp')}</>} />
+      <Field label={t('signup.person')} name="person" required maxLength={80} autoComplete="name" />
+      <Field label={t('signup.phone')} name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={phone} hint={t('signup.phoneHelp')} />
+      <fieldset>
+        <legend className="mb-2 font-medium">{t('signup.colour')}</legend>
+        <div className="flex flex-wrap gap-3">
+          {COLOURS.map((c, i) => (
+            <label key={c} className="grid size-14 cursor-pointer place-items-center rounded-md border-2 border-line bg-surface has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
+              <input type="radio" name="accent" value={c} defaultChecked={i === 0} aria-label={t('signup.colourN', { n: i + 1 })} className="sr-only" /><span className="size-10 rounded-sm" style={{ background: c }} />
+            </label>
+          ))}
+        </div>
+        <p className="mt-2 text-ink-soft">{t('signup.colourHelp')}</p>
+      </fieldset>
+      <CheckField name="terms" required label={t('signup.accept')} />
+      <SubmitButton block size="lg">{t('signup.open')}</SubmitButton>
+    </ActionForm>
+  )
+}

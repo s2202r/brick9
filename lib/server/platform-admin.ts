@@ -1,0 +1,100 @@
+'use server'
+import { revalidatePath } from 'next/cache'
+import { z } from 'zod'
+import { gstinOk } from '@/lib/domain/billing'
+import { rupeesToPaise } from '@/lib/domain/money'
+import { domainStatus } from '@/lib/domain/domains'
+import { percentToBps } from '@/lib/domain/visits'
+import { platformAdmin } from './access'
+import { domainHost } from './hosting'
+import { dbFail, done, fail, type ActionState } from './result'
+import { serviceClient } from './supabase'
+
+const saved = () => { revalidatePath('/', 'layout'); return done('common.saved') }
+const reason = z.string().trim().min(3).max(200)
+
+const settings = z.object({
+  price: z.coerce.number().min(1).max(1_000_000), days: z.coerce.number().int().min(1).max(365), free: z.coerce.number().int().min(0).max(100), gst: z.coerce.number().min(0).max(100),
+  prefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{1,4}$/), name: z.string().trim().min(1).max(160), address: z.string().trim().min(5).max(400), gstin: z.string().trim().toUpperCase(),
+  sac: z.string().trim().regex(/^\d{4,8}$/), email: z.union([z.literal(''), z.email()]), phone: z.string().trim().max(30),
+})
+
+export async function saveBillingSettings(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  if (!admin) return fail('error.not_allowed')
+  const input = settings.safeParse(Object.fromEntries(form))
+  if (!input.success) return fail('error.bad_value')
+  const v = input.data
+  if (!gstinOk(v.gstin)) return fail('admin.badGstin')
+  const { error } = await admin.db.rpc('save_billing_settings', {
+    p_price: rupeesToPaise(v.price), p_days: v.days, p_free: v.free, p_gst_bps: percentToBps(v.gst), p_prefix: v.prefix,
+    p_seller: { name: v.name, address: v.address, gstin: v.gstin, stateCode: v.gstin.slice(0, 2), sac: v.sac, ...(v.email && { email: v.email }), ...(v.phone && { phone: v.phone }) },
+  })
+  return error ? dbFail(error) : saved()
+}
+
+export async function suspendTenant(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const id = z.uuid().safeParse(form.get('tenant'))
+  if (!admin || !id.success) return fail('error.not_allowed')
+  const suspend = form.get('suspend') === 'yes'
+  const why = reason.safeParse(form.get('reason'))
+  if (suspend && !why.success) return fail('error.reason_needed')
+  const { error } = await admin.db.rpc('suspend_tenant', { p_tenant: id.data, p_suspend: suspend, p_reason: why.data ?? '' })
+  return error ? dbFail(error) : saved()
+}
+
+export async function setExempt(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const id = z.uuid().safeParse(form.get('tenant'))
+  if (!admin || !id.success) return fail('error.not_allowed')
+  const { error } = await admin.db.rpc('set_billing_exempt', { p_tenant: id.data, p_exempt: form.get('exempt') === 'yes' })
+  return error ? dbFail(error) : saved()
+}
+
+export async function adjustCredits(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const input = z.object({ tenant: z.uuid(), delta: z.coerce.number().int().min(-1000).max(1000), reason }).safeParse(Object.fromEntries(form))
+  if (!admin) return fail('error.not_allowed')
+  if (!input.success) return fail('error.bad_value')
+  const { error } = await admin.db.rpc('adjust_credits', { p_tenant: input.data.tenant, p_delta: input.data.delta, p_note: input.data.reason })
+  return error ? dbFail(error) : saved()
+}
+
+export async function closeReport(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const input = z.object({ report: z.uuid(), answer: reason }).safeParse(Object.fromEntries(form))
+  if (!admin) return fail('error.not_allowed')
+  if (!input.success) return fail('error.reason_needed')
+  const { error } = await admin.db.rpc('close_report', { p_report: input.data.report, p_answer: input.data.answer })
+  return error ? dbFail(error) : saved()
+}
+
+export async function settleEvent(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const event = z.string().min(1).max(100).safeParse(form.get('event'))
+  if (!admin || !event.success) return fail('error.not_allowed')
+  const { error } = await admin.db.rpc('settle_event', { p_event: event.data })
+  return error ? dbFail(error) : saved()
+}
+
+/** Looks at one domain again. The tenant comes from our own row, not from the form. */
+export async function recheckDomain(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const host = z.string().max(253).safeParse(form.get('host'))
+  if (!admin || !host.success) return fail('error.not_allowed')
+  const provider = domainHost()
+  if (!provider) return fail('domain.notSetUp')
+  const { data: row } = await admin.db.from('tenant_domains').select('tenant_id, hostname, status').eq('hostname', host.data).eq('kind', 'custom').maybeSingle()
+  if (!row) return fail('error.not_found')
+  try {
+    const report = await provider.check(row.hostname)
+    const { status, error } = domainStatus(row.status, report)
+    const { error: lost } = await serviceClient().rpc('set_domain_status', { p_tenant: row.tenant_id, p_host: row.hostname, p_status: status, p_error: error as string, p_records: report.records })
+    if (lost) return dbFail(lost)
+  } catch (error) {
+    console.error(error)
+    return fail('domain.noAnswer')
+  }
+  return saved()
+}

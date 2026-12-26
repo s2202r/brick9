@@ -2,6 +2,7 @@ import { BellRing, MapPinned, Phone } from 'lucide-react'
 import Link from 'next/link'
 import { z } from 'zod'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
+import { SetupCard } from '@/components/away/setup-card'
 import { PushCard } from '@/components/away/push'
 import { InstallCard } from '@/components/ui/install'
 import { VisitChip } from '@/components/visit/visit-chip'
@@ -55,12 +56,13 @@ export default async function Today({ params }: { params: Promise<{ site: string
   // A running visit first, then by time.
   const day = visits.data!.toSorted((a, b) => Number(['started', 'checked_in'].includes(b.status)) - Number(['started', 'checked_in'].includes(a.status)) || a.visit_slots!.starts_at.localeCompare(b.visit_slots!.starts_at))
   const [next, ...later] = day
-  const quiet = !next && !owed && calls.data!.length === 0 && alerts.data!.length === 0 && (isAgent || unassigned.data!.length === 0)
+  const quiet = site.status !== 'onboarding' && !next && !owed && calls.data!.length === 0 && alerts.data!.length === 0 && (isAgent || unassigned.data!.length === 0)
 
   return (
     <>
       <LiveRefresh />
       <PageTitle title={t('today.greeting', { name: membership.display_name })} help={showDate(localDate(now, zone), t.lang)} />
+      {membership.role === 'owner' && site.status === 'onboarding' && <SetupCard staff={staff} />}
       {any.data!.length > 0 && (
         <ul className="mb-6 grid grid-cols-3 gap-2.5">
           {([

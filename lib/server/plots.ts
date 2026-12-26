@@ -165,7 +165,14 @@ export async function recordCheck(_: ActionState, form: FormData): Promise<Actio
 export async function publishPlot(_: ActionState, form: FormData): Promise<ActionState> {
   const plot = await plotFor(form)
   if (!plot) return fail('error.not_allowed')
-  const { error } = await plot.staff.db.rpc('publish_plot', { p_tenant: plot.staff.site.tenantId, p_plot: plot.id })
+  const { error } = await plot.staff.db.rpc('publish_plot', { p_tenant: plot.staff.site.tenantId, p_plot: plot.id, p_other_land: form.get('other_land') === 'yes' })
+  return error ? dbFail(error) : saved()
+}
+
+export async function renewListing(_: ActionState, form: FormData): Promise<ActionState> {
+  const plot = await plotFor(form)
+  if (!plot) return fail('error.not_allowed')
+  const { error } = await plot.staff.db.rpc('renew_listing', { p_tenant: plot.staff.site.tenantId, p_plot: plot.id })
   return error ? dbFail(error) : saved()
 }
 

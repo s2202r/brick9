@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { formatPriceShort } from '@/lib/domain/money'
+import { localDate, showDate } from '@/lib/domain/time'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
+import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
 
 export const generateMetadata = pageTitle('nav.plots')
@@ -23,6 +25,12 @@ export default async function Plots({ params }: { params: Promise<{ site: string
   if (error) throw new Error(error.message)
   const media = await staff.db.from('plot_media').select('plot_id, path').eq('tenant_id', site.tenantId).eq('kind', 'photo').in('plot_id', data.map((p) => p.id)).order('sort_order')
   if (media.error) throw new Error(media.error.message)
+  // Agents are not told how long a listing is paid for; for them this is empty.
+  const periods = await staff.db.from('listing_periods').select('plot_id, ends_at').eq('tenant_id', site.tenantId).is('ended_at', null).gt('ends_at', new Date().toISOString()).order('ends_at').limit(1000)
+  if (periods.error) throw new Error(periods.error.message)
+  const until = new Map(periods.data.map((p) => [p.plot_id, p.ends_at]))
+  const zone = await timeZoneOf(site.tenantId)
+  const soon = new Date(new Date().getTime() + 5 * 86_400_000).toISOString()
   const first = new Map(media.data.toReversed().map((m) => [m.plot_id, m.path]))
   const signed = first.size > 0 ? (await staff.db.storage.from('plot-media').createSignedUrls([...first.values()], 600)).data ?? [] : []
   const covers = new Map([...first].flatMap(([plot, path]) => { const url = signed.find((x) => x.path === path)?.signedUrl; return url ? [[plot, url] as const] : [] }))
@@ -50,6 +58,7 @@ export default async function Plots({ params }: { params: Promise<{ site: string
                   <span className="flex items-baseline justify-between gap-3"><span className="tnum wide text-2xl font-extrabold">{formatPriceShort(p.price_paise, words)}</span><span className="shrink-0 font-medium text-ink-soft">{p.code.toUpperCase()}</span></span>
                   <span className="tnum mt-1 block font-semibold">{p.size_entered.toLocaleString('en-IN')} {t.place(p.land_units)}</span>
                   <span className="block text-ink-soft">{t.place(p.locations)}, {t.place(p.locations?.parent)}</span>
+                  {p.status === 'published' && until.has(p.id) && <span className={cn('mt-1 block', until.get(p.id)! < soon ? 'font-semibold text-warning' : 'text-ink-soft')}>{t('plots.liveUntil', { date: showDate(localDate(new Date(until.get(p.id)!), zone), t.lang) })}</span>}
                 </span>
               </Link>
             </li>

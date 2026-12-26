@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { safeNextPath } from '@/lib/domain/host'
 import { normalisePhone } from '@/lib/domain/phone'
 import { platformHost } from './env'
+import { looksHuman } from './human'
 import { allowed, clientAddress } from './limits'
 import { dropPush } from './notify-actions'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -43,6 +44,22 @@ export async function requestCode(_: ActionState, form: FormData): Promise<Actio
     }
   }
   // The same answer either way, so the form does not reveal who works here.
+  return done('login.sent', { phone })
+}
+
+/** On the platform's own address anyone may ask for a code, to open a business. Hence the bot check, and tighter limits. */
+export async function requestSignupCode(_: ActionState, form: FormData): Promise<ActionState> {
+  const host = await requestHost()
+  if (!host || host !== platformHost()) return fail('error.not_allowed')
+  const phone = await readPhone(form)
+  if (!phone) return fail('login.badPhone')
+  if (!(await looksHuman(host, form))) return fail('book.tryAgain')
+  if (!(await allowed('signup-ip', await clientAddress(), 10, 3600)) || !(await allowed('signup-all', 'codes', 300, 3600)) || !(await allowed('otp-phone', phone, 5, 3600))) return fail('login.tooMany')
+  const { error } = await (await sessionClient()).auth.signInWithOtp({ phone })
+  if (error) {
+    console.error('Code request failed', error.code)
+    return fail(error.status === 429 ? 'login.tooMany' : 'login.notSent')
+  }
   return done('login.sent', { phone })
 }
 

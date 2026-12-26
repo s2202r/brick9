@@ -41,6 +41,11 @@ begin
   insert into public.push_subscriptions (tenant_id, membership_id, endpoint, p256dh, auth) values (t, member, 'https://push.example/x', 'x', 'x');
   insert into public.message_outbox (tenant_id, channel, kind, dedupe_key, expires_at) values (t, 'whatsapp', 'x', 'x', now());
   insert into public.privacy_requests (tenant_id, kind, phone) values (t, 'copy', '+919000000098');
+  insert into public.payments (tenant_id, credits, unit_price_paise, taxable_paise, gst_bps, total_paise, buyer, created_by_membership_id) values (t, 1, 100, 100, 0, 100, '{}', member) returning id into c;
+  insert into public.invoices (tenant_id, payment_id, number, issued_on, seller, buyer, sac, credits, unit_price_paise, taxable_paise, gst_bps, cgst_paise, sgst_paise, igst_paise, total_paise) values (t, c, 'X/' || upper(right(t::text, 6)), current_date, '{}', '{}', 'x', 1, 100, 100, 0, 0, 0, 0, 100);
+  insert into public.billing_details (tenant_id, name, address, state_code) values (t, 'x', 'xxxxx', '01');
+  insert into public.support_grants (tenant_id, reason, granted_by_membership_id, expires_at) values (t, 'xxx', member, now());
+  insert into public.abuse_reports (tenant_id, kind, message) values (t, 'other', 'xxx');
 end $$;
 select pg_temp.fill('50000000-0000-4000-8000-00000000000a', '40000000-0000-4000-8000-000000000011', '60000000-0000-4000-8000-000000000013',
   '10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000002');
@@ -55,7 +60,7 @@ create temp table tenant_tables as
 -- Tables with no tenant must be named here on purpose.
 select is(
   (select array_agg(tablename::text order by tablename) from pg_tables where schemaname = 'public' and tablename not in (select name from tenant_tables)),
-  array['land_units', 'location_redirects', 'locations', 'platform_admins', 'platform_settings', 'rate_limits', 'state_rules'],
+  array['gst_states', 'invoice_counters', 'land_units', 'location_redirects', 'locations', 'platform_admins', 'platform_settings', 'rate_limits', 'state_rules', 'webhook_events'],
   'every table without a tenant_id is a known platform table');
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity), 0,
   'row level security is on for every table');
@@ -123,9 +128,9 @@ begin
   end loop;
 end $$;
 
--- The platform admin may see tenants (counts and billing), domain health and the WhatsApp number. Nothing else.
+-- The platform admin may see tenants, billing, domain health, the WhatsApp number, support grants and reports about a tenant. Nothing else.
 select is(pg_temp.attempt(role_name, uid, stmt),
-    case when actor = 'platform admin' and op = 'select' and tbl in ('tenants', 'tenant_domains', 'tenant_whatsapp') then pg_temp.b_rows(tbl, case tbl when 'tenants' then 'id' else 'tenant_id' end)::text
+    case when actor = 'platform admin' and op = 'select' and tbl in ('tenants', 'tenant_domains', 'tenant_whatsapp', 'payments', 'credit_ledger', 'invoices', 'billing_details', 'support_grants', 'abuse_reports') then pg_temp.b_rows(tbl, case tbl when 'tenants' then 'id' else 'tenant_id' end)::text
          when op = 'insert' then 'denied' else '0' end,
     actor || ' cannot ' || op || ' B''s ' || tbl)
 from attacks
@@ -134,7 +139,7 @@ where pg_temp.attempt(role_name, uid, stmt) <> 'denied' or op = 'insert';
 select cmp_ok(count(*)::int, '=', (select count(*)::int * 6 * 4 from tenant_tables), 'every actor, table and operation was attempted') from attacks;
 
 -- The same attack must succeed for B's own owner, or the checks above prove nothing.
-select cmp_ok(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), '<>', '0', 'B owner can read their own ' || name)
+select cmp_ok(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), case name when 'abuse_reports' then '=' else '<>' end, '0', case name when 'abuse_reports' then 'B owner is never told of ' else 'B owner can read their own ' end || name)
 from tenant_tables;
 select isnt(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), 'denied', 'B owner is allowed on their own ' || name)
 from tenant_tables;

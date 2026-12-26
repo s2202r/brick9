@@ -1,4 +1,4 @@
-import { Inbox, MapPinned, MessageCircle, Ruler, Scale } from 'lucide-react'
+import { Building2, Flag, Inbox, IndianRupee, Menu } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { BottomNav } from '@/components/ui/bottom-nav'
 import { Button } from '@/components/ui/button'
@@ -23,11 +23,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <main>{children}</main>
       </div>
       <BottomNav brand={platformName()} label={t('admin.title')} items={[
-        { href: '/admin/locations', label: t('admin.locations'), icon: <MapPinned /> },
+        { href: '/admin/tenants', label: t('admin.tenants'), icon: <Building2 /> },
+        { href: '/admin/payments', label: t('admin.payments'), icon: <IndianRupee /> },
+        { href: '/admin/abuse', label: t('admin.reports'), icon: <Flag /> },
         { href: '/admin/area-requests', label: t('admin.requests'), icon: <Inbox /> },
-        { href: '/admin/land-units', label: t('admin.units'), icon: <Ruler /> },
-        { href: '/admin/state-rules', label: t('admin.rules'), icon: <Scale /> },
-        { href: '/admin/messages', label: t('admin.messages'), icon: <MessageCircle /> },
+        { href: '/admin', label: t('nav.menu'), icon: <Menu /> },
       ]} />
     </div>
   )

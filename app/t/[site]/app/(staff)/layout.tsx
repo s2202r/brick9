@@ -1,4 +1,5 @@
 import { CalendarCheck, Contact, LandPlot, MapPinned, Menu, Plus } from 'lucide-react'
+import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
 import { QueuedLeads } from '@/components/away/queued-leads'
 import { StaffPhone } from '@/components/away/staff-phone'
@@ -20,6 +21,8 @@ export default async function StaffLayout({ children, params }: { children: Reac
       </>
     )
   }
+  let suspended: string | null = null
+  if (site.status === 'suspended') suspended = (await staff.db.from('tenants').select('suspended_reason').eq('id', site.tenantId).maybeSingle()).data?.suspended_reason ?? ''
   const items: NavItem[] = [
     { href: '/app', label: t('nav.today'), icon: <CalendarCheck /> },
     { href: '/app/leads', label: t('nav.leads'), icon: <Contact /> },
@@ -31,7 +34,15 @@ export default async function StaffLayout({ children, params }: { children: Reac
   return (
     <div className="pb-32 lg:pb-10 lg:pl-60">
       <StaffPhone member={staff.membership.id} lang={t.lang} />
-      <main className="rise mx-auto max-w-3xl px-4 pt-6 lg:px-10 lg:pt-8"><QueuedLeads />{children}</main>
+      <main className="rise mx-auto max-w-3xl px-4 pt-6 lg:px-10 lg:pt-8"><QueuedLeads />
+        {suspended !== null && (
+          <div role="status" className="mb-6 rounded-lg bg-danger-soft px-4 py-4 text-danger print:hidden">
+            <p className="text-lg font-bold">{t('suspended.title')}</p>
+            <p className="mt-1">{t('suspended.help')}{suspended && ` ${t('suspended.reason', { reason: suspended })}`}</p>
+            {staff.membership.role === 'owner' && <Link href="/app/export" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{t('nav.export')}</Link>}
+          </div>
+        )}
+        {children}</main>
       <BottomNav items={items} label={t('nav.label')} brand={site.name} />
     </div>
   )

@@ -4,17 +4,26 @@ import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n/client'
-import { requestCode, verifyCode } from '@/lib/server/login'
+import { HumanFields, useProof } from '@/components/public/human'
+import { requestCode, requestSignupCode, verifyCode } from '@/lib/server/login'
 
-export function LoginForm({ next }: { next?: string }) {
+/** With a ticket, anybody may ask for a code, so the form also shows that a person is using it. */
+export function LoginForm({ next, ticket }: { next?: string; ticket?: string }) {
   const t = useT()
+  const proof = useProof(ticket ?? '')
+  const ask = useCallback(async (...[before, form]: Parameters<typeof requestCode>) => {
+    if (!ticket) return requestCode(before, form)
+    form.set('proof', await proof())
+    return requestSignupCode(before, form)
+  }, [ticket, proof])
   const [phone, setPhone] = useState<string | null>(null)
   const sent = useCallback((state: { data?: unknown }) => setPhone((state.data as { phone: string }).phone), [])
 
   if (!phone) {
     return (
-      <ActionForm action={requestCode} onDone={sent} className="space-y-4">
-        <Field label={t('login.phone')} name="phone" type="tel" inputMode="tel" autoComplete="tel" required autoFocus placeholder={t('login.phonePlaceholder')} />
+      <ActionForm action={ask} onDone={sent} className="space-y-4">
+        {ticket && <HumanFields ticket={ticket} />}
+        <Field label={t('login.phone')} name="phone" type="tel" inputMode="tel" autoComplete="tel" required autoFocus={!ticket} placeholder={t('login.phonePlaceholder')} />
         <SubmitButton block size="lg">{t('login.getCode')}</SubmitButton>
       </ActionForm>
     )

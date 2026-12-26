@@ -78,3 +78,13 @@ insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, ra
 insert into public.plot_checks (tenant_id, plot_id, kind, reference, document_path, checked_by, checked_on)
   select p.tenant_id, p.id, k, 'SAMPLE', 'sample', '40000000-0000-4000-8000-000000000011', current_date - 10 from public.plots p, unnest(array['layout_approval', 'title']) k where p.rera_not_needed_reason = 'SAMPLE';
 update public.plots set status = 'published', published_at = now() - make_interval(hours => right(code, 1)::int) where rera_not_needed_reason = 'SAMPLE';
+
+-- Paid time for the live sample plots, so the timer does not take them down, and credits to try publishing with.
+with entries as (
+  insert into public.credit_ledger (tenant_id, kind, delta, plot_id, note) select tenant_id, 'opening', 0, id, 'SAMPLE' from public.plots where status = 'published' returning id, tenant_id, plot_id
+)
+insert into public.listing_periods (tenant_id, plot_id, ledger_id, starts_at, ends_at, location_id, size_sqm)
+  select e.tenant_id, e.plot_id, e.id, now(), now() + interval '30 days', p.location_id, p.size_sqm from entries e join public.plots p on p.id = e.plot_id;
+-- Like the first tenant: not billed, on the same code path.
+update public.tenants set billing_exempt = true where id = '50000000-0000-4000-8000-00000000000a';
+insert into public.credit_ledger (tenant_id, kind, delta) values ('50000000-0000-4000-8000-00000000000b', 'starter', 3);

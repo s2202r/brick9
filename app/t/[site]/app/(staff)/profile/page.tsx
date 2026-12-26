@@ -1,4 +1,4 @@
-import { BellRing, ChartNoAxesColumn, ChartSpline, MessageCircle, ShieldCheck, ChevronRight, Clock, Globe, Handshake, IndianRupee, LandPlot, Link2, MapPin, MapPinned, Palette, Percent, Smartphone, Users, type LucideIcon } from 'lucide-react'
+import { BellRing, ChartNoAxesColumn, ChartSpline, Download, LifeBuoy, MessageCircle, ShieldCheck, ChevronRight, Clock, Globe, Handshake, IndianRupee, LandPlot, Link2, MapPin, MapPinned, Palette, Percent, ReceiptIndianRupee, Smartphone, Ticket, Users, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
 import { Avatar } from '@/components/ui/avatar'
@@ -27,8 +27,12 @@ const items: [string, MessageKey, MessageKey | 'commission', Role[], LucideIcon]
   ['/app/settings/public-page', 'nav.website', 'menu.website', ['owner'], Globe],
   ['/app/settings/brand', 'nav.brand', 'menu.brand', ['owner'], Palette],
   ['/app/settings/domain', 'nav.domain', 'menu.domain', ['owner'], Link2],
+  ['/app/settings/credits', 'nav.credits', 'menu.credits', ['owner'], Ticket],
+  ['/app/settings/invoices', 'nav.invoices', 'menu.invoices', ['owner'], ReceiptIndianRupee],
   ['/app/settings/messages', 'nav.messages', 'menu.messages', ['owner', 'manager'], MessageCircle],
   ['/app/privacy-requests', 'nav.requests', 'menu.requests', ['owner'], ShieldCheck],
+  ['/app/export', 'nav.export', 'menu.export', ['owner'], Download],
+  ['/app/settings/support-access', 'nav.support', 'menu.support', ['owner'], LifeBuoy],
   ['/app/notifications', 'nav.notify', 'menu.notify', all, BellRing],
   ['/app/install', 'nav.install', 'menu.install', all, Smartphone],
 ]

@@ -124,6 +124,7 @@ export default async function PlotPage({ params }: Props) {
             <p className="mt-1">{t(`use.${plot.landUse}`)}</p>
             {plot.description && <p className="mt-1 max-w-[60ch] whitespace-pre-line">{plot.description}</p>}
             {plot.reraNumber && <p className="mt-3 text-ink-soft">{site.name}, {t.place(plot.state)}: {t('site.rera', { number: plot.reraNumber })}</p>}
+            <Link href={`/report?plot=${plot.code}`} rel="nofollow" className="mt-3 inline-flex min-h-11 items-center text-ink-soft underline decoration-line-strong underline-offset-4">{t('report.link')}</Link>
           </section>
         </div>
       </div>

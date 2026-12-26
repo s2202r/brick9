@@ -42,6 +42,15 @@ export const webPush = () => {
   return publicKey && privateKey && contact ? { publicKey, privateKey, contact, testHost: isLive() ? null : (process.env.PUSH_TEST_HOST ?? null) } : null
 }
 
+/** Razorpay. Null until it is set up. A live key is refused until RAZORPAY_LIVE says "yes", so real money cannot move by accident. */
+export const razorpay = () => {
+  const [keyId, keySecret, webhookSecret] = [process.env.RAZORPAY_KEY_ID, process.env.RAZORPAY_KEY_SECRET, process.env.RAZORPAY_WEBHOOK_SECRET]
+  if (!keyId || !keySecret || !webhookSecret) return null
+  const testMode = keyId.startsWith('rzp_test_')
+  if (!testMode && process.env.RAZORPAY_LIVE !== 'yes') return null
+  return { keyId, keySecret, webhookSecret, testMode, url: (isLive() ? undefined : process.env.RAZORPAY_API_URL) ?? 'https://api.razorpay.com' }
+}
+
 /** Proves that a call to the sender comes from our own database. */
 export const jobSecret = () => process.env.JOB_SECRET || null
 

@@ -55,4 +55,8 @@ export const razorpay = () => {
 export const jobSecret = () => process.env.JOB_SECRET || null
 
 /** Where a tenant's site opens. Messages are written outside any request, so the address cannot come from one. */
-export const originOf = (host: string) => (process.env.NODE_ENV === 'production' && process.env.LOCAL_BUILD !== '1' ? `https://${host}` : `http://${host}:${process.env.PORT || 3000}`)
+export function originOf(host: string): string {
+  if (process.env.NODE_ENV !== 'production' || process.env.LOCAL_BUILD === '1') return `http://${host}:${process.env.PORT || 3000}`
+  // On a test site a tenant opens under another name, and only that name works.
+  return `https://${[...hostAliases()].find(([, to]) => to === host)?.[0] ?? host}`
+}

@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { csvCell, csvFile, gstinOk, readPaymentEvent } from '@/lib/domain/billing'
 import { billRupees, creditTotal } from '@/lib/domain/credit-total'
 import { slugFrom } from '@/lib/domain/slug'
+import { originOf } from '@/lib/server/env'
 import { paymentProvider } from '@/lib/server/payments'
 import { zip } from '@/lib/server/zip'
 
@@ -36,6 +37,18 @@ describe('payment messages', () => {
     expect(readPaymentEvent({ event: 'payment.captured', payload: { payment: { entity: payment } } })).toEqual({ kind: 'payment.captured', order: 'order_1', payment: 'pay_1', amount: 500, currency: 'INR' })
     expect(readPaymentEvent({ event: 'order.paid', payload: { payment: { entity: payment }, order: { entity: { id: 'order_1' } } } })).toMatchObject({ order: 'order_1', payment: 'pay_1' })
     for (const bad of [null, {}, [], 'x', { event: 'payment.captured', payload: { payment: { entity: { id: 1 } } } }]) expect(readPaymentEvent(bad)).toBeNull()
+  })
+})
+
+describe('links on a test site', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  it('use the address that really opens, but never when live', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('HOST_ALIASES', 'test-a.example=a.localhost')
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    expect([originOf('a.localhost'), originOf('b.example')]).toEqual(['https://test-a.example', 'https://b.example'])
+    vi.stubEnv('VERCEL_ENV', 'production')
+    expect(originOf('a.localhost')).toBe('https://a.localhost')
   })
 })
 

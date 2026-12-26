@@ -50,7 +50,7 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
             {found.length === 0
               ? <EmptyState title={t('find.none')} help={t('find.noneHelp')} action={<Button asChild variant="secondary"><Link href={path}>{t('find.clear')}</Link></Button>} />
               : map
-                ? <PlotMap key={filterQuery(f)} groups={map.groups} widthM={map.widthM} plots={found.map((p) => ({ code: p.code, href: plotPath(p), price: priceText(p, t), size: whatText(p, t), area: t.place(p.area) }))} />
+                ? <PlotMap key={filterQuery(f)} groups={map.groups} widthM={map.widthM} tiles={map.tiles} plots={found.map((p) => ({ code: p.code, href: plotPath(p), price: priceText(p, t), size: whatText(p, t), area: t.place(p.area) }))} />
                 : <><h2 className="sr-only">{t('find.list')}</h2><ul className={cn(cardGrid, 'lg:grid-cols-2 lg:gap-5 xl:grid-cols-3')}>{found.map((p, i) => <PlotCard key={p.id} plot={p} t={t} showCity={!city} eager={i < 2} />)}</ul></>}
             {count > 0 && found.length > 0 && <p className="mt-5"><Link href={path} className="inline-flex min-h-11 items-center font-semibold text-accent-text underline underline-offset-4">{t('find.clear')}</Link></p>}
           </div>

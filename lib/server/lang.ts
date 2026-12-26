@@ -11,8 +11,8 @@ import pa from '@/messages/pa.json'
 
 export const DICTIONARIES: Record<Lang, Messages> = { 'hi-Latn': hinglish, en, hi, pa, mr, gu }
 
-/** A phrase missing from a language is shown in English. The platform admin screens exist only in English, inside the Hinglish file. */
-export const messagesIn = (lang: Lang): Messages => (lang === DEFAULT_LANG ? hinglish : { ...hinglish, ...en, ...DICTIONARIES[lang] })
+/** A phrase missing from a language is shown in English. The platform admin screens exist only in English, inside the Hinglish file, which lists every key. */
+export const messagesIn = (lang: Lang): Messages => (lang === 'hi-Latn' ? hinglish : { ...hinglish, ...en, ...DICTIONARIES[lang] })
 export const translatorIn = (lang: Lang): Translate => translator(messagesIn(lang), lang)
 
 export const currentLang = cache(async (): Promise<Lang> => {

@@ -1502,5 +1502,12 @@
   "plots.skipPaper": "જરૂર નથી",
   "plots.skipPaperAsk": "આ કાગળ વિના આગળ વધવું? વેબસાઇટ પર ખરીદદારોને દેખાશે કે {tenant} એ આ તપાસ્યું નથી.",
   "plots.paperSkipped": "જરૂર નથી. વેબસાઇટ પર \"તપાસ્યું નથી\" દેખાશે.",
-  "plot.papersNot": "{tenant} એ આ તપાસ્યા નથી: {papers}. ખરીદતાં પહેલાં જાતે જુઓ."
+  "plot.papersNot": "{tenant} એ આ તપાસ્યા નથી: {papers}. ખરીદતાં પહેલાં જાતે જુઓ.",
+  "areas.state": "રાજ્ય",
+  "areas.district": "જિલ્લો",
+  "areas.search": "વિસ્તાર શોધો",
+  "areas.addPicked": "વિસ્તાર ઉમેરો ({n})",
+  "areas.loadFailed": "યાદી ખૂલી નહીં. ઇન્ટરનેટ તપાસીને ફરી ખોલો.",
+  "areas.nothingHere": "અહીં કંઈ મળ્યું નહીં.",
+  "areas.pickOne": "ઓછામાં ઓછો એક વિસ્તાર પસંદ કરો."
 }

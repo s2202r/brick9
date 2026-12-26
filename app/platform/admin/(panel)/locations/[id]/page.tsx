@@ -20,7 +20,10 @@ export default async function EditLocation({ params }: { params: Promise<{ id: s
   if (!l || l.level === 'country') notFound()
   if (l.merged_into_id) return <PageTitle title={l.name_en} help={<Link className="text-accent-text underline" href={`/admin/locations/${l.merged_into_id}`}>{t('admin.wasMerged')}</Link>} />
 
-  const { data: others, error: othersError } = await db.from('locations').select('id, name_en, parent:parent_id(name_en)').eq('level', l.level).eq('approval', 'approved').neq('id', l.id).order('name_en').limit(1000)
+  // Cities and areas are offered from the same district or city; the whole country would be far too long.
+  let near = db.from('locations').select('id, name_en, parent:parent_id(name_en)').eq('level', l.level).eq('approval', 'approved').neq('id', l.id).order('name_en').limit(1000)
+  if (l.level === 'city' || l.level === 'area') near = near.eq('parent_id', l.parent_id!)
+  const { data: others, error: othersError } = await near
   if (othersError) throw new Error(othersError.message)
 
   return (

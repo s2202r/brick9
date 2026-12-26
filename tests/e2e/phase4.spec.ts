@@ -58,7 +58,7 @@ test('WhatsApp: one message each, whatever goes wrong', async ({ browser, reques
 
   // The message itself, and its link.
   const [message] = await sentTo(request, phones.fine)
-  expect([message!.from, message!.template.name, message!.template.language.code]).toEqual(['555000111', 'visit_booked', 'hi'])
+  expect([message!.from, message!.template.name, message!.template.language.code]).toEqual(['555000111', 'visit_booked', 'en'])
   const values = message!.template.components[0]!.parameters.map((p) => p.text)
   expect(values.slice(0, 2)).toEqual(['Fine Buyer', 'Udaharan Bhoomi'])
   expect(values[4]).toMatch(/^http:\/\/udaharan\.localhost:3100\/my-visit\//)

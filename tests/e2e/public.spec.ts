@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { A, addLead, B, fillPapers, get, open, PLATFORM, publishPlot } from './helpers'
+import { A, addCity, addLead, B, fillPapers, get, open, PLATFORM, publishPlot } from './helpers'
 
 process.loadEnvFile('.env.local')
 /** Only to prepare and inspect the local sample database. */
@@ -199,9 +199,7 @@ test('a second city brings the city picker, and a rule never leaves its own stat
 
   const owner = await open(browser, 'partner')
   await owner.goto(`${B}/app/settings/locations`)
-  await owner.getByRole('button', { name: 'City jodein' }).click()
-  await owner.getByLabel('City', { exact: true }).selectOption({ label: 'Dehradun, Uttarakhand' })
-  await owner.getByRole('dialog').getByRole('button', { name: 'Jodein' }).click()
+  await addCity(owner, 'Uttarakhand', 'Dehradun', 'Dehradun')
   await expect(owner.getByRole('heading', { name: 'Dehradun', includeHidden: true })).toBeAttached()
 
   await page.reload()
@@ -257,4 +255,17 @@ test('an owner publishes without papers, and buyers are told they were not check
   await page.locator('a[href*="/333-gaj"]').first().click()
   await expect(page.getByText('Namuna Plots ne yeh check nahi kiye: Layout approval, Title papers.', { exact: false })).toBeVisible()
   await expect(page.getByText(/Papers checked by/)).toHaveCount(0)
+})
+
+test('the map shows street map pictures behind the prices, also on a phone', async ({ page }) => {
+  // The real pictures are not fetched in tests.
+  const asked: string[] = []
+  await page.route('https://tile.openstreetmap.org/**', (route) => { asked.push(route.request().url()); return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#9c9"/></svg>' }) })
+  await page.goto(`${A}/plots?view=map`)
+  const pictures = page.locator('.map-pictures img')
+  await expect(pictures.first()).toBeVisible()
+  expect(await pictures.count()).toBeGreaterThan(3)
+  for (const url of asked) expect(url).toMatch(/\/\d+\/\d+\/\d+\.png$/)
+  expect(await page.locator('.map-pictures').evaluate((box) => box.getBoundingClientRect().height)).toBeGreaterThan(300)
+  await expect(page.getByRole('link', { name: /OpenStreetMap/ })).toBeVisible()
 })

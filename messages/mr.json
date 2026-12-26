@@ -1502,5 +1502,12 @@
   "plots.skipPaper": "गरज नाही",
   "plots.skipPaperAsk": "या कागदाशिवाय पुढे जायचे? वेबसाइटवर खरेदीदारांना दिसेल की {tenant} ने हे तपासले नाही.",
   "plots.paperSkipped": "गरज नाही. वेबसाइटवर \"तपासले नाही\" दिसेल.",
-  "plot.papersNot": "{tenant} ने हे तपासले नाही: {papers}. खरेदी करण्यापूर्वी स्वतः पहा."
+  "plot.papersNot": "{tenant} ने हे तपासले नाही: {papers}. खरेदी करण्यापूर्वी स्वतः पहा.",
+  "areas.state": "राज्य",
+  "areas.district": "जिल्हा",
+  "areas.search": "परिसर शोधा",
+  "areas.addPicked": "परिसर जोडा ({n})",
+  "areas.loadFailed": "यादी उघडली नाही. इंटरनेट तपासून पुन्हा उघडा.",
+  "areas.nothingHere": "इथे काही सापडले नाही.",
+  "areas.pickOne": "किमान एक परिसर निवडा."
 }

@@ -1502,5 +1502,12 @@
   "plots.skipPaper": "ज़रूरत नहीं",
   "plots.skipPaperAsk": "इस काग़ज़ के बिना आगे बढ़ें? वेबसाइट पर ख़रीदारों को दिखेगा कि {tenant} ने इसे नहीं जाँचा।",
   "plots.paperSkipped": "ज़रूरत नहीं। वेबसाइट पर \"जाँचा नहीं\" दिखेगा।",
-  "plot.papersNot": "{tenant} ने ये नहीं जाँचे: {papers}। ख़रीदने से पहले ख़ुद देखें।"
+  "plot.papersNot": "{tenant} ने ये नहीं जाँचे: {papers}। ख़रीदने से पहले ख़ुद देखें।",
+  "areas.state": "राज्य",
+  "areas.district": "ज़िला",
+  "areas.search": "इलाका खोजें",
+  "areas.addPicked": "इलाके जोड़ें ({n})",
+  "areas.loadFailed": "सूची नहीं खुली। इंटरनेट देखकर फिर से खोलें।",
+  "areas.nothingHere": "यहाँ कुछ नहीं मिला।",
+  "areas.pickOne": "कम से कम एक इलाका चुनें।"
 }

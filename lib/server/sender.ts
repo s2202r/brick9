@@ -3,14 +3,14 @@ import { createHash, randomBytes } from 'node:crypto'
 import { after } from 'next/server'
 import { z } from 'zod'
 import { BUYER_MESSAGES, newsLink, templateValues, type Outcome } from '@/lib/domain/messages'
-import { isLang, translator, type Lang } from '@/lib/i18n'
+import { DEFAULT_LANG, isLang, translator, type Lang } from '@/lib/i18n'
 import { originOf, webPush } from './env'
 import { isMessageKey, messagesIn } from './lang'
 import { pushTo } from './push'
 import { serviceClient } from './supabase'
 import { messenger, type BuyerMessenger } from './whatsapp'
 
-const lang = z.string().transform((l) => (isLang(l) ? l : ('hi-Latn' as const)))
+const lang = z.string().transform((l) => (isLang(l) ? l : DEFAULT_LANG))
 const shared = { id: z.uuid(), tenant: z.string(), host: z.string().nullable(), lead: z.string().nullable(), leadId: z.uuid().nullable(), visitId: z.uuid().nullable(), lang }
 const waiting = z.discriminatedUnion('channel', [
   z.object({ ...shared, channel: z.literal('whatsapp'), kind: z.enum(BUYER_MESSAGES), lead: z.string(), date: z.string(), from: z.string(), to: z.string(), phone: z.string().nullable(), tenantPhone: z.string().nullable(), from_id: z.string() }),

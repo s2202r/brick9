@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test'
 import { A, B, login, open } from './helpers'
 
 test('a visitor and a team member can each read in their own language', async ({ browser }) => {
-  const visitor = await (await browser.newContext()).newPage()
+  const visitor = await (await browser.newContext({ storageState: { cookies: [], origins: [] } })).newPage()
   await visitor.goto(`${A}/`)
-  await expect(visitor.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await expect(visitor.locator('html')).toHaveAttribute('lang', 'en')
   for (const [name, code, login] of [['हिन्दी', 'hi', 'मालिक और टीम लॉगिन'], ['English', 'en', 'Owner and team login'], ['ગુજરાતી', 'gu', null]] as const) {
     await visitor.goto(`${A}/app/login`)
     await visitor.getByRole('button', { name: /(Bhasha|भाषा|Language|ભાષા): / }).click()
@@ -17,7 +17,7 @@ test('a visitor and a team member can each read in their own language', async ({
   await visitor.reload()
   await expect(visitor.locator('html')).toHaveAttribute('lang', 'gu')
   await visitor.goto(`${B}/app/login`)
-  await expect(visitor.locator('html')).toHaveAttribute('lang', 'hi-Latn')
+  await expect(visitor.locator('html')).toHaveAttribute('lang', 'en')
 
   const agent = await open(browser, 'agentA')
   await agent.goto(`${A}/app/profile`)

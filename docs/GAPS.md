@@ -135,6 +135,8 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H31 | Publishing without a layout approval or title paper (asked by the user after Phase 5; the spec wanted both) | The owner may mark a paper "not required". It is written in the audit log, and the public page says that this broker did not check it. Land use, municipal limits and RERA stay needed |
 | H32 | Credits before Razorpay is live (asked by the user) | Bank transfer: the owner uploads proof, the platform admin checks the bank account and approves. Credits are added once; a GST bill is made when price and GST details are saved |
 | H33 | Menu pages and language (asked by the user) | Nine pages the owner can switch off; empty ones stay hidden. Each team member's language is kept with their membership |
+| H34 | English first (asked by the user; the spec said Hinglish) | English for visitors, team and messages until somebody picks another language |
+| H35 | All states, districts, cities and areas of India (asked by the user) | From open data: the India Post directory (data.gov.in) and GeoNames (CC BY 4.0). "City" is the town or taluk an area belongs to. Names are English only. New or missing areas can still be asked for |
 | H30 | Policies: privacy, terms, DPDP, responsibilities, code of conduct, refunds (asked by the user after Phase 5) | Written from what the software does, for brokers' sites and for the platform. Full text in English, Hinglish and Hindi; other languages get the short version and the English text. Not checked by a lawyer |
 
 ## Sources behind these notes

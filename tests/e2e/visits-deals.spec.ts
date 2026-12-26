@@ -42,7 +42,7 @@ test('lead, buyer confirms, start, check in, complete, deal, payable, paid', asy
   for (const secret of secrets) expect(sent.join('')).not.toContain(secret)
 
   // The buyer has no login, on their own phone.
-  const buyer = await (await browser.newContext({ storageState: undefined })).newPage()
+  const buyer = await (await browser.newContext()).newPage()
   const shown = await buyer.goto(link)
   const page = await shown!.text()
   for (const secret of [...secrets, '9810000401', 'Sample reason']) expect(page).not.toContain(secret)

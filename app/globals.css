@@ -159,9 +159,11 @@
 /* The button shows the theme one tap away. */
 .when-dark { display: none; }
 :root[data-mode='dark'] .when-dark { display: block; }
+:root[data-mode='dark'] .map-pictures { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
 :root[data-mode='dark'] .when-light { display: none; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode='light']) .when-dark { display: block; }
+  :root:not([data-mode='light']) .map-pictures { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
   :root:not([data-mode='light']) .when-light { display: none; }
 }
 

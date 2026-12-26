@@ -1502,5 +1502,12 @@
   "plots.skipPaper": "ਲੋੜ ਨਹੀਂ",
   "plots.skipPaperAsk": "ਇਸ ਕਾਗਜ਼ ਤੋਂ ਬਿਨਾਂ ਅੱਗੇ ਵਧੀਏ? ਵੈੱਬਸਾਈਟ 'ਤੇ ਖਰੀਦਦਾਰਾਂ ਨੂੰ ਦਿਸੇਗਾ ਕਿ {tenant} ਨੇ ਇਹ ਨਹੀਂ ਜਾਂਚਿਆ।",
   "plots.paperSkipped": "ਲੋੜ ਨਹੀਂ। ਵੈੱਬਸਾਈਟ 'ਤੇ \"ਜਾਂਚਿਆ ਨਹੀਂ\" ਦਿਸੇਗਾ।",
-  "plot.papersNot": "{tenant} ਨੇ ਇਹ ਨਹੀਂ ਜਾਂਚੇ: {papers}। ਖਰੀਦਣ ਤੋਂ ਪਹਿਲਾਂ ਖੁਦ ਵੇਖੋ।"
+  "plot.papersNot": "{tenant} ਨੇ ਇਹ ਨਹੀਂ ਜਾਂਚੇ: {papers}। ਖਰੀਦਣ ਤੋਂ ਪਹਿਲਾਂ ਖੁਦ ਵੇਖੋ।",
+  "areas.state": "ਰਾਜ",
+  "areas.district": "ਜ਼ਿਲ੍ਹਾ",
+  "areas.search": "ਇਲਾਕਾ ਲੱਭੋ",
+  "areas.addPicked": "ਇਲਾਕੇ ਜੋੜੋ ({n})",
+  "areas.loadFailed": "ਸੂਚੀ ਨਹੀਂ ਖੁੱਲ੍ਹੀ। ਇੰਟਰਨੈੱਟ ਵੇਖ ਕੇ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
+  "areas.nothingHere": "ਇੱਥੇ ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ।",
+  "areas.pickOne": "ਘੱਟੋ-ਘੱਟ ਇੱਕ ਇਲਾਕਾ ਚੁਣੋ।"
 }

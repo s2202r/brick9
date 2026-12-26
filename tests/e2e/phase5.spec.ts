@@ -3,7 +3,7 @@ import { createHmac, randomUUID } from 'node:crypto'
 import AxeBuilder from '@axe-core/playwright'
 import { createClient } from '@supabase/supabase-js'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { A, addLead, get, login, open, PLATFORM, publishPlot } from './helpers'
+import { A, addArea, addCity, addLead, get, login, open, PLATFORM, publishPlot } from './helpers'
 
 process.loadEnvFile('.env.local')
 /** Only to prepare and inspect the local sample database. */
@@ -72,14 +72,9 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
   await owner.goto(`${SITE}/app`)
   await expect(owner.getByRole('heading', { name: 'Website kholne ki taiyari' })).toBeVisible()
   await owner.getByRole('main').getByRole('link', { name: /Areas chunein/ }).click()
-  await owner.getByRole('main').getByRole('button', { name: 'City jodein' }).first().click()
-  await owner.getByLabel('City', { exact: true }).selectOption({ label: 'Dehradun, Uttarakhand' })
-  await owner.getByRole('dialog').getByRole('button', { name: 'Jodein' }).click()
-  await expect(owner.getByRole('dialog')).toHaveCount(0)
+  await addCity(owner, 'Uttarakhand', 'Dehradun', 'Dehradun')
   await owner.goto(`${SITE}/app/settings/locations`)
-  await owner.getByRole('region', { name: 'Dehradun' }).getByRole('button', { name: 'Area jodein' }).click()
-  await owner.getByRole('button', { name: 'Jodein: Kalyanpur' }).click()
-  await expect(owner.getByRole('button', { name: 'Jodein: Kalyanpur' })).toHaveCount(0)
+  await addArea(owner, 'Dehradun', 'Kalyanpur')
   await publishPlot(owner, '150', '12000', '30.345678, 77.954321', SITE)
   expect(await balance(tenant)).toBe(2)
   await expect(owner.getByText(/tak live/)).toBeVisible()

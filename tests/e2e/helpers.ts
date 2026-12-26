@@ -29,6 +29,23 @@ export async function addLead(page: Page, phone: string, name: string) {
   await page.getByLabel('Kya dekhna hai').selectOption({ label: 'Kalyanpur, Dehradun' })
 }
 
+export async function addCity(owner: Page, state: string, district: string, city: string) {
+  await owner.getByRole('main').getByRole('button', { name: 'City jodein' }).first().click()
+  await owner.getByLabel('State', { exact: true }).selectOption({ label: state })
+  await owner.getByLabel('Zila', { exact: true }).selectOption({ label: district })
+  await owner.getByLabel('City', { exact: true }).selectOption({ label: city })
+  await owner.getByRole('dialog').getByRole('button', { name: 'Jodein' }).click()
+  await expect(owner.getByRole('dialog')).toHaveCount(0)
+}
+
+export async function addArea(owner: Page, city: string, area: string) {
+  await owner.getByRole('region', { name: city }).getByRole('button', { name: 'Area jodein' }).click()
+  await owner.getByRole('checkbox', { name: area, exact: true }).check()
+  await owner.getByRole('button', { name: 'Area jodein (1)' }).click()
+  await expect(owner.getByRole('dialog')).toHaveCount(0)
+  await expect(owner.getByRole('region', { name: city })).toContainText(area)
+}
+
 /** On a draft plot's page: everything that publishing asks for. */
 export async function fillPapers(owner: Page, papers = ['Layout approval', 'Title papers']) {
   await owner.getByRole('button', { name: 'Badlein: Zameen aur RERA' }).click()

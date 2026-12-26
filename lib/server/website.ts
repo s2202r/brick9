@@ -2,7 +2,7 @@ import 'server-only'
 import type { Metadata } from 'next'
 import { fillTemplate } from '@/lib/domain/template'
 import type { Translate } from '@/lib/i18n'
-import standard from '@/messages/hi-Latn.json'
+import { DICTIONARIES } from './lang'
 import { requestHost, type Site } from './site'
 import { siteOrigin, type SiteCity, type SiteInfo } from './public'
 
@@ -23,9 +23,10 @@ export async function pageMeta(site: Site, m: { title: string; description: stri
 
 export const placeTitle = (site: Site, info: SiteInfo, t: Translate, city: SiteCity, area?: SiteCity['areas'][number]) =>
   fillTemplate(area ? info.areaTitle : (site.homeTitle ?? '{brand}'), { brand: site.name, city: t.place(city), area: area && t.place(area) })
+const STANDARD = new Set(Object.values(DICTIONARIES).map((words) => words['home.headline']))
 /** The big line on the home page. The broker's own words stay as written; the standard line follows the reader's language. */
 export function headline(site: Site, t: Translate, city: SiteCity | null): string {
-  const own = site.headline && site.headline !== standard['home.headline'] ? site.headline : null
+  const own = site.headline && !STANDARD.has(site.headline) ? site.headline : null
   // A name in another script would look odd in the middle of the broker's sentence.
   const latin = own && !/[\u0900-\u0dff]/.test(own)
   const text = fillTemplate(own ?? t('home.headline'), { brand: site.name, city: city && (latin ? city.name_en : t.place(city)) })

@@ -52,7 +52,7 @@ Check current official docs before using an API you are unsure of.
 9. **Units:** money in integer paise, area in square metres, time in UTC (shown in the country's time zone), phone in E.164.
 10. **Membership is a row**, never a column on the user.
 11. **Providers sit behind interfaces**: OTP, messages, payments, maps.
-12. **All user-facing text comes from translation files.** Hinglish is the default.
+12. **All user-facing text comes from translation files.** English is the default. `messages/hi-Latn.json` lists every key.
 13. Every new table ships with its RLS policy and isolation tests in the same migration change.
 
 ## Where things are
@@ -80,6 +80,7 @@ Check current official docs before using an API you are unsure of.
 - Offline: `app/t/[site]/sw.js` keeps the page `/app/offline`, which holds nobody's data. The day itself is in `lib/client/phone-store.ts` and is wiped on logout
 - Videos on a plot are `plot_videos` rows: a kind and a code, never a web address. `lib/domain/video.ts` reads pasted links and builds the player address; nothing loads from YouTube or Instagram before the visitor presses play
 - Logo, tab icon and up to five home page photos: `lib/server/brand.ts`, for a broker (`/app/settings/brand`, columns on `tenants`) and for the platform's own website (`/admin/look`, `platform_settings` key `look`). The admin does not edit a broker's pictures
+- Places: `supabase/seeds/places/india.tsv.gz` holds every state, district, city or taluk and area, built by `build.py` there from open data. `node scripts/places-sql.mjs` turns it into SQL for `private.load_places`. No screen may load all cities or areas at once: ask for the children of one place (`lib/server/places.ts`). It is not loaded for tests
 - Everything for sale is a row in `plots`: `property_type` says plot, villa, shop, project and so on, and `project_id` puts it in a project. `lib/domain/property.ts` holds which fields, papers and price kind each type has. An agent may add and prepare drafts; papers, seller and publishing stay with owner and manager
 - Menu pages of a broker's site (about, careers, projects, post property, post requirement, converters, testimonials) are listed in `lib/domain/pages.ts`. The owner switches them in `/app/settings/pages`; a page with nothing to say is closed (404) and not in the menu. Forms make `enquiries` rows, which only owner and manager read. Testimonials need the owner's word that they are real (`permitted_at`)
 - The 3D picture on a broker's home page is the owner's choice (`tenants.hero_model`, `hero_plots`; `lib/domain/hero.ts`, `components/art/hero-model.tsx`). `scenery` only says whether the uploaded photos are shown

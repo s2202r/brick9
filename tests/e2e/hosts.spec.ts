@@ -46,7 +46,7 @@ test.describe('a login belongs to one hostname', () => {
     await expect(page.getByRole('heading', { name: 'Team', exact: true })).toBeVisible()
     await page.goto(`${B}/app/team`)
     await expect(page).toHaveURL(/udaharan.*login/)
-    for (const cookie of await context.cookies()) {
+    for (const cookie of (await context.cookies()).filter((c) => c.name !== 'lang')) {
       expect(cookie.domain).toBe('namuna.localhost')
       expect(cookie.httpOnly).toBe(true)
     }

@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
-import { Field, SelectField } from '@/components/forms/field'
+import { AreaSheet, CitySheet } from '@/components/away/place-picker'
+import { Field } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { Sheet } from '@/components/ui/sheet'
@@ -8,7 +9,7 @@ import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
-import { addLocation, moveLocation, removeLocation, requestArea, setDefaultCity } from '@/lib/server/tenant-locations'
+import { moveLocation, removeLocation, requestArea, setDefaultCity } from '@/lib/server/tenant-locations'
 
 export const generateMetadata = pageTitle('nav.areas')
 
@@ -23,30 +24,11 @@ export default async function Areas({ params }: { params: Promise<{ site: string
   const site = await getSite((await params).site)
   const staff = await staffPage(site, ['owner'])
   if (!staff) return <PermissionDenied />
-  const [chosen, allCities] = await Promise.all([
-    staff.db.from('tenant_locations').select('location_id, is_default, locations!inner(id, name_en, name_hi, level, parent_id, approval, is_active)').eq('tenant_id', site.tenantId).order('sort_order').order('created_at'),
-    staff.db.from('locations').select('id, name_en, name_hi, slug, parent:parent_id(name_en, name_hi, parent:parent_id(name_en, name_hi, is_active), is_active)').eq('level', 'city').eq('approval', 'approved').eq('is_active', true).order('name_en'),
-  ])
-  if (chosen.error ?? allCities.error) throw new Error((chosen.error ?? allCities.error)!.message)
-  const cities = chosen.data!.filter((c) => c.locations.level === 'city')
-  const chosenIds = new Set(chosen.data!.map((c) => c.location_id))
-  const areas = cities.length
-    ? await staff.db.from('locations').select('id, name_en, name_hi, parent_id').in('parent_id', cities.map((c) => c.location_id)).in('approval', ['approved', 'pending']).eq('is_active', true).order('sort_order').order('name_en')
-    : { data: [], error: null }
-  if (areas.error) throw new Error(areas.error.message)
-  const free = allCities.data!.filter((c) => !chosenIds.has(c.id) && c.parent?.is_active && c.parent.parent?.is_active)
-
-  const addCity = free.length > 0 && (
-    <Sheet title={t('areas.addCity')} trigger={<Button>{t('areas.addCity')}</Button>}>
-      <ActionForm action={addLocation} className="space-y-4">
-        <SelectField label={t('areas.city')} name="id" required defaultValue="">
-          <option value="" disabled>{t('common.choose')}</option>
-          {free.map((c) => <option key={c.id} value={c.id}>{t.place(c)}, {t.place(c.parent?.parent)}</option>)}
-        </SelectField>
-        <SubmitButton block size="lg">{t('common.add')}</SubmitButton>
-      </ActionForm>
-    </Sheet>
-  )
+  const { data: chosen, error } = await staff.db.from('tenant_locations').select('location_id, is_default, locations!inner(id, name_en, name_hi, level, parent_id, approval, is_active)').eq('tenant_id', site.tenantId).order('sort_order').order('created_at')
+  if (error) throw new Error(error.message)
+  const cities = chosen.filter((c) => c.locations.level === 'city')
+  const chosenIds = chosen.map((c) => c.location_id)
+  const addCity = <CitySheet chosen={chosenIds} trigger={<Button>{t('areas.addCity')}</Button>} />
 
   return (
     <>
@@ -54,9 +36,8 @@ export default async function Areas({ params }: { params: Promise<{ site: string
       {cities.length === 0 && <EmptyState title={t('areas.empty')} help={t('areas.emptyHelp')} action={addCity} />}
       <div className="space-y-10">
         {cities.map((city) => {
-          const shown = chosen.data!.filter((c) => c.locations.level === 'area' && c.locations.parent_id === city.location_id)
+          const shown = chosen.filter((c) => c.locations.level === 'area' && c.locations.parent_id === city.location_id)
           const ids = shown.map((a) => a.location_id)
-          const others = areas.data!.filter((a) => a.parent_id === city.location_id && !chosenIds.has(a.id))
           return (
             <section key={city.location_id} aria-label={t.place(city.locations)}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line-strong pb-2">
@@ -88,21 +69,7 @@ export default async function Areas({ params }: { params: Promise<{ site: string
                 ))}
               </ol>
               <div className="mt-3 flex flex-wrap gap-2">
-                {others.length > 0 && (
-                  <Sheet title={t('areas.addArea')} trigger={<Button variant="secondary">{t('areas.addArea')}</Button>}>
-                    <ul className="divide-y divide-line">
-                      {others.map((a) => (
-                        <li key={a.id}>
-                          <ActionForm action={addLocation} className="flex flex-wrap items-center justify-between gap-3 py-1.5">
-                            <input type="hidden" name="id" value={a.id} />
-                            <span className="font-medium">{t.place(a)}</span>
-                            <SubmitButton variant="secondary" size="sm" aria-label={`${t('common.add')}: ${t.place(a)}`}>{t('common.add')}</SubmitButton>
-                          </ActionForm>
-                        </li>
-                      ))}
-                    </ul>
-                  </Sheet>
-                )}
+                <AreaSheet city={city.location_id} chosen={chosenIds} trigger={<Button variant="secondary">{t('areas.addArea')}</Button>} />
                 <Sheet title={t('areas.request')} trigger={<Button variant="secondary">{t('areas.request')}</Button>}>
                   <ActionForm action={requestArea} resetOnSuccess className="space-y-4">
                     <p className="text-ink-soft">{t('areas.requestHelp', { city: t.place(city.locations) })}</p>

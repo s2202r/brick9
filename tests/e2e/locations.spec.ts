@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { A, PLATFORM, state } from './helpers'
+import { A, addArea, addCity, PLATFORM, state } from './helpers'
 
 async function add(page: Page, level: string, name: string) {
   await page.getByRole('button', { name: `Add ${level}` }).first().click()
@@ -22,15 +22,10 @@ test('a new state, city and area can be used on a plot with no deploy', async ({
   await add(admin, 'area', 'Naya Mohalla')
 
   await owner.goto(`${A}/app/settings/locations`)
-  await owner.getByRole('button', { name: 'City jodein' }).click()
-  await owner.getByLabel('City', { exact: true }).selectOption({ label: 'Naya Shehar, Naya Pradesh' })
-  await owner.getByRole('dialog').getByRole('button', { name: 'Jodein' }).click()
+  await addCity(owner, 'Naya Pradesh', 'Naya Zila', 'Naya Shehar')
   await expect(owner.getByRole('heading', { name: 'Naya Shehar', includeHidden: true })).toBeAttached()
   await owner.goto(`${A}/app/settings/locations`)
-  const city = owner.getByRole('region', { name: 'Naya Shehar' })
-  await city.getByRole('button', { name: 'Area jodein' }).click()
-  await owner.getByRole('button', { name: 'Jodein: Naya Mohalla' }).click()
-  await expect(owner.getByRole('button', { name: 'Jodein: Naya Mohalla' })).toHaveCount(0)
+  await addArea(owner, 'Naya Shehar', 'Naya Mohalla')
 
   await owner.goto(`${A}/app/plots/new`)
   await owner.getByLabel('Area').selectOption({ label: 'Naya Mohalla' })

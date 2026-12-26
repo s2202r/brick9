@@ -98,11 +98,28 @@ export function similarPlots(plots: PublicPlot[], to: PublicPlot, count = 3): Pu
 
 const gap = (a: PublicPlot, b: PublicPlot) => Math.abs((a.pricePaise ?? 0) - (b.pricePaise ?? 0))
 
+export type MapTile = { z: number; x: number; y: number; left: number; top: number; size: number }
+/** The street map pictures that cover a square, `widthM` across, around a point. Places and sizes are percent of the square. */
+export function mapTiles(lat: number, lng: number, widthM: number): MapTile[] {
+  const across = 40_075_017 * Math.cos((lat * Math.PI) / 180)
+  // A picture is 256 pixels; at 35 to 70 percent of the square it is sharp on a phone and on a wide screen.
+  const z = Math.min(16, Math.max(3, Math.ceil(Math.log2(across / (widthM * 0.7)))))
+  const n = 2 ** z
+  const size = (across / n / widthM) * 100
+  const rad = (lat * Math.PI) / 180
+  const [cx, cy] = [((lng + 180) / 360) * n, ((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2) * n]
+  const half = 50 / size
+  const tiles: MapTile[] = []
+  for (let y = Math.max(0, Math.floor(cy - half)); y <= Math.min(n - 1, Math.floor(cy + half)); y++)
+    for (let x = Math.floor(cx - half); x <= Math.floor(cx + half); x++) tiles.push({ z, x: ((x % n) + n) % n, y, left: 50 + (x - cx) * size, top: 50 + (y - cy) * size, size })
+  return tiles
+}
+
 export type MapGroup = { x: number; y: number; codes: string[] }
 /** Places approximate points on a square, north up, and joins the ones that would overlap. x and y run from 0 to 100. */
-export function layoutMap(plots: PublicPlot[], join = 13): { groups: MapGroup[]; widthM: number } {
+export function layoutMap(plots: PublicPlot[], join = 13): { groups: MapGroup[]; widthM: number; tiles: MapTile[] } {
   const points = plots.filter((p) => p.lat !== null && p.lng !== null).map((p) => ({ code: p.code, lat: p.lat!, lng: p.lng! }))
-  if (points.length === 0) return { groups: [], widthM: 0 }
+  if (points.length === 0) return { groups: [], widthM: 0, tiles: [] }
   const mid = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2
   const [lat0, lng0] = [mid(points.map((p) => p.lat)), mid(points.map((p) => p.lng))]
   const metres = points.map((p) => ({ code: p.code, e: (p.lng - lng0) * 111_320 * Math.cos((lat0 * Math.PI) / 180), n: (p.lat - lat0) * 111_320 }))
@@ -115,5 +132,5 @@ export function layoutMap(plots: PublicPlot[], join = 13): { groups: MapGroup[];
     if (near) near.codes.push(p.code)
     else groups.push({ x, y, codes: [p.code] })
   }
-  return { groups, widthM }
+  return { groups, widthM, tiles: mapTiles(lat0, lng0, widthM) }
 }

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { domainStatus, readDomain, recordName, twinOf } from '@/lib/domain/domains'
 import { goodProof } from '@/lib/domain/proof'
-import { codeFromSlug, filterCount, filterQuery, layoutMap, plotPath, readFilters, searchPlots, similarPlots, sqft, type PublicPlot } from '@/lib/domain/search'
+import { codeFromSlug, filterCount, filterQuery, layoutMap, mapTiles, plotPath, readFilters, searchPlots, similarPlots, sqft, type PublicPlot } from '@/lib/domain/search'
 import { byDay } from '@/lib/domain/slots'
 import { checkTicket, makeTicket } from '@/lib/server/human'
 import { jsonLd, whatsappLink } from '@/lib/server/website'
@@ -57,8 +57,23 @@ describe('map', () => {
     expect(groups.map((g) => g.codes)).toEqual([['p-1', 'p-3'], ['p-2']])
     expect(groups[1]!.y).toBeLessThan(groups[0]!.y)
     expect(widthM).toBeGreaterThan(5000)
-    expect(layoutMap([plot(1, { lat: 10, lng: 20 })])).toEqual({ widthM: 3000, groups: [{ x: 50, y: 50, codes: ['p-1'] }] })
+    expect(layoutMap([plot(1, { lat: 10, lng: 20 })])).toMatchObject({ widthM: 3000, groups: [{ x: 50, y: 50, codes: ['p-1'] }] })
     expect(layoutMap([plot(4)]).groups).toEqual([])
+  })
+  it('covers the whole square with street map pictures, the point in its own one', () => {
+    for (const [lat, lng, width] of [[30.32, 78.03, 3000], [12.97, 77.59, 45_000], [0, 0, 500_000]] as const) {
+      const tiles = mapTiles(lat, lng, width)
+      expect(tiles.length).toBeLessThanOrEqual(16)
+      expect(tiles[0]!.size).toBeGreaterThan(34)
+      expect(tiles[0]!.size).toBeLessThanOrEqual(70.01)
+      expect(Math.min(...tiles.map((p) => p.left))).toBeLessThanOrEqual(0)
+      expect(Math.min(...tiles.map((p) => p.top))).toBeLessThanOrEqual(0)
+      expect(Math.max(...tiles.map((p) => p.left + p.size))).toBeGreaterThanOrEqual(100)
+      expect(Math.max(...tiles.map((p) => p.top + p.size))).toBeGreaterThanOrEqual(100)
+    }
+    // Worked out by hand with the published formula: London, zoom 10 is picture 511/340.
+    const middle = mapTiles(51.5074, -0.1278, 40_000).find((p) => p.left <= 50 && p.left + p.size > 50 && p.top <= 50 && p.top + p.size > 50)!
+    expect([middle.z, middle.x, middle.y]).toEqual([10, 511, 340])
   })
 })
 

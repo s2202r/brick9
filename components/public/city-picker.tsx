@@ -19,7 +19,7 @@ export function CityPicker({ cities, current }: { cities: { slug: string; name: 
   const name = cities.find((c) => c.slug === here)?.name ?? ''
   return (
     <Sheet title={t('find.city')} open={open} onOpenChange={setOpen} trigger={
-      <button type="button" className="press inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 font-medium sm:px-4"><MapPin className="size-5 shrink-0 text-accent-text" aria-hidden /><span className="sr-only">{t('find.city')}: </span><span className="truncate">{name}</span></button>
+      <button type="button" className="press inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-3 font-medium sm:px-4"><MapPin className="size-5 shrink-0 text-accent-text" aria-hidden /><span className="sr-only">{t('find.city')}: </span><span className="truncate max-sm:sr-only">{name}</span></button>
     }>
       <ul className="space-y-2 pb-2">
         {cities.map((c) => {

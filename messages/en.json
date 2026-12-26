@@ -1502,5 +1502,12 @@
   "plots.skipPaper": "Not required",
   "plots.skipPaperAsk": "Go on without this paper? Buyers will see on the website that {tenant} did not check it.",
   "plots.paperSkipped": "Not required. The website says it was not checked.",
-  "plot.papersNot": "{tenant} did not check: {papers}. Look at them yourself before you buy."
+  "plot.papersNot": "{tenant} did not check: {papers}. Look at them yourself before you buy.",
+  "areas.state": "State",
+  "areas.district": "District",
+  "areas.search": "Search areas",
+  "areas.addPicked": "Add areas ({n})",
+  "areas.loadFailed": "The list did not load. Check the internet and open this again.",
+  "areas.nothingHere": "Nothing found here.",
+  "areas.pickOne": "Choose at least one area."
 }

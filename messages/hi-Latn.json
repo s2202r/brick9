@@ -1765,5 +1765,12 @@
   "plots.skipPaper": "Zaroorat nahi",
   "plots.skipPaperAsk": "Is paper ke bina aage badhein? Website par buyers ko dikhega ki {tenant} ne yeh paper check nahi kiya.",
   "plots.paperSkipped": "Zaroorat nahi. Website par \"check nahi kiya\" dikhega.",
-  "plot.papersNot": "{tenant} ne yeh check nahi kiye: {papers}. Khareedne se pehle khud dekhein."
+  "plot.papersNot": "{tenant} ne yeh check nahi kiye: {papers}. Khareedne se pehle khud dekhein.",
+  "areas.state": "State",
+  "areas.district": "Zila",
+  "areas.search": "Area khojein",
+  "areas.addPicked": "Area jodein ({n})",
+  "areas.loadFailed": "List nahi khuli. Internet dekh kar phir se kholein.",
+  "areas.nothingHere": "Yahan kuch nahi mila.",
+  "areas.pickOne": "Kam se kam ek area chunein."
 }

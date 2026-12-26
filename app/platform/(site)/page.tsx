@@ -2,24 +2,27 @@ import type { Metadata } from 'next'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { PriceCard } from '@/components/platform/price'
+import { HeroSlider } from '@/components/public/hero-slider'
 import { PlotScene } from '@/components/plot/plot-scene'
 import { Button } from '@/components/ui/button'
 import { LANGUAGES } from '@/lib/i18n'
 import { platformName } from '@/lib/server/env'
 import { getT } from '@/lib/server/lang'
-import { platformTerms } from '@/lib/server/public'
+import { platformLook, platformTerms } from '@/lib/server/public'
 
 export const generateMetadata = async (): Promise<Metadata> => { const t = await getT(); return { title: { absolute: `${platformName()}: ${t('market.headline')}` }, description: t('market.promise') } }
 
 const parts = ['site', 'papers', 'lead', 'visit', 'money'] as const
 
 export default async function Marketing() {
-  const [t, terms] = [await getT(), await platformTerms()]
+  const [t, terms, look] = [await getT(), await platformTerms(), await platformLook()]
   const start = <Button asChild size="lg"><Link href="/signup">{t('market.start')}<ArrowRight aria-hidden /></Link></Button>
   return (
     <>
       <section className="relative">
-        <PlotScene keep="top" animate frontM={12} depthM={12} roadM={6} scenery="hills" labels={{ front: '', depth: '', road: null, alt: '' }} className="h-[36dvh] max-h-[40rem] min-h-60 w-full lg:h-[64dvh]" />
+        {look.slides.length > 0
+          ? <HeroSlider count={look.slides.length} version={look.version} className="h-[36dvh] max-h-[40rem] min-h-60 w-full lg:h-[64dvh] object-cover" />
+          : <PlotScene keep="top" animate frontM={12} depthM={12} roadM={6} scenery="hills" labels={{ front: '', depth: '', road: null, alt: '' }} className="h-[36dvh] max-h-[40rem] min-h-60 w-full lg:h-[64dvh]" />}
         <div className="relative mx-auto -mt-16 max-w-6xl px-3 lg:-mt-52 lg:px-8">
           <div className="card rounded-xl p-5 shadow-lift sm:p-8 lg:max-w-2xl lg:p-10">
             <h1 className="text-[2.375rem] leading-[1.05] font-extrabold lg:text-6xl">{t('market.headline')}</h1>

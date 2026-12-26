@@ -33,7 +33,7 @@ export function translator(messages: Messages, lang: Lang): Translate {
 }
 
 /** What client components may say. Sending only these keeps pages light; a test fails when a component needs more. */
-const PUBLIC_GROUPS = ['common', 'errorScreen', 'offline', 'lang', 'unit', 'facing', 'plot', 'tray', 'book', 'find', 'ask', 'report']
+const PUBLIC_GROUPS = ['common', 'errorScreen', 'offline', 'lang', 'unit', 'facing', 'plot', 'tray', 'book', 'find', 'ask', 'report', 'slider']
 const STAFF_GROUPS = ['install', 'visits', 'visit', 'gps', 'file', 'login', 'team', 'plots', 'role', 'leads', 'denied', 'import', 'level', 'domain', 'away', 'notify', 'messages', 'nav', 'profile', 'credits', 'signup']
 const CLIENT_KEYS = ['error.unexpected', 'error.bad_value']
 /** Words the public website sends to a phone. Staff and platform layouts add the rest. */

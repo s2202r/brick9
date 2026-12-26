@@ -42,6 +42,8 @@ One exists already: Supabase project `brick9-test` (Mumbai) and Vercel project `
 
 To update it: run any new migration on `brick9-test` first, deploy the commit as a preview, then point the four addresses at the new deployment.
 
+`brick9.vercel.app` is the same code as a production deployment. For now it reads the same `brick9-test` database, because the free Supabase plan allows two projects and both were taken. No sample broker has an address there. Before real use it needs its own database with new secrets (`docs/GO-LIVE.md`).
+
 Pushing does not deploy (`git.deploymentEnabled` in `vercel.json`), because Vercel treats the repository's default branch as production. The steps below are for making another one.
 
 Use a separate Supabase project for testing, never the one real tenants will use.

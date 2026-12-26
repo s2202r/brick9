@@ -41,6 +41,11 @@ About 20 minutes on the test site. No technical knowledge is needed. Buttons are
 1. As the broker, open a plot and press **Video jodein**. Paste the link of one of your own Instagram Reels, then a YouTube Short, then a YouTube video.
 2. Open the plot on the website, on your phone. Press play on each. All three must play inside the page.
 
+## 7. Logo, tab icon and home page photos (3 minutes)
+
+1. As the broker, **Menu**, **Logo, rang aur photos**. Upload a logo, a square tab icon and three photos. Look at the website on your phone and in a browser tab.
+2. As the admin, **Menu**, **Website ka look** does the same for the platform's own website.
+
 ## Tell me
 
 - Anything that was unclear, slow or looked wrong, with a screenshot.

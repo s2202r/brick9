@@ -50,7 +50,7 @@ export type PlotDetail = z.infer<typeof detailed>
 const city = place.extend({ isDefault: z.boolean(), unit: z.object({ ...named, factor: z.number() }).nullable(), areas: z.array(place) })
 export type SiteCity = z.infer<typeof city>
 const info = z.object({
-  about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasHero: z.boolean(), assetVersion: z.number(), areaTitle: z.string(),
+  about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), assetVersion: z.number(), areaTitle: z.string(),
   rera: z.array(z.object({ number: z.string(), ...named })), cities: z.array(city),
 })
 export type SiteInfo = z.infer<typeof info>
@@ -74,6 +74,24 @@ export const platformTerms = cache(async () => {
   return terms.parse(data)
 })
 
+const platformLookShape = z.object({ accent: z.string().nullable(), logo: z.string().nullable(), icon: z.string().nullable(), slides: z.array(z.string()), version: z.number() })
+/** The platform website's own look, as its admin set it. */
+export async function readPlatformLook() {
+  const { data, error } = await serviceClient().rpc('platform_look')
+  if (error) throw new Error(error.message)
+  return platformLookShape.parse(data)
+}
+export const platformLook = cache(readPlatformLook)
+
+export async function readPlatformPicture(what: string): Promise<Buffer | null> {
+  if (!isBrandPicture(what)) return null
+  const look = await platformLook()
+  const path = what === 'logo' ? look.logo : what === 'icon' ? look.icon : look.slides[Number(what.slice(-1)) - 1]
+  if (!path) return null
+  const { data } = await serviceClient().storage.from('brand').download(path)
+  return data && Buffer.from(await data.arrayBuffer())
+}
+
 const openTimes = z.object({ buyerBps: z.number(), slots: z.array(z.object({ id: z.string(), date: z.string(), from: z.string(), to: z.string(), full: z.boolean() })) })
 export type OpenSlot = z.infer<typeof openTimes>['slots'][number]
 /** Never cached: a seat may go at any moment. */
@@ -89,9 +107,12 @@ export async function chosenCity(site: SiteInfo): Promise<SiteCity | null> {
   return site.cities.find((c) => c.slug === slug) ?? site.cities[0] ?? null
 }
 
+/** "logo", "icon", or "hero-1" to "hero-5". */
+export const isBrandPicture = (what: string) => /^(logo|icon|hero-[1-5])$/.test(what)
+
 export async function readPicture(site: Site, what: string): Promise<Buffer | null> {
   const db = serviceClient()
-  const brand = what === 'logo' || what === 'hero'
+  const brand = isBrandPicture(what)
   const { data: path } = brand ? await db.rpc('public_brand_image', { p_tenant: site.tenantId, p_kind: what }) : await db.rpc('public_photo', { p_tenant: site.tenantId, p_photo: what })
   if (!path) return null
   const { data } = await db.storage.from(brand ? 'brand' : 'plot-media').download(path)

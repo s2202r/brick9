@@ -77,6 +77,7 @@ Check current official docs before using an API you are unsure of.
 - `tests/e2e/payment-mock.mjs` stands in for Razorpay (`RAZORPAY_API_URL`, ignored when live)
 - Offline: `app/t/[site]/sw.js` keeps the page `/app/offline`, which holds nobody's data. The day itself is in `lib/client/phone-store.ts` and is wiped on logout
 - Videos on a plot are `plot_videos` rows: a kind and a code, never a web address. `lib/domain/video.ts` reads pasted links and builds the player address; nothing loads from YouTube or Instagram before the visitor presses play
+- Logo, tab icon and up to five home page photos: `lib/server/brand.ts`, for a broker (`/app/settings/brand`, columns on `tenants`) and for the platform's own website (`/admin/look`, `platform_settings` key `look`). The admin does not edit a broker's pictures
 - Files are private and go through `lib/server/images.ts`, which drops photo location data. Paths start with `<tenant>/<plot>/`
 - Phone numbers reach a screen only through `reveal_phone`, or RLS on `lead_contacts`. Lists show `phone_last3`
 

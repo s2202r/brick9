@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { ArrowRight, Phone } from 'lucide-react'
 import Link from 'next/link'
+import { HeroSlider } from '@/components/public/hero-slider'
 import { cardGrid, PlotCard } from '@/components/public/plot-card'
 import { QuickSearch } from '@/components/public/quick-search'
 import { PlotScene } from '@/components/plot/plot-scene'
@@ -33,8 +34,8 @@ export default async function Home({ params }: Props) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@type': 'RealEstateAgent', name: site.name, url: base, telephone: site.contactPhone ?? undefined, email: info.email ?? undefined, address: info.address || undefined, areaServed: info.cities.map((c) => c.name_en) })} />
       <section className="relative">
-        {info.hasHero
-          ? <img src={`/media/hero/960?v=${info.assetVersion}`} srcSet={`/media/hero/960?v=${info.assetVersion} 960w, /media/hero/1600?v=${info.assetVersion} 1600w`} sizes="100vw" alt="" fetchPriority="high" className={hero} />
+        {info.slides > 0
+          ? <HeroSlider count={info.slides} version={info.assetVersion} className={hero} />
           : <PlotScene keep="top" animate frontM={12} depthM={12} roadM={6} scenery={site.scenery} labels={{ front: '', depth: '', road: null, alt: '' }} className={hero} />}
         <div className="relative mx-auto -mt-16 max-w-6xl px-3 lg:-mt-40 lg:px-8">
           <div className="card rounded-xl p-5 shadow-lift sm:p-8 lg:max-w-2xl lg:p-10">

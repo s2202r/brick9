@@ -1101,14 +1101,14 @@ isOneToOne: true
                   ]
                 },"tenants": {
                   Row: {
-                    "accent": string,"billing_exempt": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"created_by": string | null,"hero_path": string | null,"id": string,"is_sample": boolean,"languages": (string)[],"last_plot_no": number,"logo_path": string | null,"name": string,"scenery": Database["public"]['Enums']["scenery"],"slug": string,"status": Database["public"]['Enums']["tenant_status"],"suspended_at": string | null,"suspended_reason": string | null,"updated_at": string,"whatsapp_phone": string | null
+                    "accent": string,"billing_exempt": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"created_by": string | null,"hero_paths": (string)[],"icon_path": string | null,"id": string,"is_sample": boolean,"languages": (string)[],"last_plot_no": number,"logo_path": string | null,"name": string,"scenery": Database["public"]['Enums']["scenery"],"slug": string,"status": Database["public"]['Enums']["tenant_status"],"suspended_at": string | null,"suspended_reason": string | null,"updated_at": string,"whatsapp_phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"hero_path"?: string | null,"id"?: string,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name": string,"scenery"?: Database["public"]['Enums']["scenery"],"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"whatsapp_phone"?: string | null
+                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"hero_paths"?: (string)[],"icon_path"?: string | null,"id"?: string,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name": string,"scenery"?: Database["public"]['Enums']["scenery"],"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"whatsapp_phone"?: string | null
                   }
                   Update: {
-                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"hero_path"?: string | null,"id"?: string,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name"?: string,"scenery"?: Database["public"]['Enums']["scenery"],"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"whatsapp_phone"?: string | null
+                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"hero_paths"?: (string)[],"icon_path"?: string | null,"id"?: string,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name"?: string,"scenery"?: Database["public"]['Enums']["scenery"],"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"whatsapp_phone"?: string | null
                   }
                   Relationships: [
                     
@@ -1429,6 +1429,9 @@ isOneToOne: false
               "pattern": string,"prefix": string
             }[]
                            },
+"platform_look":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "platform_terms":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1521,6 +1524,9 @@ isOneToOne: false
                            },
 "save_live_point":
 { Args: { "p_accuracy": number,"p_lat": number,"p_lng": number,"p_tenant": string,"p_visit": string }; Returns: undefined
+                           },
+"save_platform_look":
+{ Args: { "p_accent": string,"p_icon": string,"p_logo": string,"p_slides": (string)[] }; Returns: undefined
                            },
 "save_push":
 { Args: { "p_auth": string,"p_endpoint": string,"p_lang": string,"p_p256dh": string,"p_tenant": string }; Returns: undefined

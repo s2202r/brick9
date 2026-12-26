@@ -4,9 +4,13 @@ import { z } from 'zod'
 import { gstinOk } from '@/lib/domain/billing'
 import { rupeesToPaise } from '@/lib/domain/money'
 import { domainStatus } from '@/lib/domain/domains'
+import { changeSlides } from '@/lib/domain/slides'
+import { DEFAULT_ACCENT, parseHex } from '@/lib/domain/theme'
 import { percentToBps } from '@/lib/domain/visits'
 import { platformAdmin } from './access'
+import { marksFrom, newSlides, removePictures } from './brand'
 import { domainHost } from './hosting'
+import { readPlatformLook } from './public'
 import { dbFail, done, fail, type ActionState } from './result'
 import { serviceClient } from './supabase'
 
@@ -98,3 +102,39 @@ export async function recheckDomain(_: ActionState, form: FormData): Promise<Act
   }
   return saved()
 }
+
+/** The platform website's own colour, logo, tab icon and home page photos. */
+async function saveLook(form: FormData, change: 'marks' | 'add' | 'change'): Promise<ActionState> {
+  const admin = await platformAdmin()
+  if (!admin) return fail('error.not_allowed')
+  const now = await readPlatformLook()
+  const { db } = admin
+  let next = { accent: now.accent, logo: now.logo, icon: now.icon, slides: now.slides }
+  let [added, old]: (string | null)[][] = [[], []]
+  if (change === 'marks') {
+    const accent = String(form.get('accent')).toLowerCase()
+    if (!parseHex(accent)) return fail('error.bad_value')
+    const marks = await marksFrom(db, 'platform', form, now)
+    if ('failed' in marks) return marks.failed
+    next = { ...next, accent, logo: marks.logo, icon: marks.icon };
+    [added, old] = [marks.added, marks.old]
+  } else if (change === 'add') {
+    const slides = await newSlides(db, 'platform', form, now.slides)
+    if ('failed' in slides) return slides.failed
+    next.slides = [...now.slides, ...slides.paths]
+    added = slides.paths
+  } else {
+    const slides = changeSlides(now.slides, String(form.get('slide')), String(form.get('change')))
+    if (!slides) return fail('error.unexpected')
+    next.slides = slides
+    old = now.slides.filter((p) => !slides.includes(p))
+  }
+  // Null means "none", which the generated type cannot express.
+  const { error } = await db.rpc('save_platform_look', { p_accent: next.accent ?? DEFAULT_ACCENT, p_logo: next.logo as string, p_icon: next.icon as string, p_slides: next.slides })
+  if (error) { await removePictures(db, added!); return dbFail(error) }
+  await removePictures(db, old!)
+  return saved()
+}
+export async function savePlatformBrand(_: ActionState, form: FormData): Promise<ActionState> { return saveLook(form, 'marks') }
+export async function addPlatformSlides(_: ActionState, form: FormData): Promise<ActionState> { return saveLook(form, 'add') }
+export async function changePlatformSlide(_: ActionState, form: FormData): Promise<ActionState> { return saveLook(form, 'change') }

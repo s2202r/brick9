@@ -1,0 +1,50 @@
+-- Tab icon and home page photos: whose folder, who may save, and what the public gets.
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+create function pg_temp.login(uid uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+end $$;
+create function pg_temp.pic(folder text, n int) returns text language sql as $$ select folder || '/00000000-0000-4000-8000-00000000000' || n || '.webp' $$;
+grant execute on all functions in schema pg_temp to authenticated;
+\set T '''50000000-0000-4000-8000-00000000000a'''
+\set B '''50000000-0000-4000-8000-00000000000b'''
+\set OWNER '''40000000-0000-4000-8000-000000000011'''
+\set MANAGER '''40000000-0000-4000-8000-000000000012'''
+\set ADMIN '''40000000-0000-4000-8000-000000000001'''
+
+select is((select array_agg(r || ' ' || p.proname order by 1) from pg_proc p, unnest(array['anon', 'authenticated']) r where p.pronamespace = 'public'::regnamespace and p.proname in ('platform_look', 'save_platform_look') and has_function_privilege(r, p.oid, 'execute')),
+  array['authenticated save_platform_look'], 'only the server reads the platform look, and only a signed-in user may try to save it');
+
+select pg_temp.login(:OWNER);
+select lives_ok(format('update public.tenants set hero_paths = array[%L, %L], icon_path = %L, scenery = ''photo'' where id = %L', pg_temp.pic(:T, 1), pg_temp.pic(:T, 2), pg_temp.pic(:T, 3), :T), 'an owner saves photos and an icon');
+select throws_ok(format('update public.tenants set hero_paths = array[%L] where id = %L', pg_temp.pic(:B, 1), :T), '23514', null, 'but not another broker''s picture');
+select throws_ok(format('update public.tenants set icon_path = %L where id = %L', pg_temp.pic(:B, 1), :T), '23514', null, 'nor as an icon');
+select throws_ok(format('update public.tenants set hero_paths = array_fill(%L::text, array[6]) where id = %L', pg_temp.pic(:T, 1), :T), '23514', null, 'five photos are the most');
+select throws_ok(format('update public.tenants set hero_paths = array[null]::text[] where id = %L', :T), '23514', null, 'and none may be empty');
+select throws_ok('select public.save_platform_look(''#112233'', null, null, ''{}'')', null, null, 'an owner cannot change the platform''s website');
+select throws_ok('insert into storage.objects (bucket_id, name) values (''brand'', ''platform/x.webp'')', '42501', null, 'or put a file in its folder');
+reset role;
+select pg_temp.login(:MANAGER);
+update public.tenants set hero_paths = '{}' where id = :T;
+reset role;
+select is((select cardinality(hero_paths) from public.tenants where id = :T), 2, 'a manager changes nothing');
+
+select is((public.public_site(:T) ->> 'slides')::int, 2, 'the website learns how many photos there are');
+select ok((public.public_site(:T) ->> 'hasIcon')::boolean and public.public_site(:T)::text !~ '\.webp', 'and that there is an icon, but no file name');
+select is(array[public.public_brand_image(:T, 'hero-2'), public.public_brand_image(:T, 'icon'), public.public_brand_image(:T, 'hero-3'), public.public_brand_image(:T, 'hero-x')], array[pg_temp.pic(:T, 2), pg_temp.pic(:T, 3), null, null], 'each address leads to its own picture or to nothing');
+update public.tenants set scenery = 'hills' where id = :T;
+select is((public.public_site(:T) ->> 'slides')::int, 0, 'with a drawn view chosen there are no photos');
+
+select pg_temp.login(:ADMIN);
+select lives_ok(format('select public.save_platform_look(''#112233'', %L, null, array[%L])', pg_temp.pic('platform', 1), pg_temp.pic('platform', 2)), 'the admin sets the platform''s look');
+select throws_ok(format('select public.save_platform_look(''#112233'', null, null, array[%L])', pg_temp.pic(:T, 1)), '22023', 'bad_value', 'but not with a broker''s picture');
+select throws_ok('select public.save_platform_look(''red;}'', null, null, ''{}'')', '22023', 'bad_value', 'and not with something that is no colour');
+select throws_ok(format('insert into storage.objects (bucket_id, name) values (''brand'', %L)', pg_temp.pic(:T, 9)), '42501', null, 'the admin puts nothing in a broker''s folder');
+reset role;
+select is(public.platform_look() - 'version', jsonb_build_object('accent', '#112233', 'logo', pg_temp.pic('platform', 1), 'icon', null, 'slides', jsonb_build_array(pg_temp.pic('platform', 2))), 'and the website reads it back');
+select is((select count(*)::int from public.audit_log a where a.entity = 'platform_look' and a::text like '%#112233%'), 1, 'the change is in the log');
+select * from finish();
+rollback;

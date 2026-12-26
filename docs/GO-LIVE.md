@@ -22,7 +22,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 
 ## 4. Accounts
 
-- [ ] Supabase live project in Mumbai, on a plan with daily backups. Restore one backup once, to know that it works
+- [ ] Supabase live project in Mumbai (`brick9.vercel.app` still reads the test database), on a plan with daily backups. Restore one backup once, to know that it works
 - [ ] Vercel project on a paid plan (the free Hobby plan is for non-commercial use), functions in Mumbai (`bom1`), the platform domain and its wildcard `*.platform-domain`
 - [ ] Vercel token limited to that team, for connecting brokers' domains
 - [ ] Razorpay account with finished KYC

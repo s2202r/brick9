@@ -4,10 +4,10 @@ import { LanguagePicker } from '@/components/ui/language'
 import { OfflineBanner } from '@/components/ui/offline-banner'
 import { platformName } from '@/lib/server/env'
 import { getT } from '@/lib/server/lang'
-import { platformTerms } from '@/lib/server/public'
+import { platformLook, platformTerms } from '@/lib/server/public'
 
 export default async function PlatformSite({ children }: { children: React.ReactNode }) {
-  const [t, { seller }] = [await getT(), await platformTerms()]
+  const [t, { seller }, look] = [await getT(), await platformTerms(), await platformLook()]
   const link = 'inline-flex min-h-11 items-center underline decoration-line-strong underline-offset-4'
   return (
     <>
@@ -15,7 +15,7 @@ export default async function PlatformSite({ children }: { children: React.React
       <OfflineBanner />
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 lg:px-8 lg:py-3">
-          <Link href="/" className="wide mr-auto inline-flex min-h-11 items-center text-xl leading-tight font-extrabold">{platformName()}</Link>
+          <Link href="/" className="wide mr-auto inline-flex min-h-11 items-center gap-3 text-xl leading-tight font-extrabold">{look.logo && <img src={`/media/logo/480?v=${look.version}`} alt="" className="h-10 w-auto max-w-32 object-contain" />}{platformName()}</Link>
           <Link href="/pricing" className="inline-flex min-h-11 items-center px-1 font-semibold">{t('market.pricing')}</Link>
           <LanguagePicker />
           <Button asChild size="sm" className="hidden sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>

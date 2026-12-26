@@ -124,6 +124,7 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H19 | Refunds | By hand: refund in Razorpay, remove the credits and issue a credit note. The panel lists every refund that waits for this |
 | H20 | Who reads reports from visitors | Only the platform. The broker is not told who reported. A reporter's contact is deleted after 90 days |
 | H21 | Brokers want Instagram Reels, YouTube Shorts and YouTube videos on a listing (asked by the user after Phase 5) | Owner and manager paste a public link, up to 6 for each plot, optional for publishing. Only the video's code is kept. The player loads after the visitor presses play. A reminder asks the broker to check that the exact place, owner and phone number are not shown; the software cannot check this |
+| H22 | "Admin" uploading logo, favicon and hero slider (asked by the user after Phase 5) can mean a broker's owner or the platform admin | Both, each for their own website. A tab icon, and up to five home page photos that change by themselves, with a pause button and no movement for people who ask for less motion |
 
 ## Sources behind these notes
 

@@ -25,6 +25,7 @@ export default async function AdminHome() {
     ['/admin/tenants', 'admin.tenants', 'admin.tenantsHelp', null],
     ['/admin/payments', 'admin.payments', 'admin.paymentsHelp', events.count],
     ['/admin/credits', 'admin.credits', 'admin.creditsHelp', terms.open ? null : 1],
+    ['/admin/look', 'admin.look', 'admin.lookHelp', null],
     ['/admin/abuse', 'admin.reports', 'admin.reportsHelp', reports.count],
     ['/admin/domains', 'admin.domains', 'admin.domainsHelp', domains.count],
     ['/admin/area-requests', 'admin.requests', 'admin.requestsHelp2', areas.data!.length],

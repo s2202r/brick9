@@ -1,10 +1,10 @@
 'use server'
-import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { changeSlides } from '@/lib/domain/slides'
 import { parseHex } from '@/lib/domain/theme'
 import { staffAction } from './access'
-import { cleanPhoto } from './images'
+import { marksFrom, newSlides, removePictures } from './brand'
 import { dbFail, done, fail, type ActionState } from './result'
 import { readPhone } from './site'
 
@@ -12,31 +12,49 @@ const saved = () => { revalidatePath('/', 'layout'); return done('common.saved')
 
 const look = z.object({ name: z.string().trim().min(2).max(80), accent: z.string().refine((v) => parseHex(v) !== null), scenery: z.enum(['hills', 'plains', 'city', 'photo']) })
 
-/** Name, colour, logo and the picture on the home page. */
+/** Name, colour, logo, tab icon and what the home page shows behind its first words. */
 export async function saveBrand(_: ActionState, form: FormData): Promise<ActionState> {
   const staff = await staffAction(['owner'])
   if (!staff) return fail('error.not_allowed')
   const input = look.safeParse(Object.fromEntries(form))
   if (!input.success) return fail('error.bad_value')
   const id = staff.site.tenantId
-  const now = await staff.db.from('tenants').select('logo_path, hero_path').eq('id', id).single()
+  const now = await staff.db.from('tenants').select('logo_path, icon_path, hero_paths').eq('id', id).single()
   if (now.error) return dbFail(now.error)
-  const paths = { logo_path: form.get('noLogo') === 'on' ? null : now.data.logo_path, hero_path: now.data.hero_path }
-  for (const [field, column] of [['logo', 'logo_path'], ['hero', 'hero_path']] as const) {
-    const file = form.get(field)
-    if (!(file instanceof File) || file.size === 0) continue
-    const body = await cleanPhoto(file)
-    if (!body) return fail('plots.badPhoto')
-    const path = `${id}/${randomUUID()}.webp`
-    const { error } = await staff.db.storage.from('brand').upload(path, body, { contentType: 'image/webp' })
-    if (error) return dbFail(error)
-    paths[column] = path
-  }
-  if (input.data.scenery === 'photo' && !paths.hero_path) return fail('look.heroNeeded')
-  const { error } = await staff.db.from('tenants').update({ ...input.data, ...paths }).eq('id', id)
+  if (input.data.scenery === 'photo' && now.data.hero_paths.length === 0) return fail('look.heroNeeded')
+  const marks = await marksFrom(staff.db, id, form, { logo: now.data.logo_path, icon: now.data.icon_path })
+  if ('failed' in marks) return marks.failed
+  const { error } = await staff.db.from('tenants').update({ ...input.data, logo_path: marks.logo, icon_path: marks.icon }).eq('id', id)
+  if (error) { await removePictures(staff.db, marks.added); return dbFail(error) }
+  await removePictures(staff.db, marks.old)
+  return saved()
+}
+
+/** The first photos also turn the slider on, so nobody uploads and sees no change. */
+export async function addSlides(_: ActionState, form: FormData): Promise<ActionState> {
+  const staff = await staffAction(['owner'])
+  if (!staff) return fail('error.not_allowed')
+  const id = staff.site.tenantId
+  const now = await staff.db.from('tenants').select('hero_paths').eq('id', id).single()
+  if (now.error) return dbFail(now.error)
+  const added = await newSlides(staff.db, id, form, now.data.hero_paths)
+  if ('failed' in added) return added.failed
+  const { error } = await staff.db.from('tenants').update({ hero_paths: [...now.data.hero_paths, ...added.paths], ...(now.data.hero_paths.length === 0 && { scenery: 'photo' }) }).eq('id', id)
+  if (error) { await removePictures(staff.db, added.paths); return dbFail(error) }
+  return saved()
+}
+
+export async function changeSlide(_: ActionState, form: FormData): Promise<ActionState> {
+  const staff = await staffAction(['owner'])
+  if (!staff) return fail('error.not_allowed')
+  const id = staff.site.tenantId
+  const now = await staff.db.from('tenants').select('hero_paths, scenery').eq('id', id).single()
+  if (now.error) return dbFail(now.error)
+  const next = changeSlides(now.data.hero_paths, String(form.get('slide')), String(form.get('change')))
+  if (!next) return fail('error.unexpected')
+  const { error } = await staff.db.from('tenants').update({ hero_paths: next, ...(next.length === 0 && now.data.scenery === 'photo' && { scenery: 'hills' }) }).eq('id', id)
   if (error) return dbFail(error)
-  const old = [now.data.logo_path !== paths.logo_path && now.data.logo_path, now.data.hero_path !== paths.hero_path && now.data.hero_path].filter((p): p is string => !!p)
-  if (old.length > 0) await staff.db.storage.from('brand').remove(old)
+  await removePictures(staff.db, now.data.hero_paths.filter((p) => !next.includes(p)))
   return saved()
 }
 

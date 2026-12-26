@@ -1,0 +1,131 @@
+-- Tenant A can never read or write tenant B, for every table and role.
+-- Tables come from the catalogue, so a new table without fixtures or RLS fails this file.
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+
+create temp table ids (name text primary key, id uuid not null);
+insert into ids values
+  ('A', '50000000-0000-4000-8000-00000000000a'), ('B', '50000000-0000-4000-8000-00000000000b');
+
+-- One row in every tenant table, for both tenants.
+create function pg_temp.fill(t uuid, owner_user uuid, member uuid, city uuid, area uuid, state uuid) returns void language plpgsql as $$
+declare p uuid; l uuid; s uuid; v uuid; m uuid;
+begin
+  select id into p from public.plots where tenant_id = t limit 1;
+  insert into public.invites (tenant_id, phone, display_name, role, token_hash, created_by) values (t, '+919000000099', 'x', 'agent', md5(t::text), owner_user);
+  insert into public.membership_locations (tenant_id, membership_id, location_id) values (t, member, city);
+  insert into public.tenant_rera_registrations (tenant_id, state_id, number) values (t, state, 'x') on conflict do nothing;
+  insert into public.plot_locations (plot_id, tenant_id, lat, lng) values (p, t, 1, 1);
+  insert into public.plot_private (plot_id, tenant_id, seller_name) values (p, t, 'x');
+  insert into public.plot_checks (tenant_id, plot_id, kind, checked_by, checked_on) values (t, p, 'title', owner_user, current_date);
+  insert into public.plot_media (tenant_id, plot_id, kind, path) values (t, p, 'photo', 'x');
+  insert into public.leads (tenant_id, name, source) values (t, 'x', 'website') returning id into l;
+  insert into public.lead_contacts (lead_id, tenant_id, phone) values (l, t, '+919000000098');
+  insert into public.lead_events (tenant_id, lead_id, kind) values (t, l, 'created');
+  insert into public.visit_slots (tenant_id, starts_at, ends_at, capacity) values (t, '10:00', '11:00', 2) returning id into s;
+  insert into public.visits (tenant_id, lead_id, slot_id, visit_date) values (t, l, s, current_date) returning id into v;
+  insert into public.visit_plots (tenant_id, visit_id, plot_id, position) values (t, v, p, 1);
+  insert into public.visit_confirmations (tenant_id, visit_id, token_hash, shown_text, expires_at) values (t, v, md5(t::text || 'c'), 'x', now());
+  insert into public.visit_locations (tenant_id, visit_id, membership_id, kind, lat, lng, accuracy_m) values (t, v, member, 'check_in', 1, 1, 5);
+  insert into public.audit_log (tenant_id, action, entity) values (t, 'x', 'x');
+end $$;
+select pg_temp.fill('50000000-0000-4000-8000-00000000000a', '40000000-0000-4000-8000-000000000011', '60000000-0000-4000-8000-000000000013',
+  '10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000002');
+select pg_temp.fill('50000000-0000-4000-8000-00000000000b', '40000000-0000-4000-8000-000000000021', '60000000-0000-4000-8000-000000000021',
+  '10000000-0000-4000-8000-000000000104', '10000000-0000-4000-8000-000000000111', '10000000-0000-4000-8000-000000000102');
+
+create temp table tenant_tables as
+  select c.table_name::text as name, 'tenant_id' as key from information_schema.columns c join pg_tables t on t.schemaname = 'public' and t.tablename = c.table_name
+  where c.table_schema = 'public' and c.column_name = 'tenant_id'
+  union all select 'tenants', 'id';
+
+-- Tables with no tenant must be named here on purpose.
+select is(
+  (select array_agg(tablename::text order by tablename) from pg_tables where schemaname = 'public' and tablename not in (select name from tenant_tables)),
+  array['land_units', 'location_redirects', 'locations', 'platform_admins', 'platform_settings', 'rate_limits', 'state_rules'],
+  'every table without a tenant_id is a known platform table');
+select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity), 0,
+  'row level security is on for every table');
+
+create function pg_temp.b_rows(t text, k text) returns bigint language plpgsql as $$
+declare n bigint;
+begin execute format('select count(*) from public.%I where %I = %L', t, k, '50000000-0000-4000-8000-00000000000b') into n; return n; end $$;
+select cmp_ok(pg_temp.b_rows(name, key), '>', 0::bigint, name || ' has a tenant B row to attack') from tenant_tables;
+
+-- Runs one statement as a user. Returns 'denied', or the number of rows it touched, or the error.
+create function pg_temp.attempt(role_name text, uid uuid, stmt text) returns text language plpgsql as $$
+declare n bigint;
+begin
+  begin
+    perform set_config('request.jwt.claims', case when uid is null then '' else json_build_object('sub', uid, 'role', role_name)::text end, true);
+    execute format('set local role %I', role_name);
+    execute stmt;
+    get diagnostics n = row_count;
+    raise exception 'done' using errcode = 'P0098', detail = n::text;
+  exception
+    when sqlstate 'P0098' then
+      get stacked diagnostics stmt = pg_exception_detail;
+      return stmt;
+    when insufficient_privilege then return 'denied';
+    when others then return sqlstate || ' ' || sqlerrm;
+  end;
+end $$;
+
+create temp table actors (name text, role_name text, uid uuid);
+insert into actors values
+  ('anonymous', 'anon', null),
+  ('signed in, no membership', 'authenticated', '40000000-0000-4000-8000-0000000000ff'),
+  ('platform admin', 'authenticated', '40000000-0000-4000-8000-000000000001'),
+  ('A owner', 'authenticated', '40000000-0000-4000-8000-000000000011'),
+  ('A manager', 'authenticated', '40000000-0000-4000-8000-000000000012'),
+  ('A agent', 'authenticated', '40000000-0000-4000-8000-000000000013');
+
+create temp table attacks as
+select a.name as actor, a.role_name, a.uid, t.name as tbl, op,
+  case op
+    -- plain "select id-column" so tables with column grants are attacked too
+    when 'select' then format('select %I from public.%I where %I = %L', t.key, t.name, t.key, '50000000-0000-4000-8000-00000000000b')
+    when 'update' then format('update public.%I set %I = %I where %I = %L', t.name, u.col, u.col, t.key, '50000000-0000-4000-8000-00000000000b')
+    when 'delete' then format('delete from public.%I where %I = %L', t.name, t.key, '50000000-0000-4000-8000-00000000000b')
+    when 'insert' then format('insert into public.%I (%s) select %s from jsonb_populate_record(null::public.%I, %L)', t.name, i.cols, i.cols, t.name, i.data)
+  end as stmt
+from actors a cross join tenant_tables t cross join unnest(array['select', 'insert', 'update', 'delete']) op
+-- update a column the role is allowed to update where there is one, so the policy is what stops it
+cross join lateral (select coalesce(
+    (select c.column_name from information_schema.columns c where c.table_schema = 'public' and c.table_name = t.name
+       and has_column_privilege('authenticated', format('public.%I', t.name), c.column_name, 'update') and c.column_name not in ('tenant_id') limit 1), 'created_at') as col) u
+cross join lateral (
+  select string_agg(quote_ident(c.column_name), ', ') as cols, null::jsonb as data from information_schema.columns c
+  where c.table_schema = 'public' and c.table_name = t.name and c.is_generated = 'NEVER'
+    and (not has_any_column_privilege('authenticated', format('public.%I', t.name), 'insert')
+         or has_column_privilege('authenticated', format('public.%I', t.name), c.column_name, 'insert'))) i;
+
+-- The row to insert is a copy of a real tenant B row, so only the policy can object to it.
+do $$
+declare r record; d jsonb;
+begin
+  for r in select distinct tbl from attacks loop
+    execute format('select to_jsonb(x) from public.%I x where %I = %L limit 1', r.tbl, case r.tbl when 'tenants' then 'id' else 'tenant_id' end, '50000000-0000-4000-8000-00000000000b') into d;
+    update attacks set stmt = replace(stmt, 'NULL)', quote_literal(d) || '::jsonb)') where tbl = r.tbl and op = 'insert';
+  end loop;
+end $$;
+
+-- The platform admin may see tenants (counts and billing) and domain health. Nothing else.
+select is(pg_temp.attempt(role_name, uid, stmt),
+    case when actor = 'platform admin' and op = 'select' and tbl in ('tenants', 'tenant_domains') then pg_temp.b_rows(tbl, case tbl when 'tenants' then 'id' else 'tenant_id' end)::text
+         when op = 'insert' then 'denied' else '0' end,
+    actor || ' cannot ' || op || ' B''s ' || tbl)
+from attacks
+where pg_temp.attempt(role_name, uid, stmt) <> 'denied' or op = 'insert';
+
+select cmp_ok(count(*)::int, '=', (select count(*)::int * 6 * 4 from tenant_tables), 'every actor, table and operation was attempted') from attacks;
+
+-- The same attack must succeed for B's own owner, or the checks above prove nothing.
+select cmp_ok(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), '<>', '0', 'B owner can read their own ' || name)
+from tenant_tables;
+select isnt(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), 'denied', 'B owner is allowed on their own ' || name)
+from tenant_tables;
+
+select * from finish();
+rollback;

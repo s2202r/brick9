@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/wght.css';
+@import '@fontsource-variable/anek-devanagari/wght.css';
+
+:root {
+  color-scheme: light;
+  --ground: #e8e7e2;
+  --surface: #faf9f7;
+  --sunken: #dedcd5;
+  --ink: #1d1c1a;
+  --ink-soft: #57544d;
+  --line: #cbc8bf;
+  --line-strong: #858177;
+  --success: #1f6b45;
+  --success-soft: #dcebe0;
+  --warning: #7d5200;
+  --warning-soft: #f6e6c4;
+  --danger: #a11d2b;
+  --danger-soft: #f8dedf;
+}
+
+/* Only the staff app has a dark theme; the public site is light only. */
+@media (prefers-color-scheme: dark) {
+  :root:has([data-theme='staff']) {
+    color-scheme: dark;
+    --ground: #171614;
+    --surface: #23211e;
+    --sunken: #100f0e;
+    --ink: #f1efea;
+    --ink-soft: #b7b2a7;
+    --line: #3b3833;
+    --line-strong: #858177;
+    --success: #7fcb9f;
+    --success-soft: #1c3527;
+    --warning: #ebbd62;
+    --warning-soft: #3b2e13;
+    --danger: #f2a0a5;
+    --danger-soft: #43201f;
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}
+
+@layer base {
+  html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
+  h1, h2, h3 { text-wrap: balance; }
+  :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
+  button:not(:disabled), [role='button'] { cursor: pointer; }
+}
+
+@utility tnum { font-variant-numeric: tabular-nums; }
+@utility pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
+
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+
+/* The plot boundary draws itself once when a plot page opens. */
+.boundary-draw { stroke-dasharray: 1; animation: draw 900ms cubic-bezier(0.6, 0, 0.2, 1) 150ms both; }
+.after-boundary { animation: appear 250ms ease-out 950ms both; }
+.sheet-in { animation: sheet-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

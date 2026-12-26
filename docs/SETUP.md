@@ -127,7 +127,7 @@ curl -X POST -H "Authorization: Bearer $(grep ^JOB_SECRET= .env.local | cut -d= 
 2. Add a webhook to `https://YOUR_PLATFORM_HOST/api/hooks/razorpay` with a secret you make up, and the events `payment.captured`, `payment.failed`, `order.paid` and `refund.processed`.
 3. In the platform admin, **Menu**, **Price and billing**, save a price and the seller details. Buying opens after that.
 
-New tenants get `their-name.YOUR_PLATFORM_HOST`, so that needs a wildcard domain on Vercel. Without one, add each test address by hand.
+New tenants get `their-name.YOUR_PLATFORM_HOST`, so that needs a wildcard domain on Vercel. A platform on `something.vercel.app` cannot have one, so there tenants get `something-their-name.vercel.app`. The app connects it by itself when `HOSTING_TOKEN` and `HOSTING_PROJECT_ID` are set; otherwise add each address by hand in the Vercel project, under Domains.
 
 ## Live project, later
 

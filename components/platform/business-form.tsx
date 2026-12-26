@@ -8,7 +8,7 @@ import { openBusiness } from '@/lib/server/signup'
 
 const COLOURS = ['#a53a20', '#1f6b4a', '#1d5fa8', '#8a5a00', '#7a2e4d', '#30424d']
 
-export function BusinessForm({ base, phone }: { base: string; phone: string }) {
+export function BusinessForm({ address, phone }: { address: string; phone: string }) {
   const t = useT()
   const [name, setName] = useState('')
   const [slug, setSlug] = useState<string | null>(null)
@@ -17,7 +17,7 @@ export function BusinessForm({ base, phone }: { base: string; phone: string }) {
     <ActionForm action={openBusiness} className="space-y-6">
       <Field label={t('signup.business')} name="name" required maxLength={80} autoComplete="organization" value={name} onChange={(e) => setName(e.target.value)} hint={t('signup.businessHelp')} />
       <Field label={t('signup.address')} name="slug" required minLength={3} maxLength={42} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])" autoCapitalize="none" autoComplete="off" spellCheck={false} value={shown} onChange={(e) => setSlug(e.target.value.toLowerCase())}
-        hint={<>{shown && <><b className="font-semibold break-all text-ink">{shown}.{base}</b><br /></>}{t('signup.addressHelp')}</>} />
+        hint={<>{shown && <><b className="font-semibold break-all text-ink">{address.replace('*', shown)}</b><br /></>}{t('signup.addressHelp')}</>} />
       <Field label={t('signup.person')} name="person" required maxLength={80} autoComplete="name" />
       <Field label={t('signup.phone')} name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={phone} hint={t('signup.phoneHelp')} />
       <fieldset>

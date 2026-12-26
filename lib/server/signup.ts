@@ -1,9 +1,11 @@
 'use server'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { tenantHostPattern } from '@/lib/domain/host'
 import { POLICY_DATE } from '@/lib/domain/policies'
 import { currentUserId } from './access'
 import { platformHost } from './env'
+import { domainHost } from './hosting'
 import { currentLang } from './lang'
 import { allowed } from './limits'
 import { dbFail, fail, type ActionState } from './result'
@@ -26,10 +28,19 @@ export async function openBusiness(_: ActionState, form: FormData): Promise<Acti
   const contact = v.phone ? await readPhone(v.phone) : null
   if (v.phone && !contact) return fail('error.bad_phone')
   if (!(await allowed('open-business', user, 20, 3600))) return fail('login.tooMany')
+  const pattern = tenantHostPattern(host)
   const { error } = await serviceClient().rpc('create_tenant', {
-    p_user: user, p_person: v.person, p_name: v.name, p_slug: v.slug, p_accent: v.accent, p_contact: contact as string, p_lang: await currentLang(), p_base_host: host, p_terms: POLICY_DATE,
+    p_user: user, p_person: v.person, p_name: v.name, p_slug: v.slug, p_accent: v.accent, p_contact: contact as string, p_lang: await currentLang(), p_base_host: pattern, p_terms: POLICY_DATE,
   })
   if (error) return dbFail(error)
+  // A domain of our own has a wildcard. On vercel.app each address must be asked for.
+  if (host.endsWith('.vercel.app')) {
+    const address = pattern.replace('*', v.slug)
+    try {
+      const added = await domainHost()?.add(address)
+      if (!added?.ok) console.error('Tenant address not connected', address, added ? added.reason : 'no hosting token')
+    } catch (failure) { console.error('Tenant address not connected', address, failure) }
+  }
   redirect('/onboarding')
 }
 

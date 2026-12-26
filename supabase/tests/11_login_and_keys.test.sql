@@ -72,5 +72,7 @@ select is(public.active_integrations(), '{}'::text[], 'nor offered at login');
 select pg_temp.login(:OWNER);
 select is((select count(*) from public.integrations), 0::bigint, 'a broker does not see which companies the platform uses');
 reset role;
+select lives_ok($$ select public.create_tenant('40000000-0000-4000-8000-000000000011', 'X', 'Star', 'star-one', '#123456', null, 'en', 'site-*.example', '1') $$, 'a business opens');
+select ok(exists (select 1 from public.tenant_domains where hostname = 'site-star-one.example'), 'the platform may say where the name goes in the address');
 select * from finish();
 rollback;

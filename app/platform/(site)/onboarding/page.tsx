@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { BusinessForm } from '@/components/platform/business-form'
 import { Button } from '@/components/ui/button'
 import { StaffWords } from '@/components/ui/staff-words'
+import { tenantHostPattern } from '@/lib/domain/host'
 import { currentUserId } from '@/lib/server/access'
 import { originOf, platformHost } from '@/lib/server/env'
 import { getT, pageTitle } from '@/lib/server/lang'
@@ -28,7 +29,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
     return (
       <div className="mx-auto max-w-md px-4 pt-10">
         <h1 className="mb-7 text-[2.375rem] leading-[1.05] font-extrabold">{t('signup.about')}</h1>
-        <StaffWords><BusinessForm base={platformHost() ?? ''} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
+        <StaffWords><BusinessForm address={tenantHostPattern(platformHost() ?? '')} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
         <div className="mt-6">{out}</div>
       </div>
     )

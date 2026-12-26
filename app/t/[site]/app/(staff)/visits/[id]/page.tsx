@@ -6,6 +6,7 @@ import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { SelectField, TextField } from '@/components/forms/field'
 import { FormSheet } from '@/components/forms/form-sheet'
 import { PlotOutline } from '@/components/plot/plot-outline'
+import { MessageLine } from '@/components/visit/message-line'
 import { BuyerLink } from '@/components/visit/link-sheet'
 import { CheckInButton, LiveLocation, StartVisit } from '@/components/visit/live-visit'
 import { VisitChip } from '@/components/visit/visit-chip'
@@ -15,6 +16,7 @@ import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { directionsUrl } from '@/lib/domain/maps'
 import { localDate, showDate, showDateTime } from '@/lib/domain/time'
 import { showTime, visitCanMove } from '@/lib/domain/visits'
+import { whatsapp } from '@/lib/server/env'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
@@ -33,20 +35,23 @@ export default async function Visit({ params }: { params: Promise<{ site: string
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
   const { data: v, error } = await db.from('visits')
-    .select('*, leads(id, name, stage), visit_slots(starts_at, ends_at), visit_plots(position, seen_before, checked_in_at, override_reason, plots(id, code, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)))')
+    .select('*, leads(id, name, stage, erased_at), visit_slots(starts_at, ends_at), visit_plots(position, seen_before, checked_in_at, override_reason, plots(id, code, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)))')
     .eq('tenant_id', site.tenantId).eq('id', id).maybeSingle()
   if (error) throw new Error(error.message)
   if (!v) notFound()
   const plots = v.visit_plots.toSorted((a, b) => a.position - b.position)
   const isAgent = membership.role === 'agent'
-  const [places, link, agent, zone] = await Promise.all([
+  const [places, link, agent, zone, number, message] = await Promise.all([
     // The database returns a row here only once this person may see it.
     db.from('plot_locations').select('plot_id, lat, lng').eq('tenant_id', site.tenantId).in('plot_id', plots.map((p) => p.plots!.id)),
     db.from('visit_confirmations').select('opened_at, confirmed_at, flagged').eq('tenant_id', site.tenantId).eq('visit_id', id).is('revoked_at', null).order('created_at', { ascending: false }).limit(1).maybeSingle(),
     v.agent_membership_id ? db.from('memberships').select('display_name').eq('id', v.agent_membership_id).maybeSingle() : { data: null, error: null },
     timeZoneOf(site.tenantId),
+    db.from('tenant_whatsapp').select('display_phone').eq('tenant_id', site.tenantId).eq('is_active', true).maybeSingle(),
+    db.from('message_outbox').select('kind, status, updated_at').eq('tenant_id', site.tenantId).eq('visit_id', id).eq('channel', 'whatsapp').neq('status', 'cancelled').order('created_at', { ascending: false }).limit(1).maybeSingle(),
   ])
-  if (places.error ?? link.error ?? agent.error) throw new Error((places.error ?? link.error ?? agent.error)!.message)
+  const failed = places.error ?? link.error ?? agent.error ?? number.error ?? message.error
+  if (failed) throw new Error(failed.message)
   const today = localDate(new Date(), zone)
   const may = (to: Parameters<typeof visitCanMove>[1]) => visitCanMove(v.status, to, v.mode)
   const running = v.status === 'started' || v.status === 'checked_in'
@@ -64,9 +69,10 @@ export default async function Visit({ params }: { params: Promise<{ site: string
         {link.data?.flagged && <p className="rounded-md bg-danger-soft px-4 py-3 font-medium text-danger">{t('visits.flagged')}</p>}
         {v.status === 'awaiting_buyer' && !seen && <p className="rounded-md bg-sunken px-4 py-3">{t(link.data?.opened_at ? 'visits.linkOpened' : 'visits.waiting')}</p>}
         {link.data?.confirmed_at && <p className="text-ink-soft">{t('visits.agreedAt', { time: showDateTime(link.data.confirmed_at, zone, t.lang) })}</p>}
+        {message.data && <MessageLine kind={message.data.kind} status={message.data.status} time={showDateTime(message.data.updated_at, zone, t.lang)} t={t} />}
         {v.cancel_reason && <p className="rounded-md bg-sunken px-4 py-3">{t('visits.reasonShown', { reason: v.cancel_reason })}</p>}
 
-        {(may('awaiting_buyer') || v.status === 'awaiting_buyer') && !(seen && isAgent) && <BuyerLink visit={v.id} again={v.status === 'awaiting_buyer'} />}
+        {(may('awaiting_buyer') || v.status === 'awaiting_buyer') && !(seen && isAgent) && <BuyerLink visit={v.id} again={v.status === 'awaiting_buyer'} automatic={number.data !== null && whatsapp() !== null} />}
         {may('started') && (v.visit_date === today ? <StartVisit visit={v.id} video={v.mode === 'video'} /> : <p className="rounded-md bg-sunken px-4 py-3 font-medium">{t('visits.notToday', { date: showDate(v.visit_date, t.lang) })}</p>)}
         {!['cancelled', 'no_show', 'completed'].includes(v.status) && <ContactButtons lead={v.leads!.id} quiet />}
       </div>

@@ -107,6 +107,12 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H3 | Phone numbers in website bookings are not checked with a code | A code for every booking needs the SMS provider and loses visitors. Instead: two open visits per number, limits per device and address, a hidden check that stops simple scripts, and the owner's team calls to confirm |
 | H4 | A removed domain whose DNS still points here | Its owner should delete the DNS lines too, or another account could connect that name later |
 | H5 | Search titles and share pictures | Titles use the tenant's template and the reader's language. Share pictures are in English, because the drawing library has only Latin letters |
+| H6 | Never sending twice, when WhatsApp cannot promise it | WhatsApp has no way to say "this is the same message again". So a message is tried again by itself only when it certainly never left. If the answer is lost it is marked "Pata nahi", and a person decides |
+| H7 | Which messages buyers get | Four, all about a visit. No marketing. Reminders go the evening before and two hours before, not at night, and the owner can switch them off |
+| H8 | WhatsApp in Punjabi, Marathi and Gujarati | Buyers with those languages get the Hindi message until such templates are approved |
+| H9 | Working without a network | Today's and tomorrow's visits, live plots and new leads. A visit cannot be started or finished offline, because times and places must come from the server. The saved day, with buyers' numbers for those visits, stays on that phone until logout |
+| H10 | What "delete my details" means | Name, number, note and links go. Visits, deals and commission stay without a name, so the accounts still add up. It is refused while money or a dispute is open. The owner must call the number first, because the form has no code check |
+| H11 | A buyer's WhatsApp replies | Not stored. The team is told to call. STOP and START are obeyed |
 
 ## Sources behind these notes
 

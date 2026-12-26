@@ -1,6 +1,6 @@
 // One command for a new machine: starts local Supabase and writes .env.local. Existing values are kept.
 import { spawnSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
+import { createECDH, randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const file = new URL('../.env.local', import.meta.url)
@@ -13,6 +13,14 @@ if (existsSync(file)) {
 }
 const keep = (key, value) => { if (!env.get(key)) env.set(key, value) }
 keep('SEND_SMS_HOOK_SECRET', `v1,whsec_${randomBytes(32).toString('base64')}`)
+keep('JOB_SECRET', randomBytes(24).toString('base64url'))
+if (!env.get('PUSH_PUBLIC_KEY')) {
+  const pair = createECDH('prime256v1')
+  pair.generateKeys()
+  env.set('PUSH_PUBLIC_KEY', pair.getPublicKey('base64url'))
+  env.set('PUSH_PRIVATE_KEY', pair.getPrivateKey('base64url').padStart(43, 'A'))
+  env.set('PUSH_CONTACT', 'https://localhost')
+}
 keep('SMS_PROVIDER', 'console')
 keep('PLATFORM_HOST', 'localhost')
 keep('PLATFORM_NAME', 'Plot Platform')

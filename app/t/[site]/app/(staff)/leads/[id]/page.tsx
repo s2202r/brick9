@@ -58,14 +58,15 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
     <>
       <PageTitle title={l.name} help={
         <span className="tnum flex flex-wrap items-center gap-2">
-          {contact.data?.phone ?? `•••••••${l.phone_last3}`}
+          {l.erased_at ? t('leads.erased') : (contact.data?.phone ?? `•••••••${l.phone_last3}`)}
           <Chip tone="accent">{t(`stage.${l.stage}`)}</Chip>
           <Chip>{l.brought_by_membership_id ? (isAgent ? t('lead.own') : t('leads.broughtBy', { name: names.get(l.brought_by_membership_id) ?? '' })) : t('leads.company')}</Chip>
         </span>
       } />
       {(found === 'yours' || found === 'exists') && <p role="status" className="mb-4 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t(`leads.found.${found}`)}</p>}
       <LeadStages stage={l.stage} label={t(`stage.${l.stage}`)} />
-      <ContactButtons lead={l.id} />
+      {!l.erased_at && <ContactButtons lead={l.id} />}
+      {l.messages_stopped_at && <p className="mt-3 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t('leads.stopped')}</p>}
 
       <dl className="mt-5 panel">
         {([
@@ -119,7 +120,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
         </div>
       ))}
 
-      <div className="mt-5 flex flex-wrap gap-2">
+      {!l.erased_at && <div className="mt-5 flex flex-wrap gap-2">
         <FormSheet title={t('leads.update')} trigger={<Button variant="secondary">{t('leads.update')}</Button>} action={updateLead} submit={t('common.save')}>
           {hidden}
           <SelectField label={t('leads.stage')} name="stage" defaultValue={l.stage}>{stages.map((s) => <option key={s} value={s}>{t(`stage.${s}`)}</option>)}</SelectField>
@@ -154,7 +155,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             <Field label={t('leads.reason')} name="reason" required minLength={3} maxLength={300} />
           </FormSheet>
         )}
-      </div>
+      </div>}
 
       <section className="mt-8">
         <h2 className="text-xl font-bold">{t('leads.timeline')}</h2>

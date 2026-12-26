@@ -6,11 +6,26 @@ import { parseLocationCsv } from '@/lib/domain/csv'
 import { isMessageKey } from '@/lib/server/lang'
 import { platformAdmin } from './access'
 import { dbFail, done, fail, type ActionState } from './result'
+import { readPhone } from './site'
 
 const refresh = () => revalidatePath('/', 'layout')
 const optionalNumber = (min: number, max: number) => z.preprocess((v) => (v === '' || v == null ? null : v), z.coerce.number().min(min).max(max).nullable())
 const optionalDate = z.preprocess((v) => v || null, z.iso.date().nullable())
 const checked = z.preprocess((v) => v === 'on', z.boolean())
+
+/** Links a tenant to its own WhatsApp number. Tenants cannot do this themselves, because one key speaks for all numbers. */
+export async function saveWhatsapp(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const input = z.object({ tenant: z.uuid(), from: z.string().trim().regex(/^\d{5,30}$/), phone: z.string().max(30) }).safeParse(Object.fromEntries(form))
+  if (!admin) return fail('error.not_allowed')
+  if (!input.success) return fail('error.bad_value')
+  const phone = await readPhone(input.data.phone)
+  if (!phone) return fail('error.bad_phone')
+  const { error } = await admin.db.rpc('set_whatsapp', { p_tenant: input.data.tenant, p_from_id: input.data.from, p_display: phone, p_active: form.get('active') === 'on' })
+  if (error) return dbFail(error)
+  refresh()
+  return done('common.saved')
+}
 
 const locationSchema = z.object({
   name_en: z.string().trim().min(1).max(100),

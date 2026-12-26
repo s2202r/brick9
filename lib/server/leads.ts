@@ -7,11 +7,12 @@ import { fromLocal } from '@/lib/domain/time'
 import { ROLES } from '@/lib/domain/types'
 import { staffAction } from './access'
 import { dbFail, done, fail, type ActionState } from './result'
+import { sendSoon } from './sender'
 import { readPhone } from './site'
 import { timeZoneOf } from './time'
 
 const everyone = [...ROLES]
-const saved = () => { revalidatePath('/', 'layout'); return done('common.saved') }
+const saved = () => { revalidatePath('/', 'layout'); sendSoon(); return done('common.saved') }
 
 const newLead = z.object({
   name: z.string().trim().min(1).max(120),
@@ -21,23 +22,39 @@ const newLead = z.object({
   note: z.string().trim().max(1000).default(''),
 })
 
-export async function registerLead(_: ActionState, form: FormData): Promise<ActionState> {
+type Registered = { lead: string; status: string } | { refused: ActionState }
+
+async function register(given: unknown): Promise<Registered> {
+  const refuse = async (state: Promise<ActionState>): Promise<Registered> => ({ refused: await state })
   const staff = await staffAction(everyone)
-  if (!staff) return fail('error.not_allowed')
-  const input = newLead.safeParse(Object.fromEntries(form))
-  if (!input.success) return fail('error.bad_value')
+  if (!staff) return refuse(fail('error.not_allowed'))
+  const input = newLead.safeParse(given)
+  if (!input.success) return refuse(fail('error.bad_value'))
   const v = input.data
   const phone = await readPhone(v.phone)
-  if (!phone) return fail('login.badPhone')
+  if (!phone) return refuse(fail('login.badPhone'))
   const [kind, id] = v.interest.split(':') as ['area' | 'plot', string]
   const { data, error } = await staff.db.rpc('register_lead', {
     p_tenant: staff.site.tenantId, p_phone: phone, p_name: v.name, p_source: v.source, p_note: v.note, ...(kind === 'area' ? { p_area: id } : { p_plot: id }),
   })
-  if (error) return dbFail(error)
+  if (error) return refuse(dbFail(error))
   const result = z.object({ status: z.enum(['registered', 'yours', 'exists', 'already_registered', 'limit']), lead: z.uuid().optional() }).parse(data)
   revalidatePath('/', 'layout')
-  if (result.lead) redirect(`/app/leads/${result.lead}${result.status === 'registered' ? '' : `?found=${result.status}`}`)
-  return fail(result.status === 'limit' ? 'leads.limit' : 'leads.already')
+  sendSoon()
+  if (result.lead) return { lead: result.lead, status: result.status }
+  return refuse(fail(result.status === 'limit' ? 'leads.limit' : 'leads.already'))
+}
+
+export async function registerLead(_: ActionState, form: FormData): Promise<ActionState> {
+  const r = await register(Object.fromEntries(form))
+  if ('refused' in r) return r.refused
+  redirect(`/app/leads/${r.lead}${r.status === 'registered' ? '' : `?found=${r.status}`}`)
+}
+
+/** A lead that waited on a phone. The server's clock counts, not the phone's, so nobody can claim to have been first. */
+export async function registerQueued(lead: unknown): Promise<{ ok: boolean; message?: string }> {
+  const r = await register(lead)
+  return 'refused' in r ? { ok: false, message: r.refused?.message } : { ok: true }
 }
 
 const leadId = (form: FormData) => z.uuid().safeParse(form.get('lead')).data

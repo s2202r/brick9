@@ -2,6 +2,7 @@ import { BellRing, MapPinned, Phone } from 'lucide-react'
 import Link from 'next/link'
 import { z } from 'zod'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
+import { PushCard } from '@/components/away/push'
 import { InstallCard } from '@/components/ui/install'
 import { VisitChip } from '@/components/visit/visit-chip'
 import { Button } from '@/components/ui/button'
@@ -9,9 +10,11 @@ import { Avatar } from '@/components/ui/avatar'
 import { Chip } from '@/components/ui/chip'
 import { LiveRefresh } from '@/components/ui/live-refresh'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
+import { newsLink } from '@/lib/domain/messages'
 import { formatRupees } from '@/lib/domain/money'
 import { showTime } from '@/lib/domain/visits'
 import { fromLocal, localDate, showDate, showDateTime } from '@/lib/domain/time'
+import { webPush } from '@/lib/server/env'
 import { getT, isMessageKey } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { readAlert } from '@/lib/server/leads'
@@ -27,6 +30,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
   const { db, membership } = staff
   const isAgent = membership.role === 'agent'
   const zone = await timeZoneOf(site.tenantId)
+  const push = webPush()
   const now = new Date()
   const endOfDay = fromLocal(`${localDate(now, zone)}T23:59`, zone)!
 
@@ -35,7 +39,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
   const [calls, alerts, unassigned, drafts, team, any, visits, money] = await Promise.all([
     // Owners see their own calls here; an agent's late calls reach them as alerts.
     followUps.eq('owner_membership_id', membership.id),
-    db.from('alerts').select('id, kind, lead_id, actor_membership_id, created_at, leads(name)').eq('tenant_id', site.tenantId).is('read_at', null).order('created_at', { ascending: false }).limit(30),
+    db.from('alerts').select('id, kind, lead_id, visit_id, actor_membership_id, created_at, leads(name)').eq('tenant_id', site.tenantId).is('read_at', null).order('created_at', { ascending: false }).limit(30),
     db.from('leads').select('id, name, source, created_at, locations:interest_location_id(name_en, name_hi)').eq('tenant_id', site.tenantId).is('owner_membership_id', null).not('stage', 'in', '(won,lost)').order('created_at').limit(30),
     db.from('plots').select('id', { count: 'exact', head: true }).eq('tenant_id', site.tenantId).eq('status', 'draft'),
     db.from('memberships').select('id, display_name').eq('tenant_id', site.tenantId),
@@ -99,14 +103,16 @@ export default async function Today({ params }: { params: Promise<{ site: string
       {alerts.data!.length > 0 && (
         <section id="alerts" className="scroll-mt-4">
           <h2 className="text-xl font-bold">{t('today.alerts')}</h2>
+          {push && <PushCard publicKey={push.publicKey} />}
           <ul className="mt-3 panel">
             {alerts.data!.map((a) => {
               const key = `alert.${a.kind}`
               const text = isMessageKey(key) ? t(key, { lead: a.leads?.name ?? '', name: (a.actor_membership_id && names.get(a.actor_membership_id)) || '' }) : a.kind
+              const to = newsLink(a.kind, a.lead_id, a.visit_id)
               return (
                 <li key={a.id} className="flex items-center gap-3 py-3">
                   <div className="min-w-0 flex-1 leading-snug">
-                    <p className="font-medium">{a.lead_id ? <Link className="underline decoration-line-strong underline-offset-4" href={`/app/leads/${a.lead_id}`}>{text}</Link> : text}</p>
+                    <p className="font-medium">{to === '/app' ? text : <Link className="underline decoration-line-strong underline-offset-4" href={to}>{text}</Link>}</p>
                     <p className="tnum text-base text-ink-soft">{showDateTime(a.created_at, zone, t.lang)}</p>
                   </div>
                   <ActionForm action={readAlert}><input type="hidden" name="alert" value={a.id} /><SubmitButton variant="secondary" size="sm" aria-label={`${t('today.seen')}: ${text}`}>{t('today.seen')}</SubmitButton></ActionForm>

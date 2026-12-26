@@ -1,4 +1,4 @@
-import { Inbox, MapPinned, Ruler, Scale } from 'lucide-react'
+import { Inbox, MapPinned, MessageCircle, Ruler, Scale } from 'lucide-react'
 import { redirect } from 'next/navigation'
 import { BottomNav } from '@/components/ui/bottom-nav'
 import { Button } from '@/components/ui/button'
@@ -27,6 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         { href: '/admin/area-requests', label: t('admin.requests'), icon: <Inbox /> },
         { href: '/admin/land-units', label: t('admin.units'), icon: <Ruler /> },
         { href: '/admin/state-rules', label: t('admin.rules'), icon: <Scale /> },
+        { href: '/admin/messages', label: t('admin.messages'), icon: <MessageCircle /> },
       ]} />
     </div>
   )

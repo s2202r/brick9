@@ -37,6 +37,10 @@ begin
   insert into public.commissions (tenant_id, deal_id, membership_id) values (t, d, member) returning id into c;
   insert into public.commission_payments (tenant_id, commission_id, amount_paise) values (t, c, 1);
   insert into public.disputes (tenant_id, lead_id, reason) values (t, l, 'xxx');
+  insert into public.tenant_whatsapp (tenant_id, phone_number_id, display_phone) values (t, translate(right(t::text, 6), 'ab', '12') , '+919000000097');
+  insert into public.push_subscriptions (tenant_id, membership_id, endpoint, p256dh, auth) values (t, member, 'https://push.example/x', 'x', 'x');
+  insert into public.message_outbox (tenant_id, channel, kind, dedupe_key, expires_at) values (t, 'whatsapp', 'x', 'x', now());
+  insert into public.privacy_requests (tenant_id, kind, phone) values (t, 'copy', '+919000000098');
 end $$;
 select pg_temp.fill('50000000-0000-4000-8000-00000000000a', '40000000-0000-4000-8000-000000000011', '60000000-0000-4000-8000-000000000013',
   '10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000002');
@@ -119,9 +123,9 @@ begin
   end loop;
 end $$;
 
--- The platform admin may see tenants (counts and billing) and domain health. Nothing else.
+-- The platform admin may see tenants (counts and billing), domain health and the WhatsApp number. Nothing else.
 select is(pg_temp.attempt(role_name, uid, stmt),
-    case when actor = 'platform admin' and op = 'select' and tbl in ('tenants', 'tenant_domains') then pg_temp.b_rows(tbl, case tbl when 'tenants' then 'id' else 'tenant_id' end)::text
+    case when actor = 'platform admin' and op = 'select' and tbl in ('tenants', 'tenant_domains', 'tenant_whatsapp') then pg_temp.b_rows(tbl, case tbl when 'tenants' then 'id' else 'tenant_id' end)::text
          when op = 'insert' then 'denied' else '0' end,
     actor || ' cannot ' || op || ' B''s ' || tbl)
 from attacks

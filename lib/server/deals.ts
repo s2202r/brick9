@@ -6,8 +6,9 @@ import { rupeesToPaise } from '@/lib/domain/money'
 import { percentToBps } from '@/lib/domain/visits'
 import { staffAction } from './access'
 import { dbFail, done, fail, type ActionState } from './result'
+import { sendSoon } from './sender'
 
-const saved = () => { revalidatePath('/', 'layout'); return done('common.saved') }
+const saved = () => { revalidatePath('/', 'layout'); sendSoon(); return done('common.saved') }
 const rupees = z.coerce.number().positive().max(100_000_000_000)
 const percent = z.coerce.number().min(0).max(100)
 

@@ -15,7 +15,7 @@ if (typeof window !== 'undefined') {
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 const installed = () => window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
 
-/** Registers the service worker, which keeps only the app's own files and one offline page. */
+/** Registers the service worker, which keeps the app's own files, opens the saved day offline and shows notifications. */
 export function AppShell() {
   useEffect(() => { if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') navigator.serviceWorker.register('/sw.js', { scope: '/app' }).catch(() => {}) }, [])
   return null

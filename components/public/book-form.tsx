@@ -1,26 +1,18 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { CheckField, Field } from '@/components/forms/field'
 import { saveTray } from '@/components/public/tray'
-import { goodProof } from '@/lib/domain/proof'
 import type { Slot } from '@/lib/domain/slots'
 import { showDate } from '@/lib/domain/time'
 import { showTime } from '@/lib/domain/visits'
 import { useT } from '@/lib/i18n/client'
 import { bookVisit } from '@/lib/server/booking-actions'
 import { cn } from '@/lib/utils'
+import { HumanFields, useProof } from './human'
 import { keepVisit } from './my-visit-link'
 import { SlotPicker } from './slot-picker'
-
-async function solve(ticket: string): Promise<string> {
-  const text = new TextEncoder()
-  for (let n = 0; n < 1e7; n++) {
-    if (goodProof(new Uint8Array(await crypto.subtle.digest('SHA-256', text.encode(`${ticket}.${n}`))))) return String(n)
-  }
-  return ''
-}
 
 type Props = { plots: string[]; slots: Slot[]; lines: string[]; seal: string; consent: string; tenant: string; ticket: string; state: string | null; ruleNotes: { ifUnknown: React.ReactNode; ifInside: React.ReactNode } }
 
@@ -29,12 +21,11 @@ export function BookForm({ plots, slots, lines, seal, consent, tenant, ticket, s
   const router = useRouter()
   const [slot, setSlot] = useState<Slot | null>(null)
   const [lives, setLives] = useState('')
-  const proof = useRef<Promise<string> | null>(null)
-  const start = () => { proof.current ??= solve(ticket) }
+  const proof = useProof(ticket)
   const send = useCallback(async (...[before, form]: Parameters<typeof bookVisit>) => {
-    form.set('proof', (await (proof.current ??= solve(ticket))) ?? '')
+    form.set('proof', await proof())
     return bookVisit(before, form)
-  }, [ticket])
+  }, [proof])
   const booked = useCallback((s: { data?: unknown }) => {
     const { token, date } = s.data as { token: string; date: string }
     saveTray([])
@@ -44,12 +35,11 @@ export function BookForm({ plots, slots, lines, seal, consent, tenant, ticket, s
   const radio = 'press flex min-h-12 cursor-pointer items-center justify-center rounded-md border-2 border-line bg-surface px-3 text-center font-semibold has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-text has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-text'
 
   return (
-    <div onFocus={start}>
+    <div onFocus={() => void proof()}>
       <ActionForm action={send} onDone={booked} className="space-y-7">
         {plots.map((id) => <input key={id} type="hidden" name="plots" value={id} />)}
-        <input type="hidden" name="seal" value={seal} /><input type="hidden" name="ticket" value={ticket} /><input type="hidden" name="lang" value={t.lang} />
-        {/* People never see this. Scripts that fill every field give themselves away. */}
-        <div aria-hidden className="absolute -left-[999rem] size-px overflow-hidden"><label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" /></label></div>
+        <input type="hidden" name="seal" value={seal} /><input type="hidden" name="lang" value={t.lang} />
+        <HumanFields ticket={ticket} />
 
         <section aria-labelledby="when" className="space-y-5"><h2 id="when" className="text-2xl font-bold">{t('book.when')}</h2><SlotPicker slots={slots} onPick={setSlot} /></section>
         <fieldset>

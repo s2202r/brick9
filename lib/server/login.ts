@@ -5,6 +5,7 @@ import { safeNextPath } from '@/lib/domain/host'
 import { normalisePhone } from '@/lib/domain/phone'
 import { platformHost } from './env'
 import { allowed, clientAddress } from './limits'
+import { dropPush } from './notify-actions'
 import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite, phoneFormats, requestHost } from './site'
 import { serviceClient, sessionClient } from './supabase'
@@ -58,7 +59,9 @@ export async function verifyCode(_: ActionState, form: FormData): Promise<Action
   redirect(safeNextPath(form.get('next')?.toString(), scope === null ? '/admin' : '/app'))
 }
 
-export async function logout(): Promise<void> {
+export async function logout(pushAddress?: unknown): Promise<void> {
+  // A phone that is handed on must not go on showing this person's news.
+  if (typeof pushAddress === 'string') await dropPush(pushAddress)
   await (await sessionClient()).auth.signOut({ scope: 'local' })
   redirect((await requestHost()) === platformHost() ? '/admin/login' : '/app/login')
 }

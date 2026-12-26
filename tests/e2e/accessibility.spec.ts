@@ -3,10 +3,11 @@ import { expect, test } from '@playwright/test'
 import { A, PLATFORM, state } from './helpers'
 
 const screens = [
-  ...['/', '/plots', '/plots?view=map', '/dehradun/bhauwala', '/dehradun/bhauwala/100-gaj-p-102', '/book', '/book?plots=p-102,p-103', '/my-visit/not-a-real-token-000000', '/contact', '/privacy', '/terms', '/nothing-here'].map((path) => [undefined, A + path] as const),
+  ...['/', '/plots', '/plots?view=map', '/dehradun/bhauwala', '/dehradun/bhauwala/100-gaj-p-102', '/book', '/book?plots=p-102,p-103', '/my-visit/not-a-real-token-000000', '/contact', '/privacy', '/privacy/request', '/terms', '/nothing-here'].map((path) => [undefined, A + path] as const),
   [undefined, `${A}/app/login`],
   ['ownerA', `${A}/app/settings/public-page`], ['ownerA', `${A}/app/settings/brand`], ['ownerA', `${A}/app/settings/domain`],
   ['ownerA', `${A}/app`], ['ownerA', `${A}/app/plots`], ['ownerA', `${A}/app/plots/new`], ['ownerA', `${A}/app/leads`], ['ownerA', `${A}/app/leads/new`], ['ownerA', `${A}/app/profile`], ['ownerA', `${A}/app/visits`], ['ownerA', `${A}/app/deals`], ['ownerA', `${A}/app/commission`], ['ownerA', `${A}/app/agents`], ['ownerA', `${A}/app/settings/slots`], ['ownerA', `${A}/app/settings/rates`], ['agentA', `${A}/app/install`], ['ownerA', `${A}/app/team`], ['ownerA', `${A}/app/settings/locations`],
+  ['ownerA', `${A}/app/reports`], ['ownerA', `${A}/app/notifications`], ['ownerA', `${A}/app/settings/messages`], ['ownerA', `${A}/app/privacy-requests`], ['admin', `${PLATFORM}/admin/messages`],
   ['admin', `${PLATFORM}/admin/locations`], ['admin', `${PLATFORM}/admin/locations/import`], ['admin', `${PLATFORM}/admin/land-units`], ['admin', `${PLATFORM}/admin/state-rules`],
 ] as const
 
@@ -31,12 +32,12 @@ for (const lang of ['en', 'hi', 'pa', 'mr', 'gu']) {
     const context = await browser.newContext({ storageState: state('ownerA'), viewport: { width: 360, height: 780 } })
     await context.addCookies([{ name: 'lang', value: lang, url: A }])
     const page = await context.newPage()
-    for (const path of ['/', '/plots', '/dehradun/bhauwala/100-gaj-p-102', '/book?plots=p-102,p-103,p-104', '/privacy']) {
+    for (const path of ['/', '/plots', '/dehradun/bhauwala/100-gaj-p-102', '/book?plots=p-102,p-103,p-104', '/privacy', '/privacy/request']) {
       await page.goto(A + path)
       await expect(page.locator('h1')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0)
     }
-    for (const path of ['', '/leads', '/plots', '/visits', '/profile', '/agents', '/settings/rates', '/settings/public-page', '/settings/domain', '/install']) {
+    for (const path of ['', '/leads', '/plots', '/visits', '/profile', '/agents', '/settings/rates', '/settings/public-page', '/settings/domain', '/install', '/reports', '/notifications', '/settings/messages', '/privacy-requests']) {
       await page.goto(`${A}/app${path}`)
       await expect(page.locator('h1')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0)

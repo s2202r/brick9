@@ -105,7 +105,7 @@ Added at the user's request: a new look, and a choice of language (H1 in GAPS.md
 - Queued leads show "not registered yet" and take server time
 - Every language has every key; deletion anonymises without breaking history
 
-**Needed from you first:** WhatsApp Business account and approved templates.
+**Needed from you first:** WhatsApp Business account and approved templates (`docs/WHATSAPP.md`). Everything else works without them.
 
 ## Phase 5: self-serve tenants and billing
 

@@ -82,9 +82,27 @@ Deploy the branch as a Preview deployment. `HOST_ALIASES` is ignored in Producti
 | `HOSTING_TOKEN` | Optional: a Vercel access token for the team that owns this project. Without it the Domain screen says it is switched off. Mark it sensitive |
 | `HOSTING_PROJECT_ID` | Vercel project ID, under the project's Settings, General |
 | `HOSTING_TEAM_ID` | Vercel team ID, under the team's Settings, General. Leave out for a personal account |
+| `JOB_SECRET` | A long random text. It wakes the message sender. Mark it sensitive |
+| `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY`, `PUSH_CONTACT` | For notifications. Make the pair with `npx web-push generate-vapid-keys` and never change it afterwards: every phone would have to switch notifications on again. The contact is `mailto:` and an address you read |
+| `WHATSAPP_...` | Optional, see `docs/WHATSAPP.md`. Without them staff send links from their own WhatsApp |
 | `DESIGN_PREVIEW` | Preview only, optional: `1` shows the two design screens |
 
-If Vercel's Deployment Protection is on, it blocks Supabase's call to the hook. Test numbers still work.
+If Vercel's Deployment Protection is on, it blocks Supabase's calls to the login hook and to the message sender. Test numbers still work; reminders and most notifications do not.
+
+**3. The message sender**
+
+The database wakes the app every minute while messages are waiting. Tell it where, once, in the SQL editor. The second value is `JOB_SECRET`:
+
+```sql
+select vault.create_secret('https://YOUR_PLATFORM_HOST/api/hooks/send-messages', 'sender_url');
+select vault.create_secret('THE_JOB_SECRET', 'sender_secret');
+```
+
+On your own computer this is not set up. Messages that a tap causes still go out at once; to send reminders by hand:
+
+```bash
+curl -X POST -H "Authorization: Bearer $(grep ^JOB_SECRET= .env.local | cut -d= -f2-)" http://localhost:3000/api/hooks/send-messages
+```
 
 ## Live project, later
 

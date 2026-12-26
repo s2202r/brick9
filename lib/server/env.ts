@@ -27,3 +27,23 @@ export const hosting = () => {
   const test = isLive() ? undefined : process.env.HOSTING_API_URL
   return { token, project, team: process.env.HOSTING_TEAM_ID ?? null, url: test ?? 'https://api.vercel.com', isTest: test !== undefined }
 }
+
+/** WhatsApp Cloud API. One platform app; each tenant has its own number. Null until it is set up. */
+export const whatsapp = () => {
+  const [token, appSecret, verifyToken] = [process.env.WHATSAPP_TOKEN, process.env.WHATSAPP_APP_SECRET, process.env.WHATSAPP_VERIFY_TOKEN]
+  if (!token || !appSecret || !verifyToken) return null
+  const langs = (process.env.WHATSAPP_LANGS || 'hi,en').split(',').map((l) => l.trim())
+  return { token, appSecret, verifyToken, langs, url: (isLive() ? undefined : process.env.WHATSAPP_API_URL) ?? `https://graph.facebook.com/${process.env.WHATSAPP_API_VERSION || 'v25.0'}` }
+}
+
+/** Keys for notifications on staff phones. Null until they are set up. */
+export const webPush = () => {
+  const [publicKey, privateKey, contact] = [process.env.PUSH_PUBLIC_KEY, process.env.PUSH_PRIVATE_KEY, process.env.PUSH_CONTACT]
+  return publicKey && privateKey && contact ? { publicKey, privateKey, contact, testHost: isLive() ? null : (process.env.PUSH_TEST_HOST ?? null) } : null
+}
+
+/** Proves that a call to the sender comes from our own database. */
+export const jobSecret = () => process.env.JOB_SECRET || null
+
+/** Where a tenant's site opens. Messages are written outside any request, so the address cannot come from one. */
+export const originOf = (host: string) => (process.env.NODE_ENV === 'production' && process.env.LOCAL_BUILD !== '1' ? `https://${host}` : `http://${host}:${process.env.PORT || 3000}`)

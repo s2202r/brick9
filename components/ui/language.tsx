@@ -13,11 +13,7 @@ export function LanguagePicker({ className }: { className?: string }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const current = LANGUAGES.find((l) => l.code === t.lang)!
-  const chosen = useCallback(() => {
-    setOpen(false)
-    // Keeps the saved offline page in the same language.
-    if ('caches' in window) void caches.has('shell-1').then((has) => (has ? caches.open('shell-1').then((c) => c.add('/app/offline')) : undefined)).catch(() => {})
-  }, [])
+  const chosen = useCallback(() => setOpen(false), [])
   return (
     <Sheet title={t('lang.title')} open={open} onOpenChange={setOpen} trigger={
       <button type="button" className={cn('press inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 font-medium text-ink shadow-soft', className)}>

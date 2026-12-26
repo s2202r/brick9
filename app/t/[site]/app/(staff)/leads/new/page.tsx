@@ -1,12 +1,12 @@
 import Link from 'next/link'
-import { ActionForm, SubmitButton } from '@/components/forms/action-form'
+import { LeadForm } from '@/components/away/lead-form'
+import { SubmitButton } from '@/components/forms/action-form'
 import { Field, SelectField, TextField } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { SOURCES } from '@/lib/domain/leads'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
-import { registerLead } from '@/lib/server/leads'
 import { getSite } from '@/lib/server/site'
 
 export const generateMetadata = pageTitle('nav.add')
@@ -31,7 +31,7 @@ export default async function NewLead({ params, searchParams }: { params: Promis
   return (
     <>
       <PageTitle title={t('nav.add')} help={t(isAgent ? 'leads.newAgent' : 'leads.newStaff')} />
-      <ActionForm action={registerLead} className="space-y-5">
+      <LeadForm member={staff.membership.id}>
         <Field label={t('leads.phone')} name="phone" type="tel" inputMode="tel" required autoComplete="off" />
         <Field label={t('leads.name')} name="name" required maxLength={120} autoComplete="off" />
         <SelectField label={t('leads.interest')} name="interest" required defaultValue={start}>
@@ -42,7 +42,7 @@ export default async function NewLead({ params, searchParams }: { params: Promis
         {!isAgent && <SelectField label={t('leads.source')} name="source" defaultValue="phone">{SOURCES.map((s) => <option key={s} value={s}>{t(`source.${s}`)}</option>)}</SelectField>}
         <TextField label={t('leads.note')} name="note" maxLength={1000} rows={3} />
         <SubmitButton block size="lg">{t('leads.save')}</SubmitButton>
-      </ActionForm>
+      </LeadForm>
     </>
   )
 }

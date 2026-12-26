@@ -9,9 +9,11 @@ export default defineConfig({
   reporter: [['list']],
   use: { actionTimeout: 10_000, ...devices['Pixel 7'], baseURL: 'http://namuna.localhost:3100', trace: 'retain-on-failure', contextOptions: { reducedMotion: 'reduce' } },
   webServer: [
-    { command: 'LOCAL_BUILD=1 HOSTING_TOKEN=test HOSTING_PROJECT_ID=test HOSTING_API_URL=http://localhost:3101 npx next start -p 3100', url: 'http://localhost:3100', reuseExistingServer: false },
+    { command: 'LOCAL_BUILD=1 HOSTING_TOKEN=test HOSTING_PROJECT_ID=test HOSTING_API_URL=http://localhost:3101 JOB_SECRET=test-job WHATSAPP_TOKEN=test WHATSAPP_APP_SECRET=test-app WHATSAPP_VERIFY_TOKEN=test-verify WHATSAPP_API_URL=http://localhost:3102 PUSH_TEST_HOST=localhost:3102 npx next start -p 3100', url: 'http://localhost:3100', reuseExistingServer: false },
     // Stands in for the hosting provider. The real one is a manual check.
     { command: 'node tests/e2e/hosting-mock.mjs', url: 'http://localhost:3101/health', reuseExistingServer: false },
+    // Stands in for WhatsApp and the push services.
+    { command: 'node tests/e2e/message-mock.mjs', url: 'http://localhost:3102/health', reuseExistingServer: false },
   ],
   projects: [
     { name: 'login', testMatch: /login\.setup\.ts/ },

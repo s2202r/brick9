@@ -1,6 +1,6 @@
-import { ChartNoAxesColumn, ChevronRight, Clock, Globe, Handshake, IndianRupee, LandPlot, Link2, MapPin, MapPinned, Palette, Percent, Smartphone, Users, type LucideIcon } from 'lucide-react'
+import { BellRing, ChartNoAxesColumn, ChartSpline, MessageCircle, ShieldCheck, ChevronRight, Clock, Globe, Handshake, IndianRupee, LandPlot, Link2, MapPin, MapPinned, Palette, Percent, Smartphone, Users, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { LogoutButton } from '@/components/away/logout'
 import { Avatar } from '@/components/ui/avatar'
 import { LanguagePicker } from '@/components/ui/language'
 import { PermissionDenied } from '@/components/ui/states'
@@ -8,7 +8,6 @@ import type { Role } from '@/lib/domain/types'
 import { type MessageKey } from '@/lib/i18n'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
-import { logout } from '@/lib/server/login'
 import { getSite } from '@/lib/server/site'
 
 export const generateMetadata = pageTitle('nav.menu')
@@ -19,6 +18,7 @@ const items: [string, MessageKey, MessageKey | 'commission', Role[], LucideIcon]
   ['/app/plots', 'nav.plots', 'menu.plots', ['agent'], LandPlot],
   ['/app/deals', 'nav.deals', 'menu.deals', ['owner', 'manager'], Handshake],
   ['/app/commission', 'commission.title', 'commission', ['owner', 'agent'], IndianRupee],
+  ['/app/reports', 'nav.reports', 'menu.reports', ['owner', 'manager'], ChartSpline],
   ['/app/agents', 'nav.agents', 'menu.agents', ['owner', 'manager'], ChartNoAxesColumn],
   ['/app/team', 'nav.team', 'menu.team', ['owner'], Users],
   ['/app/settings/locations', 'nav.areas', 'menu.areas', ['owner'], MapPin],
@@ -27,6 +27,9 @@ const items: [string, MessageKey, MessageKey | 'commission', Role[], LucideIcon]
   ['/app/settings/public-page', 'nav.website', 'menu.website', ['owner'], Globe],
   ['/app/settings/brand', 'nav.brand', 'menu.brand', ['owner'], Palette],
   ['/app/settings/domain', 'nav.domain', 'menu.domain', ['owner'], Link2],
+  ['/app/settings/messages', 'nav.messages', 'menu.messages', ['owner', 'manager'], MessageCircle],
+  ['/app/privacy-requests', 'nav.requests', 'menu.requests', ['owner'], ShieldCheck],
+  ['/app/notifications', 'nav.notify', 'menu.notify', all, BellRing],
   ['/app/install', 'nav.install', 'menu.install', all, Smartphone],
 ]
 
@@ -54,7 +57,7 @@ export default async function Profile({ params }: { params: Promise<{ site: stri
         ))}
       </ul>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3"><p className="text-ink-soft">{t('lang.help')}</p><LanguagePicker /></div>
-      <form action={logout}><Button type="submit" variant="secondary">{t('profile.logout')}</Button></form>
+      <LogoutButton />
     </>
   )
 }

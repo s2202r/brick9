@@ -14,6 +14,7 @@ import { getT, translatorIn } from './lang'
 import { allowed, clientAddress } from './limits'
 import { livePlots, livePlot, openSlots } from './public'
 import { dbFail, done, fail, type ActionState } from './result'
+import { rememberLang, sendSoon } from './sender'
 import { currentSite, readPhone, requestHost } from './site'
 import { serviceClient } from './supabase'
 
@@ -58,6 +59,7 @@ export async function bookVisit(_: ActionState, form: FormData): Promise<ActionS
     p_consent: t('buyer.consent', { tenant: site.name }), p_device: await markDevice(), p_staff_session: (await staffAction(['owner', 'manager', 'agent'])) !== null,
   })
   if (error) return dbFail(error)
+  await rememberLang(site.tenantId, token, t.lang)
   return done(undefined, { token, date: v.date })
 }
 
@@ -71,6 +73,7 @@ export async function moveMyVisit(_: ActionState, form: FormData): Promise<Actio
   if (!(await allowed('move', token, 6, 86_400))) return fail('login.tooMany')
   const { error } = await serviceClient().rpc('buyer_reschedule', { p_tenant: site.tenantId, p_token: token, p_date: when.data.date, p_slot: when.data.slot })
   if (error) return dbFail(error)
+  await rememberLang(site.tenantId, token, (await getT()).lang)
   revalidatePath('/my-visit/[token]', 'page')
   return done('book.moved')
 }
@@ -80,6 +83,7 @@ export async function cancelMyVisit(_: ActionState, form: FormData): Promise<Act
   if (!site || !token) return fail('buyer.invalid')
   const { error } = await serviceClient().rpc('buyer_cancel', { p_tenant: site.tenantId, p_token: token })
   if (error) return dbFail(error)
+  sendSoon()
   revalidatePath('/my-visit/[token]', 'page')
   return done('book.cancelled')
 }

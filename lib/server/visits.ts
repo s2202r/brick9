@@ -9,9 +9,11 @@ import { getT } from '@/lib/server/lang'
 import { staffAction } from './access'
 import { markDevice } from './device'
 import { dbFail, done, fail, type ActionState } from './result'
+import { sendSoon } from './sender'
 
 const everyone = [...ROLES]
-const refresh = () => revalidatePath('/', 'layout')
+/** Shows the change everywhere, and sends any message it caused. */
+const refresh = () => { revalidatePath('/', 'layout'); sendSoon() }
 
 async function visitFor(form: FormData) {
   const staff = await staffAction(everyone)
@@ -62,6 +64,16 @@ export async function issueVisitLink(_: ActionState, form: FormData): Promise<Ac
   // Shown once; only its hash is stored.
   const text = encodeURIComponent(t('visits.linkMessage', { name: row?.leads?.name ?? '', tenant: staff.site.name, link }))
   return done('visits.linkReady', { link, whatsapp: `https://wa.me/${phone ? phone.slice(1) : ''}?text=${text}` })
+}
+
+/** Asks the buyer to confirm, by WhatsApp from the broker's own number. */
+export async function sendVisitLink(_: ActionState, form: FormData): Promise<ActionState> {
+  const visit = await visitFor(form)
+  if (!visit) return fail('error.not_allowed')
+  const { data, error } = await visit.staff.db.rpc('send_visit_link', { ...visit.args, p_device: await markDevice() })
+  if (error) return dbFail(error)
+  refresh()
+  return data === 'queued' ? done('messages.onItsWay') : fail(data === 'already' ? 'messages.already' : data === 'stopped' ? 'messages.buyerStopped' : 'messages.off')
 }
 
 export async function startVisit(_: ActionState, form: FormData): Promise<ActionState> {

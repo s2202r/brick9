@@ -1,13 +1,14 @@
 'use client'
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, Send } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n/client'
-import { issueVisitLink } from '@/lib/server/visits'
+import { issueVisitLink, sendVisitLink } from '@/lib/server/visits'
 
-export function BuyerLink({ visit, again }: { visit: string; again: boolean }) {
+/** With the broker's WhatsApp number connected the app sends the link itself. Sending it by hand always stays possible. */
+export function BuyerLink({ visit, again, automatic }: { visit: string; again: boolean; automatic: boolean }) {
   const t = useT()
   const [ready, setReady] = useState<{ link: string; whatsapp: string } | null>(null)
   const show = useCallback((s: { data?: unknown }) => setReady(s.data as typeof ready), [])
@@ -21,10 +22,14 @@ export function BuyerLink({ visit, again }: { visit: string; again: boolean }) {
       </div>
     )
   }
+  const hidden = <input type="hidden" name="visit" value={visit} />
   return (
-    <ActionForm action={issueVisitLink} onDone={show}>
-      <input type="hidden" name="visit" value={visit} />
-      <SubmitButton block size="lg" variant={again ? 'secondary' : 'primary'}>{t(again ? 'visits.newLink' : 'visits.makeLink')}</SubmitButton>
-    </ActionForm>
+    <div className="space-y-3">
+      {automatic && <ActionForm action={sendVisitLink}>{hidden}<SubmitButton block size="lg"><Send />{t('messages.sendNow')}</SubmitButton></ActionForm>}
+      <ActionForm action={issueVisitLink} onDone={show}>
+        {hidden}
+        <SubmitButton block size={automatic ? 'md' : 'lg'} variant={again || automatic ? 'secondary' : 'primary'}>{t(automatic ? 'messages.byHand' : again ? 'visits.newLink' : 'visits.makeLink')}</SubmitButton>
+      </ActionForm>
+    </div>
   )
 }

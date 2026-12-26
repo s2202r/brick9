@@ -8,6 +8,8 @@ type Props = {
   labels: { front: string; depth: string; road: string | null; alt: string }
   animate?: boolean
   className?: string
+  /** Which edge stays when the picture is cropped. The home page is wide and keeps its sky. */
+  keep?: 'middle' | 'top'
 }
 
 const W = 800
@@ -18,7 +20,7 @@ const CAMERA = { distance: 10, height: 9.1, focal: 396 }
  * The plot drawn in perspective from its real proportions: boundary, corner pegs, road and neighbours.
  * It stands in for a photo and never shows where the plot is.
  */
-export function PlotScene({ frontM, depthM, roadM, scenery, labels, animate = false, className }: Props) {
+export function PlotScene({ frontM, depthM, roadM, scenery, labels, animate = false, className, keep = 'middle' }: Props) {
   // Scale so the longer side is about 10 units; very long plots are capped to stay in frame.
   const k = 10 / Math.max(frontM, Math.min(depthM, frontM * 2.2))
   const w = frontM * k
@@ -42,7 +44,7 @@ export function PlotScene({ frontM, depthM, roadM, scenery, labels, animate = fa
   const sideMid: [number, number] = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]
 
   return (
-    <svg viewBox={`0 0 ${W} 600`} preserveAspectRatio="xMidYMid slice" {...(labels.alt ? { role: 'img', 'aria-label': labels.alt } : { 'aria-hidden': true })} className={className}>
+    <svg viewBox={`0 0 ${W} 600`} preserveAspectRatio={keep === 'top' ? 'xMidYMin slice' : 'xMidYMid slice'} {...(labels.alt ? { role: 'img', 'aria-label': labels.alt } : { 'aria-hidden': true })} className={className}>
       <defs>
         <linearGradient id="ps-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#b9d0d8" />

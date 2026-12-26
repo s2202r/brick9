@@ -2,6 +2,9 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
+-- These tests build their own live plots.
+delete from public.plot_checks where reference = 'SAMPLE';
+delete from public.plots where rera_not_needed_reason = 'SAMPLE';
 create function pg_temp.login(uid uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);

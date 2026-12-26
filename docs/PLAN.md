@@ -88,7 +88,7 @@ Added at the user's request: a new look, and a choice of language (H1 in GAPS.md
 - Domain states against a mocked Vercel API; the live API is a manual check
 - Lighthouse mobile and automated accessibility reports. These are lab results; real-phone speed is a separate check
 
-**Needed from you first:** Vercel token, map budget, home state question approved (E3).
+**Built.** Lab reports are in `docs/reports/phase-3`. The live Vercel API has not been tried: it needs your token. No map budget was needed, see H2 in `docs/GAPS.md`.
 
 ## Phase 4: messages and polish
 

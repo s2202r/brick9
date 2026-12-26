@@ -66,3 +66,15 @@ insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, ra
 insert into public.visit_slots (tenant_id, starts_at, ends_at, capacity) values
   ('50000000-0000-4000-8000-00000000000a', '10:00', '12:00', 3), ('50000000-0000-4000-8000-00000000000a', '16:00', '18:00', 3),
   ('50000000-0000-4000-8000-00000000000b', '10:00', '12:00', 2);
+
+-- Live plots, so the sample websites have something to show. The papers do not exist.
+insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, rate_paise, road_width_m, front_m, depth_m, facing, land_use, inside_municipal, rera_not_needed_reason, description, approx_lat, approx_lng) values
+  ('50000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000012', 100, '20000000-0000-4000-8000-000000000001', 1850000, 6.10, 9.14, 9.14, 'east', 'residential', false, 'SAMPLE', 'SAMPLE: asli plot nahi hai.', 30.371, 77.931),
+  ('50000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000011', 120, '20000000-0000-4000-8000-000000000001', 1750000, 6.10, 9.14, 10.97, 'north', 'residential', true, 'SAMPLE', 'SAMPLE: asli plot nahi hai.', 30.352, 77.945),
+  ('50000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000012', 150, '20000000-0000-4000-8000-000000000001', 1700000, 7.62, 9.14, 13.72, 'south_east', 'residential', false, 'SAMPLE', 'SAMPLE: asli plot nahi hai.', 30.378, 77.922),
+  ('50000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000013', 200, '20000000-0000-4000-8000-000000000001', 1600000, 9.14, 12.19, 13.72, 'west', 'residential', false, 'SAMPLE', 'SAMPLE: asli plot nahi hai.', 30.391, 77.968),
+  ('50000000-0000-4000-8000-00000000000b', '10000000-0000-4000-8000-000000000111', 1000, '20000000-0000-4000-8000-000000000002', 210000, 9.14, 7.62, 12.19, 'north', 'residential', true, 'SAMPLE', 'SAMPLE: asli plot nahi hai.', 22.641, 75.812),
+  ('50000000-0000-4000-8000-00000000000b', '10000000-0000-4000-8000-000000000112', 1500, '20000000-0000-4000-8000-000000000002', 185000, 12.19, 9.14, 15.24, 'east', 'residential', true, 'SAMPLE', 'SAMPLE: asli plot nahi hai.', 22.802, 75.921);
+insert into public.plot_checks (tenant_id, plot_id, kind, reference, document_path, checked_by, checked_on)
+  select p.tenant_id, p.id, k, 'SAMPLE', 'sample', '40000000-0000-4000-8000-000000000011', current_date - 10 from public.plots p, unnest(array['layout_approval', 'title']) k where p.rera_not_needed_reason = 'SAMPLE';
+update public.plots set status = 'published', published_at = now() - make_interval(hours => right(code, 1)::int) where rera_not_needed_reason = 'SAMPLE';

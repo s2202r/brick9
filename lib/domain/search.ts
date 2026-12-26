@@ -1,0 +1,99 @@
+import type { Facing } from './types'
+
+export type Named = { name_en: string; name_hi: string }
+export type Place = Named & { id: string; slug: string }
+/** Everything about a plot that anyone may see. */
+export type PublicPlot = {
+  id: string; code: string; size: number; unit: Named; sqm: number; pricePaise: number; ratePaise: number
+  roadM: number | null; frontM: number | null; depthM: number | null; facing: Facing | null
+  lat: number | null; lng: number | null; publishedAt: string; photo: string | null; area: Place; city: Place
+}
+
+export const FT = 0.3048
+export const SQFT_IN_SQM = FT * FT
+export const feet = (metres: number) => Math.round(metres / FT)
+export const sqft = (sqm: number) => Math.round(sqm / SQFT_IN_SQM)
+
+const slugify = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+export const areaPath = (city: Place, area: Place) => `/${city.slug}/${area.slug}`
+/** The size is there to read. Only the code at the end finds the plot, so an old size still leads to it. */
+export const plotPath = (p: Pick<PublicPlot, 'city' | 'area' | 'size' | 'unit' | 'code'>) => `${areaPath(p.city, p.area)}/${slugify(`${p.size} ${p.unit.name_en}`)}-${p.code}`
+export const codeFromSlug = (slug: string) => /(?:^|-)(p-\d+)$/.exec(slug)?.[1] ?? null
+
+export const SORTS = ['new', 'low', 'high', 'big'] as const
+export const PRICE_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 200] as const // lakh
+export const ROAD_STEPS = [12, 18, 20, 25, 30, 40] as const // feet
+export type Filters = { city: string | null; areas: string[]; min: number | null; max: number | null; sizeMin: number | null; sizeMax: number | null; road: number | null; sort: (typeof SORTS)[number]; view: 'list' | 'map' }
+type Query = Record<string, string | string[] | undefined>
+
+export function readFilters(query: Query): Filters {
+  const one = (key: string) => { const v = query[key]; return (Array.isArray(v) ? v[0] : v)?.trim() ?? '' }
+  const number = (key: string) => { const n = Number(one(key)); return one(key) !== '' && Number.isFinite(n) && n > 0 && n < 1e9 ? n : null }
+  const slug = (v: string) => /^[a-z0-9-]{1,100}$/.test(v)
+  const areas = [query.area].flat().filter((v): v is string => typeof v === 'string' && slug(v))
+  return {
+    city: slug(one('city')) ? one('city') : null, areas: [...new Set(areas)].slice(0, 30),
+    min: number('min'), max: number('max'), sizeMin: number('smin'), sizeMax: number('smax'), road: number('road'),
+    sort: SORTS.find((s) => s === one('sort')) ?? 'new', view: one('view') === 'map' ? 'map' : 'list',
+  }
+}
+
+/** The same filters as an address, so a search can be shared. Leaves out whatever is at its default. */
+export function filterQuery(f: Partial<Filters>): string {
+  const q = new URLSearchParams()
+  if (f.city) q.set('city', f.city)
+  for (const a of f.areas ?? []) q.append('area', a)
+  for (const [key, value] of [['min', f.min], ['max', f.max], ['smin', f.sizeMin], ['smax', f.sizeMax], ['road', f.road]] as const) if (value) q.set(key, String(value))
+  if (f.sort && f.sort !== 'new') q.set('sort', f.sort)
+  if (f.view === 'map') q.set('view', 'map')
+  const text = q.toString()
+  return text && `?${text}`
+}
+
+export const filterCount = (f: Filters) => f.areas.length + [f.min, f.max, f.sizeMin, f.sizeMax, f.road].filter((v) => v !== null).length
+
+const LAKH_PAISE = 10_000_000
+/** `unitFactor` turns the size typed by the visitor into square metres. */
+export function searchPlots(plots: PublicPlot[], f: Filters, unitFactor: number): PublicPlot[] {
+  // A hair of slack, so "150" still finds a plot stored as 150 after rounding.
+  const slack = 0.01
+  const found = plots.filter((p) =>
+    (!f.city || p.city.slug === f.city) &&
+    (f.areas.length === 0 || f.areas.includes(p.area.slug)) &&
+    (f.min === null || p.pricePaise >= f.min * LAKH_PAISE) &&
+    (f.max === null || p.pricePaise <= f.max * LAKH_PAISE) &&
+    (f.sizeMin === null || p.sqm >= f.sizeMin * unitFactor - slack) &&
+    (f.sizeMax === null || p.sqm <= f.sizeMax * unitFactor + slack) &&
+    (f.road === null || (p.roadM !== null && feet(p.roadM) >= f.road)))
+  const by: Record<Filters['sort'], (a: PublicPlot, b: PublicPlot) => number> = {
+    new: (a, b) => b.publishedAt.localeCompare(a.publishedAt), low: (a, b) => a.pricePaise - b.pricePaise, high: (a, b) => b.pricePaise - a.pricePaise, big: (a, b) => b.sqm - a.sqm,
+  }
+  return found.toSorted((a, b) => by[f.sort](a, b) || a.code.localeCompare(b.code))
+}
+
+/** Same city; the same area first, then the closest price. */
+export function similarPlots(plots: PublicPlot[], to: PublicPlot, count = 3): PublicPlot[] {
+  return plots.filter((p) => p.id !== to.id && p.city.id === to.city.id)
+    .toSorted((a, b) => Number(b.area.id === to.area.id) - Number(a.area.id === to.area.id) || Math.abs(a.pricePaise - to.pricePaise) - Math.abs(b.pricePaise - to.pricePaise))
+    .slice(0, count)
+}
+
+export type MapGroup = { x: number; y: number; codes: string[] }
+/** Places approximate points on a square, north up, and joins the ones that would overlap. x and y run from 0 to 100. */
+export function layoutMap(plots: PublicPlot[], join = 13): { groups: MapGroup[]; widthM: number } {
+  const points = plots.filter((p) => p.lat !== null && p.lng !== null).map((p) => ({ code: p.code, lat: p.lat!, lng: p.lng! }))
+  if (points.length === 0) return { groups: [], widthM: 0 }
+  const mid = (v: number[]) => (Math.min(...v) + Math.max(...v)) / 2
+  const [lat0, lng0] = [mid(points.map((p) => p.lat)), mid(points.map((p) => p.lng))]
+  const metres = points.map((p) => ({ code: p.code, e: (p.lng - lng0) * 111_320 * Math.cos((lat0 * Math.PI) / 180), n: (p.lat - lat0) * 111_320 }))
+  // Never closer than 3 km across: the points are only true to within 800 m.
+  const widthM = Math.max(3000, 2.5 * Math.max(...metres.flatMap((p) => [Math.abs(p.e), Math.abs(p.n)])))
+  const groups: MapGroup[] = []
+  for (const p of metres) {
+    const [x, y] = [50 + (p.e / widthM) * 100, 50 - (p.n / widthM) * 100]
+    const near = groups.find((g) => Math.hypot(g.x - x, g.y - y) < join)
+    if (near) near.codes.push(p.code)
+    else groups.push({ x, y, codes: [p.code] })
+  }
+  return { groups, widthM }
+}

@@ -8,7 +8,7 @@ type Props = { children: React.ReactNode; params: Promise<{ site: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const site = await getSite((await params).site)
   const title = fillTemplate(site.homeTitle ?? '{brand}', { brand: site.name, city: site.defaultCity })
-  return { title: { default: title, template: `%s | ${site.name}` }, manifest: '/manifest.webmanifest', icons: { icon: '/app-icon/192', apple: '/app-icon/180' }, appleWebApp: { capable: true, title: site.name } }
+  return { title: { default: title, template: `%s | ${site.name}` }, icons: { icon: '/app-icon/192', apple: '/app-icon/180' } }
 }
 
 export default async function SiteLayout({ children, params }: Props) {

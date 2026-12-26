@@ -32,5 +32,5 @@ export const sessionClient = cache(async () => {
   })
 })
 
-/** Skips Row Level Security. Only login.ts and buyer.ts may use it, and only to call their own database functions. Never add a table query. */
+/** Skips Row Level Security. Only for a server module calling its own database functions (login, limits, buyer, booking, public, domains), and for public.ts to fetch a picture the database has just allowed. Never add a table query. */
 export const serviceClient = () => createClient<Database>(supabaseUrl(), secretKey(), { auth: { persistSession: false, autoRefreshToken: false } })

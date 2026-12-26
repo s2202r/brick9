@@ -5,6 +5,8 @@ const config = [
   ...next,
   ...ts,
   { ignores: ['.next/**', 'next-env.d.ts', 'lib/server/database.types.ts', 'playwright-report/**', 'test-results/**'] },
+  // Photos already arrive in the right sizes, from /media or as signed links.
+  { rules: { '@next/next/no-img-element': 'off' } },
   {
     files: ['lib/domain/**/*.ts'],
     rules: {

@@ -90,7 +90,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
       {photos.length > 0 ? (
         <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4" aria-label={t('plots.photos')} tabIndex={0}>
           {/* Signed links change every time, so the image optimiser could never reuse them. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          
           {photos.map((m, i) => <li key={m.id} className={cn('shrink-0 snap-center', photos.length > 1 ? 'w-[85%] lg:w-96' : 'w-full')}><img src={m.url} alt={t('plots.photoAlt', { n: i + 1, code: p.code.toUpperCase() })} className="aspect-[4/3] w-full rounded-lg object-cover" /></li>)}
         </ul>
       ) : p.front_m && p.depth_m ? (
@@ -195,7 +195,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
               <ul className="grid grid-cols-3 gap-3">
                 {photos.map((m, i) => (
                   <li key={m.id}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    
                     <img src={m.url} alt="" className="aspect-square w-full rounded-md object-cover" />
                     <ActionForm action={removePlotPhoto} confirm={t('plots.removePhotoConfirm')}>
                       {plot}<input type="hidden" name="photo" value={m.id} />

@@ -333,14 +333,14 @@ isOneToOne: false
                   ]
                 },"leads": {
                   Row: {
-                    "assigned_at": string | null,"brought_by_membership_id": string | null,"claim_expires_at": string | null,"created_at": string,"id": string,"interest_location_id": string | null,"interest_plot_id": string | null,"lapsed_at": string | null,"last_activity_at": string,"linked_lead_id": string | null,"name": string,"next_follow_up_at": string | null,"note": string,"owner_membership_id": string | null,"phone_last3": string,"source": Database["public"]['Enums']["lead_source"],"stage": Database["public"]['Enums']["lead_stage"],"tenant_id": string,"updated_at": string
+                    "assigned_at": string | null,"brought_by_membership_id": string | null,"claim_expires_at": string | null,"created_at": string,"id": string,"interest_location_id": string | null,"interest_plot_id": string | null,"lapsed_at": string | null,"last_activity_at": string,"linked_lead_id": string | null,"lives_outside_state": boolean | null,"name": string,"next_follow_up_at": string | null,"note": string,"owner_membership_id": string | null,"phone_last3": string,"source": Database["public"]['Enums']["lead_source"],"stage": Database["public"]['Enums']["lead_stage"],"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_at"?: string | null,"brought_by_membership_id"?: string | null,"claim_expires_at"?: string | null,"created_at"?: string,"id"?: string,"interest_location_id"?: string | null,"interest_plot_id"?: string | null,"lapsed_at"?: string | null,"last_activity_at"?: string,"linked_lead_id"?: string | null,"name": string,"next_follow_up_at"?: string | null,"note"?: string,"owner_membership_id"?: string | null,"phone_last3"?: string,"source": Database["public"]['Enums']["lead_source"],"stage"?: Database["public"]['Enums']["lead_stage"],"tenant_id": string,"updated_at"?: string
+                    "assigned_at"?: string | null,"brought_by_membership_id"?: string | null,"claim_expires_at"?: string | null,"created_at"?: string,"id"?: string,"interest_location_id"?: string | null,"interest_plot_id"?: string | null,"lapsed_at"?: string | null,"last_activity_at"?: string,"linked_lead_id"?: string | null,"lives_outside_state"?: boolean | null,"name": string,"next_follow_up_at"?: string | null,"note"?: string,"owner_membership_id"?: string | null,"phone_last3"?: string,"source": Database["public"]['Enums']["lead_source"],"stage"?: Database["public"]['Enums']["lead_stage"],"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "assigned_at"?: string | null,"brought_by_membership_id"?: string | null,"claim_expires_at"?: string | null,"created_at"?: string,"id"?: string,"interest_location_id"?: string | null,"interest_plot_id"?: string | null,"lapsed_at"?: string | null,"last_activity_at"?: string,"linked_lead_id"?: string | null,"name"?: string,"next_follow_up_at"?: string | null,"note"?: string,"owner_membership_id"?: string | null,"phone_last3"?: string,"source"?: Database["public"]['Enums']["lead_source"],"stage"?: Database["public"]['Enums']["lead_stage"],"tenant_id"?: string,"updated_at"?: string
+                    "assigned_at"?: string | null,"brought_by_membership_id"?: string | null,"claim_expires_at"?: string | null,"created_at"?: string,"id"?: string,"interest_location_id"?: string | null,"interest_plot_id"?: string | null,"lapsed_at"?: string | null,"last_activity_at"?: string,"linked_lead_id"?: string | null,"lives_outside_state"?: boolean | null,"name"?: string,"next_follow_up_at"?: string | null,"note"?: string,"owner_membership_id"?: string | null,"phone_last3"?: string,"source"?: Database["public"]['Enums']["lead_source"],"stage"?: Database["public"]['Enums']["lead_stage"],"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -655,14 +655,14 @@ isOneToOne: false
                   ]
                 },"tenant_domains": {
                   Row: {
-                    "created_at": string,"error_code": string | null,"hostname": string,"id": string,"is_primary": boolean,"kind": Database["public"]['Enums']["domain_kind"],"status": Database["public"]['Enums']["domain_status"],"tenant_id": string,"updated_at": string
+                    "checked_at": string | null,"created_at": string,"error_code": string | null,"hostname": string,"id": string,"is_primary": boolean,"kind": Database["public"]['Enums']["domain_kind"],"records": NonNullable<Json>,"status": Database["public"]['Enums']["domain_status"],"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"error_code"?: string | null,"hostname": string,"id"?: string,"is_primary"?: boolean,"kind"?: Database["public"]['Enums']["domain_kind"],"status"?: Database["public"]['Enums']["domain_status"],"tenant_id": string,"updated_at"?: string
+                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname": string,"id"?: string,"is_primary"?: boolean,"kind"?: Database["public"]['Enums']["domain_kind"],"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"error_code"?: string | null,"hostname"?: string,"id"?: string,"is_primary"?: boolean,"kind"?: Database["public"]['Enums']["domain_kind"],"status"?: Database["public"]['Enums']["domain_status"],"tenant_id"?: string,"updated_at"?: string
+                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname"?: string,"id"?: string,"is_primary"?: boolean,"kind"?: Database["public"]['Enums']["domain_kind"],"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -747,14 +747,14 @@ isOneToOne: false
                   ]
                 },"tenant_settings": {
                   Row: {
-                    "area_title_template": string,"created_at": string,"headline_template": string,"home_title_template": string,"lead_claim_days": number,"max_leads_per_agent_day": number,"tenant_id": string,"updated_at": string
+                    "about": string,"address": string,"area_title_template": string,"created_at": string,"headline_template": string,"home_title_template": string,"lead_claim_days": number,"legal_name": string,"max_leads_per_agent_day": number,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "area_title_template"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"max_leads_per_agent_day"?: number,"tenant_id": string,"updated_at"?: string
+                    "about"?: string,"address"?: string,"area_title_template"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "area_title_template"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"max_leads_per_agent_day"?: number,"tenant_id"?: string,"updated_at"?: string
+                    "about"?: string,"address"?: string,"area_title_template"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -767,14 +767,14 @@ isOneToOne: true
                   ]
                 },"tenants": {
                   Row: {
-                    "accent": string,"billing_exempt": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"id": string,"is_sample": boolean,"languages": (string)[],"last_plot_no": number,"logo_path": string | null,"name": string,"scenery": Database["public"]['Enums']["scenery"],"slug": string,"status": Database["public"]['Enums']["tenant_status"],"updated_at": string,"whatsapp_phone": string | null
+                    "accent": string,"billing_exempt": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"hero_path": string | null,"id": string,"is_sample": boolean,"languages": (string)[],"last_plot_no": number,"logo_path": string | null,"name": string,"scenery": Database["public"]['Enums']["scenery"],"slug": string,"status": Database["public"]['Enums']["tenant_status"],"updated_at": string,"whatsapp_phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"id"?: string,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name": string,"scenery"?: Database["public"]['Enums']["scenery"],"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"updated_at"?: string,"whatsapp_phone"?: string | null
+                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"hero_path"?: string | null,"id"?: string,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name": string,"scenery"?: Database["public"]['Enums']["scenery"],"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"updated_at"?: string,"whatsapp_phone"?: string | null
                   }
                   Update: {
-                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"id"?: string,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name"?: string,"scenery"?: Database["public"]['Enums']["scenery"],"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"updated_at"?: string,"whatsapp_phone"?: string | null
+                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"hero_path"?: string | null,"id"?: string,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name"?: string,"scenery"?: Database["public"]['Enums']["scenery"],"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"updated_at"?: string,"whatsapp_phone"?: string | null
                   }
                   Relationships: [
                     
@@ -930,8 +930,17 @@ isOneToOne: false
 "assign_lead":
 { Args: { "p_lead": string,"p_member": string,"p_reason"?: string,"p_tenant": string }; Returns: undefined
                            },
+"book_visit":
+{ Args: { "p_consent": string,"p_date": string,"p_device": string,"p_host": string,"p_mode": Database["public"]['Enums']["visit_mode"],"p_name": string,"p_outside_state": boolean,"p_phone": string,"p_plots": (string)[],"p_shown_text": string,"p_slot": string,"p_staff_session": boolean,"p_tenant": string,"p_token_hash": string,"p_wording_version": string }; Returns: string
+                           },
+"buyer_cancel":
+{ Args: { "p_tenant": string,"p_token": string }; Returns: undefined
+                           },
 "buyer_confirm":
 { Args: { "p_consent": string,"p_device": string,"p_shown_text": string,"p_staff_session": boolean,"p_tenant": string,"p_token": string,"p_wording_version": string }; Returns: string
+                           },
+"buyer_reschedule":
+{ Args: { "p_date": string,"p_slot": string,"p_tenant": string,"p_token": string }; Returns: undefined
                            },
 "buyer_seen_before":
 { Args: { "p_plots": (string)[],"p_tenant": string,"p_token": string }; Returns: string
@@ -944,6 +953,9 @@ isOneToOne: false
                            },
 "check_in":
 { Args: { "p_accuracy": number,"p_lat": number,"p_lng": number,"p_plot": string,"p_tenant": string,"p_visit": string }; Returns: Json
+                           },
+"claim_domain":
+{ Args: { "p_host": string,"p_tenant": string }; Returns: undefined
                            },
 "close_visit":
 { Args: { "p_reason": string,"p_status": Database["public"]['Enums']["visit_status"],"p_tenant": string,"p_visit": string }; Returns: undefined
@@ -972,6 +984,9 @@ isOneToOne: false
 "link_leads":
 { Args: { "p_lead": string,"p_other_phone": string,"p_reason": string,"p_tenant": string }; Returns: string
                            },
+"make_domain_primary":
+{ Args: { "p_host": string,"p_tenant": string }; Returns: undefined
+                           },
 "may_receive_code":
 { Args: { "p_phone": string,"p_tenant": string }; Returns: boolean
                            },
@@ -980,6 +995,9 @@ isOneToOne: false
                            },
 "money_summary":
 { Args: { "p_tenant": string }; Returns: Json
+                           },
+"my_visit":
+{ Args: { "p_tenant": string,"p_token": string }; Returns: Json
                            },
 "open_dispute":
 { Args: { "p_lead": string,"p_reason": string,"p_tenant": string }; Returns: string
@@ -1003,6 +1021,27 @@ isOneToOne: false
 "plot_missing":
 { Args: { "p_plot": string,"p_tenant": string }; Returns: (string)[]
                            },
+"public_brand_image":
+{ Args: { "p_kind": string,"p_tenant": string }; Returns: string
+                           },
+"public_photo":
+{ Args: { "p_photo": string,"p_tenant": string }; Returns: string
+                           },
+"public_plot":
+{ Args: { "p_code": string,"p_tenant": string }; Returns: Json
+                           },
+"public_plots":
+{ Args: { "p_tenant": string }; Returns: Json
+                           },
+"public_redirect":
+{ Args: { "p_area"?: string,"p_city": string }; Returns: Json
+                           },
+"public_site":
+{ Args: { "p_tenant": string }; Returns: Json
+                           },
+"public_slots":
+{ Args: { "p_days"?: number,"p_tenant": string }; Returns: Json
+                           },
 "publish_plot":
 { Args: { "p_plot": string,"p_tenant": string }; Returns: undefined
                            },
@@ -1017,6 +1056,9 @@ isOneToOne: false
                            },
 "register_lead":
 { Args: { "p_area"?: string,"p_name": string,"p_note"?: string,"p_phone": string,"p_plot"?: string,"p_source": Database["public"]['Enums']["lead_source"],"p_tenant": string }; Returns: Json
+                           },
+"remove_domain":
+{ Args: { "p_host": string,"p_tenant": string }; Returns: undefined
                            },
 "reorder_locations":
 { Args: { "p_locations": (string)[],"p_tenant": string }; Returns: undefined
@@ -1047,6 +1089,9 @@ isOneToOne: false
                            },
 "set_default_city":
 { Args: { "p_city": string,"p_tenant": string }; Returns: undefined
+                           },
+"set_domain_status":
+{ Args: { "p_error": string,"p_host": string,"p_records": Json,"p_status": Database["public"]['Enums']["domain_status"],"p_tenant": string }; Returns: undefined
                            },
 "set_member_cities":
 { Args: { "p_cities": (string)[],"p_membership": string,"p_tenant": string }; Returns: undefined

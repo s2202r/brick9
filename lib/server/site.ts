@@ -14,6 +14,7 @@ const siteSchema = z.object({
   slug: z.string(),
   name: z.string(),
   accent: z.string(),
+  /** 'photo' means the tenant's own picture; drawings then use the plain backdrop. */
   scenery: z.enum(['hills', 'plains', 'city', 'photo']).transform((s) => (s === 'photo' ? ('plains' as const) : s)),
   logoPath: z.string().nullable(),
   contactPhone: z.string().nullable(),

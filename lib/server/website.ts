@@ -1,0 +1,34 @@
+import 'server-only'
+import type { Metadata } from 'next'
+import { fillTemplate } from '@/lib/domain/template'
+import type { Translate } from '@/lib/i18n'
+import standard from '@/messages/hi-Latn.json'
+import { requestHost, type Site } from './site'
+import { siteOrigin, type SiteCity, type SiteInfo } from './public'
+
+/** Safe inside a script tag: "<" cannot close it. */
+export const jsonLd = (data: object) => ({ __html: JSON.stringify({ '@context': 'https://schema.org', ...data }).replaceAll('<', '\\u003c') })
+
+export const origin = async (site: Site) => siteOrigin(site, (await requestHost()) ?? site.primaryHost ?? '')
+
+export async function pageMeta(site: Site, m: { title: string; description: string; path: string; image?: string; absolute?: boolean }): Promise<Metadata> {
+  const base = await origin(site)
+  const image = `${base}${m.image ?? '/og/home'}`
+  return {
+    title: m.absolute ? { absolute: m.title } : m.title, description: m.description, alternates: { canonical: `${base}${m.path}` },
+    openGraph: { title: m.title, description: m.description, url: `${base}${m.path}`, siteName: site.name, type: 'website', images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: 'summary_large_image', images: [image] },
+  }
+}
+
+export const placeTitle = (site: Site, info: SiteInfo, t: Translate, city: SiteCity, area?: SiteCity['areas'][number]) =>
+  fillTemplate(area ? info.areaTitle : (site.homeTitle ?? '{brand}'), { brand: site.name, city: t.place(city), area: area && t.place(area) })
+/** The big line on the home page. The broker's own words stay as written; the standard line follows the reader's language. */
+export function headline(site: Site, t: Translate, city: SiteCity | null): string {
+  const own = site.headline && site.headline !== standard['home.headline'] ? site.headline : null
+  // A name in another script would look odd in the middle of the broker's sentence.
+  const latin = own && !/[\u0900-\u0dff]/.test(own)
+  return fillTemplate(own ?? t('home.headline'), { brand: site.name, city: city && (latin ? city.name_en : t.place(city)) })
+}
+export const homeTitle = (site: Site, t: Translate, city: SiteCity | null) => fillTemplate(site.homeTitle ?? '{brand}', { brand: site.name, city: city && t.place(city) })
+export const whatsappLink = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '')}`

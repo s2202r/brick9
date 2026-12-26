@@ -1,11 +1,10 @@
 'use server'
-import { createHmac } from 'node:crypto'
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { safeNextPath } from '@/lib/domain/host'
 import { normalisePhone } from '@/lib/domain/phone'
-import { platformHost, secretKey } from './env'
+import { platformHost } from './env'
+import { allowed, clientAddress } from './limits'
 import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite, phoneFormats, requestHost } from './site'
 import { serviceClient, sessionClient } from './supabase'
@@ -18,19 +17,6 @@ async function readPhone(form: FormData): Promise<string | null> {
     if (phone) return phone
   }
   return null
-}
-
-/** Limit keys are hashed, so the table never holds a phone number or address. */
-async function allowed(kind: string, value: string, limit: number, seconds: number): Promise<boolean> {
-  const key = `${kind}:${createHmac('sha256', secretKey()).update(value).digest('hex').slice(0, 32)}`
-  const { data, error } = await serviceClient().rpc('take_rate_limit', { p_key: key, p_limit: limit, p_seconds: seconds })
-  if (error) throw new Error(error.message)
-  return data
-}
-
-async function clientAddress(): Promise<string> {
-  const h = await headers()
-  return h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
 }
 
 /** The tenant id, null for the platform's own site, or undefined when the host is neither. */

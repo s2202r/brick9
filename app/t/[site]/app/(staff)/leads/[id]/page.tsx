@@ -73,6 +73,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
           [t('leads.followUp'), l.next_follow_up_at ? showDateTime(l.next_follow_up_at, zone, t.lang) : t('leads.none')],
           !isAgent && [t('leads.handledBy'), l.owner_membership_id ? names.get(l.owner_membership_id) : <Chip tone="warning">{t('leads.unassigned')}</Chip>],
           l.claim_expires_at && [t(isAgent ? 'leads.claim' : 'leads.claimAgent'), t('leads.claimLeft', { n: daysUntil(l.claim_expires_at, new Date()) })],
+          l.lives_outside_state !== null && [t('leads.lives'), t(l.lives_outside_state ? 'leads.livesOutside' : 'leads.livesInside')],
           l.note && [t('leads.note'), <span key="n" className="whitespace-pre-line">{l.note}</span>],
           !isAgent && l.linked_lead_id && [t('leads.linked'), <Link key="l" className="text-accent-text underline" href={`/app/leads/${l.linked_lead_id}`}>{t('leads.openLinked')}</Link>],
         ] as (false | null | '' | [string, React.ReactNode])[]).filter((x) => !!x).map(([k, v]) => (

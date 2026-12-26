@@ -20,8 +20,8 @@ npm run dev
 
 | Address | What it is |
 | --- | --- |
-| http://namuna.localhost:3000/app/login | Sample tenant A |
-| http://udaharan.localhost:3000/app/login | Sample tenant B, in another state |
+| http://namuna.localhost:3000 | Sample tenant A's website. Add `/app/login` for the team app |
+| http://udaharan.localhost:3000 | Sample tenant B, in another state |
 | http://localhost:3000/admin/login | Platform admin |
 | http://namuna.localhost:3000/design/plot and `/design/today` | Design review screens |
 
@@ -79,6 +79,9 @@ Deploy the branch as a Preview deployment. `HOST_ALIASES` is ignored in Producti
 | `PLATFORM_HOST` | The platform hostname, without `https://` |
 | `PLATFORM_NAME` | The platform's name |
 | `HOST_ALIASES` | Preview only: `your-tenant-test-host=namuna.localhost` |
+| `HOSTING_TOKEN` | Optional: a Vercel access token for the team that owns this project. Without it the Domain screen says it is switched off. Mark it sensitive |
+| `HOSTING_PROJECT_ID` | Vercel project ID, under the project's Settings, General |
+| `HOSTING_TEAM_ID` | Vercel team ID, under the team's Settings, General. Leave out for a personal account |
 | `DESIGN_PREVIEW` | Preview only, optional: `1` shows the two design screens |
 
 If Vercel's Deployment Protection is on, it blocks Supabase's call to the hook. Test numbers still work.
@@ -91,4 +94,4 @@ Load `reference.sql` only. Do not add test numbers. The first platform admin is 
 insert into public.platform_admins (user_id) select id from auth.users where phone = '91XXXXXXXXXX';
 ```
 
-Phase 1 cannot serve real users yet: it has no real OTP provider, and no screen to create a tenant (Phase 5).
+The app cannot serve real users yet: it has no real OTP provider, and no screen to create a tenant (Phase 5).

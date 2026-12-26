@@ -33,7 +33,10 @@ export function translator(messages: Messages, lang: Lang): Translate {
 }
 
 /** What client components may say. Sending only these keeps pages light; a test fails when a component needs more. */
-const CLIENT_GROUPS = ['common', 'errorScreen', 'offline', 'install', 'visits', 'visit', 'gps', 'file', 'login', 'team', 'tray', 'plots', 'plot', 'facing', 'unit', 'role', 'leads', 'lang', 'denied', 'import', 'level']
+const PUBLIC_GROUPS = ['common', 'errorScreen', 'offline', 'lang', 'unit', 'facing', 'plot', 'tray', 'book', 'find']
+const STAFF_GROUPS = ['install', 'visits', 'visit', 'gps', 'file', 'login', 'team', 'plots', 'role', 'leads', 'denied', 'import', 'level', 'domain']
 const CLIENT_KEYS = ['error.unexpected', 'error.bad_value']
-export const isClientKey = (key: string) => CLIENT_GROUPS.includes(key.split('.')[0]!) || CLIENT_KEYS.includes(key)
-export const clientMessages = (messages: Messages): Messages => Object.fromEntries(Object.entries(messages).filter(([key]) => isClientKey(key)))
+/** Words the public website sends to a phone. Staff and platform layouts add the rest. */
+export const isPublicKey = (key: string) => PUBLIC_GROUPS.includes(key.split('.')[0]!) || CLIENT_KEYS.includes(key)
+export const isClientKey = (key: string) => isPublicKey(key) || STAFF_GROUPS.includes(key.split('.')[0]!)
+export const clientMessages = (messages: Messages, wanted: (key: string) => boolean): Messages => Object.fromEntries(Object.entries(messages).filter(([key]) => wanted(key)))

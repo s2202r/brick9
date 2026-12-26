@@ -2,6 +2,8 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // The share picture reads its letters from disk.
+  outputFileTracingIncludes: { '/t/[site]/og/[what]': ['./assets/*.ttf'] },
   devIndicators: false,
   // Photos are made smaller on the phone first. Vercel refuses request bodies over 4.5 MB.
   experimental: { serverActions: { bodySizeLimit: '4.3mb' } },

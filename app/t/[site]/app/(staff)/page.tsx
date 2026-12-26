@@ -7,6 +7,7 @@ import { VisitChip } from '@/components/visit/visit-chip'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { Chip } from '@/components/ui/chip'
+import { LiveRefresh } from '@/components/ui/live-refresh'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { formatRupees } from '@/lib/domain/money'
 import { showTime } from '@/lib/domain/visits'
@@ -54,6 +55,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
 
   return (
     <>
+      <LiveRefresh />
       <PageTitle title={t('today.greeting', { name: membership.display_name })} help={showDate(localDate(now, zone), t.lang)} />
       {any.data!.length > 0 && (
         <ul className="mb-6 grid grid-cols-3 gap-2.5">

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { showDate, showDateTime } from '@/lib/domain/time'
-import { isClientKey, LANGUAGES } from '@/lib/i18n'
+import { isClientKey, isPublicKey, LANGUAGES } from '@/lib/i18n'
 import { DICTIONARIES, isMessageKey, translatorIn } from '@/lib/server/lang'
 
 // The platform admin screens are for the platform's own staff and stay in English.
@@ -26,7 +26,7 @@ describe('languages', () => {
     const missing = [...sources('app'), ...sources('components')].flatMap((file) => {
       const text = readFileSync(file, 'utf8')
       if (!text.startsWith("'use client'")) return []
-      return [...text.matchAll(/['`]([a-zA-Z]+\.[\w.$]*)/g)].map((m) => m[1]!).filter((k) => needed.some((n) => n.startsWith(k.split('$')[0]!)) && !isClientKey(k)).map((k) => `${file}: ${k}`)
+      return [...text.matchAll(/['`]([a-zA-Z]+\.[\w.$]*)/g)].map((m) => m[1]!).filter((k) => needed.some((n) => n.startsWith(k.split('$')[0]!)) && !(/public|forms\/(action|field)|components\/(plot|ui\/(sheet|language|states))/.test(file) && !/denied/.test(k) ? isPublicKey(k) : isClientKey(k))).map((k) => `${file}: ${k}`)
     })
     expect(missing).toEqual([])
   })

@@ -1,0 +1,91 @@
+import 'server-only'
+import { unstable_cache } from 'next/cache'
+import { cookies } from 'next/headers'
+import { cache } from 'react'
+import { z } from 'zod'
+import type { PublicPlot } from '@/lib/domain/search'
+import type { StateRule } from '@/lib/domain/rules'
+import { FACINGS, LAND_USES } from '@/lib/domain/types'
+import type { Json } from './database.types'
+import type { Site } from './site'
+import { serviceClient } from './supabase'
+
+/* The only way the public website reads anything. Each database function returns named safe columns for one tenant.
+   Every cached answer is keyed and tagged with the tenant id. Any change made in the app clears it; otherwise it lives a minute. */
+export const tenantTag = (tenantId: string) => `tenant:${tenantId}`
+
+function cached<A extends string[], T>(name: string, read: (tenantId: string, ...args: A) => PromiseLike<{ data: Json; error: { message: string } | null }>, schema: z.ZodType<T>) {
+  return cache(async (tenantId: string, ...args: A): Promise<T> => {
+    const get = unstable_cache(async () => {
+      const { data, error } = await read(tenantId, ...args)
+      if (error) throw new Error(`${name} failed: ${error.message}`)
+      return data
+    }, ['public', name, tenantId, ...args], { tags: [tenantTag(tenantId)], revalidate: 60 })
+    return schema.parse(await get())
+  })
+}
+
+const named = { name_en: z.string(), name_hi: z.string() }
+const place = z.object({ id: z.string(), ...named, slug: z.string() })
+const listed = z.object({
+  id: z.string(), code: z.string(), size: z.number(), unit: z.object(named), sqm: z.number(), pricePaise: z.number(), ratePaise: z.number(),
+  roadM: z.number().nullable(), frontM: z.number().nullable(), depthM: z.number().nullable(), facing: z.enum(FACINGS).nullable(),
+  lat: z.number().nullable(), lng: z.number().nullable(), publishedAt: z.string(), photo: z.string().nullable(), area: place, city: place,
+}) satisfies z.ZodType<PublicPlot>
+
+const rule = z.object({
+  id: z.string(), locationId: z.string(), ruleType: z.enum(['buyer_limit', 'notice', 'stamp_duty']), buyerScope: z.enum(['any', 'outside_state']), landUses: z.array(z.enum(LAND_USES)), municipal: z.enum(['any', 'inside', 'outside']),
+  maxSqm: z.number().nullable(), wording: z.string(), wordingEn: z.string(), wordingHi: z.string(), sourceUrl: z.string().nullable(), effectiveFrom: z.string().nullable(), effectiveTo: z.string().nullable(), lastChecked: z.string().nullable(), isActive: z.boolean(),
+}) satisfies z.ZodType<StateRule>
+export type PublicRule = z.infer<typeof rule>
+
+const detailed = listed.extend({
+  description: z.string(), landUse: z.enum(LAND_USES), insideMunicipal: z.boolean(), reraProject: z.string().nullable(), reraNumber: z.string().nullable(), photos: z.array(z.string()),
+  checkedOn: z.string().nullable(), state: z.object({ id: z.string(), ...named }), today: z.string(), rules: z.array(rule),
+})
+export type PlotDetail = z.infer<typeof detailed>
+
+const city = place.extend({ isDefault: z.boolean(), unit: z.object({ ...named, factor: z.number() }).nullable(), areas: z.array(place) })
+export type SiteCity = z.infer<typeof city>
+const info = z.object({
+  about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasHero: z.boolean(), assetVersion: z.number(), areaTitle: z.string(),
+  rera: z.array(z.object({ number: z.string(), ...named })), cities: z.array(city),
+})
+export type SiteInfo = z.infer<typeof info>
+
+export const siteInfo = cached('site', (t) => serviceClient().rpc('public_site', { p_tenant: t }), info)
+export const livePlots = cached('plots', (t) => serviceClient().rpc('public_plots', { p_tenant: t }), z.array(listed))
+export const livePlot = cached('plot', (t, code: string) => serviceClient().rpc('public_plot', { p_tenant: t, p_code: code }), detailed.nullable())
+export const oldAddress = async (citySlug: string, areaSlug = ''): Promise<string | null> => {
+  const { data, error } = await serviceClient().rpc('public_redirect', { p_city: citySlug, p_area: areaSlug })
+  if (error) throw new Error(error.message)
+  const to = z.object({ city: z.string(), area: z.string().optional() }).nullable().parse(data)
+  return to && `/${to.city}${to.area ? `/${to.area}` : ''}`
+}
+
+const openTimes = z.object({ buyerBps: z.number(), slots: z.array(z.object({ id: z.string(), date: z.string(), from: z.string(), to: z.string(), full: z.boolean() })) })
+export type OpenSlot = z.infer<typeof openTimes>['slots'][number]
+/** Never cached: a seat may go at any moment. */
+export async function openSlots(tenantId: string) {
+  const { data, error } = await serviceClient().rpc('public_slots', { p_tenant: tenantId })
+  if (error) throw new Error(error.message)
+  return openTimes.parse(data)
+}
+
+/** The city this visitor chose before, else the tenant's default. Null when the tenant has no city yet. */
+export async function chosenCity(site: SiteInfo): Promise<SiteCity | null> {
+  const slug = (await cookies()).get('city')?.value
+  return site.cities.find((c) => c.slug === slug) ?? site.cities[0] ?? null
+}
+
+export async function readPicture(site: Site, what: string): Promise<Buffer | null> {
+  const db = serviceClient()
+  const brand = what === 'logo' || what === 'hero'
+  const { data: path } = brand ? await db.rpc('public_brand_image', { p_tenant: site.tenantId, p_kind: what }) : await db.rpc('public_photo', { p_tenant: site.tenantId, p_photo: what })
+  if (!path) return null
+  const { data } = await db.storage.from(brand ? 'brand' : 'plot-media').download(path)
+  return data && Buffer.from(await data.arrayBuffer())
+}
+
+/** The full address search engines should keep. The main domain, even when the page is opened on another. */
+export const siteOrigin = (site: Site, host: string) => (site.primaryHost ? `https://${site.primaryHost}` : `https://${host}`)

@@ -1,4 +1,4 @@
-import { ChartNoAxesColumn, ChevronRight, Clock, Handshake, IndianRupee, LandPlot, MapPin, MapPinned, Percent, Smartphone, Users, type LucideIcon } from 'lucide-react'
+import { ChartNoAxesColumn, ChevronRight, Clock, Globe, Handshake, IndianRupee, LandPlot, Link2, MapPin, MapPinned, Palette, Percent, Smartphone, Users, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
@@ -24,6 +24,9 @@ const items: [string, MessageKey, MessageKey | 'commission', Role[], LucideIcon]
   ['/app/settings/locations', 'nav.areas', 'menu.areas', ['owner'], MapPin],
   ['/app/settings/slots', 'nav.slots', 'menu.slots', ['owner', 'manager'], Clock],
   ['/app/settings/rates', 'nav.rates', 'menu.rates', ['owner'], Percent],
+  ['/app/settings/public-page', 'nav.website', 'menu.website', ['owner'], Globe],
+  ['/app/settings/brand', 'nav.brand', 'menu.brand', ['owner'], Palette],
+  ['/app/settings/domain', 'nav.domain', 'menu.domain', ['owner'], Link2],
   ['/app/install', 'nav.install', 'menu.install', all, Smartphone],
 ]
 

@@ -5,7 +5,7 @@ import { getT, isMessageKey } from './lang'
 export type ActionState = { ok: boolean; message?: string; data?: unknown } | null
 export type Action = (previous: ActionState, form: FormData) => Promise<ActionState>
 
-export const fail = async (key: MessageKey, values?: Record<string, string | number>): Promise<ActionState> => ({ ok: false, message: (await getT())(key, values) })
+export const fail = async (key: MessageKey, values?: Record<string, string | number>): Promise<NonNullable<ActionState>> => ({ ok: false, message: (await getT())(key, values) })
 export const done = async (key?: MessageKey, data?: unknown): Promise<ActionState> => ({ ok: true, message: key && (await getT())(key), data })
 
 /** Database errors carry short codes such as "last_owner". Anything unexpected is logged and shown in plain words. */

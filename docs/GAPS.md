@@ -103,6 +103,10 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | # | Change | How it is built |
 | --- | --- | --- |
 | H1 | Let people choose their language. The spec planned Hinglish first and more in Phase 4 | Hinglish (default), English, Hindi, Punjabi, Marathi and Gujarati, chosen on the login page, the menu and the buyer page, and remembered on that phone. Punjabi, Marathi and Gujarati are computer translated and need a native reader. The buyer's confirmation stores the exact words shown |
+| H2 | Map provider (E7, G5) | The list's map is our own drawing: approximate spots, north up, a scale, no roads or borders. It costs nothing, sends no visitor data to anyone and cannot show a wrong border. A street map can be added later |
+| H3 | Phone numbers in website bookings are not checked with a code | A code for every booking needs the SMS provider and loses visitors. Instead: two open visits per number, limits per device and address, a hidden check that stops simple scripts, and the owner's team calls to confirm |
+| H4 | A removed domain whose DNS still points here | Its owner should delete the DNS lines too, or another account could connect that name later |
+| H5 | Search titles and share pictures | Titles use the tenant's template and the reader's language. Share pictures are in English, because the drawing library has only Latin letters |
 
 ## Sources behind these notes
 

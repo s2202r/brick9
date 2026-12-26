@@ -67,8 +67,10 @@ export async function proxy(request: NextRequest) {
   const headers = new Headers(request.headers)
   for (const name of [...headers.keys()]) if (name.startsWith('x-tenant') || name.startsWith('x-site')) headers.delete(name)
 
+  // A folder named sitemap.xml is special to Next.js and would be built once for everybody.
+  const inside = pathname === '/' ? '' : pathname === '/sitemap.xml' ? '/site-map' : pathname
   const prefix = isPlatform ? '/platform' : `/t/${encodeURIComponent(host)}`
-  const response = NextResponse.rewrite(to(`${prefix}${pathname === '/' ? '' : pathname}`), { request: { headers } })
+  const response = NextResponse.rewrite(to(prefix + inside), { request: { headers } })
   for (const { name, value, options } of changed) response.cookies.set(name, value, options)
   if (needsSession) response.headers.set('Cache-Control', 'private, no-store')
   if (needsSession || !site || site.kind === 'preview' || site.isSample) response.headers.set('X-Robots-Tag', 'noindex, nofollow')

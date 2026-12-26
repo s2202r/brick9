@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { VisitChip } from '@/components/visit/visit-chip'
 import { Button } from '@/components/ui/button'
+import { LiveRefresh } from '@/components/ui/live-refresh'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { localDate, showDate } from '@/lib/domain/time'
 import { showTime } from '@/lib/domain/visits'
@@ -35,6 +36,7 @@ export default async function Visits({ params }: { params: Promise<{ site: strin
   ]
   return (
     <>
+      <LiveRefresh />
       <PageTitle title={t('nav.visits')} />
       {rows.length === 0 && <EmptyState title={t('visits.empty')} help={t('visits.emptyHelp')} action={<Button asChild><Link href="/app/leads">{t('nav.leads')}</Link></Button>} />}
       {groups.filter((g) => g.list.length > 0).map((g) => (

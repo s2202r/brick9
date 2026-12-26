@@ -40,7 +40,7 @@ export default async function Plots({ params }: { params: Promise<{ site: string
               <Link href={`/app/plots/${p.id}`} className="card press block overflow-hidden">
                 <span className="relative block aspect-[16/10] overflow-hidden bg-sunken">
                   {/* Signed links change every time, so the image optimiser could never reuse them. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  
                   {photo ? <img src={photo} alt="" loading="lazy" className="size-full object-cover" />
                     : p.front_m && p.depth_m ? <PlotScene frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} scenery={site.scenery} labels={{ front: '', depth: '', road: null, alt: '' }} className="size-full" />
                       : <span className="survey grid size-full place-items-center text-ink"><PlotOutline className="size-24" state="selected" /></span>}

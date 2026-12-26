@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/ui/avatar'
 import { Chip } from '@/components/ui/chip'
+import { LiveRefresh } from '@/components/ui/live-refresh'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
 import { STAGES, type Stage } from '@/lib/domain/leads'
 import { daysUntil, showDateTime } from '@/lib/domain/time'
@@ -43,6 +44,7 @@ export default async function Leads({ params, searchParams }: { params: Promise<
 
   return (
     <>
+      <LiveRefresh />
       <PageTitle title={t('nav.leads')} />
       {data!.length === 0 ? (
         <EmptyState title={t('leads.empty')} help={t(isAgent ? 'leads.emptyAgent' : 'leads.emptyStaff')} action={<Button asChild><Link href="/app/leads/new">{t('nav.add')}</Link></Button>} />

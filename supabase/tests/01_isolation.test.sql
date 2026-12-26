@@ -12,7 +12,7 @@ insert into ids values
 create function pg_temp.fill(t uuid, owner_user uuid, member uuid, city uuid, area uuid, state uuid) returns void language plpgsql as $$
 declare p uuid; l uuid; s uuid; v uuid; m uuid; d uuid; c uuid;
 begin
-  select id into p from public.plots where tenant_id = t limit 1;
+  select id into p from public.plots where tenant_id = t and status = 'draft' limit 1;
   insert into public.invites (tenant_id, phone, display_name, role, token_hash, created_by) values (t, '+919000000099', 'x', 'agent', md5(t::text), owner_user);
   insert into public.membership_locations (tenant_id, membership_id, location_id) values (t, member, city);
   insert into public.tenant_rera_registrations (tenant_id, state_id, number) values (t, state, 'x') on conflict do nothing;

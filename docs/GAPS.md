@@ -1,0 +1,110 @@
+# Conflicts and gaps in the spec
+
+Every item has a recommended answer. **Status of all items: proposed.** Items marked **Decide** need your input; the rest go ahead as recommended once you approve the plan.
+
+## A. Missing inputs
+
+| # | Missing | Recommended answer | Needed by |
+| --- | --- | --- | --- |
+| A1 | `docs/prototype.html` was not supplied, but the spec uses it for flows and the plot diagram. **Decide** | Send it. Otherwise I design flows from the spec text, and you judge them at the Phase 1 design review | Phase 1 |
+| A2 | Platform name and domain. **Decide** | Keep both in configuration, so Phase 1 can start with placeholders | Phase 2 |
+| A3 | First tenant's domain. **Decide** | Connect the real domain before the Phase 2 pilot. Logins and installed PWAs are tied to a hostname, so a later change makes every agent reinstall | Phase 2 |
+| A4 | Listing price, the platform's GST registration and invoice details. **Decide** | Platform settings, no code default | Phase 5 |
+| A5 | Company-lead commission share. **Decide** | The owner must set it. See D2 | Phase 2 |
+
+## B. Conflicts between phases
+
+| # | Conflict | Recommended answer |
+| --- | --- | --- |
+| B1 | Real agents log in during Phase 2, but only test numbers are planned and WhatsApp arrives in Phase 4 | **Decide.** Pick a real OTP provider for Phase 2. In India, SMS needs DLT registration of sender and templates, which takes time, so start it during Phase 1 |
+| B2 | Staff log in at `/app` on the tenant's domain in Phase 2, but domain connection is built in Phase 3 | Add the first tenant's domain by hand in Vercel for Phase 2. Phase 3 automates it |
+| B3 | Phase 1 must show a new area "used on a plot" and must test leads and visits, yet plots, leads and visits are Phase 2 | Phase 1 creates those tables with RLS and a minimal draft-plot form. Phase 2 adds the behaviour |
+| B4 | Publishing must debit the ledger, but billing is Phase 5 | Phase 2 publishes through one database function with no ledger. Phase 5 adds the debit inside that function, and a migration gives already-live plots a zero-price entry |
+| B5 | Phase 1 tests "every table", but later tables do not exist yet | The isolation test reads the table list from the database catalogue and fails for any table without coverage. It grows by itself |
+| B6 | Hinglish is the default language, but translations are Phase 4 | Use translation files with Hinglish from Phase 1. Phase 4 adds Hindi and English |
+| B7 | Expiry and 24-hour alerts in Phase 2 need a scheduler | Use database cron from Phase 2, with alerts inside the app. Push and WhatsApp follow in Phase 4 |
+| B8 | Phase 2 is far larger than the others | Keep one phase, with a check-in to you halfway: plots and leads first, then visits and money |
+
+## C. Security and privacy
+
+| # | Gap | Recommended answer |
+| --- | --- | --- |
+| C1 | RLS hides rows, not columns. An agent who can read a company lead row can fetch the full phone number with their own token, whatever the screen masks | Move phone numbers to a separate `lead_contacts` table. Agents read it only for leads they brought; a logged server call returns it for company leads |
+| C2 | `plot_private` mixes exact location, which agents get after confirmation, with the seller's phone, which they should not | Split into `plot_locations` and `plot_private` |
+| C3 | A buyer link sent from the agent's own phone can be opened and confirmed by the agent | Store when it was opened and a device fingerprint hash, and flag to the owner any confirmation from the agent's own device or session. Let the owner send the link instead. From Phase 4 the system sends it directly. Until then it is evidence, not proof |
+| C4 | An agent could register a whole phone book and hold every number for 60 days | Require an area or plot of interest, limit registrations per agent per day (tenant setting), and alert the owner to spikes |
+| C5 | "Already registered" lets an agent test which numbers the broker holds | Accept, because the message is useful, but rate-limit and log it |
+| C6 | "Anonymous never reads base tables" and "never bypass RLS for convenience" leave open how the public site reads | Narrow database functions that return safe columns, callable only by the server, used from one module |
+| C7 | A user in two tenants passes RLS for both | RLS proves membership; every server query also filters by the hostname's tenant. Tests cover the two-membership user on each host |
+| C8 | "Platform admin cannot read leads" cannot bind whoever holds the Supabase project login | Enforce it in the app and RLS. State the limit honestly to tenants, and restrict and log project access. Do not promise more |
+| C9 | Pending area names requested by one tenant would show in the shared `locations` table | Add `requested_by_tenant_id`; pending rows are visible to that tenant and the platform admin only |
+| C10 | Append-only history conflicts with deleting a buyer's data | Never write names or phones into events or audit rows. Deletion anonymises the lead and its contact row. Invoices are kept as tax law requires |
+| C11 | A random offset recalculated on each load can be averaged back to the exact point | Store one approximate point, generated once, and never derive it in the response |
+| C12 | One Supabase project sends one style of OTP, so tenant A's agent may see another brand | Word the OTP with the platform's name only |
+| C13 | The spec does not name the data protection law. The DPDP consent and notice rules are reported to apply from 13 May 2027 | Build consent, notice, export and deletion now. Treat the tenant as responsible for its buyers' data and the platform as its processor. Lawyer to confirm |
+| C14 | Bot protection must work on any number of tenant domains | Prefer a provider that needs no per-domain registration. Confirm the choice at Phase 3 |
+
+## D. Business rules that are unclear
+
+| # | Gap | Recommended answer |
+| --- | --- | --- |
+| D1 | Tests need "partial payment", but the rule only says payable when received. **Decide** | Agent's commission becomes payable in proportion to buyer brokerage received, rounded down, with the remainder on the last payment. Example: brokerage Rs 1,00,000 and share 50%; Rs 40,000 received makes Rs 20,000 payable. Needs a `deal_receipts` table that separates buyer and seller money |
+| D2 | What if a company-lead deal closes with no share set? | Save the deal and show commission as "rate needed". Never assume zero |
+| D3 | The agent who owns the lead and the one who did the visit may differ | Commission goes to the lead's owner at deal creation. The owner may name another agent, with a reason. No splitting in this version. An owner-handled lead pays none |
+| D4 | What happens after 60 days? **Decide** | The claim lapses and the lead becomes the company's, so anyone may bring it again. An open visit or deal pauses the lapse. Only the owner can extend it |
+| D5 | Managers have "no payouts", but do they see deals? | Managers create deals and see price and status. Rates, commission amounts, "received" and "paid" are owner only |
+| D6 | "I have already seen this plot" has no resulting status | Record it per plot, keep the visit at "awaiting buyer" and alert the owner, who continues or cancels |
+| D7 | A visit has up to 3 plots but one check-in | Check in at each plot. "Checked in" means at least one; completion lists any missed plot |
+| D8 | Video visits cannot pass a location check | Separate path: confirmed, started, completed, with no location read |
+| D9 | "Requested" is unclear for website bookings, which confirm in the form | Website booking goes straight to "confirmed", with no agent yet. "Requested" is a staff-created visit before the link is made |
+| D10 | Rescheduling after confirmation | A change of date or plots by staff returns the visit to "awaiting buyer". A change by the buyer stays confirmed |
+| D11 | 100 m rule and reported accuracy | Measure to the reported point, ignore the accuracy radius, and separately require accuracy of 50 m or better |
+| D12 | Location points are kept while a dispute is open, but nothing records a dispute | Add a `disputes` table. "Open deal" means commission is not fully paid |
+| D13 | Two buyers for one plot | Allow one active deal per plot, enforced in the database |
+| D14 | Tax deducted on commission, and GST on brokerage | Out of scope. Show gross amounts, labelled as such; the tenant's accountant handles tax |
+| D15 | The same buyer using a second phone number | Owner can link two leads with a reason. No automatic matching |
+
+## E. Property law and compliance
+
+| # | Gap | Recommended answer |
+| --- | --- | --- |
+| E1 | The seeded 250 sq m rule looks incomplete. Press reports on the state's 2025 land law describe an agricultural and horticultural purchase ban for outsiders in 11 of 13 districts, and an affidavit for the 250 sq m residential purchase. **Decide who verifies** | Have a local property lawyer confirm wording, districts and dates. Rules get land use, inside or outside municipal limits, and district as conditions |
+| E2 | Spec seeds an unverified rule, but also says unchecked rules must not show | An unverified rule never shows publicly. Buyers see "Ask us about local purchase rules" until a check date is recorded |
+| E3 | The notice compares the buyer's home state, which is never asked for | Ask on the plot page's notice and in booking, optional. If unanswered, show the notice |
+| E4 | Notices need facts plots do not hold | Add land use and "inside municipal limits" to `plots`, both required to publish |
+| E5 | RERA registration is per state, but the tenant has one number | Add `tenant_rera_registrations` by state, with expiry. Show the one matching the plot's state |
+| E6 | Layouts above the RERA threshold (500 sq m in the central Act; states can set lower) may not be advertised without a project number | To publish, require a project RERA number or a recorded reason it is not needed. Lawyer to confirm |
+| E7 | Maps shown in India must depict its borders as officially recognised | Make this a condition when choosing the map provider in Phase 3 |
+
+## F. Data and URLs
+
+| # | Gap | Recommended answer |
+| --- | --- | --- |
+| F1 | City URLs are for two or more cities, yet section 11 puts the city in every plot URL | Always include the city. Adding a second city then changes no URL |
+| F2 | City slugs can clash with `/app` or `/plots`, or with a same-named city in another state | Reserve route names, and add the state to a slug only when it clashes |
+| F3 | Size appears in the plot URL and can change | Match on the plot code only, and redirect to the current address |
+| F4 | "Launch city is only seed data" and "seed data only in development" conflict | Two seeds: reference data (locations, units, rules) for production, sample data for development only |
+| F5 | Converting gaj to square metres loses precision | Store square metres as an exact decimal, plus the size and unit as typed |
+| F6 | The default unit (gaj) must not be hard-coded | Store the default display unit on the country, with state and district overrides |
+| F7 | Tables the spec implies but does not list | `invites`, `tenant_settings`, `visit_slots`, `lead_contacts`, `plot_locations`, `alerts`, `buyer_links`, `deal_receipts`, `disputes`, `tenant_rera_registrations`, `location_redirects`, `platform_admins`, `support_grants`, `push_subscriptions`, `message_outbox`, `privacy_requests`, `webhook_events`, `invoices`, `platform_settings`, `abuse_reports`, `rate_limits` |
+
+## G. Hosting and tools
+
+| # | Gap | Recommended answer |
+| --- | --- | --- |
+| G1 | Preview addresses on `*.[platform-domain]` need a wildcard certificate, which on Vercel normally means moving that domain to Vercel's nameservers | Use a platform domain that carries nothing else that would be disrupted, such as email |
+| G2 | TypeScript 7 is the latest release, but the current lint tools do not accept it | Pin TypeScript 6.0.x |
+| G3 | Region is not stated | Database and server functions in Mumbai |
+| G4 | "Test on a real phone" needs HTTPS for location and PWA | Test on a Vercel preview with a separate staging Supabase project |
+| G5 | Map provider is not in the stack | Choose at Phase 3 behind an interface, with a budget from you |
+
+## Sources behind these notes
+
+- [Vercel: configuring domains for multi-tenant platforms](https://vercel.com/docs/platforms/multi-tenant-platforms/configuring-domains)
+- [Supabase: Send SMS hook](https://supabase.com/docs/guides/auth/auth-hooks/send-sms-hook)
+- [Next.js: proxy file convention](https://nextjs.org/docs/app/api-reference/file-conventions/proxy.md)
+- Land law, press reports only, enacted text not read: [ThePrint](https://theprint.in/india/uttarakhand-bans-outsiders-from-buying-agricultural-horticultural-land-in-states-11-districts/2503148), [Scroll](https://scroll.in/latest/1079495/uttarakhand-assembly-clears-bill-to-restrict-outsiders-from-buying-agricultural-land)
+- RERA: [PIB document](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2021/nov/doc202111121.pdf)
+- DPDP dates: [Bar and Bench](https://www.barandbench.com/law-firms/view-point/meity-notifies-final-digital-personal-data-protection-rules-2025), [Taxmann](https://www.taxmann.com/post/blog/analysis-indias-dpdp-act-and-rules/)
+
+DLT, map-border and tax notes come from general knowledge and were not checked against a source here.

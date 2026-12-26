@@ -1,0 +1,75 @@
+# CLAUDE.md
+
+Multi-tenant, white-label property sales platform for Indian plot brokers. Each tenant gets a public site and a staff PWA on their own domain.
+
+- `docs/SPEC.md`: the source of truth
+- `docs/PLAN.md`: phases, with tables, routes, screens and tests
+- `docs/GAPS.md`: conflicts in the spec and the recommended answers. An answer overrides the spec only once its status is "approved"
+
+**Status:** Phase 0 (planning). No application code exists. Do not start a phase without the user's explicit approval.
+
+## Stack
+
+- Next.js 16 (App Router, `proxy.ts`, not `middleware.ts`), React 19, TypeScript strict, Vercel
+- TypeScript stays on 6.0.x: `typescript-eslint` and `eslint-config-next` do not accept 7 yet
+- Supabase: Postgres, Auth, Storage, RLS. Schema changes only through CLI migrations; database types are generated
+- Tailwind CSS 4, restyled shadcn/ui, Motion
+- Zod, React Hook Form; TanStack Query only where client caching is needed
+- Vitest (units), Playwright (flows), pgTAP (RLS)
+- Razorpay, phase 5 only
+
+Check current official docs before using an API you are unsure of.
+
+## Commands
+
+Planned. Phase 1 creates them; update this table if a name changes.
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | App on the local tenant hostnames |
+| `npm run lint` / `npm run typecheck` | ESLint / `tsc --noEmit` |
+| `npm test` | Vitest |
+| `npm run test:db` | RLS and database function tests |
+| `npm run test:e2e -- --trace off` | Playwright |
+| `npm run check:locations` | Fails if a launch place name appears outside seed and test files |
+| `npm run db:reset` | Migrations, reference seed and sample seed, local only |
+| `npm run db:types` | Regenerate database types |
+| `npm run build` | Production build |
+
+## Architecture rules
+
+1. **Tenant comes from the hostname.** `proxy.ts` strips incoming tenant headers, resolves the host and rewrites to an internal tenant route. Internal routes are not reachable directly. Never take a tenant from a body, query or cookie.
+2. **RLS is the boundary; server filtering is the second layer.** Assume a signed-in user can call the Supabase API directly with their own token. Anything a role must not see needs its own table, because RLS hides rows, not columns.
+3. **Domain logic is plain TypeScript** in `/lib/domain`: no React, Next or Supabase imports.
+4. **Critical writes are single database transactions**: lead claims, slot booking, publishing with its ledger debit, webhook credits, commission creation.
+5. **State changes go through the state machine** and are enforced on the server.
+6. **Anonymous visitors never read base tables.** Public reads go through one `server-only` module that selects named safe columns.
+7. **Every cache key and tag includes the tenant id.** Private data never enters a shared cache.
+8. **Locations, units and state rules are data.** Titles are templates that read well with empty values.
+9. **Units:** money in integer paise, area in square metres, time in UTC (shown in the country's time zone), phone in E.164.
+10. **Membership is a row**, never a column on the user.
+11. **Providers sit behind interfaces**: OTP, messages, payments, maps.
+12. **All user-facing text comes from translation files.** Hinglish is the default.
+13. Every new table ships with its RLS policy and isolation tests in the same migration change.
+
+## UI rules
+
+- Design at 390 px first: 44 px targets, body text 16 px or more, bottom sheets, sticky primary action, safe areas
+- Semantic tokens only. WCAG 2.2 AA contrast is enforced on tenant accents
+- Every screen has loading, empty, error, offline and permission-denied states
+- Motion is 150 to 300 ms and respects reduced motion
+- Avoid purple gradients, glass cards, icon grids, stock handshakes, and fake testimonials, counters or urgency
+- Papers wording is "Papers checked by [tenant], [date]", never "government approved" or "guaranteed"
+
+## Never do
+
+- Never accept `tenant_id`, role, price or commission from the client.
+- Never expose the Supabase secret key or bypass RLS for convenience.
+- Never hard-code a city, area, state, land unit or state rule.
+- Never show one tenant's data, brand or leads to another.
+- Never publish exact location or owner details.
+- Never edit or delete ledger, audit or lead event rows; add a correcting row.
+- Never invent plots, reviews, approvals or statistics. Seed data is clearly marked as sample and exists only in development.
+- Never start the next phase without the user's approval.
+- Never use an AI model to calculate money.
+- Never track an agent's location outside a visit.

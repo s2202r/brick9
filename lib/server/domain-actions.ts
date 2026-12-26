@@ -16,7 +16,7 @@ type Begun = { problem: NonNullable<ActionState> } | { problem?: undefined; staf
 async function begin(form: FormData): Promise<Begun> {
   const staff = await staffAction(['owner'])
   if (!staff) return { problem: await fail('error.not_allowed') }
-  const provider = domainHost()
+  const provider = await domainHost()
   if (!provider) return { problem: await fail('domain.notSetUp') }
   if (!(await allowed('domain', staff.site.tenantId, 60, 3600))) return { problem: await fail('login.tooMany') }
   return { staff, provider, host: readDomain(String(form.get('host') ?? '')) }

@@ -18,7 +18,7 @@ export default async function Contact({ params }: Props) {
   const info = await siteInfo(site.tenantId)
   return (
     <div className="mx-auto max-w-xl px-4 pt-8">
-      <h1 className="text-[2.125rem] leading-[1.1] font-extrabold lg:text-5xl">{t('site.contact')}</h1>
+      <h1 className="text-[1.625rem] leading-[1.1] font-extrabold lg:text-5xl">{t('site.contact')}</h1>
       <p className="mt-3 text-lg text-ink-soft">{t('site.contactHelp', { tenant: site.name })}</p>
       <div className="mt-6 grid gap-3">
         {site.contactPhone && <Button asChild size="lg" block><a href={`tel:${site.contactPhone}`}><Phone />{site.contactPhone}</a></Button>}

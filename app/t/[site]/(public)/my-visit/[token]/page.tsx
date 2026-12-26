@@ -30,14 +30,14 @@ export default async function MyVisit({ params }: { params: Promise<{ site: stri
       {info.whatsapp && <Button asChild variant="secondary" className="flex-1"><a href={whatsappLink(info.whatsapp)} rel="noreferrer"><MessageCircle />WhatsApp</a></Button>}
     </div>
   )
-  if (!v) return <div className="mx-auto max-w-md px-4 pt-8"><h1 className="text-[2.125rem] leading-[1.1] font-extrabold">{t('buyer.title')}</h1><p className="mt-2 text-ink-soft">{t('buyer.invalid')}</p>{contact}</div>
+  if (!v) return <div className="mx-auto max-w-md px-4 pt-8"><h1 className="text-[1.625rem] leading-[1.1] font-extrabold">{t('buyer.title')}</h1><p className="mt-2 text-ink-soft">{t('buyer.invalid')}</p>{contact}</div>
 
   const over = ['cancelled', 'no_show', 'completed'].includes(v.status)
   const waiting = v.status === 'requested' || v.status === 'awaiting_buyer'
   const slots = v.mayChange ? (await openSlots(site.tenantId)).slots : []
   return (
     <div className="rise mx-auto max-w-md px-4 pt-8">
-      <h1 className="text-[2.125rem] leading-[1.1] font-extrabold">{t(v.status === 'cancelled' ? 'book.cancelled' : over ? 'buyer.ended' : waiting ? 'book.waiting' : 'buyer.done')}</h1>
+      <h1 className="text-[1.625rem] leading-[1.1] font-extrabold">{t(v.status === 'cancelled' ? 'book.cancelled' : over ? 'buyer.ended' : waiting ? 'book.waiting' : 'buyer.done')}</h1>
       {!over && (
         <div className="survey mt-5 rounded-xl bg-accent p-5 text-on-accent shadow-soft">
           <p className="tnum wide text-3xl leading-tight font-extrabold">{showDate(v.date, t.lang)}</p>

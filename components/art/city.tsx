@@ -89,7 +89,7 @@ export function City({ items, label, hint, className }: { items: CityItem[]; lab
           {shown.map(({ item, place: [a, b, phone] }) => {
             const boxes = SHAPES[item.type]
             const top = heightOf(item.type)
-            const tag = <><b className="wide block text-[1.0625rem] leading-tight whitespace-nowrap">{item.title}</b>{item.detail && <span className="block text-[0.9375rem] leading-tight whitespace-nowrap text-on-night-soft">{item.detail}</span>}</>
+            const tag = <><b className="wide block text-[1rem] leading-tight whitespace-nowrap">{item.title}</b>{item.detail && <span className="block text-[0.875rem] leading-tight whitespace-nowrap text-on-night-soft">{item.detail}</span>}</>
             const box = 'cut tnum block min-h-11 rounded-md border border-(--glow) bg-night px-3 py-1.5 text-on-night'
             return (
               <div key={item.key} style={{ left: LOTS[a], top: LOTS[b], width: 100, height: 100, transformStyle: 'preserve-3d' }}>

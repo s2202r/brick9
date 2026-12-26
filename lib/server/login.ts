@@ -1,9 +1,11 @@
 'use server'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { safeNextPath } from '@/lib/domain/host'
 import { normalisePhone } from '@/lib/domain/phone'
 import { normaliseEmail } from '@/lib/domain/providers'
+import { isLang } from '@/lib/i18n'
 import { platformHost } from './env'
 import { looksHuman } from './human'
 import { integration, sendCodeByEmail } from './integrations'
@@ -11,7 +13,7 @@ import { allowed, clientAddress } from './limits'
 import { dropPush } from './notify-actions'
 import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite, phoneFormats, requestHost } from './site'
-import { serviceClient, sessionClient } from './supabase'
+import { cookieOptions, serviceClient, sessionClient } from './supabase'
 
 type Who = { phone: string } | { email: string }
 /** The form sends either a phone or an email. */
@@ -87,8 +89,14 @@ export async function verifyCode(_: ActionState, form: FormData): Promise<Action
   if (!who || !token.success) return fail('login.badCode')
   if (!(await allowed('verify-phone', nameOf(who), 10, 900)) || !(await allowed('verify-ip', await clientAddress(), 40, 900))) return fail('login.tooMany')
 
-  const { error } = await (await sessionClient()).auth.verifyOtp('phone' in who ? { phone: who.phone, token: token.data, type: 'sms' } : { email: who.email, token: token.data, type: 'email' })
+  const db = await sessionClient()
+  const { data, error } = await db.auth.verifyOtp('phone' in who ? { phone: who.phone, token: token.data, type: 'sms' } : { email: who.email, token: token.data, type: 'email' })
   if (error) return fail('login.badCode')
+  if (scope !== null && data.user) {
+    // The language this person chose, on whichever phone they chose it.
+    const { data: me } = await db.from('memberships').select('lang').eq('tenant_id', scope).eq('user_id', data.user.id).maybeSingle()
+    if (isLang(me?.lang)) (await cookies()).set('lang', me.lang, { ...cookieOptions, maxAge: 31_536_000 })
+  }
   redirect(safeNextPath(form.get('next')?.toString(), scope === null ? '/admin' : '/app'))
 }
 

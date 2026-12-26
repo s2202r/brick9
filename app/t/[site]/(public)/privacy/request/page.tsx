@@ -11,7 +11,7 @@ export default async function PrivacyRequest({ params }: { params: Promise<{ sit
   const site = await getSite((await params).site)
   return (
     <div className="mx-auto max-w-xl px-4 pt-8">
-      <h1 className="text-[2.125rem] leading-[1.1] font-extrabold">{t('ask.title')}</h1>
+      <h1 className="text-[1.625rem] leading-[1.1] font-extrabold">{t('ask.title')}</h1>
       <p className="mt-2 mb-7 text-lg text-ink-soft">{t('ask.intro', { tenant: site.name })}</p>
       <PrivacyForm ticket={makeTicket((await requestHost()) ?? '')} />
     </div>

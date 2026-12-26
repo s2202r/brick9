@@ -37,7 +37,7 @@ export async function openBusiness(_: ActionState, form: FormData): Promise<Acti
   if (host.endsWith('.vercel.app')) {
     const address = pattern.replace('*', v.slug)
     try {
-      const added = await domainHost()?.add(address)
+      const added = await (await domainHost())?.add(address)
       if (!added?.ok) console.error('Tenant address not connected', address, added ? added.reason : 'no hosting token')
     } catch (failure) { console.error('Tenant address not connected', address, failure) }
   }

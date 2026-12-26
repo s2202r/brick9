@@ -26,7 +26,7 @@ export function BottomNav({ items, label, brand, active, groups = [], foot }: { 
                 href={item.href}
                 aria-current={current ? 'page' : undefined}
                 className={cn(
-                  'press flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.8125rem] leading-tight font-medium text-ink-soft lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-left lg:text-[1.0625rem]',
+                  'press flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.75rem] leading-tight font-medium text-ink-soft lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-left lg:text-[1rem]',
                   current && 'font-bold text-accent-text lg:bg-accent-soft',
                   // On a wide screen the page itself is in the rail, so "Menu" need not stand for it.
                   current && item.href !== best && groups.length > 0 && 'lg:bg-transparent lg:font-medium lg:text-ink-soft',

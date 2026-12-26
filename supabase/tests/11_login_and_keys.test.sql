@@ -74,5 +74,17 @@ select is((select count(*) from public.integrations), 0::bigint, 'a broker does 
 reset role;
 select lives_ok($$ select public.create_tenant('40000000-0000-4000-8000-000000000011', 'X', 'Star', 'star-one', '#123456', null, 'en', 'site-*.example', '1') $$, 'a business opens');
 select ok(exists (select 1 from public.tenant_domains where hostname = 'site-star-one.example'), 'the platform may say where the name goes in the address');
+
+-- ------------------------------------------------ the language of the team app
+select pg_temp.login(:OWNER);
+select lives_ok($$ select public.set_my_language('50000000-0000-4000-8000-00000000000a', 'mr') $$, 'a person chooses their language');
+select is((select lang from public.memberships where tenant_id = '50000000-0000-4000-8000-00000000000a' and user_id = (select auth.uid())), 'mr', 'and it stays with them');
+reset role;
+select is((select count(*) from public.memberships where lang is not null), 1::bigint, 'and with nobody else');
+select pg_temp.login(:OWNER);
+select throws_ok($$ select public.set_my_language('50000000-0000-4000-8000-00000000000a', 'x; drop') $$, '23514', null, 'only a language code is kept');
+reset role; select pg_temp.login(:ADMIN);
+select lives_ok($$ select public.save_integration('hosting', 'vercel', '{}', '{"key": "secret-key-9999"}', array['key']) $$, 'the hosting key is kept like the others');
+reset role;
 select * from finish();
 rollback;

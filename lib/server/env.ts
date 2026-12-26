@@ -19,13 +19,13 @@ export const platformName = () => process.env.PLATFORM_NAME ?? ''
 export const hostAliases = () => (isLive() ? new Map<string, string>() : parseHostAliases(process.env.HOST_ALIASES))
 export const designPreviewEnabled = () => !isLive() && (process.env.NODE_ENV !== 'production' || process.env.DESIGN_PREVIEW === '1')
 
-/** The hosting provider's API, for connecting tenant domains. Null until it is set up. */
-export const hosting = () => {
-  const [token, project] = [process.env.HOSTING_TOKEN, process.env.HOSTING_PROJECT_ID]
-  if (!token || !project) return null
+/** The hosting provider's project, for connecting tenant domains. The key comes from the admin's screen, or from here. */
+export const hostingFromEnv = () => {
+  const project = process.env.HOSTING_PROJECT_ID
+  if (!project) return null
   // A stand-in address is for tests only.
   const test = isLive() ? undefined : process.env.HOSTING_API_URL
-  return { token, project, team: process.env.HOSTING_TEAM_ID ?? null, url: test ?? 'https://api.vercel.com', isTest: test !== undefined }
+  return { token: process.env.HOSTING_TOKEN || null, project, team: process.env.HOSTING_TEAM_ID ?? null, url: test ?? 'https://api.vercel.com', isTest: test !== undefined }
 }
 
 /** WhatsApp settings from the server's environment. `whatsappApp` puts what the admin has saved before these. */

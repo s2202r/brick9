@@ -2,10 +2,11 @@ import { z } from 'zod'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field, TextField } from '@/components/forms/field'
 import { PageTitle } from '@/components/ui/states'
+import { bankDetails } from '@/lib/domain/billing'
 import { showDateTime } from '@/lib/domain/time'
 import { adminDb } from '@/lib/server/admin-reads'
 import { getT, pageTitle } from '@/lib/server/lang'
-import { saveBillingSettings } from '@/lib/server/platform-admin'
+import { saveBankDetails, saveBillingSettings } from '@/lib/server/platform-admin'
 
 export const generateMetadata = pageTitle('admin.credits')
 
@@ -18,6 +19,7 @@ export default async function AdminCredits() {
   const of = (key: string) => settings.data!.find((s) => s.key === key)?.value
   const num = (key: string, by = 1) => { const v = of(key); return typeof v === 'number' ? v / by : undefined }
   const s = seller.safeParse(of('seller')).data ?? {}
+  const bank = bankDetails.safeParse(of('bank')).data
   const prefix = of('invoice_prefix')
   return (
     <>
@@ -42,6 +44,21 @@ export default async function AdminCredits() {
         </div>
         <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
       </ActionForm>
+      <section className="mt-10">
+        <h2 className="text-xl font-bold">{t('admin.bank')}</h2>
+        <p className="mt-1 mb-4 max-w-[60ch] text-ink-soft">{t('admin.bankHelp')}</p>
+        <ActionForm action={saveBankDetails} className="card space-y-4 p-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('admin.bankName')} name="name" maxLength={160} autoComplete="off" defaultValue={bank?.name} />
+            <Field label={t('admin.bankBank')} name="bank" maxLength={120} autoComplete="off" defaultValue={bank?.bank} />
+            <Field label={t('admin.bankAccount')} name="account" inputMode="numeric" maxLength={30} autoComplete="off" defaultValue={bank?.account} />
+            <Field label="IFSC" name="ifsc" maxLength={11} autoCapitalize="characters" autoComplete="off" defaultValue={bank?.ifsc} />
+            <Field label={t('admin.bankUpi')} name="upi" maxLength={160} autoComplete="off" autoCapitalize="none" defaultValue={bank?.upi} />
+          </div>
+          <TextField label={t('admin.bankNote')} name="note" maxLength={300} rows={2} defaultValue={bank?.note} hint={t('admin.bankNoteHelp')} />
+          <SubmitButton block size="lg">{t('admin.bankSave')}</SubmitButton>
+        </ActionForm>
+      </section>
       <section className="mt-9">
         <h2 className="text-xl font-bold">{t('admin.ledger')}</h2>
         <ul className="mt-3 panel">{ledger.data!.map((l) => <li key={l.id} className="flex items-center justify-between gap-4 py-3 leading-snug"><span><span className="font-semibold">{l.tenants?.name}</span> · {l.kind}{l.note && ` · ${l.note}`}<span className="tnum block text-ink-soft">{showDateTime(l.created_at, 'UTC', 'en')} UTC</span></span><span className="tnum text-lg font-bold">{l.delta}</span></li>)}</ul>

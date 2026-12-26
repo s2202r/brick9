@@ -49,10 +49,10 @@ export default async function Home({ params }: Props) {
           : site.contactPhone && <Button asChild size="lg" block><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}: {site.contactPhone}</a></Button>}
       </HeroFrame>
 
-      <div className="space-y-20 pt-16 lg:space-y-28 lg:pt-24">
+      <div className="space-y-16 pt-12 lg:space-y-20 lg:pt-16">
         <section className={wide}>
           {heading(t('home.newest'), here.length > 0 && more(city ? `/${city.slug}` : '/plots', t('home.seeAll', { n: here.length })))}
-          {fresh.length === 0 ? <EmptyState title={t('home.soon')} help={t('find.noneYetHelp')} action={site.contactPhone && <Button asChild size="lg"><a href={whatsappLink(site.contactPhone)} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a></Button>} /> : <ul className={cn(cardGrid, 'reveal')}>{fresh.slice(0, 7).map((p, i) => <PlotCard key={p.id} plot={p} t={t} eager={i === 0} wide={i === 0 && fresh.length > 2} />)}</ul>}
+          {fresh.length === 0 ? <EmptyState title={t('home.soon')} help={t('find.noneYetHelp')} action={site.contactPhone && <Button asChild size="lg"><a href={whatsappLink(site.contactPhone)} target="_blank" rel="noreferrer"><MessageCircle />WhatsApp</a></Button>} /> : <ul className={cn(cardGrid, 'reveal')}>{fresh.slice(0, 6).map((p, i) => <PlotCard key={p.id} plot={p} t={t} eager={i === 0} />)}</ul>}
         </section>
 
         {projects.length > 0 && (

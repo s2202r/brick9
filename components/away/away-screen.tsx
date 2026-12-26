@@ -61,7 +61,7 @@ export function AwayScreen() {
       </div>
       {!data || !today ? <><h1 className="text-3xl font-extrabold">{t('offline.title')}</h1><p className="mt-2 text-ink-soft">{t('away.nothingSaved')}</p></> : (
         <>
-          <h1 className="text-[2.125rem] leading-[1.1] font-extrabold">{showDate(today, t.lang)}</h1>
+          <h1 className="text-[1.625rem] leading-[1.1] font-extrabold">{showDate(today, t.lang)}</h1>
           <p className="mt-1 mb-6 text-ink-soft">{t('away.savedAt', { time: showDateTime(data.savedAt, data.zone, t.lang) })}</p>
           <QueuedLeads />
           <Sheet title={t('nav.add')} trigger={<Button block size="lg" variant="secondary" className="mb-7"><Plus />{t('nav.add')}</Button>}>

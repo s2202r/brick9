@@ -1,9 +1,12 @@
 'use server'
+import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
-import { gstinOk } from '@/lib/domain/billing'
+import { gstinOk, transferReference } from '@/lib/domain/billing'
+import { rupeesToPaise } from '@/lib/domain/money'
 import { staffAction } from './access'
 import { platformName } from './env'
+import { cleanDocument } from './images'
 import { allowed } from './limits'
 import { paymentProvider } from './payments'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -47,6 +50,29 @@ export async function buyCredits(_: ActionState, form: FormData): Promise<Action
   const { error } = await serviceClient().rpc('attach_order', { p_payment: p.id, p_order: order })
   if (error) return dbFail(error)
   return done(undefined, { payment: p.id, order, key: provider.publicKey, paise: p.totalPaise, title: platformName() } satisfies Checkout)
+}
+
+/** Says that money was sent, with the proof. It adds nothing by itself: the platform admin looks in the bank account first. */
+export async function submitTransfer(_: ActionState, form: FormData): Promise<ActionState> {
+  const staff = await staffAction(['owner'])
+  if (!staff) return fail('error.not_allowed')
+  const input = z.object({ credits: z.coerce.number().int().min(1).max(500), amount: z.coerce.number().min(1).max(100_000_000).optional(), reference: z.string().max(60) }).safeParse(Object.fromEntries(form))
+  if (!input.success) return fail('error.bad_value')
+  const reference = transferReference(input.data.reference)
+  if (!reference) return fail('bank.badReference')
+  const file = form.get('proof')
+  if (!(file instanceof File) || file.size === 0) return fail('bank.proofNeeded')
+  if (!(await allowed('buy', staff.site.tenantId, 20, 3600))) return fail('login.tooMany')
+  const document = await cleanDocument(file)
+  if (!document) return fail('plots.badDocument')
+  const path = `${staff.site.tenantId}/${randomUUID()}.${document.ext}`
+  const { error: lost } = await staff.db.storage.from('payment-proofs').upload(path, document.body, { contentType: document.type })
+  if (lost) { console.error('Proof upload failed', lost.message); return fail('error.unexpected') }
+  // Where a price is set the database works out the amount itself and this one is not used.
+  const { error } = await staff.db.rpc('submit_transfer', { p_tenant: staff.site.tenantId, p_credits: input.data.credits, p_amount: rupeesToPaise(input.data.amount ?? 0), p_reference: reference, p_proof: path })
+  if (error) return dbFail(error)
+  revalidatePath('/app', 'layout')
+  return done('bank.sent')
 }
 
 /** Whether the credits have arrived. The browser's own word that somebody paid counts for nothing. */

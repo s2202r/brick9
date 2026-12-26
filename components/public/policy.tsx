@@ -29,7 +29,7 @@ export async function PolicyPage({ whose, name, us, platform, contact, days, chi
         </ul>
       </nav>
       <article className="max-w-3xl min-w-0">
-        <h1 className="text-[2.125rem] leading-[1.1] font-extrabold lg:text-5xl">{t(`policy.${name}`)}</h1>
+        <h1 className="text-[1.625rem] leading-[1.1] font-extrabold lg:text-5xl">{t(`policy.${name}`)}</h1>
         <p className="mt-3 text-ink-soft">{t('policy.since', { date: showDate(POLICY_DATE, t.lang) })}</p>
         {short && <div className="mt-6 space-y-4 text-lg">{short.map((key) => <p key={key}>{t(key, { tenant: us, platform, contact, days: days ?? '' })}</p>)}</div>}
         {policy.lang !== t.lang && <p className="card mt-6 p-4">{t('policy.inEnglish')}</p>}

@@ -16,7 +16,7 @@ createServer(async (request, response) => {
   if (path === '/health') return send(200, {})
   if (path === '/dns-ready') { dns.add(body.host); return send(200, {}) }
   if (path === '/dns-broken') { dns.delete(body.host); return send(200, {}) }
-  if (request.headers.authorization !== 'Bearer test') return send(403, { error: { code: 'forbidden' } })
+  if (!['Bearer test', 'Bearer test-hosting-key'].includes(request.headers.authorization)) return send(403, { error: { code: 'forbidden' } })
   const host = path.match(/\/domains\/([^/]+)/)?.[1]
   if ((body.name ?? host)?.startsWith('down-')) return send(500, { error: { code: 'internal' } })
   if (request.method === 'POST' && path === '/v10/projects/test/domains') {
@@ -26,6 +26,7 @@ createServer(async (request, response) => {
     return send(200, show(body.name))
   }
   if (path === `/v6/domains/${host}/config`) return send(200, { misconfigured: !dns.has(host), configuredBy: null, acceptedChallenges: [], recommendedIPv4: [{ rank: 2, value: ['192.0.2.2'] }, { rank: 1, value: ['192.0.2.1'] }], recommendedCNAME: [{ rank: 1, value: 'abc.dns.example.' }] })
+  if (path === '/v9/projects/test/domains') return send(200, { domains: [] })
   if (!domains.has(host)) return send(404, { error: { code: 'not_found' } })
   if (path === `/v9/projects/test/domains/${host}/verify`) {
     if (!dns.has(host)) return send(400, { error: { code: 'missing_txt_record' } })

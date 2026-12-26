@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { A, B, open } from './helpers'
+import { A, B, login, open } from './helpers'
 
 test('a visitor and a team member can each read in their own language', async ({ browser }) => {
   const visitor = await (await browser.newContext()).newPage()
@@ -21,7 +21,7 @@ test('a visitor and a team member can each read in their own language', async ({
 
   const agent = await open(browser, 'agentA')
   await agent.goto(`${A}/app/profile`)
-  await agent.getByRole('button', { name: /^Bhasha: / }).click()
+  await agent.getByRole('button', { name: /^Bhasha: / }).first().click()
   await agent.getByRole('button', { name: 'हिन्दी', exact: true }).click()
   await expect(agent.getByText('आपकी कमाई')).toBeVisible()
   await agent.goto(`${A}/app/leads/new`)
@@ -31,4 +31,17 @@ test('a visitor and a team member can each read in their own language', async ({
   await agent.getByLabel('क्या देखना है').selectOption({ index: 1 })
   await agent.getByRole('button', { name: 'लीड सेव करें' }).click()
   await expect(agent.getByText('सही मोबाइल नंबर लिखें।')).toBeVisible()
+})
+
+test('the language of the team app follows the person to another phone', async ({ browser }) => {
+  const first = await open(browser, 'partner')
+  await first.goto(`${B}/app`)
+  await first.getByRole('button', { name: /^Bhasha: / }).first().click()
+  await first.getByRole('button', { name: 'मराठी', exact: true }).click()
+  await expect(first.locator('html')).toHaveAttribute('lang', 'mr')
+  await expect(first.getByRole('dialog')).toHaveCount(0)
+  await first.waitForTimeout(5_500) // one code per number every 5 seconds
+  const second = await (await browser.newContext()).newPage()
+  await login(second, B, '9000000021')
+  await expect(second.locator('html')).toHaveAttribute('lang', 'mr')
 })

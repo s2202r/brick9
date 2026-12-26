@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { A, addLead, B, get, open, PLATFORM, publishPlot } from './helpers'
+import { A, addLead, B, fillPapers, get, open, PLATFORM, publishPlot } from './helpers'
 
 process.loadEnvFile('.env.local')
 /** Only to prepare and inspect the local sample database. */
@@ -235,4 +235,26 @@ test('a second city brings the city picker, and a rule never leaves its own stat
   await expect(page.getByText('Ask us about local purchase rules')).toBeVisible()
   await expect(page.locator('main')).not.toContainText(rule)
   await expect(page.locator('main')).not.toContainText('Uttarakhand')
+})
+
+test('an owner publishes without papers, and buyers are told they were not checked', async ({ browser, page }) => {
+  const owner = await open(browser, 'ownerA')
+  owner.on('dialog', (d) => void d.accept())
+  await owner.goto(`${A}/app/plots/new`)
+  await owner.getByLabel('Area').selectOption({ label: 'Kalyanpur' })
+  await owner.getByLabel('Size').fill('333')
+  await owner.getByLabel('Rate per gaj').fill('10000')
+  await owner.getByRole('button', { name: 'Draft save karein' }).click()
+  await owner.waitForURL(/\/app\/plots\/[0-9a-f-]{36}$/)
+  await fillPapers(owner, [])
+  for (const paper of ['Layout approval', 'Title papers']) {
+    await owner.getByRole('button', { name: `Zaroorat nahi: ${paper}` }).click()
+    await expect(owner.getByRole('button', { name: `Zaroorat nahi: ${paper}` })).toHaveCount(0)
+  }
+  await owner.getByRole('button', { name: 'Publish karein' }).click()
+  await expect(owner.getByText('Live', { exact: true })).toBeVisible()
+  await page.goto(`${A}/plots`)
+  await page.locator('a[href*="/333-gaj"]').first().click()
+  await expect(page.getByText('Namuna Plots ne yeh check nahi kiye: Layout approval, Title papers.', { exact: false })).toBeVisible()
+  await expect(page.getByText(/Papers checked by/)).toHaveCount(0)
 })

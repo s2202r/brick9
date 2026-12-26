@@ -12,6 +12,7 @@ import { marksFrom, newSlides, removePictures } from './brand'
 import { domainHost } from './hosting'
 import { readPlatformLook } from './public'
 import { dbFail, done, fail, type ActionState } from './result'
+import { sendSoon } from './sender'
 import { serviceClient } from './supabase'
 
 const saved = () => { revalidatePath('/', 'layout'); return done('common.saved') }
@@ -35,6 +36,31 @@ export async function saveBillingSettings(_: ActionState, form: FormData): Promi
     p_seller: { name: v.name, address: v.address, gstin: v.gstin, stateCode: v.gstin.slice(0, 2), sac: v.sac, ...(v.email && { email: v.email }), ...(v.phone && { phone: v.phone }) },
   })
   return error ? dbFail(error) : saved()
+}
+
+export async function saveBankDetails(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  if (!admin) return fail('error.not_allowed')
+  const input = z.object({
+    name: z.string().trim().max(160), account: z.string().transform((x) => x.replace(/\s/g, '')).pipe(z.string().regex(/^(\d{6,20})?$/)), ifsc: z.string().trim().toUpperCase().regex(/^([A-Z]{4}0[A-Z0-9]{6})?$/),
+    bank: z.string().trim().max(120), upi: z.string().trim().regex(/^([A-Za-z0-9._-]{2,100}@[A-Za-z0-9.-]{2,60})?$/), note: z.string().trim().max(300),
+  }).safeParse(Object.fromEntries(form))
+  if (!input.success) return fail('admin.badBank')
+  const v = input.data
+  if (v.account && (!v.name || !v.ifsc || !v.bank)) return fail('admin.badBank')
+  const { error } = await admin.db.rpc('save_bank_details', { p_name: v.name, p_account: v.account, p_ifsc: v.ifsc, p_bank: v.bank, p_upi: v.upi, p_note: v.note })
+  return error ? dbFail(error) : saved()
+}
+
+/** The admin has looked in the bank account. The database adds the credits and makes the bill. */
+export async function answerTransfer(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const input = z.object({ transfer: z.uuid(), approve: z.enum(['yes', 'no']), answer: z.string().trim().max(300).default('') }).safeParse(Object.fromEntries(form))
+  if (!admin || !input.success) return fail('error.not_allowed')
+  const { error } = await admin.db.rpc('answer_transfer', { p_transfer: input.data.transfer, p_approve: input.data.approve === 'yes', p_answer: input.data.answer })
+  if (error) return dbFail(error)
+  sendSoon()
+  return saved()
 }
 
 export async function suspendTenant(_: ActionState, form: FormData): Promise<ActionState> {
@@ -87,7 +113,7 @@ export async function recheckDomain(_: ActionState, form: FormData): Promise<Act
   const admin = await platformAdmin()
   const host = z.string().max(253).safeParse(form.get('host'))
   if (!admin || !host.success) return fail('error.not_allowed')
-  const provider = domainHost()
+  const provider = await domainHost()
   if (!provider) return fail('domain.notSetUp')
   const { data: row } = await admin.db.from('tenant_domains').select('tenant_id, hostname, status').eq('hostname', host.data).eq('kind', 'custom').maybeSingle()
   if (!row) return fail('error.not_found')

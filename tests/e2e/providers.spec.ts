@@ -53,6 +53,22 @@ test('the admin pastes a key, tests it, and codes go out with it', async ({ brow
   }
 })
 
+test('the key for domains is tried before it is kept', async ({ browser }) => {
+  const admin = await open(browser, 'admin')
+  await admin.goto(`${PLATFORM}/admin/integrations`)
+  const card = admin.locator('section', { has: admin.getByRole('heading', { name: 'Domains (Vercel)' }) })
+  await card.getByLabel('Vercel token').fill('wrong-hosting-key')
+  await card.getByRole('button', { name: 'Save karein' }).click()
+  await expect(card.getByRole('alert')).toContainText('Vercel refused this token')
+  await card.getByLabel('Vercel token').fill('test-hosting-key')
+  await card.getByRole('button', { name: 'Save karein' }).click()
+  await expect(card.getByText('Connected', { exact: true })).toBeVisible()
+  expect(await admin.content()).not.toContain('test-hosting-key')
+  const owner = await open(browser, 'ownerA')
+  await owner.goto(`${A}/app/settings/domain`)
+  await expect(owner.getByRole('button', { name: 'Domain jodein' })).toBeVisible()
+})
+
 test('an invite by email, and a login with the code that arrives', async ({ browser, request }) => {
   const owner = await open(browser, 'ownerA')
   await owner.goto(`${A}/app/team`)

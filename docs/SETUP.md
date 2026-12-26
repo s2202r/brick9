@@ -95,7 +95,7 @@ Deploy the branch as a Preview deployment. `HOST_ALIASES` is ignored in Producti
 | `PLATFORM_HOST` | The platform hostname, without `https://` |
 | `PLATFORM_NAME` | The platform's name |
 | `HOST_ALIASES` | Preview only: `your-tenant-test-host=namuna.localhost` |
-| `HOSTING_TOKEN` | Optional: a Vercel access token for the team that owns this project. Without it the Domain screen says it is switched off. Mark it sensitive |
+| `HOSTING_TOKEN` | Not needed when the platform admin saves the token under **Keys and connections**. Optional: a Vercel access token for the team that owns this project. Without it the Domain screen says it is switched off. Mark it sensitive |
 | `HOSTING_PROJECT_ID` | Vercel project ID, under the project's Settings, General |
 | `HOSTING_TEAM_ID` | Vercel team ID, under the team's Settings, General. Leave out for a personal account |
 | `JOB_SECRET` | A long random text. It wakes the message sender. Mark it sensitive |
@@ -127,7 +127,7 @@ curl -X POST -H "Authorization: Bearer $(grep ^JOB_SECRET= .env.local | cut -d= 
 2. Add a webhook to `https://YOUR_PLATFORM_HOST/api/hooks/razorpay` with a secret you make up, and the events `payment.captured`, `payment.failed`, `order.paid` and `refund.processed`.
 3. In the platform admin, **Menu**, **Price and billing**, save a price and the seller details. Buying opens after that.
 
-New tenants get `their-name.YOUR_PLATFORM_HOST`, so that needs a wildcard domain on Vercel. A platform on `something.vercel.app` cannot have one, so there tenants get `something-their-name.vercel.app`. The app connects it by itself when `HOSTING_TOKEN` and `HOSTING_PROJECT_ID` are set; otherwise add each address by hand in the Vercel project, under Domains.
+New tenants get `their-name.YOUR_PLATFORM_HOST`, so that needs a wildcard domain on Vercel. A platform on `something.vercel.app` cannot have one, so there tenants get `something-their-name.vercel.app`. The app connects it by itself when a Vercel token is saved under **Keys and connections** and `HOSTING_PROJECT_ID` is set; otherwise add each address by hand in the Vercel project, under Domains.
 
 ## Live project, later
 

@@ -18,7 +18,7 @@ export default async function Login({ params, searchParams }: { params: Promise<
       <div className="absolute top-4 right-4 flex gap-2"><ModeButton className="shadow-lift" /><LanguagePicker className="shadow-lift" /></div>
       <div className="card lit w-full max-w-md rounded-xl p-6 shadow-lift sm:p-8 max-lg:mx-auto">
         <p className="font-semibold text-accent-text">{site.name}</p>
-        <h1 className="mb-6 text-[2.125rem] leading-[1.1] font-extrabold">{t('login.title')}</h1>
+        <h1 className="mb-6 text-[1.625rem] leading-[1.1] font-extrabold">{t('login.title')}</h1>
         <LoginForm ways={await loginWays()} next={typeof next === 'string' ? next : undefined} />
         <div className="mt-6 space-y-2 text-base text-ink-soft"><p>{t('login.owner')}</p><p>{t('login.inviteOnly')}</p></div>
       </div>

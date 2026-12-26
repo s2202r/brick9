@@ -13,7 +13,7 @@ Meta's own documentation could not be opened while this was built. The request a
 
 ## Connect it
 
-1. Log in as platform admin, **Menu**, **SMS, WhatsApp and email**, and paste the token, the app secret and a verify token. They work at once. The older way, variables on the server, still works when nothing is saved there:
+1. Log in as platform admin, **Menu**, **Keys and connections**, and paste the token, the app secret and a verify token. They work at once. The older way, variables on the server, still works when nothing is saved there:
 
    | Variable | Value |
    | --- | --- |

@@ -11,7 +11,7 @@ export default async function Closed({ params }: { params: Promise<{ site: strin
   return (
     <main className="mx-auto max-w-md px-4 py-20">
       <p className="wide text-xl font-extrabold">{site.name}</p>
-      <h1 className="mt-4 text-[2.375rem] leading-[1.05] font-extrabold">{t('site.closed')}</h1>
+      <h1 className="mt-4 text-[1.75rem] leading-[1.05] font-extrabold">{t('site.closed')}</h1>
       <p className="mt-3 text-lg text-ink-soft">{t('site.closedHelp')}</p>
       <p className="mt-6"><Link href="/privacy/request" className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('ask.open')}</Link></p>
     </main>

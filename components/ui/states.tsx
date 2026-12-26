@@ -49,7 +49,7 @@ export function PageTitle({ title, help, action, wide }: { title: string; help?:
   return (
     <div className={cn('mb-5 flex flex-wrap items-start justify-between gap-3 lg:mb-8', wide && 'wide-page')}>
       <div className="min-w-0">
-        <h1 className="text-[2.125rem] leading-[1.1] font-extrabold lg:text-[2.75rem]">{title}</h1>
+        <h1 className="text-[1.625rem] leading-[1.1] font-extrabold lg:text-[2rem]">{title}</h1>
         {help && <p className="mt-1 max-w-[60ch] text-ink-soft">{help}</p>}
       </div>
       {action}

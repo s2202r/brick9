@@ -24,7 +24,7 @@ export default async function BuyerPage({ params }: { params: Promise<{ site: st
   const note = (title: string, help?: string) => (
     <main className="mx-auto max-w-md px-4 pt-5 pb-12">
       {top}
-      <h1 className="text-[2.125rem] leading-[1.1] font-extrabold">{title}</h1>
+      <h1 className="text-[1.625rem] leading-[1.1] font-extrabold">{title}</h1>
       {help && <p className="mt-2 text-ink-soft">{help}</p>}
       {call}
     </main>
@@ -39,7 +39,7 @@ export default async function BuyerPage({ params }: { params: Promise<{ site: st
   return (
     <main className="rise mx-auto max-w-md px-4 pt-5 pb-16">
       {top}
-      <h1 className="text-[2.125rem] leading-[1.1] font-extrabold">{t(done ? 'buyer.done' : 'buyer.title')}</h1>
+      <h1 className="text-[1.625rem] leading-[1.1] font-extrabold">{t(done ? 'buyer.done' : 'buyer.title')}</h1>
       {done && <p className="mt-2 font-medium text-success">{t('buyer.doneHelp')}</p>}
       <p className="mt-5 text-lg">{lines[0]}</p>
       <ul className="mt-4 panel">

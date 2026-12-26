@@ -125,6 +125,16 @@
   --color-transparent: transparent;
   --color-current: currentColor;
   --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Gurmukhi Variable', 'Anek Gujarati Variable', system-ui, sans-serif;
+  /* The heading letters are wide, so they are set smaller than Tailwind's own steps. */
+  --text-lg: 1.0625rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.25rem;
+  --text-3xl: 1.4375rem;
+  --text-4xl: 1.625rem;
+  --text-5xl: 2rem;
+  --text-6xl: 2.375rem;
+  --text-7xl: 2.625rem;
+  --text-8xl: 3rem;
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -138,7 +148,7 @@
 
 @layer base {
   html { background: var(--ground); color: var(--ink); scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
-  body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.5; }
+  body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; }
   h1, h2, h3 { text-wrap: balance; }
   h1 { font-stretch: 125%; letter-spacing: -0.03em; }
   h2 { font-stretch: 125%; letter-spacing: -0.025em; }

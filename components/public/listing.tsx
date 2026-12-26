@@ -31,7 +31,7 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
   return (
     <div className="mx-auto max-w-7xl px-4 pt-8 lg:px-8 lg:pt-14">
       {area && city && <p><Link href={`/${city.slug}`} className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t.place(city)}</Link></p>}
-      <h1 className="text-[2.625rem] leading-[1.05] font-extrabold lg:text-6xl">{heading}</h1>
+      <h1 className="text-[1.875rem] leading-[1.05] font-extrabold lg:text-6xl">{heading}</h1>
       {scope.length === 0 ? <div className="mt-6"><EmptyState title={t('find.noneYet')} help={t('find.noneYetHelp')} action={site.contactPhone ? <Button asChild><a href={`tel:${site.contactPhone}`}>{t('home.call')}: {site.contactPhone}</a></Button> : undefined} /></div> : (
         <>
         {groups.length > 1 && (
@@ -39,7 +39,7 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
             {[null, ...groups].map((g) => <Link key={g ?? 'all'} href={path + filterQuery({ ...f, type: g })} scroll={false} aria-current={f.type === g ? 'true' : undefined} className={cn('press inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 font-semibold', f.type === g ? 'border-accent bg-accent text-on-accent' : 'border-line-strong/50 bg-surface')}>{t(g ? `group.${g}` : 'find.allTypes')}</Link>)}
           </nav>
         )}
-        <div className="mt-5 lg:mt-8 lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-10">
+        <div className="mt-5 lg:mt-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-7">
           <aside className="hidden self-start card rounded-xl p-5 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto" aria-label={t('find.filters')}>{form()}</aside>
           <div>
             <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -51,7 +51,7 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
               ? <EmptyState title={t('find.none')} help={t('find.noneHelp')} action={<Button asChild variant="secondary"><Link href={path}>{t('find.clear')}</Link></Button>} />
               : map
                 ? <PlotMap key={filterQuery(f)} groups={map.groups} widthM={map.widthM} plots={found.map((p) => ({ code: p.code, href: plotPath(p), price: priceText(p, t), size: whatText(p, t), area: t.place(p.area) }))} />
-                : <><h2 className="sr-only">{t('find.list')}</h2><ul className={cn(cardGrid, 'lg:grid-cols-2')}>{found.map((p, i) => <PlotCard key={p.id} plot={p} t={t} showCity={!city} eager={i < 2} />)}</ul></>}
+                : <><h2 className="sr-only">{t('find.list')}</h2><ul className={cn(cardGrid, 'lg:grid-cols-2 lg:gap-5 xl:grid-cols-3')}>{found.map((p, i) => <PlotCard key={p.id} plot={p} t={t} showCity={!city} eager={i < 2} />)}</ul></>}
             {count > 0 && found.length > 0 && <p className="mt-5"><Link href={path} className="inline-flex min-h-11 items-center font-semibold text-accent-text underline underline-offset-4">{t('find.clear')}</Link></p>}
           </div>
         </div>

@@ -2,12 +2,12 @@
 "site": {
 "privacy": { "intro": "This notice says which details {us} takes from you, why, and what you can do about them.", "sections": [
 ["Who is responsible", "{us} decides how your details are used and is responsible for them (the data fiduciary under the Digital Personal Data Protection Act, 2023). {platform} runs this website and app for {us} and works on its instructions (the data processor)."],
-["What we take", "When you book a visit or ask about a property: your name, mobile number, the properties you chose, the day and time, and whether you live in the property's state.", "When you visit: which properties you were shown, when, and what you said about them.", "If you buy: the agreed price and the brokerage. We do not ask for Aadhaar, PAN or bank details on this website."],
+["What we take", "When you book a visit or ask about a property: your name, mobile number, the properties you chose, the day and time, and whether you live in the property's state.", "When you send your requirement, offer a property or ask about a job: your name, mobile number and what you write in the form.", "When you visit: which properties you were shown, when, and what you said about them.", "If you buy: the agreed price and the brokerage. We do not ask for Aadhaar, PAN or bank details on this website."],
 ["Why we use it", "To arrange the visit, to call or WhatsApp you about it, to remember which properties you were shown, to settle brokerage, and to meet legal duties. We do not use it for anything else and we do not sell it."],
 ["Your permission", "We use your details because you agreed when you gave them. You can take that back at any time, as easily as you gave it, with the request form on this page. Visits that already took place stay valid, and we may keep what the law tells us to keep."],
 ["Who sees it", "The team of {us}: an agent sees only the buyers given to that agent. {platform} runs the systems and its staff screens do not show your name or number. Other brokers cannot see you. We share details with a government body or court only when the law requires it."],
 ["Location, cookies and videos", "This website never asks for your location. During a visit only the agent's location is recorded.", "We keep small cookies: language, light or dark, city, and a random number for this phone that helps us notice false bookings. There is no advertising tracking.", "A video from YouTube or Instagram loads only when you press play. That company can then see your visit and use its own cookies."],
-["How long we keep it", "Your details stay while we help you with a property and settle accounts, or until you ask us to delete them. Location points of a visit are deleted after 180 days, unless a deal or dispute is open. Records of sent messages are deleted after 180 days."],
+["How long we keep it", "Your details stay while we help you with a property and settle accounts, or until you ask us to delete them. Location points of a visit are deleted after 180 days, unless a deal or dispute is open. Records of sent messages are deleted after 180 days.", "What you send through the requirement, property and job forms is deleted 180 days after the office has finished with it."],
 ["Children", "This service is for people who are 18 or older. Please do not give us a child's details. If it happened, tell us and we will delete them."],
 ["Questions and complaints", "Write or call: {contact}. The page \"Data protection\" explains your rights and how to complain."]
 ]},
@@ -38,7 +38,7 @@
 ]},
 "code-of-conduct": { "intro": "How {us} and its agents behave with buyers. Hold us to it.", "sections": [
 ["Honest", "We say the real price and size. We do not invent other buyers, offers or deadlines to hurry you. If we do not know something, we say so."],
-["Papers first", "We look at the papers before a listing goes online and we say which ones we saw, and when. We never say \"government approved\" or \"guaranteed\"."],
+["Open about papers", "Each listing says which papers we saw, and when, and which we did not check. We never say \"government approved\" or \"guaranteed\"."],
 ["Fair to everyone", "We treat every buyer with the same respect. We do not refuse or favour anyone because of religion, caste, gender, disability, language or where they come from."],
 ["Safe visits", "You can bring anyone along. You can stop a visit at any time. Our agent carries the visit's details and asks for no cash."],
 ["Your number is yours", "We call at reasonable hours about what you asked for. Say stop and we stop. We do not pass your number to anyone else."],
@@ -79,7 +79,7 @@
 ["Contact", "{contact}"]
 ]},
 "responsibilities": { "intro": "A short list, so that nobody has to guess.", "sections": [
-["The broker (owner)", "True listings, papers seen before publishing, valid RERA numbers, the right to use every photo and video, brokerage agreed in writing, GST and income tax on brokerage, buyers' details, and everything the team does."],
+["The broker (owner)", "True listings, papers seen, or openly marked as not checked, valid RERA numbers, the right to use every photo and video, brokerage agreed in writing, GST and income tax on brokerage, buyers' details, and everything the team does."],
 ["Managers and agents", "Enter only real buyers with their permission. Do what you promise at a visit. Location is recorded only during a visit. Never take money in your own name."],
 ["{us}", "A working and secure service, correct counting of credits, correct bills, help when something breaks, and action on reports of false listings."],
 ["What {us} does not do", "It does not check land titles, does not approve listings, does not promise buyers, holds no money for a sale, and does not decide disputes about commission. The app shows the record; the owner decides."],
@@ -98,6 +98,7 @@
 ["Drafts and trial", "Drafts cost nothing. A credit is used only when a listing goes live."],
 ["Paid, but no credits", "Credits normally arrive within minutes. If they do not, write to us with the payment number. We add the credits or return the money."],
 ["Paid twice", "Tell us, and we return the second payment."],
+["Paid by bank transfer", "Upload the proof with the bank's reference number. We look in our bank account and then add the credits. If we refuse a transfer, we give the reason. Only you and we can open the proof."],
 ["Unused credits", "Ask us. We look at each request and answer in writing. A used credit is not returned, because the listing was live."],
 ["If we close a listing", "A listing closed because it was false or against the law gets no credit back."],
 ["How money comes back", "To the same card, UPI or account it came from, with a credit note for GST. The time it takes depends on your bank."],

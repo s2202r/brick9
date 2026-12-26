@@ -6,6 +6,7 @@ import { menuFor } from '@/components/away/staff-menu'
 import { StaffPhone } from '@/components/away/staff-phone'
 import { Avatar } from '@/components/ui/avatar'
 import { BottomNav, type NavItem } from '@/components/ui/bottom-nav'
+import { LanguagePicker } from '@/components/ui/language'
 import { ModeButton } from '@/components/ui/mode'
 import { PermissionDenied } from '@/components/ui/states'
 import { getT } from '@/lib/server/lang'
@@ -40,6 +41,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
       <header className="sticky top-0 z-20 border-b border-line bg-surface shadow-soft lg:hidden print:hidden">
         <div className="flex min-h-14 items-center justify-between gap-3 px-4">
           <Link href="/app" className="wide inline-flex min-h-11 min-w-0 items-center text-lg leading-tight font-extrabold"><span className="line-clamp-1">{site.name}</span></Link>
+          <LanguagePicker compact className="ml-auto" />
           <Link href="/app/profile" aria-label={staff.membership.display_name} className="grid size-11 shrink-0 place-items-center"><Avatar name={staff.membership.display_name} /></Link>
         </div>
       </header>
@@ -55,7 +57,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
       <BottomNav items={items} label={t('nav.label')}
         brand={<Link href="/app" className="flex items-center gap-3">{site.logoPath && <img src="/media/logo/480" alt="" className="h-10 w-auto max-w-24 object-contain" />}<span className="line-clamp-2 min-w-0">{site.name}</span></Link>}
         groups={menuFor(staff.membership.role).map((g) => ({ title: t(g.title), items: g.items.filter((i) => !items.some((x) => x.href === i.href)).map((i) => ({ href: i.href, label: t(i.label), icon: <i.Icon aria-hidden /> })) }))}
-        foot={<div className="flex items-center gap-2"><a href="/" target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-3 font-semibold text-accent-text hover:bg-sunken"><ExternalLink className="size-5 shrink-0" aria-hidden />{t('page.open')}</a><ModeButton /></div>} />
+        foot={<div className="space-y-2"><LanguagePicker className="w-full justify-start" /><div className="flex items-center gap-2"><a href="/" target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-3 font-semibold text-accent-text hover:bg-sunken"><ExternalLink className="size-5 shrink-0" aria-hidden />{t('page.open')}</a><ModeButton /></div></div>} />
     </div>
   )
 }

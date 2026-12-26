@@ -132,6 +132,9 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H27 | Login before SMS works | By a code to an email address, for staff, sign-up and admin. A person has one login for each phone or address, so whoever changes later is invited again |
 | H28 | Where the keys for SMS, WhatsApp and email are kept | Pasted by the platform admin, encrypted in the database vault, never shown again. The admin can switch each one off |
 | H29 | A look unlike other property websites, in light and dark | A 3D city made of the broker's own listings, and a drawing for a listing without photos, always marked as a drawing. The phone's setting decides between light and dark until the visitor taps the button |
+| H31 | Publishing without a layout approval or title paper (asked by the user after Phase 5; the spec wanted both) | The owner may mark a paper "not required". It is written in the audit log, and the public page says that this broker did not check it. Land use, municipal limits and RERA stay needed |
+| H32 | Credits before Razorpay is live (asked by the user) | Bank transfer: the owner uploads proof, the platform admin checks the bank account and approves. Credits are added once; a GST bill is made when price and GST details are saved |
+| H33 | Menu pages and language (asked by the user) | Nine pages the owner can switch off; empty ones stay hidden. Each team member's language is kept with their membership |
 | H30 | Policies: privacy, terms, DPDP, responsibilities, code of conduct, refunds (asked by the user after Phase 5) | Written from what the software does, for brokers' sites and for the platform. Full text in English, Hinglish and Hindi; other languages get the short version and the English text. Not checked by a lawyer |
 
 ## Sources behind these notes

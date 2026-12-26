@@ -22,7 +22,7 @@ import { LAND_USES, papersFor } from '@/lib/domain/types'
 import { MAX_VIDEOS, videoPage, type Video } from '@/lib/domain/video'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
-import { addPlotPhotos, addPlotVideo, publishPlot, recordCheck, removePlotPhoto, removePlotVideo, renewListing, savePlotLegal, savePlotLocation, savePlotSeller, setPlotStatus } from '@/lib/server/plots'
+import { addPlotPhotos, addPlotVideo, publishPlot, recordCheck, skipPaper, removePlotPhoto, removePlotVideo, renewListing, savePlotLegal, savePlotLocation, savePlotSeller, setPlotStatus } from '@/lib/server/plots'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
@@ -85,7 +85,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   const [exact, seller, checks, missing, zone, price] = staffView ? await Promise.all([
     db.from('plot_locations').select('lat, lng').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(),
     db.from('plot_private').select('seller_name, seller_phone, seller_agreement_signed').eq('tenant_id', site.tenantId).eq('plot_id', id).maybeSingle(),
-    db.from('plot_checks').select('kind, reference, checked_on, document_path').eq('tenant_id', site.tenantId).eq('plot_id', id),
+    db.from('plot_checks').select('kind, reference, checked_on, document_path, not_needed').eq('tenant_id', site.tenantId).eq('plot_id', id),
     db.rpc('plot_missing', { p_tenant: site.tenantId, p_plot: id }),
     timeZoneOf(site.tenantId),
     db.rpc('publish_quote', { p_tenant: site.tenantId, p_plot: id }),
@@ -183,11 +183,11 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
             {staffView && kinds.map((kind) => {
               const check = checks!.data!.find((c) => c.kind === kind)
               return (
-                <Step key={kind} done={!left.includes(kind)} title={t(`paper.${kind}`)} detail={check
+                <Step key={kind} done={!left.includes(kind)} title={t(`paper.${kind}`)} detail={check?.not_needed ? t('plots.paperSkipped') : check
                   ? <>{t('rules.checkedOn', { date: showDate(check.checked_on, t.lang) })}{check.reference && ` · ${check.reference}`}{' · '}{check.document_path
                     ? <a className="font-medium text-accent-text underline" href={`/app/plots/${p.id}/papers/${kind}`} target="_blank" rel="noreferrer">{t('plots.openPaper')}</a> : t('plots.noDocument')}</>
                   : t(membership.role === 'owner' ? 'plots.notChecked' : 'plots.ownerChecks')}>
-                  {editable && membership.role === 'owner' && (
+                  {editable && membership.role === 'owner' && <div className="flex shrink-0 flex-col items-end gap-1">
                     <FormSheet title={t(`paper.${kind}`)} trigger={edit(t(`paper.${kind}`))} action={recordCheck} submit={t('plots.saveCheck')}>
                       {plot}<input type="hidden" name="kind" value={kind} />
                       <p className="text-ink-soft">{t(`paper.${kind}.help`)}</p>
@@ -195,7 +195,13 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
                       <Field label={t('plots.reference')} name="reference" maxLength={200} defaultValue={check?.reference} />
                       <Field label={t('plots.checkedOn')} name="checked_on" type="date" required max={today!} defaultValue={check?.checked_on ?? today!} />
                     </FormSheet>
+                  {left.includes(kind) && (
+                    <ActionForm action={skipPaper} confirm={t('plots.skipPaperAsk', { tenant: site.name })}>
+                      {plot}<input type="hidden" name="kind" value={kind} />
+                      <SubmitButton size="sm" variant="quiet" aria-label={`${t('plots.skipPaper')}: ${t(`paper.${kind}`)}`}>{t('plots.skipPaper')}</SubmitButton>
+                    </ActionForm>
                   )}
+                  </div>}
                 </Step>
               )
             })}

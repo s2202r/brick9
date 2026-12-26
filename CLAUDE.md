@@ -59,27 +59,29 @@ Check current official docs before using an API you are unsure of.
 
 - `proxy.ts`: host to tenant, session refresh. `app/t/[site]` and `app/platform` are only reachable through it; `[site]` is the hostname
 - `lib/server/access.ts`: `staffPage` for pages, `staffAction` for server actions, `platformAdmin` for the platform. Every action checks again
-- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts`, `buyer.ts`, `buyer-actions.ts`, `public.ts`, `limits.ts`, `booking.ts`, `booking-actions.ts`, `domain-actions.ts`, `integrations.ts`, `sender.ts`, `privacy-public.ts`, `signup.ts`, `account.ts`, `abuse.ts`, `platform-admin.ts` and the routes in `app/api/hooks` call
+- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts`, `buyer.ts`, `buyer-actions.ts`, `public.ts`, `limits.ts`, `booking.ts`, `booking-actions.ts`, `domain-actions.ts`, `integrations.ts`, `sender.ts`, `privacy-public.ts`, `signup.ts`, `account.ts`, `abuse.ts`, `enquiry-public.ts`, `platform-admin.ts` and the routes in `app/api/hooks` call
 - Public pages read only through `lib/server/public.ts`. It caches per tenant for 60 seconds; staff actions clear it with `revalidatePath('/', 'layout')`
-- `lib/server/hosting.ts` connects domains (Vercel). `HOSTING_API_URL` points tests at `tests/e2e/hosting-mock.mjs`
+- `lib/server/hosting.ts` connects domains (Vercel). The admin saves the token in `/admin/integrations` (kind `hosting`); `HOSTING_TOKEN` is the older way. `HOSTING_API_URL` points tests at `tests/e2e/hosting-mock.mjs`
 - Client components under `components/public` may use only the word groups in `PUBLIC_GROUPS` (`lib/i18n/index.ts`), to keep public pages light
-- Words: `getT()` on the server, `useT()` in client components, `t.place(row)` for place names. Languages are listed in `lib/i18n/index.ts`; every new key goes into every file in `messages/`, and a unit test checks this. The OTP message is never translated
+- Words: `getT()` on the server, `useT()` in client components, `t.place(row)` for place names. Languages are listed in `lib/i18n/index.ts`; a team member's choice is `memberships.lang` and becomes the `lang` cookie at login; every new key goes into every file in `messages/`, and a unit test checks this. The OTP message is never translated
 - Database errors are short codes (`last_owner`); add `error.<code>` to `messages/` to give one a sentence
 - `private.*` SQL functions are helpers; `public.*` functions are the API, and each needs an explicit grant
 - Forms use `ActionForm`, which keeps input when the server refuses it. `FormSheet` puts one in a bottom sheet and closes it once saved
 - Messages to buyers and staff phones: the database puts a row in `message_outbox`, `lib/server/sender.ts` sends it. Only "retry" (certainly not sent) may go again by itself; a lost answer is `unsure` and waits for a person. Never add another way to send
 - `tests/e2e/message-mock.mjs` stands in for WhatsApp and push services (`WHATSAPP_API_URL`, `PUSH_TEST_HOST`, both ignored when live)
-- Money for credits: only `payment_event`, called by `app/api/hooks/razorpay` after the signature check, adds bought credits. The balance is the sum of `credit_ledger`; `publish_plot` and `renew_listing` spend in the same transaction. Never add another way
+- Money for credits: `payment_event`, called by `app/api/hooks/razorpay` after the signature check, adds credits paid online. The balance is the sum of `credit_ledger`; `publish_plot` and `renew_listing` spend in the same transaction. The second way in is a bank transfer (`bank_transfers`): the owner uploads proof, `answer_transfer` by the platform admin adds the credits once, with a bill when a price was set (`private.complete_payment` is shared with Razorpay). Never add another way
 - A listing's paid time is a row in `listing_periods`; a job in the database ends it. Exempt tenants use the same code with a zero entry
 - Platform admin: `admin_tenants()` and `support_view()` decide what the platform may see, which is counts and set-up. Never give the admin a policy on leads, contacts, `plot_private` or `plot_locations`
 - Suspension: `proxy.ts` closes the public site (within 15 seconds), a trigger refuses writes, reading and `/app/export` stay
 - `app/platform/(site)` is the marketing site and sign-up; `app/platform/admin` is the panel
 - `tests/e2e/payment-mock.mjs` stands in for Razorpay (`RAZORPAY_API_URL`, ignored when live)
 - Staff screens are listed once, in `components/away/staff-menu.ts`: the menu page and the side rail on wide screens both read it. `PageTitle wide` lets a page use the whole width
+- The installable app and its notifications are for the team only: `components/ui/install.tsx`, `components/away/push.tsx` (`AppCard` on the first page offers both, `/app/notifications` has a test button)
 - Offline: `app/t/[site]/sw.js` keeps the page `/app/offline`, which holds nobody's data. The day itself is in `lib/client/phone-store.ts` and is wiped on logout
 - Videos on a plot are `plot_videos` rows: a kind and a code, never a web address. `lib/domain/video.ts` reads pasted links and builds the player address; nothing loads from YouTube or Instagram before the visitor presses play
 - Logo, tab icon and up to five home page photos: `lib/server/brand.ts`, for a broker (`/app/settings/brand`, columns on `tenants`) and for the platform's own website (`/admin/look`, `platform_settings` key `look`). The admin does not edit a broker's pictures
 - Everything for sale is a row in `plots`: `property_type` says plot, villa, shop, project and so on, and `project_id` puts it in a project. `lib/domain/property.ts` holds which fields, papers and price kind each type has. An agent may add and prepare drafts; papers, seller and publishing stay with owner and manager
+- Menu pages of a broker's site (about, careers, projects, post property, post requirement, converters, testimonials) are listed in `lib/domain/pages.ts`. The owner switches them in `/app/settings/pages`; a page with nothing to say is closed (404) and not in the menu. Forms make `enquiries` rows, which only owner and manager read. Testimonials need the owner's word that they are real (`permitted_at`)
 - The 3D picture on a broker's home page is the owner's choice (`tenants.hero_model`, `hero_plots`; `lib/domain/hero.ts`, `components/art/hero-model.tsx`). `scenery` only says whether the uploaded photos are shown
 - SMS, email and WhatsApp accounts: the platform admin pastes keys in `/admin/integrations`. They lie in Supabase Vault and only `lib/server/integrations.ts` reads them; a key never goes back to a screen. Formats are in `lib/domain/providers.ts`; `PROVIDER_API_URL` points tests at `message-mock.mjs`
 - Login is a code by phone or email (`loginWays()` decides which is offered). With an email key saved, `login.ts` makes the code and sends it; without one Supabase sends, only to its organization's members. A database hook refuses password logins
@@ -91,11 +93,12 @@ Check current official docs before using an API you are unsure of.
 ## UI rules
 
 - Design at 390 px first: 44 px targets, body text 16 px or more, bottom sheets, sticky primary action, safe areas
+- Headings use the smaller type steps in `app/globals.css` (`--text-*`), at most 2.75rem; listings stand three in a row on wide screens
 - Semantic tokens only. WCAG 2.2 AA contrast is enforced on tenant accents
 - Every screen has loading, empty, error, offline and permission-denied states
 - Motion is 150 to 300 ms and respects reduced motion
 - Avoid purple gradients, glass cards, icon grids, stock handshakes, and fake testimonials, counters or urgency
-- Papers wording is "Papers checked by [tenant], [date]", never "government approved" or "guaranteed"
+- Papers wording is "Papers checked by [tenant], [date]", only for papers with a document on file; a paper the owner marked "not required" (`plot_checks.not_needed`) is shown as not checked. Never "government approved" or "guaranteed"
 
 ## Never do
 

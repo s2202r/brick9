@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-const control = 'min-h-12 w-full rounded-md border border-line-strong/70 bg-surface px-4 text-[1.0625rem] text-ink placeholder:text-ink-soft'
+const control = 'min-h-12 w-full rounded-md border border-line-strong/70 bg-surface px-4 text-[1rem] text-ink placeholder:text-ink-soft'
 
 type Common = { label: string; hint?: ReactNode; className?: string }
 

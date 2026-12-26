@@ -12,18 +12,19 @@ export const generateMetadata = pageTitle('admin.title')
 
 export default async function AdminHome() {
   const [t, db, terms] = [await getT(), await adminDb(), await platformTerms()]
-  const [areas, domains, events, reports] = await Promise.all([
+  const [areas, domains, events, reports, transfers] = await Promise.all([
     db.rpc('pending_areas'),
     db.from('tenant_domains').select('id', { count: 'exact', head: true }).or('status.eq.error,error_code.not.is.null'),
     db.from('webhook_events').select('event_id', { count: 'exact', head: true }).is('handled_at', null),
     db.from('abuse_reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+    db.from('bank_transfers').select('id', { count: 'exact', head: true }).eq('status', 'waiting'),
   ])
-  const failed = areas.error ?? domains.error ?? events.error ?? reports.error
+  const failed = areas.error ?? domains.error ?? events.error ?? reports.error ?? transfers.error
   if (failed) throw new Error(failed.message)
   const provider = paymentProvider()
   const items: [string, MessageKey, MessageKey, number | null][] = [
     ['/admin/tenants', 'admin.tenants', 'admin.tenantsHelp', null],
-    ['/admin/payments', 'admin.payments', 'admin.paymentsHelp', events.count],
+    ['/admin/payments', 'admin.payments', 'admin.paymentsHelp', (events.count ?? 0) + (transfers.count ?? 0)],
     ['/admin/credits', 'admin.credits', 'admin.creditsHelp', terms.open ? null : 1],
     ['/admin/integrations', 'admin.integrations', 'admin.integrationsHelp2', null],
     ['/admin/look', 'admin.look', 'admin.lookHelp', null],

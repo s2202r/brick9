@@ -25,7 +25,7 @@ export function FilterForm({ f, city, action, areas, groups, beds, t }: { f: Fil
           <div className="mt-1 grid sm:grid-cols-2 lg:grid-cols-1">{areas.map((a) => <CheckField key={a.slug} name="area" value={a.slug} label={t.place(a)} defaultChecked={f.areas.includes(a.slug)} />)}</div>
         </fieldset>
       )}
-      <div className="grid grid-cols-2 gap-3">{price(t('find.priceMin'), 'min', f.min)}{price(t('find.priceMax'), 'max', f.max)}</div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">{price(t('find.priceMin'), 'min', f.min)}{price(t('find.priceMax'), 'max', f.max)}</div>
       {city?.unit && (
         <div className="grid grid-cols-2 gap-3">
           <Field label={t('find.sizeMin', { unit: t.place(city.unit) })} name="smin" type="number" inputMode="decimal" step="any" min={0} defaultValue={f.sizeMin ?? ''} />

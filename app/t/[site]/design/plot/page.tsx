@@ -41,7 +41,7 @@ export default async function PlotDesign({ params }: { params: Promise<{ site: s
         <div className="px-4 pt-5 lg:row-span-2 lg:px-0 lg:pt-0">
           <div className="lg:sticky lg:top-8">
             <p className="font-medium text-ink-soft">{plot.area}, {plot.city} · {plot.code}</p>
-            <h1 className="tnum mt-1 text-[2.5rem] leading-[1.05] font-bold lg:text-5xl">{formatPriceShort(plot.pricePaise, words)}</h1>
+            <h1 className="tnum mt-1 text-[1.75rem] leading-[1.05] font-bold lg:text-5xl">{formatPriceShort(plot.pricePaise, words)}</h1>
             <p className="tnum mt-2 text-xl font-medium">{plot.sizeLabel} <span className="font-normal text-ink-soft">({plot.sqftLabel})</span></p>
             <p className="tnum text-ink-soft">{t('plot.rate', { rate: formatRupees(plot.ratePaise) })}</p>
             <dl className="mt-5 grid grid-cols-3 border-y border-line-strong">

@@ -24,7 +24,7 @@ export function PlotOutline({ state = 'empty', label, className }: { state?: 'em
           <circle key={x} cx={x} cy={y} r={2.8} strokeWidth={2} className={cn('fill-surface', state === 'done' ? 'stroke-success' : 'stroke-accent')} />
         ))}
       </svg>
-      {label && <span className="tnum relative text-[0.8125rem] leading-none font-semibold">{label}</span>}
+      {label && <span className="tnum relative text-[0.75rem] leading-none font-semibold">{label}</span>}
     </span>
   )
 }

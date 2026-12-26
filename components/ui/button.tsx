@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
 export const buttonStyles = cva(
-  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 text-center text-[1.0625rem] leading-tight font-semibold transition-[background-color,transform,opacity] duration-150 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:size-5 [&_svg]:shrink-0',
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 text-center text-[1rem] leading-tight font-semibold transition-[background-color,transform,opacity] duration-150 select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:size-5 [&_svg]:shrink-0',
   {
     variants: {
       variant: {

@@ -22,7 +22,8 @@ function cached<A extends string[], T>(name: string, read: (tenantId: string, ..
       const { data, error } = await read(tenantId, ...args)
       if (error) throw new Error(`${name} failed: ${error.message}`)
       return data
-    }, ['public', name, tenantId, ...args], { tags: [tenantTag(tenantId)], revalidate: 60 })
+    }, // Raise the number when a shape changes: rows kept by the release before must not be read by this one.
+    ['public-2', name, tenantId, ...args], { tags: [tenantTag(tenantId)], revalidate: 60 })
     return schema.parse(await get())
   })
 }
@@ -47,14 +48,16 @@ export type PublicRule = z.infer<typeof rule>
 
 const detailed = listed.extend({
   description: z.string(), landUse: z.enum(LAND_USES), insideMunicipal: z.boolean(), reraProject: z.string().nullable(), reraNumber: z.string().nullable(), photos: z.array(z.string()), videos: z.array(z.object({ kind: z.enum(VIDEO_KINDS), code: z.string() })).default([]),
-  checkedOn: z.string().nullable(), state: z.object({ id: z.string(), ...named }), today: z.string(), rules: z.array(rule),
+  checkedOn: z.string().nullable(), papers: z.array(z.string()), state: z.object({ id: z.string(), ...named }), today: z.string(), rules: z.array(rule),
 })
 export type PlotDetail = z.infer<typeof detailed>
 
 const city = place.extend({ isDefault: z.boolean(), unit: z.object({ ...named, factor: z.number() }).nullable(), areas: z.array(place) })
 export type SiteCity = z.infer<typeof city>
+const item = z.object({ id: z.string(), title: z.string(), place: z.string(), body: z.string() })
 const info = z.object({
-  about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), heroModel: z.enum(HERO_MODELS).default('town'), heroPlots: z.array(z.string()).default([]), assetVersion: z.number(), areaTitle: z.string(),
+  about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), pages: z.array(z.string()).default([]), testimonials: z.array(item).default([]), jobs: z.array(item).default([]), units: z.array(z.object({ ...named, factor: z.number() })).default([]),
+  heroModel: z.enum(HERO_MODELS).default('town'), heroPlots: z.array(z.string()).default([]), assetVersion: z.number(), areaTitle: z.string(),
   rera: z.array(z.object({ number: z.string(), ...named })), cities: z.array(city),
 })
 export type SiteInfo = z.infer<typeof info>

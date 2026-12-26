@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n/client'
-import { dropPush, savePush } from '@/lib/server/notify-actions'
+import { InstallButton, useInstall } from '@/components/ui/install'
+import { dropPush, savePush, testPush } from '@/lib/server/notify-actions'
 
 type State = 'loading' | 'unsupported' | 'install' | 'blocked' | 'off' | 'on'
 
@@ -46,6 +47,7 @@ function usePush(publicKey: string) {
   return {
     state, message, busy,
     on: run(() => turnOn(publicKey)),
+    test: run(async () => { if (!(await testPush())) throw new Error('not sent'); setMessage(t('notify.testSent')); return 'on' }),
     off: run(async () => {
       const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription()
       if (sub) { await dropPush(sub.endpoint); await sub.unsubscribe() }
@@ -62,30 +64,39 @@ export function PushSwitch({ publicKey }: { publicKey: string }) {
     <div className="space-y-4">
       <p role="status" className="text-lg font-semibold">{t(`notify.is.${push.state}`)}</p>
       {push.state === 'off' && <Button block size="lg" aria-disabled={push.busy} onClick={() => void push.on()}><BellRing />{t('notify.on')}</Button>}
+      {push.state === 'on' && <Button block size="lg" aria-disabled={push.busy} onClick={() => void push.test()}><BellRing />{t('notify.test')}</Button>}
       {push.state === 'on' && <Button block variant="secondary" aria-disabled={push.busy} onClick={() => void push.off()}>{t('notify.off')}</Button>}
       {push.state === 'install' && <Button asChild block size="lg"><Link href="/app/install">{t('install.now')}</Link></Button>}
-      {push.message && <p role="alert" className="font-medium text-danger">{push.message}</p>}
+      {push.message && <p role="status" className="font-medium">{push.message}</p>}
     </div>
   )
 }
 
-const KEY = 'push-card'
+const KEY = 'app-card'
 
-/** Offered beside the news it is about, once, and never again after "later". */
-export function PushCard({ publicKey }: { publicKey: string }) {
+/** The app on the home screen and its notifications, offered together on the first page until both are done or it is closed. */
+export function AppCard({ publicKey }: { publicKey: string | null }) {
   const t = useT()
-  const push = usePush(publicKey)
+  const push = usePush(publicKey ?? '')
+  const app = useInstall()
   const [closed, setClosed] = useState(false)
-  if (push.state !== 'off' || closed || localStorage.getItem(KEY)) return null
+  if (push.state === 'loading' || closed || localStorage.getItem(KEY)) return null
+  const news = publicKey !== null && push.state === 'off'
+  if (app === 'installed' && !news) return null
   const close = () => { localStorage.setItem(KEY, 'closed'); setClosed(true) }
   return (
-    <aside className="my-4 rounded-lg bg-accent-soft p-4">
-      <p className="font-semibold">{t('notify.card')}</p>
-      <div className="mt-3 flex gap-2">
-        <Button size="sm" aria-disabled={push.busy} onClick={() => void push.on()}>{t('notify.on')}</Button>
-        <Button size="sm" variant="quiet" onClick={close}>{t('install.later')}</Button>
+    <aside aria-label={t('install.title')} className="card lit mb-7 flex items-start gap-4 rounded-xl p-5">
+      <img src="/app-icon/192" alt="" className="size-14 shrink-0 rounded-md" />
+      <div className="min-w-0 flex-1">
+        <p className="text-lg leading-snug font-bold">{t('install.title')}</p>
+        <p className="mt-1 leading-snug text-ink-soft">{t('install.card')}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          {app === 'ready' ? <InstallButton small /> : app === 'steps' && <Button asChild size="sm"><Link href="/app/install">{t('install.now')}</Link></Button>}
+          {news && <Button size="sm" variant={app === 'installed' ? 'primary' : 'secondary'} aria-disabled={push.busy} onClick={() => void push.on()}><BellRing />{t('notify.on')}</Button>}
+          <Button size="sm" variant="quiet" onClick={close}>{t('install.later')}</Button>
+        </div>
+        {push.message && <p role="alert" className="mt-2 font-medium text-danger">{push.message}</p>}
       </div>
-      {push.message && <p role="alert" className="mt-2 font-medium text-danger">{push.message}</p>}
     </aside>
   )
 }

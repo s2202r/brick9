@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { EMAIL_PROVIDERS, normaliseEmail, SMS_PROVIDERS } from '@/lib/domain/providers'
 import { platformAdmin } from './access'
+import { domainHost, hostingKeyWorks } from './hosting'
 import { sendCodeByEmail, sendCodeByPhone } from './integrations'
 import { allowed } from './limits'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -51,9 +52,23 @@ export async function saveWhatsappApp(_: ActionState, form: FormData): Promise<A
   return error ? dbFail(error) : saved()
 }
 
+/** The key with which brokers connect their own domains. On vercel.app it also connects the addresses that new brokers already have. */
+export async function saveHosting(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  if (!admin) return fail('error.not_allowed')
+  const key = z.string().trim().regex(/^[\x21-\x7e]{8,600}$/).safeParse(form.get('key'))
+  if (!key.success) return fail('admin.badKey')
+  try { if (!(await hostingKeyWorks(key.data))) return fail('admin.hostingKeyWrong') } catch { return fail('domain.noAnswer') }
+  const { error } = await admin.db.rpc('save_integration', { p_kind: 'hosting', p_provider: 'vercel', p_config: {}, p_secrets: { key: key.data }, p_needed: ['key'] })
+  if (error) return dbFail(error)
+  const [provider, rows] = [await domainHost(), await admin.db.from('tenant_domains').select('hostname').eq('kind', 'preview').like('hostname', '%.vercel.app').limit(200)]
+  for (const { hostname } of rows.data ?? []) await provider?.add(hostname).catch((e: unknown) => console.error('Address not connected', hostname, e))
+  return saved()
+}
+
 export async function setProvider(_: ActionState, form: FormData): Promise<ActionState> {
   const admin = await platformAdmin()
-  const input = z.object({ kind: z.enum(['sms', 'whatsapp', 'email']), on: z.enum(['yes', 'no']) }).safeParse(Object.fromEntries(form))
+  const input = z.object({ kind: z.enum(['sms', 'whatsapp', 'email', 'hosting']), on: z.enum(['yes', 'no']) }).safeParse(Object.fromEntries(form))
   if (!admin || !input.success) return fail('error.not_allowed')
   const { error } = await admin.db.rpc('set_integration', { p_kind: input.data.kind, p_active: input.data.on === 'yes' })
   return error ? dbFail(error) : saved()

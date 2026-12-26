@@ -1,7 +1,8 @@
 import 'server-only'
 import { z } from 'zod'
 import { recordName, type DnsRecord, type DomainReport } from '@/lib/domain/domains'
-import { hosting } from './env'
+import { hostingFromEnv } from './env'
+import { integration } from './integrations'
 
 /** What the app needs from whoever hosts it. Another host means another implementation of this. */
 export interface DomainHost {
@@ -20,9 +21,28 @@ const config = z.object({
 })
 const failure = z.object({ error: z.object({ code: z.string() }) })
 
+/** The project and a key for it. What the admin saved comes before the server's own setting. */
+async function access() {
+  const env = hostingFromEnv()
+  if (!env) return null
+  const token = (await integration('hosting'))?.secrets.key ?? env.token
+  return token ? { ...env, token } : null
+}
+export const hostingReady = async () => (await access()) !== null
+
+/** Whether a key opens this project. Asked before the key is saved, so a wrong one is not found out by a broker. */
+export async function hostingKeyWorks(token: string): Promise<boolean> {
+  const env = hostingFromEnv()
+  if (!env) return false
+  const url = new URL(`/v9/projects/${encodeURIComponent(env.project)}/domains`, env.url)
+  if (env.team) url.searchParams.set('teamId', env.team)
+  const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10_000), headers: { Authorization: `Bearer ${token}` } })
+  return r.ok
+}
+
 /** Vercel. Endpoints and shapes follow the published @vercel/sdk, 1.28. */
-export function domainHost(): DomainHost | null {
-  const env = hosting()
+export async function domainHost(): Promise<DomainHost | null> {
+  const env = await access()
   if (!env) return null
   const call = async (method: string, path: string, body?: object) => {
     const url = new URL(path, env.url)

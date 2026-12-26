@@ -13,6 +13,16 @@ export function gstinOk(text: string): boolean {
   return SIGNS[(36 - (sum % 36)) % 36] === text[14]
 }
 
+/** Where brokers send money by bank transfer. The platform admin fills it in. */
+export const bankDetails = z.object({ name: z.string(), account: z.string(), ifsc: z.string(), bank: z.string(), upi: z.string(), note: z.string() })
+export type BankDetails = z.infer<typeof bankDetails>
+
+/** A bank's reference (UTR), however it was typed. Null when it cannot be one. */
+export function transferReference(text: string): string | null {
+  const clean = text.toUpperCase().replace(/[\s/-]/g, '')
+  return /^[A-Z0-9]{6,40}$/.test(clean) ? clean : null
+}
+
 const entity = z.object({ id: z.string(), order_id: z.string().nullish(), amount: z.number().int().nullish(), currency: z.string().nullish() })
 const event = z.object({ event: z.string().max(60), payload: z.object({ payment: z.object({ entity }).optional(), order: z.object({ entity: z.object({ id: z.string() }) }).optional() }).default({}) })
 

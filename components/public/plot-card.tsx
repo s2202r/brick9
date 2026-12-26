@@ -13,19 +13,19 @@ export const trayPlot = (p: PublicPlot) => ({ code: p.code, size: p.type === 'pl
 export const typesText = (p: PublicPlot, t: Translate) => p.unitTypes.map((x) => t(`type.${x}`)).join(', ')
 
 /** One property in a list. The whole card is the link; the button on it is its own. */
-export function PlotCard({ plot: p, t, showCity, eager, wide }: { plot: PublicPlot; t: Translate; showCity?: boolean; eager?: boolean; wide?: boolean }) {
+export function PlotCard({ plot: p, t, showCity, eager }: { plot: PublicPlot; t: Translate; showCity?: boolean; eager?: boolean }) {
   const specs = shortSpecs(p, t)
   return (
-    <li className={cn('card lift relative flex flex-col overflow-hidden rounded-xl', wide && 'sm:col-span-2 sm:flex-row lg:col-span-2')}>
-      <div className={cn('relative aspect-[4/3] overflow-hidden', wide && 'sm:aspect-auto sm:w-3/5')}>
-        <div className="zoom absolute inset-0"><PropertyPicture plot={p} eager={eager} sizes="(min-width: 1024px) 30rem, (min-width: 640px) 46vw, 94vw" /></div>
+    <li className="card lift relative flex flex-col overflow-hidden rounded-xl">
+      <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="zoom absolute inset-0"><PropertyPicture plot={p} eager={eager} sizes="(min-width: 1024px) 25rem, (min-width: 640px) 46vw, 94vw" /></div>
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pr-12">
           <Chip className="bg-surface font-semibold shadow-soft">{t(`type.${p.type}`)}</Chip>
           {p.stage && <Chip tone={stageTone(p.stage)} className="font-semibold shadow-soft">{t(`stage.${p.stage}`)}</Chip>}
         </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col p-5">
-        <h3 className={cn('tnum wide text-[1.625rem] leading-tight font-extrabold', wide && 'lg:mt-4 lg:text-4xl')}>
+      <div className="flex min-w-0 flex-1 flex-col p-4">
+        <h3 className="tnum wide text-[1.25rem] leading-tight font-extrabold">
           <Link href={plotPath(p)} className="after:absolute after:inset-0">{priceText(p, t)}<span className="sr-only">, {p.code.toUpperCase()}</span></Link>
         </h3>
         <p className="tnum mt-1 text-lg leading-snug font-semibold">{whatText(p, t)}</p>
@@ -42,7 +42,7 @@ export function PlotCard({ plot: p, t, showCity, eager, wide }: { plot: PublicPl
 /** A project is shown larger, with its name on the picture. */
 export function ProjectCard({ plot: p, t }: { plot: PublicPlot; t: Translate }) {
   return (
-    <li className={cn(p.photo && 'deep', 'lift relative isolate flex aspect-[4/5] w-[84%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl border border-line bg-night text-on-night sm:aspect-[5/4] sm:w-[30rem]')}>
+    <li className={cn(p.photo && 'deep', 'lift relative isolate flex aspect-[4/5] w-[84%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-xl border border-line bg-night text-on-night sm:aspect-[5/4] sm:w-[24rem]')}>
       <div className="zoom absolute inset-0 -z-10"><PropertyPicture plot={p} sizes="(min-width: 640px) 30rem, 84vw" /></div>
       <div className="absolute inset-0 -z-10 bg-linear-to-t from-night from-15% via-night/70 via-45% to-transparent to-75%" />
       {p.stage && <Chip tone={stageTone(p.stage)} className="absolute top-4 left-4 px-3 py-1 text-base font-bold shadow-soft">{t(`stage.${p.stage}`)}</Chip>}

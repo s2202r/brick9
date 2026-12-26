@@ -7,7 +7,7 @@ import type { DnsRecord, DomainStatus } from '@/lib/domain/domains'
 import { showDateTime } from '@/lib/domain/time'
 import { staffPage } from '@/lib/server/access'
 import { checkDomain, connectDomain, makePrimary, removeDomain } from '@/lib/server/domain-actions'
-import { hosting } from '@/lib/server/env'
+import { hostingReady } from '@/lib/server/hosting'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
@@ -24,12 +24,12 @@ export default async function Domains({ params }: { params: Promise<{ site: stri
   const { data, error } = await staff.db.from('tenant_domains').select('hostname, kind, status, is_primary, error_code, records, checked_at').eq('tenant_id', site.tenantId).order('is_primary', { ascending: false }).order('created_at')
   if (error) throw new Error(error.message)
   const zone = await timeZoneOf(site.tenantId)
-  const ready = hosting() !== null
+  const ready = await hostingReady()
   const own = data.filter((d) => d.kind === 'custom')
   return (
     <>
       <PageTitle title={t('nav.domain')} help={t('domain.help')} />
-      {!ready && <p role="status" className="mb-5 rounded-lg bg-warning-soft px-4 py-3 font-medium text-warning">{t('domain.notSetUp')}</p>}
+      {!ready && <p role="status" className="card mb-5 rounded-lg px-5 py-4">{t('domain.notSetUp')}{site.primaryHost && <a href={`https://${site.primaryHost}`} className="tnum mt-1 flex min-h-11 items-center text-lg font-bold break-all text-accent-text underline underline-offset-4">{site.primaryHost}</a>}</p>}
       <ul className="space-y-4">
         {own.map((d) => {
           const records = d.records as unknown as DnsRecord[]

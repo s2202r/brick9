@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
 import { OfflineBanner } from '@/components/ui/offline-banner'
+import { pageHref, pageIsOpen, SITE_PAGES } from '@/lib/domain/pages'
 import { POLICIES, policyPath } from '@/lib/domain/policies'
 import { getT } from '@/lib/server/lang'
 import { chosenCity, livePlots, siteInfo } from '@/lib/server/public'
@@ -18,7 +19,8 @@ export default async function PublicLayout({ children, params }: { children: Rea
   const site = await getSite((await params).site)
   const info = await siteInfo(site.tenantId)
   const [city, plots] = await Promise.all([chosenCity(info), livePlots(site.tenantId)])
-  const links = [{ href: '/plots', label: t('site.backToPlots') }, ...(plots.some((p) => p.type === 'project') ? [{ href: '/plots?type=projects', label: t('site.projects') }] : []), { href: '/contact', label: t('site.contact') }]
+  const hasProjects = plots.some((p) => p.type === 'project')
+  const links = [...SITE_PAGES.filter((p) => pageIsOpen(p, info, hasProjects)).map((p) => ({ href: pageHref(p), label: t(`pages.${p}`) })), { href: '/contact', label: t('site.contact') }]
   const link = 'inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
   return (
     <div>
@@ -31,9 +33,6 @@ export default async function PublicLayout({ children, params }: { children: Rea
             {info.hasLogo && <img src={`/media/logo/480?v=${info.assetVersion}`} alt="" className="h-10 w-auto max-w-20 shrink-0 object-contain sm:max-w-32" />}
             <span className="wide line-clamp-2 text-lg leading-tight font-extrabold sm:text-xl">{site.name}</span>
           </Link>
-          <nav aria-label={t('common.menu')} className="hidden items-center gap-1 lg:flex">
-            {links.map((l) => <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-full px-4 font-semibold hover:bg-sunken">{l.label}</Link>)}
-          </nav>
           <MyVisitLink />
           {city && info.cities.length > 1 && <CityPicker current={city.slug} cities={info.cities.map((c) => ({ slug: c.slug, name: t.place(c) }))} />}
           <LanguagePicker compact />
@@ -42,6 +41,11 @@ export default async function PublicLayout({ children, params }: { children: Rea
           {site.contactPhone && <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
           <NavSheet links={[...links, { href: '/app', label: t('home.staff') }]} className="lg:hidden" />
         </div>
+        <nav aria-label={t('common.menu')} className="hidden border-t border-line lg:block">
+          <ul className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-1 px-5">
+            {links.map((l) => <li key={l.href}><Link href={l.href} className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold xl:px-3 whitespace-nowrap hover:bg-sunken hover:text-accent-text">{l.label}</Link></li>)}
+          </ul>
+        </nav>
       </header>
       <main id="main">{children}</main>
       <footer className="deep mt-20 bg-night text-on-night">

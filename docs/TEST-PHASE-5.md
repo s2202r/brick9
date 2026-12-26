@@ -60,7 +60,7 @@ Until SMS is connected the login screen asks for an email first. For these numbe
 
 ## 10. SMS, WhatsApp and email (when you have the accounts)
 
-As the admin: **Menu**, **SMS, WhatsApp and email**. Paste the keys, save, then **Send a test code**. If the test does not arrive, send me the message on the screen, never the key.
+As the admin: **Menu**, **Keys and connections**. Paste the keys, save, then **Send a test code**. If the test does not arrive, send me the message on the screen, never the key.
 
 ## Tell me
 

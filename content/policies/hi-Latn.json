@@ -2,12 +2,12 @@
 "site": {
 "privacy": { "intro": "Yahan likha hai ki {us} aapki kaunsi jaankari leta hai, kyun leta hai, aur aap uske baare mein kya kar sakte hain.", "sections": [
 ["Zimmedar kaun hai", "Aapki jaankari ka istemal {us} tay karta hai aur wahi zimmedar hai (Digital Personal Data Protection Act, 2023 mein: data fiduciary). {platform} yeh website aur app {us} ke liye chalata hai aur uske kehne par kaam karta hai (data processor)."],
-["Hum kya lete hain", "Visit book karte ya property ke baare mein poochte waqt: naam, mobile number, chuni hui properties, din aur time, aur aap property wale state mein rehte hain ya nahi.", "Visit par: kaunsi properties dikhayi, kab, aur aapne kya kaha.", "Khareedne par: tay daam aur brokerage. Is website par hum Aadhaar, PAN ya bank ki jaankari nahi maangte."],
+["Hum kya lete hain", "Visit book karte ya property ke baare mein poochte waqt: naam, mobile number, chuni hui properties, din aur time, aur aap property wale state mein rehte hain ya nahi.", "Requirement, property ya naukri ka form bhejte waqt: naam, mobile number aur jo aap form mein likhte hain.", "Visit par: kaunsi properties dikhayi, kab, aur aapne kya kaha.", "Khareedne par: tay daam aur brokerage. Is website par hum Aadhaar, PAN ya bank ki jaankari nahi maangte."],
 ["Kis kaam ke liye", "Visit tay karne, uske baare mein phone ya WhatsApp karne, dikhayi hui properties yaad rakhne, brokerage ka hisaab karne aur kanoon ki zimmedari poori karne ke liye. Aur kisi kaam ke liye nahi. Hum ise bechte nahi hain."],
 ["Aapki ijazat", "Jaankari dete waqt aapne ijazat di thi, isliye hum use karte hain. Aap ijazat kabhi bhi wapas le sakte hain, utni hi aasani se, is page ke form se. Ho chuki visits ka record sahi rehta hai, aur jo kanoon rakhne ko kehta hai woh hum rakh sakte hain."],
 ["Kaun dekhta hai", "{us} ki team: agent ko sirf apne buyers dikhte hain. {platform} system chalata hai, uski team ki screen par aapka naam ya number nahi dikhta. Doosre brokers aapko nahi dekh sakte. Sarkari daftar ya court ko jaankari sirf tab, jab kanoon kahe."],
 ["Location, cookies aur video", "Yeh website aapki location kabhi nahi maangti. Visit ke dauran sirf agent ki location likhi jaati hai.", "Hum chhoti cookies rakhte hain: bhasha, light ya dark, sheher, aur is phone ka ek random number jo jhoothi booking pakadne mein madad karta hai. Advertising tracking nahi hai.", "YouTube ya Instagram ka video tabhi khulta hai jab aap play dabate hain. Tab woh company aapki visit dekh sakti hai aur apni cookies laga sakti hai."],
-["Kab tak rakhte hain", "Jab tak hum property mein aapki madad aur hisaab kar rahe hain, ya jab tak aap delete karne ko na kahein. Visit ki location 180 din baad delete hoti hai, jab tak deal ya jhagda khula na ho. Bheje gaye messages ka record bhi 180 din baad delete hota hai."],
+["Kab tak rakhte hain", "Jab tak hum property mein aapki madad aur hisaab kar rahe hain, ya jab tak aap delete karne ko na kahein. Visit ki location 180 din baad delete hoti hai, jab tak deal ya jhagda khula na ho. Bheje gaye messages ka record bhi 180 din baad delete hota hai.", "Requirement, property aur naukri ke form ki jaankari kaam poora hone ke 180 din baad delete hoti hai."],
 ["Bachche", "Yeh service 18 saal ya usse bade logon ke liye hai. Kisi bachche ki jaankari na dein. Agar de di ho to batayein, hum delete kar denge."],
 ["Sawaal aur shikayat", "Likhein ya phone karein: {contact}. \"Data protection\" page par aapke adhikaar aur shikayat ka tareeka hai."]
 ]},
@@ -38,7 +38,7 @@
 ]},
 "code-of-conduct": { "intro": "{us} aur uske agents buyers ke saath aise pesh aate hain. Aap humein yeh yaad dila sakte hain.", "sections": [
 ["Imaandari", "Hum asli daam aur size batate hain. Jaldi karwane ke liye jhoothe buyer, offer ya aakhri tareekh nahi banate. Jo nahi pata, woh saaf bolte hain."],
-["Papers pehle", "Listing online karne se pehle papers dekhte hain, aur batate hain kaunse dekhe aur kab. \"Government approved\" ya \"guaranteed\" kabhi nahi kehte."],
+["Papers par saaf baat", "Har listing par likha hai ki humne kaunse papers dekhe aur kab, aur kaunse check nahi kiye. \"Government approved\" ya \"guaranteed\" kabhi nahi kehte."],
 ["Sabke saath barabar", "Har buyer ko ek jaisi izzat. Dharm, jaati, gender, disability, bhasha ya jagah ki wajah se na mana karte hain, na kisi ko aage karte hain."],
 ["Surakshit visit", "Aap kisi ko bhi saath la sakte hain. Visit kabhi bhi rok sakte hain. Agent ke paas visit ki jaankari hoti hai aur woh cash nahi maangta."],
 ["Aapka number aapka hai", "Theek time par, sirf aapke kaam ke liye phone karte hain. Mana karein to band. Aapka number kisi aur ko nahi dete."],
@@ -79,7 +79,7 @@
 ["Contact", "{contact}"]
 ]},
 "responsibilities": { "intro": "Chhoti list, taaki kisi ko andaza na lagana pade.", "sections": [
-["Broker (owner)", "Sachchi listing, publish se pehle dekhe hue papers, valid RERA number, har photo aur video use karne ka haq, likhit brokerage, brokerage par GST aur income tax, buyers ki jaankari, aur team ka har kaam."],
+["Broker (owner)", "Sachchi listing, dekhe hue papers, ya saaf likhna ki check nahi kiye, valid RERA number, har photo aur video use karne ka haq, likhit brokerage, brokerage par GST aur income tax, buyers ki jaankari, aur team ka har kaam."],
 ["Manager aur agent", "Sirf asli buyers, unki ijazat se. Visit par jo kaha woh karein. Location sirf visit ke dauran likhi jaati hai. Apne naam par paisa kabhi na lein."],
 ["{us}", "Chalti hui surakshit service, credits ki sahi ginti, sahi bill, kharabi par madad, aur jhoothi listing ki report par karwai."],
 ["{us} kya nahi karta", "Zameen ka title check nahi karta, listing manzoor nahi karta, buyers ka vaada nahi karta, saude ka paisa nahi rakhta, aur commission ke jhagde ka faisla nahi karta. App record dikhata hai, faisla owner karta hai."],
@@ -98,6 +98,7 @@
 ["Draft", "Draft free hai. Credit tabhi lagta hai jab listing live hoti hai."],
 ["Paisa diya, credit nahi aaya", "Credit aam taur par kuch minute mein aata hai. Na aaye to payment number ke saath likhein. Hum credit jodte hain ya paisa lautate hain."],
 ["Do baar paisa kata", "Batayein, doosra payment lauta denge."],
+["Bank transfer se payment", "Bank ke reference number ke saath proof upload karein. Hum apne bank account mein dekhkar credit jodte hain. Transfer na maanein to wajah batate hain. Proof sirf aap aur hum khol sakte hain."],
 ["Bache hue credits", "Humse poochein. Hum har request dekhte hain aur likhit jawab dete hain. Laga hua credit wapas nahi hota, kyunki listing live thi."],
 ["Hum listing band karein to", "Jhoothi ya kanoon ke khilaf hone par band hui listing ka credit wapas nahi hota."],
 ["Paisa kaise aata hai", "Usi card, UPI ya account mein jahan se aaya tha, GST ke credit note ke saath. Kitna time lagega, yeh bank par hai."],

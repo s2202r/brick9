@@ -6,7 +6,7 @@ import { isLive, platformName, whatsappFromEnv } from './env'
 import { translatorIn } from './lang'
 import { serviceClient } from './supabase'
 
-export type Kind = 'sms' | 'whatsapp' | 'email'
+export type Kind = 'sms' | 'whatsapp' | 'email' | 'hosting'
 const saved = z.object({ provider: z.string(), config: z.record(z.string(), z.string()), secrets: z.record(z.string(), z.string()) }).nullable()
 
 /** What the platform admin has typed in, keys included. Never pass this to a component. */

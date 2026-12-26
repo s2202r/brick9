@@ -213,6 +213,15 @@ export async function recordCheck(_: ActionState, form: FormData): Promise<Actio
   return error ? dbFail(error) : saved()
 }
 
+/** The owner goes on without a paper. The public page says that it was not checked. */
+export async function skipPaper(_: ActionState, form: FormData): Promise<ActionState> {
+  const plot = await plotFor(form)
+  const kind = z.enum(PAPER_KINDS).safeParse(form.get('kind'))
+  if (!plot || plot.staff.membership.role !== 'owner' || !kind.success) return fail('error.not_allowed')
+  const { error } = await plot.staff.db.rpc('skip_plot_paper', { p_tenant: plot.staff.site.tenantId, p_plot: plot.id, p_kind: kind.data })
+  return error ? dbFail(error) : saved()
+}
+
 export async function publishPlot(_: ActionState, form: FormData): Promise<ActionState> {
   const plot = await plotFor(form)
   if (!plot) return fail('error.not_allowed')

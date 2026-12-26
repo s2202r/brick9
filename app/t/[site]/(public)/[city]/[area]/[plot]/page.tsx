@@ -98,7 +98,7 @@ export default async function PlotPage({ params }: Props) {
         <div className="px-4 pt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:px-0 lg:pt-0">
           <div className="lg:card lg:lit lg:sticky lg:top-24 lg:rounded-xl lg:p-7">
             <p className="flex flex-wrap items-center gap-2"><Chip tone="accent" className="font-semibold">{t(`type.${plot.type}`)}</Chip>{plot.stage && <Chip tone={stageTone(plot.stage)} className="font-semibold">{t(`stage.${plot.stage}`)}</Chip>}<span className="font-medium text-ink-soft">{plot.code.toUpperCase()}</span></p>
-            <h1 className="mt-3 leading-[1.05] font-extrabold">{is.project ? <span className="block text-4xl lg:text-5xl">{plot.name}<span className="sr-only">, </span></span> : <span className="sr-only">{titleOf(plot, t)}, </span>}<span className={cn('tnum block', is.project ? 'mt-3 text-2xl lg:text-3xl' : 'text-[2.875rem] lg:text-6xl')}>{priceOf(plot, t)}</span></h1>
+            <h1 className="mt-3 leading-[1.05] font-extrabold">{is.project ? <span className="block text-4xl lg:text-5xl">{plot.name}<span className="sr-only">, </span></span> : <span className="sr-only">{titleOf(plot, t)}, </span>}<span className={cn('tnum block', is.project ? 'mt-3 text-2xl lg:text-3xl' : 'text-[2rem] lg:text-6xl')}>{priceOf(plot, t)}</span></h1>
             {!is.project && <p className="tnum mt-2 text-xl font-semibold">{whatText(plot, t)}</p>}
             {plot.unitTypes.length > 0 && <p className="mt-2 text-lg font-semibold">{typesText(plot, t)}</p>}
             {plot.developer && <p className="mt-1 text-ink-soft">{t('spec.developer')}: {plot.developer}</p>}
@@ -129,9 +129,10 @@ export default async function PlotPage({ params }: Props) {
             </section>
           )}
           <section>
-            <h2 className="flex items-center gap-2 text-3xl font-extrabold"><FileCheck2 className="size-6 text-success" aria-hidden />{t('plot.papers')}</h2>
+            <h2 className="flex items-center gap-2 text-3xl font-extrabold"><FileCheck2 className={cn('size-6', plot.checkedOn ? 'text-success' : 'text-ink-soft')} aria-hidden />{t('plot.papers')}</h2>
             {plot.checkedOn && <p className="mt-1 font-semibold text-success">{t('plot.papersChecked', { tenant: site.name, date: showDate(plot.checkedOn, t.lang) })}</p>}
-            {plot.checkedOn && <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-line-strong">{papersFor(plot.type).map((k) => <li key={k}>{t(PAPER_WORDS[k])}</li>)}</ul>}
+            {plot.checkedOn && <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-line-strong">{papersFor(plot.type).filter((k) => plot.papers.includes(k)).map((k) => <li key={k}>{t(PAPER_WORDS[k])}</li>)}</ul>}
+            {papersFor(plot.type).some((k) => !plot.papers.includes(k)) && <p className="mt-2 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t('plot.papersNot', { tenant: site.name, papers: papersFor(plot.type).filter((k) => !plot.papers.includes(k)).map((k) => t(`paper.${k}`)).join(', ') })}</p>}
             {plot.reraProject && <p className="mt-2">{t('site.projectRera', { number: plot.reraProject })}</p>}
             <p className="mt-2 text-ink-soft">{t('plot.check.advice')}</p>
           </section>

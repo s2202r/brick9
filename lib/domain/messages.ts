@@ -63,9 +63,11 @@ export function isPushAddress(address: string, testHost: string | null = null): 
 /** Where a piece of news leads. */
 export function newsLink(kind: string, lead: string | null, visit: string | null): string {
   if (kind.startsWith('privacy_')) return '/app/privacy-requests'
+  if (kind === 'enquiry') return '/app/enquiries'
   if (kind === 'message_problem') return '/app/settings/messages'
   if (kind.startsWith('listing_')) return '/app/plots'
-  if (kind === 'credits_added') return '/app/settings/credits'
+  if (kind === 'test') return '/app/notifications'
+  if (kind === 'credits_added' || kind.startsWith('transfer_')) return '/app/settings/credits'
   if (kind === 'commission_paid') return '/app/commission'
   if (visit && ['visit_soon', 'visit_confirmed', 'message_problem_mine', 'website_booking_mine', 'buyer_moved'].includes(kind)) return `/app/visits/${visit}`
   return lead ? `/app/leads/${lead}` : '/app'

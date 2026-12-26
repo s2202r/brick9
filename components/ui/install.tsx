@@ -1,6 +1,5 @@
 'use client'
-import Link from 'next/link'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n/client'
 
@@ -21,37 +20,17 @@ export function AppShell() {
   return null
 }
 
-export function InstallButton() {
+/** ready: one tap installs it. steps: this browser has to be shown how. */
+export function useInstall(): 'installed' | 'ready' | 'steps' {
+  const prompt = useSyncExternalStore(subscribe, () => waiting, () => null)
+  const done = useSyncExternalStore(subscribe, installed, () => false)
+  return done ? 'installed' : prompt ? 'ready' : 'steps'
+}
+
+export function InstallButton({ small }: { small?: boolean }) {
   const t = useT()
   const prompt = useSyncExternalStore(subscribe, () => waiting, () => null)
   const done = useSyncExternalStore(subscribe, installed, () => false)
   if (done) return <p role="status" className="font-medium text-success">{t('install.done')}</p>
-  return prompt && <Button size="lg" block onClick={() => { void prompt.prompt(); waiting = null; tell() }}>{t('install.now')}</Button>
-}
-
-const KEY = 'install-card'
-
-/** Offered from the second day the app is opened, and never again once closed. */
-export function InstallCard() {
-  const t = useT()
-  const [show, setShow] = useState(false)
-  useEffect(() => {
-    if (installed()) return
-    const today = new Date().toDateString()
-    const first = localStorage.getItem(KEY)
-    if (!first) localStorage.setItem(KEY, today)
-    // Read after mount: the server cannot know what this phone has stored.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    else if (first !== today && first !== 'closed') setShow(true)
-  }, [])
-  if (!show) return null
-  return (
-    <aside className="mb-6 rounded-lg bg-accent-soft p-4">
-      <p className="font-semibold">{t('install.card')}</p>
-      <div className="mt-3 flex gap-2">
-        <Button asChild size="sm"><Link href="/app/install">{t('install.now')}</Link></Button>
-        <Button size="sm" variant="quiet" onClick={() => { localStorage.setItem(KEY, 'closed'); setShow(false) }}>{t('install.later')}</Button>
-      </div>
-    </aside>
-  )
+  return prompt && <Button size={small ? 'sm' : 'lg'} block={!small} onClick={() => { void prompt.prompt(); waiting = null; tell() }}>{t('install.now')}</Button>
 }

@@ -42,8 +42,11 @@ begin
   insert into public.push_subscriptions (tenant_id, membership_id, endpoint, p256dh, auth) values (t, member, 'https://push.example/x', 'x', 'x');
   insert into public.message_outbox (tenant_id, channel, kind, dedupe_key, expires_at) values (t, 'whatsapp', 'x', 'x', now());
   insert into public.privacy_requests (tenant_id, kind, phone) values (t, 'copy', '+919000000098');
+  insert into public.site_items (tenant_id, kind, title, body) values (t, 'job', 'xxx', 'xxx');
+  insert into public.enquiries (tenant_id, kind, name, phone, consent) values (t, 'requirement', 'xxx', '+919000000098', 'xxx');
   insert into public.payments (tenant_id, credits, unit_price_paise, taxable_paise, gst_bps, total_paise, buyer, created_by_membership_id) values (t, 1, 100, 100, 0, 100, '{}', member) returning id into c;
   insert into public.invoices (tenant_id, payment_id, number, issued_on, seller, buyer, sac, credits, unit_price_paise, taxable_paise, gst_bps, cgst_paise, sgst_paise, igst_paise, total_paise) values (t, c, 'X/' || upper(right(t::text, 6)), current_date, '{}', '{}', 'x', 1, 100, 100, 0, 0, 0, 0, 100);
+  insert into public.bank_transfers (tenant_id, credits, amount_paise, reference, proof_path, created_by_membership_id) values (t, 1, 100, 'XX' || upper(right(t::text, 6)), t || '/x', member);
   insert into public.billing_details (tenant_id, name, address, state_code) values (t, 'x', 'xxxxx', '01');
   insert into public.support_grants (tenant_id, reason, granted_by_membership_id, expires_at) values (t, 'xxx', member, now());
   insert into public.abuse_reports (tenant_id, kind, message) values (t, 'other', 'xxx');
@@ -131,7 +134,7 @@ end $$;
 
 -- The platform admin may see tenants, billing, domain health, the WhatsApp number, support grants and reports about a tenant. Nothing else.
 select is(pg_temp.attempt(role_name, uid, stmt),
-    case when actor = 'platform admin' and op = 'select' and tbl in ('tenants', 'tenant_domains', 'tenant_whatsapp', 'payments', 'credit_ledger', 'invoices', 'billing_details', 'support_grants', 'abuse_reports') then pg_temp.b_rows(tbl, case tbl when 'tenants' then 'id' else 'tenant_id' end)::text
+    case when actor = 'platform admin' and op = 'select' and tbl in ('tenants', 'tenant_domains', 'tenant_whatsapp', 'payments', 'bank_transfers', 'credit_ledger', 'invoices', 'billing_details', 'support_grants', 'abuse_reports') then pg_temp.b_rows(tbl, case tbl when 'tenants' then 'id' else 'tenant_id' end)::text
          when op = 'insert' then 'denied' else '0' end,
     actor || ' cannot ' || op || ' B''s ' || tbl)
 from attacks

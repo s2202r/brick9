@@ -34,7 +34,7 @@ export default async function TodayDesign({ params }: { params: Promise<{ site: 
               <span className="tnum font-medium text-ink-soft">{t('today.in', { n: day.next.inMinutes })}</span>
             </div>
             <p className="mt-1 flex items-baseline gap-3">
-              <span className="tnum text-[2.5rem] leading-none font-bold">{day.next.time}</span>
+              <span className="tnum text-[1.75rem] leading-none font-bold">{day.next.time}</span>
               <span className="text-xl font-semibold">{day.next.buyer}</span>
             </p>
             <div className="mt-2 flex flex-wrap gap-2">

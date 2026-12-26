@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { createHmac, randomUUID } from 'node:crypto'
+import AxeBuilder from '@axe-core/playwright'
 import { createClient } from '@supabase/supabase-js'
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 import { A, addLead, get, login, open, PLATFORM, publishPlot } from './helpers'
@@ -26,7 +27,7 @@ const opened = async (page: Page) => {
 }
 
 test('from sign-up to an own domain, paying, suspension and taking everything along', async ({ browser, request }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(180_000)
   const admin = await open(browser, 'admin')
   admin.on('dialog', (d) => void d.accept())
   await admin.goto(`${PLATFORM}/admin/credits`)
@@ -153,6 +154,40 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
   await expect(odd).toContainText('Second payment for the same order')
   await odd.getByRole('button', { name: 'Done' }).click()
   await expect(odd).toHaveCount(0)
+
+  // Bank transfer: proof first, credits only after the admin has looked.
+  await admin.goto(`${PLATFORM}/admin/credits`)
+  for (const [label, value] of [['Account holder', 'Sample Platform'], ['Bank and branch', 'Sample Bank'], ['Account number', '1234 5678 9012'], ['IFSC', 'abcd0123456'], ['UPI ID', 'sample@bank']] as const) await admin.getByLabel(label).fill(value)
+  await admin.getByRole('button', { name: 'Save bank details' }).click()
+  await expect(admin.getByText('Save ho gaya')).toBeVisible()
+  await owner.goto(`${SITE}/app/settings/credits`)
+  const bank = owner.locator('form', { has: owner.getByRole('button', { name: 'Proof bhejein' }) })
+  await expect(bank.getByText('123456789012', { exact: true })).toBeVisible()
+  await bank.getByLabel('Kitne credit').fill('2')
+  await expect(bank.getByText('₹235.98')).toBeVisible()
+  expect((await new AxeBuilder({ page: owner }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((x) => x.id)).toEqual([])
+  const sendProof = async (utr: string) => {
+    await bank.getByLabel('UTR ya reference number').fill(utr)
+    await bank.getByLabel('Payment ka screenshot ya receipt').setInputFiles({ name: 'receipt.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%sample\n') })
+    await expect(bank.getByText('1 file taiyaar')).toBeVisible()
+    await bank.getByRole('button', { name: 'Proof bhejein' }).click()
+  }
+  await sendProof('utr sample 01')
+  await expect(owner.getByText('Check ho raha hai')).toBeVisible()
+  expect(await balance(tenant)).toBe(5)
+  await sendProof('UTR-SAMPLE-01')
+  await expect(bank.getByRole('alert')).toContainText('pehle istemal ho chuka hai')
+  await admin.goto(`${PLATFORM}/admin/payments`)
+  const asked = admin.getByRole('listitem').filter({ hasText: 'UTRSAMPLE01' })
+  await expect(asked).toContainText('₹235.98')
+  const proof = await admin.request.get(`${PLATFORM}${await asked.getByRole('link', { name: 'Open proof' }).getAttribute('href')}`)
+  expect(await proof.text()).toContain('%PDF-1.4')
+  expect((await owner.request.get(`${PLATFORM}${await asked.getByRole('link', { name: 'Open proof' }).getAttribute('href')}`)).status()).toBe(404)
+  await asked.getByRole('button', { name: 'Approve' }).click()
+  await expect(admin.getByRole('heading', { name: 'Answered bank transfers' })).toBeVisible()
+  expect(await balance(tenant)).toBe(7)
+  await owner.reload()
+  await expect(owner.getByText('Credit jud gaye', { exact: true })).toBeVisible()
 
   // Suspension: the website closes, the team can read, the owner can take everything along.
   await admin.goto(`${PLATFORM}/admin/tenants`)

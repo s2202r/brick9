@@ -10,8 +10,8 @@ export function HeroFrame({ count, version, title, text, model: show, children }
   const [photos, off] = [count > 0, show.kind === 'off']
   const words = (
     <div className={photos ? 'max-w-3xl' : 'relative z-10 max-lg:pointer-events-none'}>
-      <h1 className={cn(off ? 'max-w-[18ch]' : 'max-w-[12ch]', 'text-[2.625rem] leading-[1.02] font-extrabold sm:text-6xl lg:text-[3.25rem] xl:text-[4rem]')}>{title}</h1>
-      <p className="mt-5 max-w-[34ch] text-xl leading-snug text-on-night-soft lg:text-[1.375rem]">{text}</p>
+      <h1 className={cn(off ? 'max-w-[18ch]' : 'max-w-[12ch]', 'text-[1.875rem] leading-[1.02] font-extrabold sm:text-6xl lg:text-[2.375rem] xl:text-[2.75rem]')}>{title}</h1>
+      <p className="mt-5 max-w-[34ch] text-xl leading-snug text-on-night-soft lg:text-[1.125rem]">{text}</p>
     </div>
   )
   const model = !off && <HeroModel {...show} className={photos ? 'h-[24rem] pb-14 lg:h-[38rem] lg:pb-0 lg:pt-10' : 'h-[22rem] sm:h-[28rem] max-lg:mb-16 lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[56%]'} />

@@ -12,7 +12,7 @@ type Props = {
 
 const W = 800
 const HORIZON = 150
-const CAMERA = { distance: 12, height: 9.1, focal: 396 }
+const CAMERA = { distance: 10, height: 9.1, focal: 396 }
 
 /**
  * The plot drawn in perspective from its real proportions: boundary, corner pegs, road and neighbours.
@@ -42,7 +42,7 @@ export function PlotScene({ frontM, depthM, roadM, scenery, labels, animate = fa
   const sideMid: [number, number] = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2]
 
   return (
-    <svg viewBox={`0 0 ${W} 600`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={labels.alt} className={className}>
+    <svg viewBox={`0 0 ${W} 600`} preserveAspectRatio="xMidYMid slice" {...(labels.alt ? { role: 'img', 'aria-label': labels.alt } : { 'aria-hidden': true })} className={className}>
       <defs>
         <linearGradient id="ps-sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#b9d0d8" />
@@ -52,6 +52,15 @@ export function PlotScene({ frontM, depthM, roadM, scenery, labels, animate = fa
           <stop offset="0" stopColor="#a9b384" />
           <stop offset="1" stopColor="#7c8f55" />
         </linearGradient>
+        <linearGradient id="ps-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.27" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.55" stopColor="#fff" />
+        </linearGradient>
+        <linearGradient id="ps-road" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8b867b" />
+          <stop offset="1" stopColor="#6d6960" />
+        </linearGradient>
+        <mask id="ps-lines"><rect width={W} height="600" fill="url(#ps-fade)" /></mask>
       </defs>
       <rect width={W} height={HORIZON + 4} fill="url(#ps-sky)" />
       <Backdrop scenery={scenery} />
@@ -63,7 +72,7 @@ export function PlotScene({ frontM, depthM, roadM, scenery, labels, animate = fa
         const [z0, z1] = [rows[row as number]!, rows[(row as number) + 1]!]
         return <polygon key={`${col}-${row}`} fill={fill as string} opacity={0.75} points={poly(at(x0, z0), at(x0 + w, z0), at(x0 + w, z1), at(x0, z1))} />
       })}
-      <g stroke="#f3efdf" strokeWidth={1.5} opacity={0.55}>
+      <g stroke="#f3efdf" strokeWidth={1.5} opacity={0.6} mask="url(#ps-lines)">
         {rows.map((z) => <line key={z} x1={0} x2={W} y1={at(0, z)[1]} y2={at(0, z)[1]} />)}
         {cols.map((x) => {
           const [p, q] = [at(x, 0), at(x, farZ)]
@@ -71,9 +80,23 @@ export function PlotScene({ frontM, depthM, roadM, scenery, labels, animate = fa
         })}
       </g>
 
+      {/* Trees along the far field lines give the ground a sense of size. */}
+      {[[-3.1, 3], [-2.2, 3], [1.9, 3], [2.9, 3], [-2.1, 2], [2.6, 2], [3.4, 2], [-1.75, 1], [1.8, 1]].map(([col, row]) => {
+        const [x, y] = at(col! * w, rows[row!]!)
+        const r = (CAMERA.focal * 0.75) / (rows[row!]! + CAMERA.distance)
+        return (
+          <g key={`${col}-${row}`}>
+            <ellipse cx={x + r * 0.5} cy={y + 1} rx={r * 1.25} ry={r * 0.28} fill="#59683a" opacity={0.45} />
+            <rect x={x - r * 0.09} y={y - r} width={r * 0.18} height={r} fill="#6d5a3f" />
+            <circle cx={x} cy={y - r * 1.7} r={r} fill="#5a7340" />
+            <circle cx={x - r * 0.28} cy={y - r * 1.95} r={r * 0.62} fill="#6f8a4d" />
+          </g>
+        )
+      })}
+
       {/* Road */}
       <rect y={at(0, 0)[1]} width={W} height={600 - at(0, 0)[1]} fill="#a99a74" />
-      <rect y={roadTop} width={W} height={Math.max(0, roadBottom - roadTop)} fill="#77736b" />
+      <rect y={roadTop} width={W} height={Math.max(0, roadBottom - roadTop)} fill="url(#ps-road)" />
       <rect y={roadTop} width={W} height={3} fill="#e5dfcf" opacity={0.7} />
 
       {/* The plot itself */}
@@ -102,6 +125,7 @@ export function PlotScene({ frontM, depthM, roadM, scenery, labels, animate = fa
 }
 
 function Label({ x, y, text }: { x: number; y: number; text: string }) {
+  if (!text) return null
   const width = text.length * 12.5 + 24
   return (
     <g>

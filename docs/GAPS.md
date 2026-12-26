@@ -1,6 +1,6 @@
 # Conflicts and gaps in the spec
 
-Every item has a recommended answer. **Status of all items: proposed.** Items marked **Decide** need your input; the rest go ahead as recommended once you approve the plan.
+Every item has a recommended answer. **Status: approved on 26 December 2026.** Items marked **Decide** still need facts or choices from you, by the phase shown.
 
 ## A. Missing inputs
 

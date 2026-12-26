@@ -45,8 +45,8 @@ export default async function TodayDesign({ params }: { params: Promise<{ site: 
               <span className="leading-snug"><span className="block font-semibold">{day.next.area}</span><span className="tnum block text-ink-soft">{day.next.codes}</span></span>
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button variant="secondary"><Phone />{t('today.call')}</Button>
-              <Button variant="secondary"><MapPin />{t('today.directions')}</Button>
+              <Button variant="secondary" className="px-2"><Phone />{t('today.call')}</Button>
+              <Button variant="secondary" className="px-2"><MapPin />{t('today.directions')}</Button>
               <Button size="lg" className="col-span-2">{t('today.start')}</Button>
             </div>
             <p className="mt-3 text-base text-ink-soft">{t('today.locationNote')}</p>
@@ -60,9 +60,9 @@ export default async function TodayDesign({ params }: { params: Promise<{ site: 
                 <span className="tnum w-12 text-xl font-bold">{v.time}</span>
                 <span className="min-w-0 flex-1 leading-snug">
                   <span className="block font-semibold">{v.buyer}</span>
-                  <span className="block text-ink-soft">{v.area} · {t('today.plots', { n: v.plots.length })}</span>
+                  <span className="block text-ink-soft">{v.area} · {t(v.plots.length === 1 ? 'today.plot' : 'today.plots', { n: v.plots.length })}</span>
                 </span>
-                <Chip tone={v.status === 'confirmed' ? 'success' : 'warning'} className="max-w-32 text-center">{t(`visit.${v.status}`)}</Chip>
+                <Chip tone={v.status === 'confirmed' ? 'success' : 'warning'}>{t(`visit.${v.status}`)}</Chip>
               </li>
             ))}
           </ul>
@@ -82,7 +82,7 @@ export default async function TodayDesign({ params }: { params: Promise<{ site: 
           </ul>
         </section>
       </main>
-      <BottomNav items={nav} label={t('today.title')} active="/app" />
+      <BottomNav items={nav} brand={site.name} label={t('today.title')} active="/app" />
     </div>
   )
 }

@@ -2,6 +2,7 @@ import type { NextConfig } from 'next'
 
 const config: NextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   // Lets a phone on the same Wi-Fi, or a *.localhost tenant host, use the dev server.
   allowedDevOrigins: ['*.localhost', ...(process.env.DEV_ORIGINS?.split(',').filter(Boolean) ?? [])],
   async headers() {

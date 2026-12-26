@@ -24,8 +24,8 @@ export default async function PlotDesign({ params }: { params: Promise<{ site: s
   return (
     <div className="pb-48 lg:pb-16">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 lg:px-8 lg:py-5">
-        <a href="#" className="text-xl leading-tight font-bold">{site.name}</a>
         <a href="#similar" className="inline-flex min-h-11 items-center gap-1.5 font-medium text-accent-text"><ArrowLeft className="size-5" />{t('site.backToPlots')}</a>
+        <span className="text-xl leading-tight font-bold">{site.name}</span>
       </header>
 
       <main className="mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(20rem,1fr)] lg:gap-x-12 lg:px-8">

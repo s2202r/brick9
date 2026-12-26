@@ -1,0 +1,94 @@
+# Setup
+
+## On your computer
+
+Needs Node 22 and Docker.
+
+```bash
+npm install
+```
+
+```bash
+npm run db:start
+```
+
+This starts Supabase, loads the sample data and writes `.env.local`.
+
+```bash
+npm run dev
+```
+
+| Address | What it is |
+| --- | --- |
+| http://namuna.localhost:3000/app/login | Sample tenant A |
+| http://udaharan.localhost:3000/app/login | Sample tenant B, in another state |
+| http://localhost:3000/admin/login | Platform admin |
+| http://namuna.localhost:3000/design/plot and `/design/today` | Design review screens |
+
+The code for every sample login is `123456`.
+
+| Number | Who |
+| --- | --- |
+| 9000000001 | Platform admin |
+| 9000000011 / 12 / 13 | Tenant A owner / manager / agent |
+| 9000000021 | Agent in A and owner of B |
+| 9000000031, 9000000032 | Not in any team; use them to test invites |
+
+`npm run db:reset`, `npm run test:db` and `npm run test:e2e` wipe the local database and reload the sample data.
+
+## Test site for a real phone
+
+Use a separate Supabase project for testing, never the one real tenants will use.
+
+**1. Supabase project** (Mumbai region)
+
+1. Link it and send the schema:
+
+   ```bash
+   npx supabase link --project-ref YOUR_TEST_PROJECT
+   ```
+
+   ```bash
+   npx supabase db push
+   ```
+
+2. Load reference data, then sample data. The second command refuses to run without the option, so it cannot reach a live project by accident:
+
+   ```bash
+   psql "$TEST_DB_URL" -f supabase/seeds/reference.sql
+   ```
+
+   ```bash
+   PGOPTIONS="-c app.allow_sample_data=yes" psql "$TEST_DB_URL" -f supabase/seeds/sample.sql
+   ```
+
+3. In Authentication, turn on Phone login, turn off Email login, and add the numbers above as test numbers with the code `123456`. Set an end date on them.
+4. In Authentication, Hooks, add a Send SMS hook of type HTTPS: `https://YOUR_PLATFORM_HOST/api/hooks/send-sms`. Copy its secret. Test numbers do not use the hook.
+
+**2. Vercel project**
+
+Deploy the branch as a Preview deployment. `HOST_ALIASES` is ignored in Production on purpose. Set the function region to Mumbai (`bom1`). You need two hostnames on the branch: one to act as tenant A and one for the platform.
+
+| Variable | Value |
+| --- | --- |
+| `SUPABASE_URL` | Project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Publishable key |
+| `SUPABASE_SECRET_KEY` | Secret key. Mark it sensitive |
+| `SEND_SMS_HOOK_SECRET` | The hook secret, starting `v1,whsec_`. Mark it sensitive |
+| `SMS_PROVIDER` | `console` for testing. It is refused in Production |
+| `PLATFORM_HOST` | The platform hostname, without `https://` |
+| `PLATFORM_NAME` | The platform's name |
+| `HOST_ALIASES` | Preview only: `your-tenant-test-host=namuna.localhost` |
+| `DESIGN_PREVIEW` | Preview only, optional: `1` shows the two design screens |
+
+If Vercel's Deployment Protection is on, it blocks Supabase's call to the hook. Test numbers still work.
+
+## Live project, later
+
+Load `reference.sql` only. Do not add test numbers. The first platform admin is added by hand, once, after that person exists under Authentication, Users:
+
+```sql
+insert into public.platform_admins (user_id) select id from auth.users where phone = '91XXXXXXXXXX';
+```
+
+Phase 1 cannot serve real users yet: it has no real OTP provider, and no screen to create a tenant (Phase 5).

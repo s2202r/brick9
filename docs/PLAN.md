@@ -31,7 +31,7 @@ supabase          migrations, reference seed, sample seed, tests
 | --- | --- |
 | Tables, full behaviour | `tenants`, `tenant_domains`, `tenant_settings`, `tenant_rera_registrations`, `memberships`, `invites`, `platform_admins`, `platform_settings`, `locations`, `location_redirects`, `tenant_locations`, `membership_locations`, `land_units`, `state_rules`, `audit_log`, `rate_limits` |
 | Tables, schema and RLS only (B3) | `plots`, `plot_locations`, `plot_private`, `plot_checks`, `plot_media`, `leads`, `lead_contacts`, `lead_events`, `visits`, `visit_plots`, `visit_slots`, `visit_confirmations`, `visit_locations` |
-| Routes, tenant | `/app/login`, `/app`, `/app/invite/[token]`, `/app/team`, `/app/plots/new` (draft only), `/app/settings/locations`, `/p/sample` (design review, development only) |
+| Routes, tenant | `/app/login`, `/app`, `/app/invite/[token]`, `/app/team`, `/app/plots`, `/app/plots/new` (drafts only), `/app/profile`, `/app/settings/locations`, `/design/plot`, `/design/today` (design review, development only) |
 | Routes, platform | `/admin/locations`, `/admin/locations/import`, `/admin/land-units`, `/admin/state-rules`, `/admin/area-requests` |
 | Screens | Plot page and agent Today (designed first, at 390 and 1280 px), login, invite, team, location tree, CSV preview, merge, tenant city and area picker, not found, permission denied |
 | Base components | Button, field, bottom sheet, bottom nav, status chip, plot outline, plot diagram, empty, error and offline states |
@@ -123,6 +123,6 @@ supabase          migrations, reference seed, sample seed, tests
 
 **Needed from you first:** listing price, GST details, Razorpay test account.
 
-## Database tests in this environment
+## Database tests
 
-Docker runs in the cloud container, but the image registry refused an anonymous download with a data limit. If that persists in Phase 1, RLS tests will run on the installed Postgres 16 with a small stand-in for Supabase's auth schema, and must then be repeated on a real Supabase staging project before I call Phase 1 done.
+They run on the real local Supabase stack (`npm run test:db`), not on a stand-in.

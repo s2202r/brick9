@@ -1,0 +1,66 @@
+import 'server-only'
+import { createClient } from '@supabase/supabase-js'
+import { headers } from 'next/headers'
+import { notFound } from 'next/navigation'
+import { cache } from 'react'
+import { z } from 'zod'
+import { cleanHost } from '@/lib/domain/host'
+import type { PhoneFormat } from '@/lib/domain/phone'
+import type { Database } from './database.types'
+import { hostAliases, platformHost, publishableKey, supabaseUrl } from './env'
+
+const siteSchema = z.object({
+  tenantId: z.string(),
+  slug: z.string(),
+  name: z.string(),
+  accent: z.string(),
+  scenery: z.enum(['hills', 'plains', 'city', 'photo']).transform((s) => (s === 'photo' ? ('plains' as const) : s)),
+  logoPath: z.string().nullable(),
+  contactPhone: z.string().nullable(),
+  status: z.enum(['onboarding', 'active', 'suspended']),
+  kind: z.enum(['preview', 'custom']),
+  isSample: z.boolean(),
+  reraNumber: z.string().nullable(),
+  defaultCity: z.string().nullable(),
+  homeTitle: z.string().nullable(),
+  headline: z.string().nullable(),
+  primaryHost: z.string().nullable(),
+})
+export type Site = z.infer<typeof siteSchema>
+
+/** Carries no session, so what it returns can never depend on who is asking. */
+export const publicClient = () => createClient<Database>(supabaseUrl(), publishableKey(), { auth: { persistSession: false, autoRefreshToken: false } })
+
+export async function resolveHost(host: string): Promise<Site | null> {
+  const { data, error } = await publicClient().rpc('resolve_host', { p_host: host })
+  if (error) throw new Error(`resolve_host failed: ${error.message}`)
+  return data === null ? null : siteSchema.parse(data)
+}
+
+const siteForHost = cache(resolveHost)
+
+/** For pages: the [site] segment is written by proxy.ts, never by the visitor. */
+export async function getSite(segment: string): Promise<Site> {
+  const host = cleanHost(decodeURIComponent(segment))
+  const site = host ? await siteForHost(host) : null
+  if (!site) notFound()
+  return site
+}
+
+export async function requestHost(): Promise<string | null> {
+  const host = cleanHost((await headers()).get('host'))
+  return host && (hostAliases().get(host) ?? host)
+}
+
+/** For server actions: the tenant is read from the request's own hostname, never from form data. */
+export async function currentSite(): Promise<Site | null> {
+  const host = await requestHost()
+  if (!host || host === platformHost()) return null
+  return siteForHost(host)
+}
+
+export const phoneFormats = cache(async (): Promise<PhoneFormat[]> => {
+  const { data, error } = await publicClient().rpc('phone_formats')
+  if (error) throw new Error(`phone_formats failed: ${error.message}`)
+  return data
+})

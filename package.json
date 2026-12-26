@@ -13,8 +13,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "test:db": "supabase test db",
-    "test:e2e": "playwright test",
+    "test:db": "npm run db:reset && supabase test db",
+    "test:e2e": "npm run db:reset && playwright test",
     "check:locations": "node scripts/check-locations.mjs",
     "db:start": "node scripts/setup-local.mjs",
     "db:reset": "scripts/db-env.sh db reset",
@@ -37,6 +37,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",

@@ -4,9 +4,10 @@ Multi-tenant, white-label property sales platform for Indian plot brokers. Each 
 
 - `docs/SPEC.md`: the source of truth
 - `docs/PLAN.md`: phases, with tables, routes, screens and tests
-- `docs/GAPS.md`: conflicts in the spec and the recommended answers. An answer overrides the spec only once its status is "approved"
+- `docs/GAPS.md`: conflicts in the spec and the approved answers, which override the spec
+- `docs/SETUP.md`: running it locally and on a test site, with sample logins
 
-**Status:** Phase 0 (planning). No application code exists. Do not start a phase without the user's explicit approval.
+**Status:** Phase 1 is built and waits for the user's hand test. Do not start Phase 2 without the user's explicit approval.
 
 ## Stack
 
@@ -22,18 +23,17 @@ Check current official docs before using an API you are unsure of.
 
 ## Commands
 
-Planned. Phase 1 creates them; update this table if a name changes.
-
 | Command | Does |
 | --- | --- |
+| `npm run db:start` | Local Supabase with sample data; writes `.env.local` |
 | `npm run dev` | App on the local tenant hostnames |
 | `npm run lint` / `npm run typecheck` | ESLint / `tsc --noEmit` |
 | `npm test` | Vitest |
-| `npm run test:db` | RLS and database function tests |
-| `npm run test:e2e -- --trace off` | Playwright |
+| `npm run test:db` | Resets the local database, then RLS and database function tests |
+| `npm run test:e2e -- --trace off` | Resets the local database, then Playwright on the production build. Run `npm run build` first |
 | `npm run check:locations` | Fails if a launch place name appears outside seed and test files |
 | `npm run db:reset` | Migrations, reference seed and sample seed, local only |
-| `npm run db:types` | Regenerate database types |
+| `npm run db:types` | Regenerate database types after a migration |
 | `npm run build` | Production build |
 
 ## Architecture rules
@@ -51,6 +51,15 @@ Planned. Phase 1 creates them; update this table if a name changes.
 11. **Providers sit behind interfaces**: OTP, messages, payments, maps.
 12. **All user-facing text comes from translation files.** Hinglish is the default.
 13. Every new table ships with its RLS policy and isolation tests in the same migration change.
+
+## Where things are
+
+- `proxy.ts`: host to tenant, session refresh. `app/t/[site]` and `app/platform` are only reachable through it; `[site]` is the hostname
+- `lib/server/access.ts`: `staffPage` for pages, `staffAction` for server actions, `platformAdmin` for the platform. Every action checks again
+- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `loginServiceClient` skips it and is for `login.ts` only
+- Database errors are short codes (`last_owner`); add `error.<code>` to `messages/` to give one a sentence
+- `private.*` SQL functions are helpers; `public.*` functions are the API, and each needs an explicit grant
+- Forms use `ActionForm`, which keeps input when the server refuses it
 
 ## UI rules
 

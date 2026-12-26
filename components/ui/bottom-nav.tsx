@@ -7,11 +7,12 @@ import { cn } from '@/lib/utils'
 export type NavItem = { href: string; label: string; icon: ReactNode; primary?: boolean }
 
 /** Bottom bar on phones, side rail on wide screens. */
-export function BottomNav({ items, label, active }: { items: NavItem[]; label: string; active?: string }) {
+export function BottomNav({ items, label, brand, active }: { items: NavItem[]; label: string; brand: string; active?: string }) {
   const path = usePathname()
   const best = active ?? items.map((i) => i.href).filter((h) => path === h || path.startsWith(`${h}/`)).sort((a, b) => b.length - a.length)[0]
   return (
-    <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-56 lg:border-t-0 lg:border-r lg:px-3 lg:pt-24">
+    <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:w-56 lg:border-t-0 lg:border-r lg:px-3 lg:pt-8">
+      <p className="mb-6 hidden px-3 text-xl leading-tight font-bold lg:block">{brand}</p>
       <ul className="mx-auto flex max-w-xl lg:flex-col lg:gap-1">
         {items.map((item) => {
           const current = item.href === best

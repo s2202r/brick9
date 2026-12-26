@@ -54,11 +54,19 @@ export function deriveAccent(input: string, mode: 'light' | 'dark'): AccentShade
   const toward = mode === 'light' ? '#000000' : '#ffffff'
   const accentSoft = mix(surface, base, mode === 'light' ? 0.1 : 0.18)
   const accentText = untilReadable(base, [ground, surface, accentSoft], toward, 4.5)
-  // The fill must stand out from the page too (3:1), and carry readable text.
-  const accent = untilReadable(base, [ground, surface], toward, 3)
-  const onAccent = contrast('#ffffff', accent) >= contrast('#1d1c1a', accent) ? '#ffffff' : '#1d1c1a'
-  const readableFill = untilReadable(accent, [onAccent], onAccent === '#ffffff' ? '#000000' : '#ffffff', 4.5)
-  return { accent: readableFill, onAccent, accentText, accentSoft }
+  // The fill must stand out from the page (3:1) and carry readable text (4.5:1), both at once.
+  let accent: string = toward
+  let onAccent = '#ffffff'
+  for (let step = 0; step <= 50; step++) {
+    const fill = mix(base, toward, step / 50)
+    const text = contrast('#ffffff', fill) >= contrast(GROUND.light.ink, fill) ? '#ffffff' : GROUND.light.ink
+    if (contrast(text, fill) >= 4.5 && contrast(fill, ground) >= 3 && contrast(fill, surface) >= 3) {
+      accent = fill
+      onAccent = text
+      break
+    }
+  }
+  return { accent, onAccent, accentText, accentSoft }
 }
 
 export function themeCss(accent: string): string {

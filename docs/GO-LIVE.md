@@ -10,14 +10,14 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 
 - [ ] Platform name and domain. Use a domain that carries nothing else, such as email
 - [ ] Price of one credit before GST, days per listing (now 30), free credits (now 3)
-- [ ] Refund rule, and a phone number or email for brokers
+- [ ] Refund rule for unused credits (the policy now says each request is looked at), and a phone number or email for brokers
 - [ ] The company's share of leads that come from the website, for Bisht Properties
 - [ ] Domain of Bisht Properties
 
 ## 3. Checks by professionals
 
 - [ ] **Accountant:** the GST rate, the SAC code and a sample bill. Ask about the signature on the bill, CGST/SGST wording for union territories, e-invoicing, credit notes and the yearly number series. I could not open the official text of Rule 46 from here
-- [ ] **Lawyer:** terms and privacy pages of the platform and of the brokers' sites, the words "Papers checked by", who counts as responsible for false plots, data protection duties, whether a "coming soon" project may be advertised before its RERA number (the app asks for the number or a reason, and does not refuse), and the land-buying rule for each state from the law itself
+- [ ] **Lawyer:** all policies of the platform and of the brokers' sites (`content/policies/`), including who the named contact for complaints is, whether a one-year log must be kept after a deletion, and the notice in every language offered, the words "Papers checked by", who counts as responsible for false plots, data protection duties, whether a "coming soon" project may be advertised before its RERA number (the app asks for the number or a reason, and does not refuse), and the land-buying rule for each state from the law itself
 - [ ] **Native readers** for Punjabi, Marathi and Gujarati
 
 ## 4. Accounts
@@ -32,7 +32,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 ## 5. Set-up
 
 - [ ] Send the schema and load `reference.sql` only, never `sample.sql` (`docs/SETUP.md`)
-- [ ] Phone and email login on, no test numbers, SMS hook, email hook and password hook set
+- [ ] Phone and email login on, no test numbers, SMS hook and password hook set
 - [ ] Raise Supabase's limits for sending and checking login codes: all logins reach it from Vercel's few addresses, so the normal limit is shared by everybody
 - [ ] A branch for production, and `git.deploymentEnabled` removed from `vercel.json`
 - [ ] All variables from `docs/SETUP.md`, with new secrets that were not used for testing

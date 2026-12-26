@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
 import { OfflineBanner } from '@/components/ui/offline-banner'
+import { POLICIES, policyPath } from '@/lib/domain/policies'
 import { getT } from '@/lib/server/lang'
 import { chosenCity, livePlots, siteInfo } from '@/lib/server/public'
 import { getSite } from '@/lib/server/site'
@@ -56,8 +57,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
             {links.map((l) => <li key={l.href}><Link className={link} href={l.href}>{l.label}</Link></li>)}
           </ul>
           <ul>
-            <li><Link className={link} href="/privacy">{t('site.privacy')}</Link></li>
-            <li><Link className={link} href="/terms">{t('site.terms')}</Link></li>
+            {POLICIES.site.map((p) => <li key={p}><Link className={link} href={policyPath(p)}>{t(`policy.${p}`)}</Link></li>)}
             <li><Link className={link} href="/app" prefetch={false}>{t('home.staff')}</Link></li>
           </ul>
         </div>

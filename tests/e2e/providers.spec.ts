@@ -1,11 +1,8 @@
-import { createHmac } from 'node:crypto'
 import { expect, test } from '@playwright/test'
 import { A, open, PLATFORM } from './helpers'
 
-const sign = (body: string, secret = 'dGVzdC1zZWNyZXQtZm9yLWVtYWlsLWhvb2s=') => {
-  const [id, at] = ['msg_1', String(Math.floor(Date.now() / 1000))]
-  return { 'webhook-id': id, 'webhook-timestamp': at, 'webhook-signature': `v1,${createHmac('sha256', Buffer.from(secret, 'base64')).update(`${id}.${at}.${body}`).digest('base64')}`, 'content-type': 'application/json' }
-}
+// One after the other: a saved email key changes who sends everybody's codes.
+test.describe.configure({ mode: 'serial' })
 
 test('the admin pastes a key, tests it, and codes go out with it', async ({ browser, request }) => {
   const admin = await open(browser, 'admin')
@@ -28,22 +25,26 @@ test('the admin pastes a key, tests it, and codes go out with it', async ({ brow
   await sms.getByRole('button', { name: 'Send a test code' }).click()
   await expect(sms.getByText('The provider accepted it', { exact: false })).toBeVisible()
 
-  const body = JSON.stringify({ user: { email: 'someone@example.com' }, email_data: { token: '482913', email_action_type: 'magiclink' } })
-  const hook = (text: string, headers: Record<string, string>) => request.post(`${PLATFORM}/api/hooks/send-email`, { data: text, headers })
-  expect((await hook(body, sign(body, 'd3Jvbmctc2VjcmV0LXdyb25nLXNlY3JldA=='))).status()).toBe(401)
-  expect((await hook(body, sign(body))).status(), 'no email company yet').toBe(502)
-
   await email.getByLabel('API key').fill('mail-key-00001234')
   await email.getByLabel('Sender email address').fill('login@example.com')
   await email.getByLabel('Sender name').fill('Sample')
   await email.getByRole('button', { name: 'Save karein' }).click()
   await expect(email.getByText('Connected', { exact: true })).toBeVisible()
-  expect((await hook(body, sign(body))).status()).toBe(200)
-  const recovery = body.replace('magiclink', 'recovery')
-  expect((await hook(recovery, sign(recovery))).status()).toBe(400)
+
+  // Someone new signs up with their email, and the code comes from that company.
+  const person = await (await browser.newContext()).newPage()
+  await person.goto(`${PLATFORM}/signup`)
+  if (await person.getByRole('button', { name: 'Email se login karein' }).isVisible()) await person.getByRole('button', { name: 'Email se login karein' }).click()
+  await person.getByLabel('Email').fill('new.broker@example.com')
+  await person.waitForTimeout(3_000) // the bot check refuses a form that is sent at once
+  await person.getByRole('button', { name: 'Code bhejein' }).click()
+  await expect(person.getByLabel('6 ank ka code')).toBeVisible()
   const log = (await (await request.get('http://localhost:3102/log')).json()) as { provider?: string; key?: string; subject?: string }[]
   expect(log.find((x) => x.provider?.includes('msg91'))).toMatchObject({ key: 'good-key-00009876', provider: expect.stringContaining('mobile=919820000099') })
-  expect(log.find((x) => x.provider?.includes('brevo'))).toMatchObject({ key: 'mail-key-00001234', subject: '482913 is your login code' })
+  expect(log.find((x) => x.provider?.includes('brevo'))).toMatchObject({ key: 'mail-key-00001234', subject: expect.stringMatching(/^\d{6} is your login code$/) })
+  await person.getByLabel('6 ank ka code').fill(log.find((x) => x.provider?.includes('brevo'))!.subject!.slice(0, 6))
+  await person.getByRole('button', { name: 'Login karein' }).click()
+  await expect(person).toHaveURL(/onboarding/)
 
   admin.on('dialog', (d) => void d.accept())
   for (const section of [sms, email]) {

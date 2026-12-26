@@ -2,6 +2,8 @@
 
 About 20 minutes on the test site. No technical knowledge is needed. Buttons are named here in Hinglish.
 
+Until SMS is connected the login screen asks for an email first. For these numbers tap **Mobile number se login karein** below the button.
+
 | Person | Where | Mobile number | Code |
 | --- | --- | --- | --- |
 | New broker | The platform's address | 9000000032 | 123456 |

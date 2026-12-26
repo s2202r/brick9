@@ -75,10 +75,10 @@ export async function sendCodeByEmail(email: string, code: string): Promise<void
 }
 
 export type Ways = { first: 'phone' | 'email'; both: boolean }
-/** Email first while only email works. Otherwise the phone, with email beside it. */
+/** Email first until SMS is connected. After that the phone, with email beside it if that works too. */
 export const loginWays = cache(async (): Promise<Ways> => {
   const { data, error } = await serviceClient().rpc('active_integrations')
   if (error) throw new Error(error.message)
   const [sms, email] = [data.includes('sms') || (process.env.SMS_PROVIDER === 'console' && !isLive()), data.includes('email')]
-  return { first: email && !sms ? 'email' : 'phone', both: !sms || email || !isLive() }
+  return { first: sms ? 'phone' : 'email', both: !sms || email || !isLive() }
 })

@@ -6,6 +6,7 @@ import { normalisePhone } from '@/lib/domain/phone'
 import { normaliseEmail } from '@/lib/domain/providers'
 import { platformHost } from './env'
 import { looksHuman } from './human'
+import { integration, sendCodeByEmail } from './integrations'
 import { allowed, clientAddress } from './limits'
 import { dropPush } from './notify-actions'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -29,9 +30,20 @@ const nameOf = (who: Who) => ('phone' in who ? who.phone : who.email)
 const badWho = (form: FormData) => fail(form.get('email') ? 'login.badEmail' : 'login.badPhone')
 
 async function sendCode(who: Who): Promise<ActionState> {
+  // With the admin's own email company the app makes the code and sends it. Without one, Supabase sends, but only to its own project's members.
+  if ('email' in who && (await integration('email'))) {
+    const { data, error } = await serviceClient().auth.admin.generateLink({ type: 'magiclink', email: who.email })
+    if (error) { console.error('Code request failed', error.code); return fail('login.notSent') }
+    try { await sendCodeByEmail(who.email, data.properties.email_otp) } catch (failure) {
+      console.error('Code was not sent', failure instanceof Error ? failure.message : failure)
+      return fail('login.notSent')
+    }
+    return null
+  }
   const { error } = await (await sessionClient()).auth.signInWithOtp(who)
   if (!error) return null
   console.error('Code request failed', error.code)
+  if ('email' in who) return fail('login.emailNotReady')
   return fail(error.status === 429 ? 'login.tooMany' : 'login.notSent')
 }
 

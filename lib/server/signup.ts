@@ -1,6 +1,7 @@
 'use server'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { POLICY_DATE } from '@/lib/domain/policies'
 import { currentUserId } from './access'
 import { platformHost } from './env'
 import { currentLang } from './lang'
@@ -10,7 +11,6 @@ import { readPhone, requestHost } from './site'
 import { serviceClient, sessionClient } from './supabase'
 
 /** Kept with the new business, to know which text its owner agreed to. */
-const TERMS_VERSION = '2026-12'
 const business = z.object({
   person: z.string().trim().min(1).max(80), name: z.string().trim().min(1).max(80), slug: z.string().trim().toLowerCase().max(42),
   accent: z.string().regex(/^#[0-9a-f]{6}$/), phone: z.string().trim().max(30), terms: z.literal('on'),
@@ -27,7 +27,7 @@ export async function openBusiness(_: ActionState, form: FormData): Promise<Acti
   if (v.phone && !contact) return fail('error.bad_phone')
   if (!(await allowed('open-business', user, 20, 3600))) return fail('login.tooMany')
   const { error } = await serviceClient().rpc('create_tenant', {
-    p_user: user, p_person: v.person, p_name: v.name, p_slug: v.slug, p_accent: v.accent, p_contact: contact as string, p_lang: await currentLang(), p_base_host: host, p_terms: TERMS_VERSION,
+    p_user: user, p_person: v.person, p_name: v.name, p_slug: v.slug, p_accent: v.accent, p_contact: contact as string, p_lang: await currentLang(), p_base_host: host, p_terms: POLICY_DATE,
   })
   if (error) return dbFail(error)
   redirect('/onboarding')

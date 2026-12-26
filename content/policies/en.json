@@ -1,0 +1,107 @@
+{
+"site": {
+"privacy": { "intro": "This notice says which details {us} takes from you, why, and what you can do about them.", "sections": [
+["Who is responsible", "{us} decides how your details are used and is responsible for them (the data fiduciary under the Digital Personal Data Protection Act, 2023). {platform} runs this website and app for {us} and works on its instructions (the data processor)."],
+["What we take", "When you book a visit or ask about a property: your name, mobile number, the properties you chose, the day and time, and whether you live in the property's state.", "When you visit: which properties you were shown, when, and what you said about them.", "If you buy: the agreed price and the brokerage. We do not ask for Aadhaar, PAN or bank details on this website."],
+["Why we use it", "To arrange the visit, to call or WhatsApp you about it, to remember which properties you were shown, to settle brokerage, and to meet legal duties. We do not use it for anything else and we do not sell it."],
+["Your permission", "We use your details because you agreed when you gave them. You can take that back at any time, as easily as you gave it, with the request form on this page. Visits that already took place stay valid, and we may keep what the law tells us to keep."],
+["Who sees it", "The team of {us}: an agent sees only the buyers given to that agent. {platform} runs the systems and its staff screens do not show your name or number. Other brokers cannot see you. We share details with a government body or court only when the law requires it."],
+["Location, cookies and videos", "This website never asks for your location. During a visit only the agent's location is recorded.", "We keep small cookies: language, light or dark, city, and a random number for this phone that helps us notice false bookings. There is no advertising tracking.", "A video from YouTube or Instagram loads only when you press play. That company can then see your visit and use its own cookies."],
+["How long we keep it", "Your details stay while we help you with a property and settle accounts, or until you ask us to delete them. Location points of a visit are deleted after 180 days, unless a deal or dispute is open. Records of sent messages are deleted after 180 days."],
+["Children", "This service is for people who are 18 or older. Please do not give us a child's details. If it happened, tell us and we will delete them."],
+["Questions and complaints", "Write or call: {contact}. The page \"Data protection\" explains your rights and how to complain."]
+]},
+"terms": { "intro": "These terms apply when you use this website or book a visit with {us}.", "sections": [
+["What we do", "{us} is a broker for the properties shown here. A sale is always between you and the seller. We are not the seller unless the page says so."],
+["Booking a visit", "Visiting is free. A booking does not hold a property for you, and a property can be sold before your visit. Book only with your own number, and cancel if you cannot come."],
+["Prices, sizes and pictures", "We write them with care, but they can change or contain mistakes. Have the property measured and confirm the price in writing before you pay. Drawings are only drawings. They are marked, and they are not photos of the property."],
+["Coming soon and new launch", "Plans, dates, prices and facilities of a new project can change. Check the project's RERA registration on the state authority's website before you book or pay."],
+["Papers", "\"Papers checked\" means that {us} looked at those papers on that day. It is not a government approval or a guarantee. Have your own lawyer check them before you buy."],
+["Brokerage and payments", "The brokerage is shown when you book a visit. This website takes no payment for a property. Never pay anyone into a personal account because of a message that claims to come from us. Call us first."],
+["Fair use", "Do not give false details, copy the website by machine, disturb it, or use photos and texts from here without permission."],
+["Limits", "We are responsible for our own work and for our own mistakes. We are not responsible for what a seller, builder, bank or authority does. Nothing here takes away a right that the law gives you."],
+["Law and complaints", "Indian law applies. Tell us about a problem first: {contact}. You can also go to the consumer or RERA authority of the state."]
+]},
+"data-protection": { "intro": "Your rights under the Digital Personal Data Protection (DPDP) Act, 2023, and how to use them with {us}.", "sections": [
+["Your rights", "To see: a summary of the details we hold and who received them.", "To correct: change or complete what is wrong.", "To delete: we remove your name, number and notes. Accounts of a finished deal stay without your name. We cannot delete while money or a dispute is open.", "To take back permission, at any time.", "To name a person who may use these rights for you after your death or if you become unable to.", "To complain and get an answer."],
+["How to ask", "Use the form \"Send a request about your details\". We first call the number you gave, so that nobody else can ask in your name. You get an answer within 30 days. It costs nothing."],
+["How we protect details", "Exact addresses and phone numbers are shown only to people who need them, and each time an agent opens a phone number it is written down. Data travels encrypted. Each broker's data is kept apart from every other broker's. The database is in Mumbai, India."],
+["If something goes wrong", "If your details are lost or seen by someone who should not see them, we tell you without delay: what happened, what it can mean for you, what we have done and what you can do. We also inform the Data Protection Board of India as the rules require."],
+["Complaints", "Write or call the person responsible at {us}: {contact}. If you are not satisfied with the answer, you can go to the Data Protection Board of India."]
+]},
+"responsibilities": { "intro": "Who is answerable for what.", "sections": [
+["{us}", "Listing only properties it may sell. Correct price, size and paper dates. Showing the property, saying what it knows about problems, stating the brokerage before the visit, and protecting your details."],
+["The seller or builder", "Owning the property, being free to sell it, the approvals, the quality of the building, and handing over on time. For a project, its RERA registration."],
+["You, the buyer", "Checking the papers with your own lawyer, measuring the property, checking whether you may buy land in that state, giving true details, and paying only against a written receipt."],
+["{platform}", "Running this website and app safely. {platform} does not own, check, sell or guarantee any property and takes no part in the sale."],
+["Tell us about a false listing", "Each property has a link \"Is something wrong with this property?\". The report goes to {platform}, not to the broker."]
+]},
+"code-of-conduct": { "intro": "How {us} and its agents behave with buyers. Hold us to it.", "sections": [
+["Honest", "We say the real price and size. We do not invent other buyers, offers or deadlines to hurry you. If we do not know something, we say so."],
+["Papers first", "We look at the papers before a listing goes online and we say which ones we saw, and when. We never say \"government approved\" or \"guaranteed\"."],
+["Fair to everyone", "We treat every buyer with the same respect. We do not refuse or favour anyone because of religion, caste, gender, disability, language or where they come from."],
+["Safe visits", "You can bring anyone along. You can stop a visit at any time. Our agent carries the visit's details and asks for no cash."],
+["Your number is yours", "We call at reasonable hours about what you asked for. Say stop and we stop. We do not pass your number to anyone else."],
+["No pressure for money", "No token money without a written receipt with name, property and conditions. No agent may ask for money for himself or herself."],
+["When we break this", "Call {contact}. The owner looks at every complaint."]
+]}
+},
+"platform": {
+"privacy": { "intro": "This notice is for brokers, their teams and visitors of {us}. For buyers, the notice on each broker's own website applies.", "sections": [
+["What we take", "Name, mobile number or email, business name, address and GSTIN for the bill, and what you do in the app where money or safety needs a record (for example: who published a listing).", "On phones with notifications switched on, an address for sending them."],
+["Why we use it", "For login, for running your website and app, for bills, for safety and support, and for important news about the service. We do not sell it and we do not use it for advertising."],
+["Who helps us", "Companies that host the service, send codes and messages, and take payments receive only what their work needs. Your card or UPI details go to the payment company and never reach us. If you connect a video or a map, that company's own rules apply too."],
+["Location", "An agent's location is recorded only between start and end of a visit, after the agent agrees. It is deleted after 180 days, unless a deal or dispute is open. We never follow anyone outside a visit."],
+["Cookies", "Login, language, light or dark. No advertising cookies."],
+["How long we keep it", "While your account is open. Bills and the credit record stay as long as tax law asks. A reporter's contact is deleted 90 days after a report is closed."],
+["Your rights", "To see, correct or delete your details, to take back permission, to name someone who acts for you, and to complain: {contact}. We answer within 30 days. After that you can go to the Data Protection Board of India."]
+]},
+"terms": { "intro": "These terms apply between {us} and every business that uses it. By opening an account you agree to them.", "sections": [
+["What you get", "A website and an app for your team. Properties, prices, photos, papers and the words on your website come from you, and you are responsible for them."],
+["Your account", "Open it with your own number or email. Invite each person by name and remove those who leave. What your team does in the app counts as done by you. Codes are for one person; never share them."],
+["What you may list", "Only property that you are allowed to sell or advertise. Not a project that must be registered under RERA and is not, not land that may not be sold, and nothing with false photos or papers. Your own RERA number must be true and valid."],
+["Credits", "1 credit keeps 1 listing live for {days} days. A project page is a listing too. Pausing does not add days. Prices are shown before you pay, GST is added on top."],
+["Buyers' details", "They belong to your business relationship with the buyer. You are responsible for them under the DPDP Act, and we handle them for you. See \"Data protection\"."],
+["Closing or stopping", "You can stop at any time and download all your data. If listings are false or the law is broken, we can close the website. We tell you why, and you can answer. Your data stays available for download."],
+["Service", "We work carefully, but no online service runs without a break. We do not promise a number of buyers or sales."],
+["Limits", "We are responsible for our own mistakes. We are not a party to your sale and not responsible for a property, a seller, a buyer or a commission. Nothing here removes a right the law gives you."],
+["Changes", "We announce important changes before they start. If you do not agree, you can stop and take your data with you."],
+["Law and contact", "Indian law applies. Questions and complaints: {contact}"]
+]},
+"data-protection": { "intro": "How {us} and each broker divide the duties of the Digital Personal Data Protection (DPDP) Act, 2023.", "sections": [
+["Who is who", "The broker decides why and how buyers' details are used: the data fiduciary. {us} stores and shows them on the broker's instructions: the data processor. For the broker's own account details, {us} is the data fiduciary."],
+["What the broker must do", "Collect only what a visit or sale needs, use it only for that, answer buyers' requests in the app within 30 days, give each team member only the role they need, and not copy lists out of the app for other purposes."],
+["What {us} does", "Works only on the broker's instructions, keeps each broker's data apart, sends data encrypted, writes down when an agent opens a phone number, and keeps the exact place and the seller's details out of the public website.", "Our staff cannot see buyers' names or numbers. If the owner allows it, support can look at the set-up for a limited time, and each look is recorded for the owner."],
+["Helpers", "Hosting, message, email and payment companies process data for us. The main database is in Mumbai, India."],
+["Requests from buyers", "They arrive in the owner's app with a date. The app can give a copy, correct, stop messages and delete. Deleting waits while money or a dispute is open."],
+["If data leaks", "Whoever notices tells the other at once. We give the broker what is needed to inform the buyers and the Data Protection Board of India without delay, and the detailed report within 72 hours, as the rules require."],
+["At the end", "The owner can download everything, also when the account is closed, and can ask us to delete it. We keep only what the law requires."],
+["Contact", "{contact}"]
+]},
+"responsibilities": { "intro": "A short list, so that nobody has to guess.", "sections": [
+["The broker (owner)", "True listings, papers seen before publishing, valid RERA numbers, the right to use every photo and video, brokerage agreed in writing, GST and income tax on brokerage, buyers' details, and everything the team does."],
+["Managers and agents", "Enter only real buyers with their permission. Do what you promise at a visit. Location is recorded only during a visit. Never take money in your own name."],
+["{us}", "A working and secure service, correct counting of credits, correct bills, help when something breaks, and action on reports of false listings."],
+["What {us} does not do", "It does not check land titles, does not approve listings, does not promise buyers, holds no money for a sale, and does not decide disputes about commission. The app shows the record; the owner decides."],
+["The buyer", "Own checks of papers, size and price, true details, and payment only against a receipt."]
+]},
+"code-of-conduct": { "intro": "Every business and every agent on {us} follows these rules.", "sections": [
+["True listings", "Real properties, real photos, the real price. No bait listings, no sold properties left online, no invented reviews, buyers or deadlines."],
+["Careful words", "Say \"Papers checked by\" your name with the date. Never \"government approved\", \"guaranteed\" or \"100% clear\". Say clearly when a project is only coming soon."],
+["Respect buyers", "No discrimination by religion, caste, gender, disability, language or origin. Call at reasonable hours. Stop when asked to stop."],
+["Fair between agents", "Register a buyer only after speaking with them. Do not enter bought or copied lists. Do not take over another agent's buyer. Bring a dispute to the owner with the visit's record."],
+["Clean money", "Written receipts only. No cash token in an agent's hand, no hidden brokerage, no payment for a favour in papers."],
+["Privacy", "Do not photograph buyers or publish their names, numbers or the exact place of a property."],
+["What happens otherwise", "We look at every report. Depending on how serious it is: a notice, removal of the listing, or closing of the website. You hear the reason and can answer.", "Report a problem: {contact}"]
+]},
+"refunds": { "intro": "How credits, cancellations and refunds work.", "sections": [
+["Drafts and trial", "Drafts cost nothing. A credit is used only when a listing goes live."],
+["Paid, but no credits", "Credits normally arrive within minutes. If they do not, write to us with the payment number. We add the credits or return the money."],
+["Paid twice", "Tell us, and we return the second payment."],
+["Unused credits", "Ask us. We look at each request and answer in writing. A used credit is not returned, because the listing was live."],
+["If we close a listing", "A listing closed because it was false or against the law gets no credit back."],
+["How money comes back", "To the same card, UPI or account it came from, with a credit note for GST. The time it takes depends on your bank."],
+["Contact", "{contact}"]
+]}
+}
+}

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
 import { OfflineBanner } from '@/components/ui/offline-banner'
+import { POLICIES, policyPath } from '@/lib/domain/policies'
 import { platformName } from '@/lib/server/env'
 import { getT } from '@/lib/server/lang'
 import { platformLook, platformTerms } from '@/lib/server/public'
@@ -24,7 +25,7 @@ export default async function PlatformSite({ children }: { children: React.React
       </header>
       <main id="main">{children}</main>
       <footer className="deep mt-20 bg-night text-on-night">
-        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 sm:grid-cols-2 lg:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">
           <div>
             <p className="wide text-3xl font-extrabold">{platformName()}</p>
             {seller && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-on-night-soft">{seller.name}{'\n'}{seller.address}</p>}
@@ -33,9 +34,9 @@ export default async function PlatformSite({ children }: { children: React.React
             {seller?.phone && <li><a className={link} href={`tel:${seller.phone}`}>{seller.phone}</a></li>}
             {seller?.email && <li><a className={link} href={`mailto:${seller.email}`}>{seller.email}</a></li>}
             <li><Link className={link} href="/pricing">{t('market.pricing')}</Link></li>
-            <li><Link className={link} href="/terms">{t('market.terms')}</Link></li>
             <li><Link className={link} href="/signup">{t('market.mine')}</Link></li>
           </ul>
+          <ul>{POLICIES.platform.map((p) => <li key={p}><Link className={link} href={policyPath(p)}>{t(`policy.${p}`)}</Link></li>)}</ul>
         </div>
       </footer>
     </div>

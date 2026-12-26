@@ -132,6 +132,7 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H27 | Login before SMS works | By a code to an email address, for staff, sign-up and admin. A person has one login for each phone or address, so whoever changes later is invited again |
 | H28 | Where the keys for SMS, WhatsApp and email are kept | Pasted by the platform admin, encrypted in the database vault, never shown again. The admin can switch each one off |
 | H29 | A look unlike other property websites, in light and dark | A 3D city made of the broker's own listings, and a drawing for a listing without photos, always marked as a drawing. The phone's setting decides between light and dark until the visitor taps the button |
+| H30 | Policies: privacy, terms, DPDP, responsibilities, code of conduct, refunds (asked by the user after Phase 5) | Written from what the software does, for brokers' sites and for the platform. Full text in English, Hinglish and Hindi; other languages get the short version and the English text. Not checked by a lawyer |
 
 ## Sources behind these notes
 
@@ -140,6 +141,7 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 - [Next.js: proxy file convention](https://nextjs.org/docs/app/api-reference/file-conventions/proxy.md)
 - Land law, press reports only, enacted text not read: [ThePrint](https://theprint.in/india/uttarakhand-bans-outsiders-from-buying-agricultural-horticultural-land-in-states-11-districts/2503148), [Scroll](https://scroll.in/latest/1079495/uttarakhand-assembly-clears-bill-to-restrict-outsiders-from-buying-agricultural-land)
 - RERA: [PIB document](https://static.pib.gov.in/WriteReadData/specificdocs/documents/2021/nov/doc202111121.pdf)
+- DPDP duties (72 hours after a leak, answers within 90 days at most), from summaries, not the official text: [PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=2190655), [SCC Online](https://www.scconline.com/blog/post/2025/12/26/digital-personal-data-protection-rules-2025-key-highlights/)
 - DPDP dates: [Bar and Bench](https://www.barandbench.com/law-firms/view-point/meity-notifies-final-digital-personal-data-protection-rules-2025), [Taxmann](https://www.taxmann.com/post/blog/analysis-indias-dpdp-act-and-rules/)
 
 DLT, map-border and tax notes come from general knowledge and were not checked against a source here.

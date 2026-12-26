@@ -3,13 +3,17 @@ import { notFound } from 'next/navigation'
 import { z } from 'zod'
 import { Field, SelectField, TextField } from '@/components/forms/field'
 import { FormSheet } from '@/components/forms/form-sheet'
+import { VisitChip } from '@/components/visit/visit-chip'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { HAND_STAGES } from '@/lib/domain/leads'
-import { daysUntil, localDateTime, showDateTime } from '@/lib/domain/time'
+import { formatRupees } from '@/lib/domain/money'
+import { showTime } from '@/lib/domain/visits'
+import { daysUntil, localDateTime, showDate, showDateTime } from '@/lib/domain/time'
 import { isMessageKey, t } from '@/lib/i18n'
 import { staffPage } from '@/lib/server/access'
+import { createDeal } from '@/lib/server/deals'
 import { assignLead, extendClaim, linkLeads, openDispute, resolveDispute, updateLead } from '@/lib/server/leads'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
@@ -24,15 +28,18 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
   if (!staff) return <PermissionDenied />
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
-  const [lead, contact, events, team, disputes, zone] = await Promise.all([
+  const [lead, contact, events, team, disputes, zone, visits, deals, plots] = await Promise.all([
     db.from('leads').select('*, locations:interest_location_id(name_en, parent:parent_id(name_en)), plots!leads_tenant_id_interest_plot_id_fkey(id, code)').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
     db.from('lead_contacts').select('phone').eq('tenant_id', site.tenantId).eq('lead_id', id).maybeSingle(),
     db.from('lead_events').select('id, kind, detail, actor_membership_id, created_at').eq('tenant_id', site.tenantId).eq('lead_id', id).order('created_at', { ascending: false }).limit(200),
     db.from('memberships').select('id, display_name, role, status').eq('tenant_id', site.tenantId).order('display_name'),
     db.from('disputes').select('id, reason').eq('tenant_id', site.tenantId).eq('lead_id', id).is('resolved_at', null),
     timeZoneOf(site.tenantId),
+    db.from('visits').select('id, visit_date, status, visit_slots(starts_at)').eq('tenant_id', site.tenantId).eq('lead_id', id).order('visit_date', { ascending: false }).limit(20),
+    db.from('deals').select('id, price_paise, status').eq('tenant_id', site.tenantId).eq('lead_id', id).order('created_at', { ascending: false }),
+    membership.role === 'agent' ? { data: [], error: null } : db.from('plots').select('id, code, price_paise').eq('tenant_id', site.tenantId).in('status', ['published', 'paused']).order('created_at', { ascending: false }).limit(200),
   ])
-  const failed = lead.error ?? contact.error ?? events.error ?? team.error ?? disputes.error
+  const failed = visits.error ?? deals.error ?? plots.error ?? lead.error ?? contact.error ?? events.error ?? team.error ?? disputes.error
   if (failed) throw new Error(failed.message)
   const l = lead.data
   if (!l) notFound()
@@ -69,6 +76,31 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
           <div key={k} className="flex justify-between gap-6 py-3"><dt className="shrink-0 text-ink-soft">{k}</dt><dd className="text-right font-medium">{v}</dd></div>
         ))}
       </dl>
+
+      {l.stage !== 'lost' && <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <Button asChild variant="secondary"><Link href={`/app/visits/new?lead=${l.id}`}>{t('visits.book')}</Link></Button>
+        {!isAgent && plots.data!.length > 0 && (
+          <FormSheet title={t('deals.make')} trigger={<Button variant="secondary">{t('deals.make')}</Button>} action={createDeal} submit={t('deals.make')}>
+            {hidden}
+            <p className="text-ink-soft">{t('deals.warn')}</p>
+            <SelectField label={t('plots.one')} name="plot" required defaultValue={plots.data!.some((p) => p.id === l.interest_plot_id) ? l.interest_plot_id! : ''}>
+              <option value="" disabled>{t('common.choose')}</option>
+              {plots.data!.map((p) => <option key={p.id} value={p.id}>{p.code.toUpperCase()} · {formatRupees(p.price_paise)}</option>)}
+            </SelectField>
+            <Field label={t('deals.price')} name="price" type="number" inputMode="decimal" step="any" min="1" required />
+            {isOwner && <>
+              <SelectField label={t('deals.agent')} name="agent" defaultValue=""><option value="">{t('deals.agentAuto')}</option>{team.data!.filter((m) => m.role === 'agent').map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}</SelectField>
+              <Field label={t('deals.reasonAgent')} name="reason" maxLength={300} />
+            </>}
+          </FormSheet>
+        )}
+      </div>}
+      {(visits.data!.length > 0 || deals.data!.length > 0) && (
+        <ul className="mt-5 divide-y divide-line border-y border-line">
+          {deals.data!.map((d) => <li key={d.id}><Link href={`/app/deals/${d.id}`} className="tnum flex min-h-14 items-center justify-between gap-3 py-2 font-semibold">{t('deals.one')} · {formatRupees(d.price_paise)}<Chip tone={d.status === 'active' ? 'success' : 'neutral'}>{t(`deals.${d.status as 'active'}`)}</Chip></Link></li>)}
+          {visits.data!.map((v) => <li key={v.id}><Link href={`/app/visits/${v.id}`} className="tnum flex min-h-14 items-center justify-between gap-3 py-2 font-semibold">{t('visits.one')} · {showDate(v.visit_date)}, {showTime(v.visit_slots!.starts_at)}<VisitChip status={v.status} /></Link></li>)}
+        </ul>
+      )}
 
       {disputes.data!.map((d) => (
         <div key={d.id} className="mt-4 rounded-md border border-danger px-4 py-3">

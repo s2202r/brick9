@@ -4,6 +4,8 @@ import { parseLatLng } from '@/lib/domain/leads'
 import { daysUntil, fromLocal, localDate, localDateTime } from '@/lib/domain/time'
 import { cleanDocument, cleanPhoto } from '@/lib/server/images'
 
+import { bpsToPercent, percentToBps, showTime, VISIT_STATUSES, visitCanMove } from '@/lib/domain/visits'
+
 const IST = 'Asia/Kolkata'
 
 describe('time', () => {
@@ -40,4 +42,18 @@ describe('uploads', () => {
     expect(await cleanDocument(file(Buffer.from('MZ program'), 'a.pdf'))).toBeNull()
     expect((await cleanDocument(file(Buffer.from('%PDF-1.7 x'), 'a.exe')))?.ext).toBe('pdf')
   })
+})
+
+describe('visits', () => {
+  // The same list as in supabase/tests/04_phase2.test.sql, which checks the database's own copy.
+  const both = ['requested>awaiting_buyer', 'requested>confirmed', 'requested>cancelled', 'awaiting_buyer>confirmed', 'awaiting_buyer>requested', 'awaiting_buyer>cancelled',
+    'confirmed>started', 'confirmed>requested', 'confirmed>cancelled', 'confirmed>no_show', 'started>no_show', 'started>cancelled', 'checked_in>completed']
+  for (const [mode, extra] of [['on_site', 'started>checked_in'], ['video', 'started>completed']] as const) {
+    it(`allows exactly the listed moves: ${mode}`, () => {
+      const allowed = VISIT_STATUSES.flatMap((a) => VISIT_STATUSES.filter((b) => visitCanMove(a, b, mode)).map((b) => `${a}>${b}`))
+      expect(allowed.sort()).toEqual([...both, extra].sort())
+    })
+  }
+  it('shows clock times', () => expect(['00:05:00', '12:00:00', '16:30:00'].map(showTime)).toEqual(['12:05 am', '12:00 pm', '4:30 pm']))
+  it('keeps percentages exact', () => { for (const p of [0, 0.29, 1.15, 33.33, 100]) expect(bpsToPercent(percentToBps(p))).toBe(String(p)) })
 })

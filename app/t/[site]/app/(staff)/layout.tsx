@@ -1,4 +1,4 @@
-import { CalendarCheck, Contact, LandPlot, Menu, Plus } from 'lucide-react'
+import { CalendarCheck, Contact, LandPlot, MapPinned, Menu, Plus } from 'lucide-react'
 import { BottomNav, type NavItem } from '@/components/ui/bottom-nav'
 import { Button } from '@/components/ui/button'
 import { PermissionDenied } from '@/components/ui/states'
@@ -22,7 +22,8 @@ export default async function StaffLayout({ children, params }: { children: Reac
     { href: '/app', label: t('nav.today'), icon: <CalendarCheck /> },
     { href: '/app/leads', label: t('nav.leads'), icon: <Contact /> },
     { href: '/app/leads/new', label: t('nav.add'), icon: <Plus />, primary: true },
-    { href: '/app/plots', label: t('nav.plots'), icon: <LandPlot /> },
+    // Agents live in their visits, owners in their plots. The other one is in the menu.
+    staff.membership.role === 'agent' ? { href: '/app/visits', label: t('nav.visits'), icon: <MapPinned /> } : { href: '/app/plots', label: t('nav.plots'), icon: <LandPlot /> },
     { href: '/app/profile', label: t('nav.menu'), icon: <Menu /> },
   ]
   return (

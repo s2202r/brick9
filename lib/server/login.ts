@@ -8,7 +8,7 @@ import { normalisePhone } from '@/lib/domain/phone'
 import { platformHost, secretKey } from './env'
 import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite, phoneFormats, requestHost } from './site'
-import { loginServiceClient, sessionClient } from './supabase'
+import { serviceClient, sessionClient } from './supabase'
 
 async function readPhone(form: FormData): Promise<string | null> {
   const input = z.string().max(30).safeParse(form.get('phone'))
@@ -23,7 +23,7 @@ async function readPhone(form: FormData): Promise<string | null> {
 /** Limit keys are hashed, so the table never holds a phone number or address. */
 async function allowed(kind: string, value: string, limit: number, seconds: number): Promise<boolean> {
   const key = `${kind}:${createHmac('sha256', secretKey()).update(value).digest('hex').slice(0, 32)}`
-  const { data, error } = await loginServiceClient().rpc('take_rate_limit', { p_key: key, p_limit: limit, p_seconds: seconds })
+  const { data, error } = await serviceClient().rpc('take_rate_limit', { p_key: key, p_limit: limit, p_seconds: seconds })
   if (error) throw new Error(error.message)
   return data
 }
@@ -46,7 +46,7 @@ export async function requestCode(_: ActionState, form: FormData): Promise<Actio
   if (!phone) return fail('login.badPhone')
   if (!(await allowed('otp-ip', await clientAddress(), 20, 3600)) || !(await allowed('otp-phone', phone, 5, 3600))) return fail('login.tooMany')
 
-  const { data: may, error } = await loginServiceClient().rpc('may_receive_code', { p_phone: phone, p_tenant: scope as string })
+  const { data: may, error } = await serviceClient().rpc('may_receive_code', { p_phone: phone, p_tenant: scope as string })
   if (error) return dbFail(error)
   if (may) {
     const { error: sendError } = await (await sessionClient()).auth.signInWithOtp({ phone })

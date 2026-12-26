@@ -91,14 +91,14 @@ isOneToOne: false
                   ]
                 },"commissions": {
                   Row: {
-                    "created_at": string,"deal_id": string,"id": string,"membership_id": string,"paid_at": string | null,"paid_paise": number,"payable_paise": number,"status": string,"tenant_id": string,"total_paise": number | null,"updated_at": string
+                    "created_at": string,"deal_id": string,"id": string,"membership_id": string,"paid_at": string | null,"paid_paise": number,"payable_paise": number,"plot_id": string | null,"status": string,"tenant_id": string,"total_paise": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deal_id": string,"id"?: string,"membership_id": string,"paid_at"?: string | null,"paid_paise"?: number,"payable_paise"?: number,"status"?: string,"tenant_id": string,"total_paise"?: number | null,"updated_at"?: string
+                    "created_at"?: string,"deal_id": string,"id"?: string,"membership_id": string,"paid_at"?: string | null,"paid_paise"?: number,"payable_paise"?: number,"plot_id"?: string | null,"status"?: string,"tenant_id": string,"total_paise"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"deal_id"?: string,"id"?: string,"membership_id"?: string,"paid_at"?: string | null,"paid_paise"?: number,"payable_paise"?: number,"status"?: string,"tenant_id"?: string,"total_paise"?: number | null,"updated_at"?: string
+                    "created_at"?: string,"deal_id"?: string,"id"?: string,"membership_id"?: string,"paid_at"?: string | null,"paid_paise"?: number,"payable_paise"?: number,"plot_id"?: string | null,"status"?: string,"tenant_id"?: string,"total_paise"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -112,6 +112,12 @@ isOneToOne: false
       columns: ["tenant_id","membership_id"]
 isOneToOne: false
       referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "commissions_tenant_id_plot_id_fkey"
+      columns: ["tenant_id","plot_id"]
+isOneToOne: false
+      referencedRelation: "plots"
       referencedColumns: ["tenant_id","id"]
     }
                   ]
@@ -972,6 +978,9 @@ isOneToOne: false
 "merge_location":
 { Args: { "p_from": string,"p_to": string }; Returns: undefined
                            },
+"money_summary":
+{ Args: { "p_tenant": string }; Returns: Json
+                           },
 "open_dispute":
 { Args: { "p_lead": string,"p_reason": string,"p_tenant": string }; Returns: string
                            },
@@ -1050,6 +1059,11 @@ isOneToOne: false
                            },
 "take_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_seconds": number }; Returns: boolean
+                           },
+"team_summary":
+{ Args: { "p_tenant": string }; Returns: {
+              "deals": number,"display_name": string,"late_follow_ups": number,"membership_id": string,"open_leads": number,"owed_paise": number,"status": Database["public"]['Enums']["membership_status"],"visits_30d": number
+            }[]
                            },
 "tenant_time_zone":
 { Args: { "p_tenant": string }; Returns: string

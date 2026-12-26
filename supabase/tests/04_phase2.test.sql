@@ -222,5 +222,21 @@ select is((select count(*)::int from public.commissions where tenant_id = :T), 0
 reset role;
 select throws_ok('update public.deal_receipts set amount_paise = 1', '42501', null, 'receipts cannot be edited');
 
+-- summaries and clean-up
+select pg_temp.login(:MANAGER);
+select is((select max(owed_paise) from public.team_summary(:T)), null, 'a manager sees agents'' work but not money');
+select throws_ok(format('select public.money_summary(%L)', :T), '42501', null, 'nor the money summary');
+reset role;
+select pg_temp.login(:AGENT);
+select throws_ok(format('select public.team_summary(%L)', :T), '42501', null, 'an agent cannot compare agents');
+select is((select count(*)::int from public.commissions c join public.plots p on p.id = c.plot_id), 2, 'an agent can tell which plot a commission is for');
+reset role;
+update public.visit_locations set recorded_at = now() - interval '181 days' where kind <> 'live';
+insert into public.disputes (id, tenant_id, lead_id, reason) values ('73000000-0000-4000-8000-000000000001', :T, pg_temp.g('lead'), 'open');
+select is(private.delete_old_locations(), 0, 'old points stay while a dispute is open');
+update public.disputes set resolved_at = now();
+select is(private.delete_old_locations(), 3, 'and go once it is settled');
+select is((select count(*)::int from public.visit_locations), 1, 'recent points stay');
+
 select * from finish();
 rollback;

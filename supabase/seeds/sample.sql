@@ -62,3 +62,7 @@ insert into public.tenant_rera_registrations (tenant_id, state_id, number) value
 insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, rate_paise, road_width_m, front_m, depth_m, facing, land_use, inside_municipal, description) values
   ('50000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000012', 100, '20000000-0000-4000-8000-000000000001', 1850000, 6.10, 9.14, 9.14, 'east', 'residential', false, 'SAMPLE: asli plot nahi hai.'),
   ('50000000-0000-4000-8000-00000000000b', '10000000-0000-4000-8000-000000000111', 1000, '20000000-0000-4000-8000-000000000002', 210000, 9.14, 7.62, 12.19, 'north', 'residential', true, 'SAMPLE: asli plot nahi hai.');
+
+insert into public.visit_slots (tenant_id, starts_at, ends_at, capacity) values
+  ('50000000-0000-4000-8000-00000000000a', '10:00', '12:00', 3), ('50000000-0000-4000-8000-00000000000a', '16:00', '18:00', 3),
+  ('50000000-0000-4000-8000-00000000000b', '10:00', '12:00', 2);

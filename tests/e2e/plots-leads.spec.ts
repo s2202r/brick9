@@ -1,9 +1,6 @@
-import { expect, test, type Browser, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
-import { A, B, state } from './helpers'
-
-const open = async (browser: Browser, who: string) => (await browser.newContext({ storageState: state(who) })).newPage()
-const pdf = { name: 'paper.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%sample\n') }
+import { A, addLead, B, fillPapers, open } from './helpers'
 
 /** The screen says "not found", and nothing about the record was sent, not even hidden. (The status is 200: the loading screen has already been sent.) */
 async function expectHidden(page: Page, url: string, secrets: string[]) {
@@ -12,12 +9,6 @@ async function expectHidden(page: Page, url: string, secrets: string[]) {
   for (const secret of secrets) expect(body).not.toContain(secret)
 }
 
-async function addLead(page: Page, phone: string, name: string) {
-  await page.goto(`${A}/app/leads/new`)
-  await page.getByLabel('Buyer ka mobile number').fill(phone)
-  await page.getByLabel('Buyer ka naam').fill(name)
-  await page.getByLabel('Kya dekhna hai').selectOption({ label: 'Kalyanpur, Dehradun' })
-}
 const save = (page: Page) => page.getByRole('button', { name: 'Lead save karein' }).click()
 
 test('a plot goes live only after both papers, and its papers stay private', async ({ browser }) => {
@@ -33,20 +24,7 @@ test('a plot goes live only after both papers, and its papers stay private', asy
   await expect(owner.getByText('Publish se pehle chahiye')).toBeVisible()
   await expect(owner.getByRole('button', { name: 'Publish karein' })).toHaveCount(0)
 
-  await owner.getByRole('button', { name: 'Badlein: Zameen aur RERA' }).click()
-  await owner.getByLabel('Land use').selectOption('residential')
-  await owner.getByLabel('Nagar seema').selectOption('outside')
-  await owner.getByLabel('RERA number nahi hai to kyun').fill('Sample reason')
-  await owner.getByRole('button', { name: 'Save karein' }).click()
-  await expect(owner.getByRole('dialog')).toHaveCount(0)
-
-  for (const paper of ['Layout approval', 'Title papers']) {
-    await owner.getByRole('button', { name: `Badlein: ${paper}` }).click()
-    await owner.getByLabel('Document', { exact: true }).setInputFiles(pdf)
-    await expect(owner.getByText('1 file taiyaar')).toBeVisible()
-    await owner.getByRole('button', { name: 'Papers check kiye' }).click()
-    await expect(owner.getByRole('dialog')).toHaveCount(0)
-  }
+  await fillPapers(owner)
 
   await owner.getByRole('button', { name: 'Badlein: Photos' }).click()
   await owner.getByLabel('Photos chunein').setInputFiles({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await sharp({ create: { width: 2400, height: 1800, channels: 3, background: '#7a8f5a' } }).jpeg().toBuffer() })

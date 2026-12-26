@@ -4,7 +4,7 @@ import { A, PLATFORM, state } from './helpers'
 
 const screens = [
   [undefined, `${A}/`], [undefined, `${A}/app/login`],
-  ['ownerA', `${A}/app`], ['ownerA', `${A}/app/plots`], ['ownerA', `${A}/app/plots/new`], ['ownerA', `${A}/app/leads`], ['ownerA', `${A}/app/leads/new`], ['ownerA', `${A}/app/profile`], ['ownerA', `${A}/app/team`], ['ownerA', `${A}/app/settings/locations`],
+  ['ownerA', `${A}/app`], ['ownerA', `${A}/app/plots`], ['ownerA', `${A}/app/plots/new`], ['ownerA', `${A}/app/leads`], ['ownerA', `${A}/app/leads/new`], ['ownerA', `${A}/app/profile`], ['ownerA', `${A}/app/visits`], ['ownerA', `${A}/app/deals`], ['ownerA', `${A}/app/commission`], ['ownerA', `${A}/app/agents`], ['ownerA', `${A}/app/settings/slots`], ['ownerA', `${A}/app/settings/rates`], ['agentA', `${A}/app/install`], ['ownerA', `${A}/app/team`], ['ownerA', `${A}/app/settings/locations`],
   ['admin', `${PLATFORM}/admin/locations`], ['admin', `${PLATFORM}/admin/locations/import`], ['admin', `${PLATFORM}/admin/land-units`], ['admin', `${PLATFORM}/admin/state-rules`],
 ] as const
 

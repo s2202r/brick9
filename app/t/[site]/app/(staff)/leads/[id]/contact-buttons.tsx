@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { t } from '@/lib/i18n'
 import { contactLead } from '@/lib/server/leads'
 
-export function ContactButtons({ lead }: { lead: string }) {
+export function ContactButtons({ lead, quiet }: { lead: string; quiet?: boolean }) {
   const [pending, start] = useTransition()
   const [error, setError] = useState('')
   const go = (how: 'call' | 'whatsapp') => start(async () => {
@@ -17,8 +17,8 @@ export function ContactButtons({ lead }: { lead: string }) {
   return (
     <div>
       <div className="grid grid-cols-2 gap-2">
-        <Button size="lg" aria-disabled={pending} onClick={() => !pending && go('call')}><Phone />{t('leads.call')}</Button>
-        <Button size="lg" variant="secondary" aria-disabled={pending} onClick={() => !pending && go('whatsapp')}><MessageCircle />WhatsApp</Button>
+        <Button size={quiet ? undefined : 'lg'} variant={quiet ? 'secondary' : 'primary'} aria-disabled={pending} onClick={() => !pending && go('call')}><Phone />{t('leads.call')}</Button>
+        <Button size={quiet ? undefined : 'lg'} variant="secondary" aria-disabled={pending} onClick={() => !pending && go('whatsapp')}><MessageCircle />WhatsApp</Button>
       </div>
       <p role="alert" className="font-medium text-danger">{error}</p>
     </div>

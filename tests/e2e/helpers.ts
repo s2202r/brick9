@@ -1,4 +1,4 @@
-import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, type APIRequestContext, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
 
 export const A = 'http://namuna.localhost:3100'
 export const B = 'http://udaharan.localhost:3100'
@@ -18,4 +18,47 @@ export async function login(page: Page, origin: string, phone: string, path = '/
 export function get(request: APIRequestContext, url: string, headers: Record<string, string> = {}) {
   const { host, pathname } = new URL(url)
   return request.get(`http://localhost:3100${pathname}`, { headers: { ...headers, host }, maxRedirects: 0 })
+}
+
+export const open = async (browser: Browser, who: string, options: BrowserContextOptions = {}) => (await browser.newContext({ storageState: state(who), ...options })).newPage()
+
+export async function addLead(page: Page, phone: string, name: string) {
+  await page.goto(`${A}/app/leads/new`)
+  await page.getByLabel('Buyer ka mobile number').fill(phone)
+  await page.getByLabel('Buyer ka naam').fill(name)
+  await page.getByLabel('Kya dekhna hai').selectOption({ label: 'Kalyanpur, Dehradun' })
+}
+
+/** On a draft plot's page: everything that publishing asks for. */
+export async function fillPapers(owner: Page) {
+  await owner.getByRole('button', { name: 'Badlein: Zameen aur RERA' }).click()
+  await owner.getByLabel('Land use').selectOption('residential')
+  await owner.getByLabel('Nagar seema').selectOption('outside')
+  await owner.getByLabel('RERA number nahi hai to kyun').fill('Sample reason')
+  await owner.getByRole('button', { name: 'Save karein' }).click()
+  await expect(owner.getByRole('dialog')).toHaveCount(0)
+  for (const paper of ['Layout approval', 'Title papers']) {
+    await owner.getByRole('button', { name: `Badlein: ${paper}` }).click()
+    await owner.getByLabel('Document', { exact: true }).setInputFiles({ name: 'paper.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%sample\n') })
+    await expect(owner.getByText('1 file taiyaar')).toBeVisible()
+    await owner.getByRole('button', { name: 'Papers check kiye' }).click()
+    await expect(owner.getByRole('dialog')).toHaveCount(0)
+  }
+}
+
+export async function publishPlot(owner: Page, size: string, rate: string, point: string) {
+  await owner.goto(`${A}/app/plots/new`)
+  await owner.getByLabel('Area').selectOption({ label: 'Kalyanpur' })
+  await owner.getByLabel('Size').fill(size)
+  await owner.getByLabel('Rate per gaj').fill(rate)
+  await owner.getByRole('button', { name: 'Draft save karein' }).click()
+  await owner.waitForURL(/\/app\/plots\/[0-9a-f-]{36}$/)
+  await fillPapers(owner)
+  await owner.getByRole('button', { name: 'Badlein: Exact jagah' }).click()
+  await owner.getByLabel('Latitude, longitude').fill(point)
+  await owner.getByRole('button', { name: 'Save karein' }).click()
+  await expect(owner.getByRole('dialog')).toHaveCount(0)
+  await owner.getByRole('button', { name: 'Publish karein' }).click()
+  await expect(owner.getByText('Live', { exact: true })).toBeVisible()
+  return (await owner.getByText(/^P-\d+ ·/).first().innerText()).match(/P-\d+/)![0]
 }

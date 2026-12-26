@@ -56,7 +56,7 @@ Check current official docs before using an API you are unsure of.
 
 - `proxy.ts`: host to tenant, session refresh. `app/t/[site]` and `app/platform` are only reachable through it; `[site]` is the hostname
 - `lib/server/access.ts`: `staffPage` for pages, `staffAction` for server actions, `platformAdmin` for the platform. Every action checks again
-- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `loginServiceClient` skips it and is for `login.ts` only
+- `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts` and `buyer.ts` call
 - Database errors are short codes (`last_owner`); add `error.<code>` to `messages/` to give one a sentence
 - `private.*` SQL functions are helpers; `public.*` functions are the API, and each needs an explicit grant
 - Forms use `ActionForm`, which keeps input when the server refuses it. `FormSheet` puts one in a bottom sheet and closes it once saved

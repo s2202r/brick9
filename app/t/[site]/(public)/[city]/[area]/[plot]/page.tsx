@@ -86,10 +86,10 @@ export default async function PlotPage({ params }: Props) {
         </div>
       )}
 
-      <div className="mx-auto max-w-7xl pt-1 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)] lg:gap-x-14 lg:px-8 lg:pt-8">
+      <div className="mx-auto max-w-7xl pt-1 max-lg:flex max-lg:flex-col lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(21rem,1fr)] lg:gap-x-14 lg:px-8 lg:pt-8">
         {(is.byRate || plot.photos.length === 0) && (
-          <figure className={plot.photos.length > 0 ? 'max-lg:hidden' : undefined}>
-            <Hologram {...plot} labels={drawn ? { front: ft(plot.frontM!), depth: ft(plot.depthM!) } : null} className="aspect-[4/3] w-full border-line lg:rounded-xl lg:border"
+          <figure className={plot.photos.length > 0 ? 'max-lg:order-1 max-lg:mt-8' : undefined}>
+            <Hologram {...plot} labels={drawn ? { front: ft(plot.frontM!), depth: ft(plot.depthM!), road: plot.roadM && t('plot.road', { n: feet(plot.roadM) }) } : null} className="aspect-[4/3] w-full border-line lg:rounded-xl lg:border"
               alt={is.byRate && drawn ? (plot.roadM === null ? t('plot.sceneAltNoRoad', { front: feet(plot.frontM!), depth: feet(plot.depthM!) }) : t('plot.sceneAlt', { front: feet(plot.frontM!), depth: feet(plot.depthM!), road: feet(plot.roadM) })) : t(`type.${plot.type}`)} />
             <figcaption className="px-4 pt-2 text-base text-ink-soft lg:px-0">{t(!is.byRate ? 'plot.artNote' : drawn ? 'plot.sceneNote' : 'plot.planNote')}</figcaption>
           </figure>
@@ -112,7 +112,7 @@ export default async function PlotPage({ params }: Props) {
           </div>
         </div>
 
-        <div className="min-w-0 space-y-12 px-4 pt-9 lg:col-start-1 lg:px-0 lg:pt-10">
+        <div className="min-w-0 space-y-12 px-4 pt-9 max-lg:order-2 lg:col-start-1 lg:px-0 lg:pt-10">
           <dl className="tnum grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:gap-4">
             {specs.map(([Icon, k, v]) => <div key={k} className="rounded-lg border border-line bg-surface p-4"><Icon className="mb-2 size-6 text-accent-text" aria-hidden /><dt className="text-base text-ink-soft">{k}</dt><dd className="text-lg leading-snug font-bold">{v}</dd></div>)}
           </dl>

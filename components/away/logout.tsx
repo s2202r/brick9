@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { LogOut } from 'lucide-react'
+import { useState, type ComponentProps } from 'react'
 import { Button } from '@/components/ui/button'
 import { queued, wipePhone } from '@/lib/client/phone-store'
 import { useT } from '@/lib/i18n/client'
@@ -7,7 +8,7 @@ import { isNetworkError } from '@/lib/domain/offline'
 import { logout } from '@/lib/server/login'
 
 /** Logging out also clears what this phone keeps, and stops its notifications. */
-export function LogoutButton() {
+export function LogoutButton({ home, variant = 'secondary', ...look }: { /** On the public website: stay there afterwards. */ home?: boolean } & Pick<ComponentProps<typeof Button>, 'variant' | 'size' | 'block' | 'className'>) {
   const t = useT()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -20,7 +21,7 @@ export function LogoutButton() {
       const reg = await navigator.serviceWorker?.getRegistration('/app')
       const push = await reg?.pushManager?.getSubscription()
       await push?.unsubscribe()
-      await logout(push?.endpoint)
+      await logout(push?.endpoint, home)
     } catch (error) {
       setBusy(false)
       if (!isNetworkError(error)) throw error
@@ -30,5 +31,5 @@ export function LogoutButton() {
       wipePhone()
     }
   }
-  return <><Button variant="secondary" aria-disabled={busy} onClick={() => void go()}>{t('profile.logout')}</Button><p role="alert" className="mt-2 font-medium text-danger empty:hidden">{message}</p></>
+  return <><Button variant={variant} {...look} aria-disabled={busy} onClick={() => void go()}>{home && <LogOut aria-hidden />}{t('profile.logout')}</Button><p role="alert" className="mt-2 font-medium text-danger empty:hidden">{message}</p></>
 }

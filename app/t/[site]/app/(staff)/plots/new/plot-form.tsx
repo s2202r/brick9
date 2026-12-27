@@ -34,12 +34,13 @@ export function PlotForm({ areas, projects, start, within }: { areas: AreaOption
   const [price, setPrice] = useState(start?.price ?? '')
   const [front, setFront] = useState(start?.front ?? '')
   const [depth, setDepth] = useState(start?.depth ?? '')
+  const [road, setRoad] = useState(start?.road ?? '')
   const is = traits(type)
   // The inside of a flat or shop is told in square feet, land in the unit people use there.
   const usual = is.carpet ? area.units.find((u) => Math.abs(u.factor - FT * FT) < 0.0001) : undefined
   const unit = area.units.find((u) => u.id === unitId) ?? usual ?? area.units.find((u) => u.isDefault) ?? area.units[0]!
   const cities = [...new Set(areas.map((a) => a.city))]
-  const [f, d] = [Number(front), Number(depth)]
+  const [f, d, r] = [Number(front), Number(depth), Number(road)]
   const total = is.byRate ? (Number(size) > 0 && Number(rate) > 0 && Number(size) * Number(rate) < 1e12 ? plotPricePaise(Number(size), rupeesToPaise(Number(rate))) : null) : Number(price) > 0 && Number(price) <= 1e12 ? rupeesToPaise(Number(price)) : null
   const number = { type: 'number', inputMode: 'decimal', step: 'any', min: '0' } as const
   const whole = { type: 'number', inputMode: 'numeric', step: '1', min: '1' } as const
@@ -128,12 +129,12 @@ export function PlotForm({ areas, projects, start, within }: { areas: AreaOption
         <div className="grid grid-cols-3 items-end gap-3">
           {is.land && <Field label={t('plots.front')} name="front" {...number} value={front} onChange={(e) => setFront(e.target.value)} />}
           {is.land && <Field label={t('plots.depth')} name="depth" {...number} value={depth} onChange={(e) => setDepth(e.target.value)} />}
-          <Field label={t('plots.road')} name="road" {...number} defaultValue={start?.road} />
+          <Field label={t('plots.road')} name="road" {...number} value={road} onChange={(e) => setRoad(e.target.value)} />
         </div>
         <p className="mt-2 text-base text-ink-soft">{t('plots.feet')}</p>
       </div>
       {is.byRate && f > 0 && d > 0 && (
-        <Hologram type="plot" code="new" frontM={f * FT} depthM={d * FT} labels={{ front: t('unit.ft', { n: f }), depth: t('unit.ft', { n: d }) }} alt={t('plots.preview')} className="aspect-[4/3] w-full rounded-lg" />
+        <Hologram type="plot" code="new" frontM={f * FT} depthM={d * FT} roadM={r > 0 ? r * FT : null} labels={{ front: t('unit.ft', { n: f }), depth: t('unit.ft', { n: d }), road: r > 0 ? t('plot.road', { n: r }) : null }} alt={t('plots.preview')} className="aspect-[4/3] w-full rounded-lg" />
       )}
       <SelectField label={t('plot.fact.facing')} name="facing" defaultValue={start?.facing ?? ''}>
         <option value="">{t('plots.unknown')}</option>

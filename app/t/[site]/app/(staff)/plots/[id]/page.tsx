@@ -119,7 +119,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
           {photos.map((m, i) => <li key={m.id} className={cn('shrink-0 snap-center', photos.length > 1 ? 'w-[85%] lg:w-96' : 'w-full')}><img src={m.url} alt={t('plots.photoAlt', { n: i + 1, code: p.code.toUpperCase() })} className="aspect-[4/3] w-full rounded-lg object-cover" /></li>)}
         </ul>
       ) : (
-        <Hologram type={p.property_type} code={p.code} frontM={p.front_m} depthM={p.depth_m} sqm={p.size_sqm} labels={p.front_m && p.depth_m ? { front: t('unit.ft', { n: feet(p.front_m) }), depth: t('unit.ft', { n: feet(p.depth_m) }) } : null} alt={t('plots.preview')} className="aspect-[4/3] w-full rounded-xl shadow-soft lg:aspect-[2/1]" />
+        <Hologram type={p.property_type} code={p.code} frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} sqm={p.size_sqm} labels={p.front_m && p.depth_m ? { front: t('unit.ft', { n: feet(p.front_m) }), depth: t('unit.ft', { n: feet(p.depth_m) }), road: p.road_width_m && t('plot.road', { n: feet(p.road_width_m) }) } : null} alt={t('plots.preview')} className="aspect-[4/3] w-full rounded-xl shadow-soft lg:aspect-[2/1]" />
       )}
 
       <dl className="tnum card my-5 grid grid-cols-2 gap-x-4 gap-y-4 p-5 sm:grid-cols-3">

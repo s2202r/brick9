@@ -39,28 +39,31 @@ const MODELS: Record<Exclude<PropertyType, 'plot'>, { solid?: Box[]; gable?: Box
   project: { solid: [[-84, -74, 0, 40, 40, 92, 3, 3, 6], [-20, -78, 0, 44, 44, 150, 3, 3, 10], [44, -70, 0, 36, 44, 108, 3, 3, 7], [-82, 14, 0, 34, 48, 66, 2, 4, 4], [38, 16, 0, 46, 40, 46, 4, 3, 3], [-26, 14, 0, 44, 44, 3]] },
 }
 
-type Props = { type: PropertyType; code: string; frontM?: number | null; depthM?: number | null; sqm?: number; roadM?: number | null; labels?: { front: string; depth: string } | null; alt?: string; className?: string }
+type Props = { type: PropertyType; code: string; frontM?: number | null; depthM?: number | null; sqm?: number; roadM?: number | null; labels?: { front: string; depth: string; road?: string | 0 | null } | null; alt?: string; className?: string }
 
-export function Hologram({ type, code, frontM, depthM, sqm = 100, labels, alt, className }: Props) {
+export function Hologram({ type, code, frontM, depthM, sqm = 100, roadM, labels, alt, className }: Props) {
   const seed = [...code].reduce((n, c) => n + c.charCodeAt(0), 0)
   let body
   if (type === 'plot') {
     // The boundary keeps the real proportions. With no measurements it is a square, and carries none.
     const [f, d] = frontM && depthM ? [frontM, depthM] : [Math.sqrt(sqm), Math.sqrt(sqm)]
-    const k = 128 / Math.max(f, d)
+    // A known road has its real width too, so everything shrinks together when the road is wide.
+    const k = Math.min(128 / Math.max(f, d), 175 / (d + (roadM ?? 0)))
+    const road = roadM ? Math.max(roadM * k, 14) : 26
     const [w, l] = [(f * k) / 2, (d * k) / 2]
     const corners: P3[] = [[-w, -l, 0], [w, -l, 0], [w, l, 0], [-w, l, 0]]
     const up = (z: number) => corners.map(([x, y]): P3 => [x, y, z])
     body = (
-      <>
-        <polygon points={poly([[-170, l + 14, 0], [170, l + 14, 0], [170, l + 40, 0], [-170, l + 40, 0]])} fill="var(--model-road)" stroke="var(--model-line)" /><path d={`M${iso([-170, l + 27, 0])}L${iso([170, l + 27, 0])}`} stroke="var(--model-line)" strokeDasharray="10 9" />
+      <g transform={`translate(${(road * 0.433).toFixed(1)} ${(-road * 0.25).toFixed(1)})`}>
+        <polygon points={poly([[-420, l + 5, 0], [420, l + 5, 0], [420, l + 5 + road, 0], [-420, l + 5 + road, 0]])} fill="var(--model-road)" stroke="var(--model-line)" /><path d={`M${iso([-420, l + 5 + road / 2, 0])}L${iso([420, l + 5 + road / 2, 0])}`} stroke="var(--model-line)" strokeDasharray="10 9" />
         <polygon points={poly(corners)} fill="var(--holo-left)" stroke="none" />
         {[0.25, 0.5, 0.75].map((v) => <path key={v} d={`M${iso([-w + 2 * w * v, -l, 0])}L${iso([-w + 2 * w * v, l, 0])}M${iso([-w, -l + 2 * l * v, 0])}L${iso([w, -l + 2 * l * v, 0])}`} strokeOpacity={0.3} />)}
         {[[0, 1], [1, 2], [2, 3], [3, 0]].map(([a, b]) => <polygon key={a} points={poly([up(0)[a!]!, up(0)[b!]!, up(22)[b!]!, up(22)[a!]!])} fill="var(--glow)" fillOpacity={0.13} stroke="none" />)}
         <polygon points={poly(up(22))} fill="none" strokeOpacity={0.6} /><polygon points={poly(corners)} fill="none" strokeWidth={3.5} />
         {up(0).map((p, i) => <g key={i}><path d={`M${iso(p)}L${iso(up(34)[i]!)}`} strokeWidth={2} /><circle cx={iso(up(34)[i]!).split(',')[0]} cy={iso(up(34)[i]!).split(',')[1]} r={3.6} fill="var(--lamp)" stroke="none" /></g>)}
-        {labels && frontM && depthM && [[iso([0, l + 60, 0]), labels.front], [iso([w + 32, 0, 0]), labels.depth]].map(([at, text]) => <text key={at} x={at!.split(',')[0]} y={at!.split(',')[1]} textAnchor="middle" dominantBaseline="middle" fontSize={17} fontWeight={700} fill="var(--on-night)" stroke="var(--night)" strokeWidth={5} paintOrder="stroke">{text}</text>)}
-      </>
+        {/* Each measure lies along the line it belongs to. */}
+        {labels && frontM && depthM && ([[[0, l - 13, 0], 30, labels.front, 'var(--night)'], [[w + 15, 0, 0], -30, labels.depth, 'var(--night)'], [[0, l + 5 + road / 2, 0], 30, labels.road, 'var(--model-road)']] as const).map(([at, turn, text, edge]) => text && <text key={turn + edge} transform={`translate(${iso([...at])}) rotate(${turn})`} textAnchor="middle" dominantBaseline="central" fontSize={17} fontWeight={700} fill="var(--on-night)" stroke={edge} strokeWidth={5} paintOrder="stroke">{text}</text>)}
+      </g>
     )
   } else {
     const m = MODELS[type]

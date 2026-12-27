@@ -1581,5 +1581,6 @@
   "page.listWaiting": "You appear there once you have a live property or are verified.",
   "page.notVerified": "Not verified yet. The platform team checks your papers and sets the mark. A new business name has to be checked again.",
   "error.rera_missing": "This business has no valid RERA number saved.",
-  "page.listOff": "Take my business off the dealer list"
+  "page.listOff": "Take my business off the dealer list",
+  "site.account": "My account"
 }

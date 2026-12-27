@@ -1,7 +1,10 @@
+import { redirect } from 'next/navigation'
 import { LoginForm } from '@/components/forms/login-form'
 import { Hologram } from '@/components/art/hologram'
 import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
+import { safeNextPath } from '@/lib/domain/host'
+import { currentUserId } from '@/lib/server/access'
 import { loginWays } from '@/lib/server/integrations'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { getSite } from '@/lib/server/site'
@@ -12,6 +15,7 @@ export default async function Login({ params, searchParams }: { params: Promise<
   const t = await getT()
   const site = await getSite((await params).site)
   const { next } = await searchParams
+  if (await currentUserId()) redirect(safeNextPath(next, '/app'))
   return (
     <main className="relative isolate flex min-h-dvh flex-col justify-end bg-night px-3 pt-40 pb-6 lg:items-center lg:justify-center lg:py-16">
       <Hologram type="project" code={site.name} className="absolute inset-x-0 top-0 -z-10 h-[52dvh] w-full lg:h-full" />

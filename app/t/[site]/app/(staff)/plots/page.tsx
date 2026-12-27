@@ -48,7 +48,7 @@ export default async function Plots({ params }: { params: Promise<{ site: string
                   {/* Signed links change every time, so the image optimiser could never reuse them. */}
                   
                   {photo ? <img src={photo} alt="" loading="lazy" className="size-full object-cover" />
-                    : <Hologram type={p.property_type} code={p.code} frontM={p.front_m} depthM={p.depth_m} className="size-full" />}
+                    : <Hologram type={p.property_type} code={p.code} frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} className="size-full" />}
                   <Chip tone={p.status === 'published' ? 'success' : 'neutral'} className={cn('absolute top-3 left-3 font-semibold shadow-soft', p.status !== 'published' && 'bg-surface')}>{t(`plotStatus.${p.status}`)}</Chip>
                 </span>
                 <span className="block p-4 leading-snug">

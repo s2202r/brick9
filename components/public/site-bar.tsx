@@ -12,7 +12,7 @@ export const hasOwnBar = (path: string) => /^\/book(\/|$)/.test(path) || /-p-\d+
 export const barItem = 'press flex h-15 w-full flex-col items-center justify-center gap-0.5 px-1 text-[0.75rem] leading-tight font-medium text-ink-soft [&_svg]:size-6'
 
 /** On phones the way around stands at the bottom, under the thumb, and leaves the top to the broker's name. */
-export function SiteBar({ words, phone, city, cities, links }: { words: { menu: string; home: string; find: string; call: string; login: string }; phone: string | null; city?: string; cities: { slug: string; name: string }[]; links: NavLink[] }) {
+export function SiteBar({ words, phone, city, cities, links, out }: { words: { menu: string; home: string; find: string; call: string; login: string }; phone: string | null; city?: string; cities: { slug: string; name: string }[]; links: NavLink[]; out?: React.ReactNode }) {
   const path = usePathname()
   if (hasOwnBar(path)) return null
   const link = (href: string, label: string, icon: React.ReactNode, on: boolean) => <li className="min-w-0 flex-1"><Link href={href} prefetch={href === '/app' ? false : undefined} aria-current={on ? 'page' : undefined} className={cn(barItem, on && 'font-bold text-accent-text')}>{icon}<span className="max-w-full truncate">{label}</span></Link></li>
@@ -27,7 +27,7 @@ export function SiteBar({ words, phone, city, cities, links }: { words: { menu: 
             ? <li className="min-w-0 flex-1"><CityPicker current={city} cities={cities} bar /></li>
             : phone && <li className="min-w-0 flex-1"><a href={`tel:${phone}`} className={barItem}><Phone aria-hidden /><span className="max-w-full truncate">{words.call}</span></a></li>}
           {link('/app', words.login, <UserRound aria-hidden />, false)}
-          <li className="min-w-0 flex-1"><NavSheet links={links} bar /></li>
+          <li className="min-w-0 flex-1"><NavSheet links={links} bar out={out} /></li>
         </ul>
       </nav>
     </>

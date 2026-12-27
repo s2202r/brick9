@@ -9,6 +9,8 @@ export function cleanHost(header: string | null | undefined): string | null {
 /** Only same-site paths may follow a login, so a link cannot send someone to another site. */
 export function safeNextPath(next: string | null | undefined, fallback: string): string {
   if (!next || !/^\/(?![/\\])[\w\-./?=&%]*$/.test(next)) return fallback
+  // The login page sends people who are logged in onwards; never back to itself.
+  if (/^\/(app|admin)\/login/.test(next)) return fallback
   return next
 }
 

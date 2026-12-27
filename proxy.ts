@@ -8,6 +8,7 @@ import { cookieOptions } from '@/lib/server/supabase'
 
 const TTL_MS = 15_000
 const OPEN_WHEN_SUSPENDED = /^\/(app|app-icon|media|manifest\.webmanifest|sw\.js|privacy|terms|my-visit|v|report)(\/|$)/
+const NOT_A_PAGE = /^\/(media|app-icon|mark|og|manifest\.webmanifest|sw\.js|robots\.txt|sitemap\.xml)(\/|$)/
 const known = new Map<string, { site: Site; until: number }>()
 
 async function findSite(host: string): Promise<Site | null> {
@@ -91,9 +92,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`${request.nextUrl.protocol}//${site.movedTo}${port}${pathname}${search}`), 307)
   }
 
-  const needsSession = /^\/(app|admin|signup|onboarding)(\/|$)/.test(pathname)
-  const changed = needsSession ? await refreshSession(request) : []
-
   const headers = new Headers(request.headers)
   for (const name of [...headers.keys()]) if (name.startsWith('x-tenant') || name.startsWith('x-site')) headers.delete(name)
 
@@ -102,12 +100,18 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(to(`/t/${encodeURIComponent(host)}/closed`), { request: { headers }, status: 503, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } })
   }
 
+  const needsSession = /^\/(app|admin|signup|onboarding)(\/|$)/.test(pathname)
+  // Public pages say "My account" to somebody who is logged in, so an ageing login must be renewed there too. Nobody else pays for it.
+  const loggedIn = !NOT_A_PAGE.test(pathname) && request.cookies.getAll().some((c) => /^sb-.+-auth-token(\.\d+)?$/.test(c.name))
+  const changed = needsSession || loggedIn ? await refreshSession(request) : []
+  if (changed.length > 0) headers.set('cookie', request.headers.get('cookie') ?? '')
+
   // A folder named sitemap.xml is special to Next.js and would be built once for everybody.
   const inside = pathname === '/' ? '' : pathname === '/sitemap.xml' ? '/site-map' : pathname
   const prefix = isPlatform ? '/platform' : `/t/${encodeURIComponent(host)}`
   const response = NextResponse.rewrite(to(prefix + inside), { request: { headers } })
   for (const { name, value, options } of changed) response.cookies.set(name, value, options)
-  if (needsSession) response.headers.set('Cache-Control', 'private, no-store')
+  if (needsSession || loggedIn) response.headers.set('Cache-Control', 'private, no-store')
   if (needsSession || (isPlatform ? !/^\/(dealers(\/.*)?|pricing|terms|privacy|policies\/.*|mark|robots\.txt|media\/.*)?$/.test(pathname) : !site || site.kind === 'preview' || site.isSample)) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return response
 }

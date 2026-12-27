@@ -1,5 +1,6 @@
 import { Phone, UserRound } from 'lucide-react'
 import Link from 'next/link'
+import { LogoutButton } from '@/components/away/logout'
 import { CityPicker } from '@/components/public/city-picker'
 import { MyVisitLink } from '@/components/public/my-visit-link'
 import { NavSheet } from '@/components/public/nav-sheet'
@@ -9,9 +10,11 @@ import { TrayBar } from '@/components/public/tray'
 import { Button } from '@/components/ui/button'
 import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
+import { StaffWords } from '@/components/ui/staff-words'
 import { OfflineBanner } from '@/components/ui/offline-banner'
 import { pageHref, pageIsOpen, SITE_PAGES } from '@/lib/domain/pages'
 import { POLICIES, policyPath } from '@/lib/domain/policies'
+import { currentUserId } from '@/lib/server/access'
 import { getT } from '@/lib/server/lang'
 import { chosenCity, livePlots, siteInfo } from '@/lib/server/public'
 import { getSite } from '@/lib/server/site'
@@ -23,7 +26,10 @@ export default async function PublicLayout({ children, params }: { children: Rea
   const [city, plots] = await Promise.all([chosenCity(info), livePlots(site.tenantId)])
   const hasProjects = plots.some((p) => p.type === 'project')
   const links = [...SITE_PAGES.filter((p) => pageIsOpen(p, info, hasProjects)).map((p) => ({ href: pageHref(p), label: t(`pages.${p}`) })), { href: '/contact', label: t('site.contact') }]
-  const menu = [...links, { href: '/app', label: t('home.staff') }]
+  const signedIn = (await currentUserId()) !== null
+  const account = t(signedIn ? 'site.account' : 'home.staff')
+  const menu = [...links, { href: '/app', label: account }]
+  const out = signedIn && <StaffWords><LogoutButton home block /></StaffWords>
   const cities = info.cities.map((c) => ({ slug: c.slug, name: t.place(c) }))
   const link = 'inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
   return (
@@ -41,9 +47,10 @@ export default async function PublicLayout({ children, params }: { children: Rea
           {city && cities.length > 1 && <CityPicker current={city.slug} cities={cities} />}
           <LanguagePicker compact />
           <ModeButton className="max-sm:hidden" />
-          <Link href="/app" prefetch={false} aria-label={t('home.staff')} title={t('home.staff')} className="press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-semibold max-sm:hidden lg:flex lg:w-auto lg:gap-2 lg:px-4"><UserRound className="size-5" aria-hidden /><span className="hidden lg:inline">{t('login.short')}</span></Link>
+          <Link href="/app" prefetch={false} aria-label={account} title={account} className="press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-semibold max-sm:hidden lg:flex lg:w-auto lg:gap-2 lg:px-4"><UserRound className="size-5" aria-hidden /><span className="hidden lg:inline">{t(signedIn ? 'site.account' : 'login.short')}</span></Link>
+          {signedIn && <div className="hidden lg:block"><StaffWords><LogoutButton home size="sm" variant="quiet" /></StaffWords></div>}
           {site.contactPhone && <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
-          <NavSheet links={menu} />
+          <NavSheet links={menu} out={out} />
         </div>
         <nav aria-label={t('common.menu')} className="hidden border-t border-line lg:block">
           <ul className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-1 px-5">
@@ -68,11 +75,11 @@ export default async function PublicLayout({ children, params }: { children: Rea
           </ul>
           <ul>
             {POLICIES.site.map((p) => <li key={p}><Link className={link} href={policyPath(p)}>{t(`policy.${p}`)}</Link></li>)}
-            <li><Link className={link} href="/app" prefetch={false}>{t('home.staff')}</Link></li>
+            <li><Link className={link} href="/app" prefetch={false}>{account}</Link></li>
           </ul>
         </div>
       </footer>
-      <SiteBar words={{ menu: t('common.menu'), home: t('bar.home'), find: t('bar.find'), call: t('home.call'), login: t('login.short') }} phone={site.contactPhone} city={city?.slug} cities={cities} links={menu} />
+      <SiteBar words={{ menu: t('common.menu'), home: t('bar.home'), find: t('bar.find'), call: t('home.call'), login: t(signedIn ? 'site.account' : 'login.short') }} phone={site.contactPhone} city={city?.slug} cities={cities} links={menu} out={out} />
       <TrayBar />
     </div>
   )

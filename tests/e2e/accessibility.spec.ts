@@ -9,7 +9,7 @@ const screens = [
   ['ownerA', `${A}/app`], ['ownerA', `${A}/app/plots`], ['ownerA', `${A}/app/plots/new`], ['ownerA', `${A}/app/leads`], ['ownerA', `${A}/app/leads/new`], ['ownerA', `${A}/app/profile`], ['ownerA', `${A}/app/visits`], ['ownerA', `${A}/app/deals`], ['ownerA', `${A}/app/commission`], ['ownerA', `${A}/app/agents`], ['ownerA', `${A}/app/settings/slots`], ['ownerA', `${A}/app/settings/rates`], ['agentA', `${A}/app/install`], ['agentA', `${A}/app/plots/new`], ['ownerA', `${A}/app/team`], ['ownerA', `${A}/app/settings/locations`],
   ['ownerA', `${A}/app/reports`], ['ownerA', `${A}/app/notifications`], ['ownerA', `${A}/app/settings/messages`], ['ownerA', `${A}/app/privacy-requests`], ['admin', `${PLATFORM}/admin/messages`],
   ['admin', `${PLATFORM}/admin/locations`], ['admin', `${PLATFORM}/admin/locations/import`], ['admin', `${PLATFORM}/admin/land-units`], ['admin', `${PLATFORM}/admin/state-rules`],
-  ...['/', '/pricing', '/terms', '/privacy', '/policies/refunds', '/signup', '/admin/login'].map((path) => [undefined, PLATFORM + path] as const), ['admin', `${PLATFORM}/onboarding`],
+  ...['/', '/pricing', '/dealers', '/dealers/uttarakhand?show=properties', '/dealers?q=deh', '/terms', '/privacy', '/policies/refunds', '/signup', '/admin/login'].map((path) => [undefined, PLATFORM + path] as const), ['admin', `${PLATFORM}/onboarding`],
   ...['credits', 'invoices', 'support-access'].map((path) => ['ownerA', `${A}/app/settings/${path}`] as const), ['partner', `${B}/app/settings/credits`], ['ownerA', `${A}/app/export`],
   ...['', '/tenants', '/tenants/50000000-0000-4000-8000-00000000000a', '/domains', '/credits', '/payments', '/abuse', '/integrations', '/look'].map((path) => ['admin', `${PLATFORM}/admin${path}`] as const),
 ] as const
@@ -41,7 +41,7 @@ for (const lang of ['en', 'hi', 'pa', 'mr', 'gu']) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - screen.width), path).toBeLessThanOrEqual(0)
     }
     await context.addCookies([{ name: 'lang', value: lang, url: PLATFORM }])
-    for (const path of ['/', '/pricing', '/terms', '/policies/data-protection', '/signup']) {
+    for (const path of ['/', '/pricing', '/dealers', '/dealers?show=properties', '/terms', '/policies/data-protection', '/signup']) {
       await page.goto(PLATFORM + path)
       await expect(page.locator('h1')).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth - screen.width), path).toBeLessThanOrEqual(0)

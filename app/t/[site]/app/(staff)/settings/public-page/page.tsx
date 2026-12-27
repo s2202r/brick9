@@ -2,14 +2,18 @@ import { ExternalLink } from 'lucide-react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field, SelectField, TextField } from '@/components/forms/field'
 import { FormSheet } from '@/components/forms/form-sheet'
+import { Chip } from '@/components/ui/chip'
 import { Button } from '@/components/ui/button'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { SOCIAL, socialName, type Social } from '@/lib/domain/social'
+import { DEALER_CHECKS } from '@/lib/domain/directory'
 import { showDate } from '@/lib/domain/time'
+import { originOf } from '@/lib/server/env'
 import { staffPage } from '@/lib/server/access'
 import { getT, pageTitle } from '@/lib/server/lang'
+import { platformAddress, platformName } from '@/lib/server/platform'
 import { getSite } from '@/lib/server/site'
-import { removeRera, savePublicPage, saveRera } from '@/lib/server/site-settings'
+import { removeRera, saveListed, savePublicPage, saveRera } from '@/lib/server/site-settings'
 
 export const generateMetadata = pageTitle('nav.website')
 
@@ -19,7 +23,7 @@ export default async function PublicPage({ params }: { params: Promise<{ site: s
   const staff = await staffPage(site, ['owner'])
   if (!staff) return <PermissionDenied />
   const [tenant, settings, rera, states] = await Promise.all([
-    staff.db.from('tenants').select('contact_phone, whatsapp_phone, contact_email').eq('id', site.tenantId).single(),
+    staff.db.from('tenants').select('contact_phone, whatsapp_phone, contact_email, in_directory, verified_on, verified_checks').eq('id', site.tenantId).single(),
     staff.db.from('tenant_settings').select('headline_template, home_title_template, area_title_template, about, legal_name, address, social').eq('tenant_id', site.tenantId).single(),
     staff.db.from('tenant_rera_registrations').select('state_id, number, valid_until, locations(name_en, name_hi)').eq('tenant_id', site.tenantId).order('number'),
     staff.db.from('locations').select('id, name_en, name_hi').eq('level', 'state').eq('is_active', true).order('name_en'),
@@ -28,6 +32,8 @@ export default async function PublicPage({ params }: { params: Promise<{ site: s
   if (failed) throw new Error(failed.message)
   const [c, s] = [tenant.data!, settings.data!]
   const social = s.social as Partial<Record<Social, string>>
+  const [platform, main] = [await platformName(), await platformAddress()]
+  const seen = DEALER_CHECKS.filter((k) => c.verified_checks.includes(k)).map((k) => t(`dealers.check.${k}`)).join(', ')
   return (
     <>
       <PageTitle title={t('nav.website')} help={t('page.help')} action={<Button asChild variant="secondary" size="sm"><a href="/" target="_blank" rel="noreferrer"><ExternalLink />{t('page.open')}</a></Button>} />
@@ -67,6 +73,16 @@ export default async function PublicPage({ params }: { params: Promise<{ site: s
             <Field label={t('page.reraUntil')} name="until" type="date" />
           </FormSheet>
         </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-bold">{t('page.listTitle', { platform })}</h2>
+        <p className="mt-1 text-ink-soft">{t('page.listHelp')} {t('page.listWaiting')} {main && <a href={`${originOf(main)}/dealers`} target="_blank" rel="noreferrer" className="font-medium text-accent-text underline underline-offset-4">{t('dealers.all')}</a>}</p>
+        {c.verified_on && seen ? <p className="mt-3 flex flex-wrap items-center gap-2"><Chip tone="success">{t('dealers.verified')}</Chip>{t('dealers.verifiedBy', { platform, date: showDate(c.verified_on, t.lang), list: seen })}</p> : <p className="mt-3">{t('page.notVerified')}</p>}
+        <ActionForm action={saveListed} className="mt-4">
+          {!c.in_directory && <input type="hidden" name="listed" value="on" />}
+          <SubmitButton variant={c.in_directory ? 'secondary' : 'primary'}>{t(c.in_directory ? 'page.listOff' : 'page.listOn')}</SubmitButton>
+        </ActionForm>
       </section>
     </>
   )

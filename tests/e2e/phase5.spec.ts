@@ -373,7 +373,7 @@ test('money pages are for the owner, platform pages for the platform', async ({ 
     await expect(manager.getByRole('heading', { name: 'Yeh aapke liye nahi hai' })).toBeVisible()
   }
   expect((await manager.request.get(`${A}/app/export/file`).catch(() => null))?.status() ?? 404).toBe(404)
-  for (const path of ['/signup', '/pricing', '/onboarding', '/closed']) expect((await get(request, A + path)).status(), path).toBe(404)
+  for (const path of ['/signup', '/pricing', '/dealers', '/onboarding', '/closed']) expect((await get(request, A + path)).status(), path).toBe(404)
   expect((await get(request, `${PLATFORM}/`)).headers()['x-robots-tag']).toBeUndefined()
   for (const path of ['/admin/login', '/onboarding']) expect((await get(request, PLATFORM + path)).headers()['x-robots-tag']).toContain('noindex')
 })

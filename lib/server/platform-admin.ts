@@ -1,6 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { DEALER_CHECKS } from '@/lib/domain/directory'
 import { gstinOk } from '@/lib/domain/billing'
 import { rupeesToPaise } from '@/lib/domain/money'
 import { domainStatus } from '@/lib/domain/domains'
@@ -75,6 +76,15 @@ export async function suspendTenant(_: ActionState, form: FormData): Promise<Act
   const why = reason.safeParse(form.get('reason'))
   if (suspend && !why.success) return fail('error.reason_needed')
   const { error } = await admin.db.rpc('suspend_tenant', { p_tenant: id.data, p_suspend: suspend, p_reason: why.data ?? '' })
+  return error ? dbFail(error) : saved()
+}
+
+/** What the admin has seen of a dealer's papers. Nothing ticked takes the mark away. */
+export async function verifyTenant(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const [id, checks] = [z.uuid().safeParse(form.get('tenant')), z.array(z.enum(DEALER_CHECKS)).safeParse(form.getAll('checks'))]
+  if (!admin || !id.success || !checks.success) return fail('error.not_allowed')
+  const { error } = await admin.db.rpc('verify_tenant', { p_tenant: id.data, p_checks: checks.data })
   return error ? dbFail(error) : saved()
 }
 

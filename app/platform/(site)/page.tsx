@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import { DealerSearch } from '@/components/platform/dealers'
 import { PriceCard } from '@/components/platform/price'
 import { Hologram } from '@/components/art/hologram'
 import { HeroFrame } from '@/components/public/hero-frame'
@@ -26,6 +27,15 @@ export default async function Marketing() {
           <div className="flex flex-col gap-3 sm:flex-row">{start}<Button asChild size="lg" variant="secondary"><Link href="/pricing">{t('market.seePrice')}</Link></Button></div>
         </div>
       </HeroFrame>
+
+      <section className="mx-auto max-w-7xl px-4 pt-12 lg:px-8 lg:pt-20">
+        <div className="card rounded-xl p-5 shadow-lift sm:p-8">
+          <h2 className="text-2xl leading-tight font-extrabold lg:text-4xl">{t('dealers.find')}</h2>
+          <p className="mt-2 mb-5 max-w-[56ch] text-ink-soft">{t('dealers.findHelp')}</p>
+          <DealerSearch t={t} />
+          <p className="mt-3"><Link href="/dealers" className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('dealers.all')}</Link></p>
+        </div>
+      </section>
 
       <section className="overflow-hidden pt-16 lg:pt-28">
         <h2 className="mx-auto max-w-7xl px-4 text-4xl leading-[1.05] font-extrabold lg:px-8 lg:text-6xl"><span className="block max-w-[18ch]">{t('market.kindsTitle')}</span></h2>

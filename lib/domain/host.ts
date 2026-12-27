@@ -37,5 +37,5 @@ export function isTenantAddress(host: string, platform: string): boolean {
 /** Where a visitor of one of the platform's addresses should go instead, or null to stay. The server's first address keeps the admin screens, so a broken domain never locks the admin out. */
 export function platformRedirect(host: string, path: string, server: string | null, main: string | null): string | null {
   if (!main || host === main) return null
-  return host !== server || /^\/(|pricing|privacy|terms|signup|onboarding|policies\/.*)$/.test(path) ? main : null
+  return host !== server || /^\/(|pricing|privacy|terms|signup|onboarding|policies\/.*|dealers(\/.*)?)$/.test(path) ? main : null
 }

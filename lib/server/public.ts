@@ -5,10 +5,12 @@ import { cookies } from 'next/headers'
 import { cache } from 'react'
 import { z } from 'zod'
 import type { PublicPlot } from '@/lib/domain/search'
+import { DEALER_CHECKS } from '@/lib/domain/directory'
 import type { StateRule } from '@/lib/domain/rules'
 import { FACINGS, FURNISHINGS, LAND_USES, PROJECT_STAGES, PROPERTY_TYPES } from '@/lib/domain/types'
 import { VIDEO_KINDS } from '@/lib/domain/video'
 import type { Json } from './database.types'
+import { isLive } from './env'
 import type { Site } from './site'
 import { serviceClient } from './supabase'
 
@@ -98,6 +100,29 @@ export async function readPlatformPicture(what: string): Promise<Buffer | null> 
   if (!path) return null
   const { data } = await serviceClient().storage.from('brand').download(path)
   return data && Buffer.from(await data.arrayBuffer())
+}
+
+const step = z.object({ ...named, slug: z.string(), level: z.enum(['state', 'district', 'city', 'area']) })
+const dealer = z.object({ name: z.string(), host: z.string(), logo: z.boolean(), version: z.number(), accent: z.string(), live: z.number(), verifiedOn: z.string().nullable(), checks: z.array(z.enum(DEALER_CHECKS)), places: z.array(z.object(named)) })
+const directory = z.object({
+  path: z.array(step), shown: z.array(step), children: z.array(z.object({ ...named, slug: z.string(), dealers: z.number() })), dealers: z.array(dealer),
+  plots: z.array(listed.extend({ lat: z.null().default(null), lng: z.null().default(null), dealer: z.object({ name: z.string(), host: z.string(), verified: z.boolean() }) })),
+}).nullable()
+export type Dealer = z.infer<typeof dealer>
+/** Dealers and live properties of one place, for the platform's own website. This is the one answer about several tenants: only those who are listed, and only what their own websites show anyway. Sample dealers stay out of the live site. */
+export const dealerDirectory = cache(async (...path: string[]) => {
+  const get = unstable_cache(async () => {
+    const { data, error } = await serviceClient().rpc('public_directory', { p_path: path, p_samples: !isLive() })
+    if (error) throw new Error(`directory failed: ${error.message}`)
+    return data
+  }, ['directory-1', ...path], { tags: ['directory'], revalidate: 60 })
+  return directory.parse(await get())
+})
+const hits = z.object({ places: z.array(z.object({ path: z.array(step), dealers: z.number() })), dealers: z.array(z.object({ name: z.string(), host: z.string(), verified: z.boolean() })) })
+export async function searchDealers(text: string) {
+  const { data, error } = await serviceClient().rpc('public_dealer_search', { p_text: text, p_samples: !isLive() })
+  if (error) throw new Error(error.message)
+  return hits.parse(data)
 }
 
 const openTimes = z.object({ buyerBps: z.number(), slots: z.array(z.object({ id: z.string(), date: z.string(), from: z.string(), to: z.string(), full: z.boolean() })) })

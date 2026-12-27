@@ -18,7 +18,8 @@ export default async function PlatformSite({ children }: { children: React.React
       <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-soft">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4 lg:px-8 lg:py-3.5">
           <Link href="/" className="wide mr-auto inline-flex min-h-11 min-w-0 items-center gap-3 text-xl leading-tight font-extrabold">{look.logo && <img src={`/media/logo/480?v=${look.version}`} alt="" className="h-10 w-auto max-w-32 object-contain" />}{await platformName()}</Link>
-          <Link href="/pricing" className="inline-flex min-h-11 items-center px-1 font-semibold">{t('market.pricing')}</Link>
+          <Link href="/dealers" className="inline-flex min-h-11 items-center px-1 font-semibold">{t('dealers.nav')}</Link>
+          <Link href="/pricing" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('market.pricing')}</Link>
           <Link href="/signup" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('market.login')}</Link>
           <LanguagePicker compact /><ModeButton />
           <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>
@@ -34,6 +35,7 @@ export default async function PlatformSite({ children }: { children: React.React
           <ul>
             {seller?.phone && <li><a className={link} href={`tel:${seller.phone}`}>{seller.phone}</a></li>}
             {seller?.email && <li><a className={link} href={`mailto:${seller.email}`}>{seller.email}</a></li>}
+            <li><Link className={link} href="/dealers">{t('dealers.find')}</Link></li>
             <li><Link className={link} href="/pricing">{t('market.pricing')}</Link></li>
             <li><Link className={link} href="/signup">{t('market.mine')}</Link></li>
           </ul>

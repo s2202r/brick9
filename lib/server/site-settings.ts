@@ -84,6 +84,14 @@ const page = z.object({
   phone: z.string().trim().max(30), whatsapp: z.string().trim().max(30), email: z.union([z.literal(''), z.email().max(200)]),
 })
 
+/** Whether the platform's dealer list shows this broker. */
+export async function saveListed(_: ActionState, form: FormData): Promise<ActionState> {
+  const staff = await staffAction(['owner'])
+  if (!staff) return fail('error.not_allowed')
+  const { error } = await staff.db.from('tenants').update({ in_directory: form.get('listed') === 'on' }).eq('id', staff.site.tenantId)
+  return error ? dbFail(error) : saved()
+}
+
 /** What buyers read and how they get in touch. */
 export async function savePublicPage(_: ActionState, form: FormData): Promise<ActionState> {
   const staff = await staffAction(['owner'])

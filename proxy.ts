@@ -108,7 +108,7 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.rewrite(to(prefix + inside), { request: { headers } })
   for (const { name, value, options } of changed) response.cookies.set(name, value, options)
   if (needsSession) response.headers.set('Cache-Control', 'private, no-store')
-  if (needsSession || (isPlatform ? !/^\/(pricing|terms|privacy|policies\/.*|mark|robots\.txt|media\/.*)?$/.test(pathname) : !site || site.kind === 'preview' || site.isSample)) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  if (needsSession || (isPlatform ? !/^\/(dealers(\/.*)?|pricing|terms|privacy|policies\/.*|mark|robots\.txt|media\/.*)?$/.test(pathname) : !site || site.kind === 'preview' || site.isSample)) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return response
 }
 

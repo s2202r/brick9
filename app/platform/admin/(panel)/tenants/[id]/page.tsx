@@ -1,17 +1,18 @@
 import { notFound } from 'next/navigation'
 import { z } from 'zod'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
-import { Field } from '@/components/forms/field'
+import { CheckField, Field } from '@/components/forms/field'
 import { FormSheet } from '@/components/forms/form-sheet'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { PageTitle } from '@/components/ui/states'
+import { DEALER_CHECKS } from '@/lib/domain/directory'
 import { billRupees } from '@/lib/domain/credit-total'
 import { showDate, showDateTime } from '@/lib/domain/time'
-import { adminTenants } from '@/lib/server/admin-tenants'
+import { adminTenants, adminVerification } from '@/lib/server/admin-tenants'
 import { adminDb } from '@/lib/server/admin-reads'
 import { getT, pageTitle } from '@/lib/server/lang'
-import { adjustCredits, setExempt, suspendTenant } from '@/lib/server/platform-admin'
+import { adjustCredits, setExempt, suspendTenant, verifyTenant } from '@/lib/server/platform-admin'
 
 export const generateMetadata = pageTitle('admin.tenants')
 
@@ -28,7 +29,7 @@ export default async function Tenant({ params, searchParams }: { params: Promise
   const [t, { id }, { support }] = [await getT(), await params, await searchParams]
   const x = (await adminTenants()).find((a) => a.id === id)
   if (!x) notFound()
-  const db = await adminDb()
+  const [db, v] = [await adminDb(), await adminVerification(id)]
   const ledger = await db.from('credit_ledger').select('id, kind, delta, note, created_at').eq('tenant_id', id).order('created_at', { ascending: false }).limit(20)
   if (ledger.error) throw new Error(ledger.error.message)
   // Looking is written into the owner's log, so it happens only when asked for.
@@ -52,6 +53,21 @@ export default async function Tenant({ params, searchParams }: { params: Promise
         {x.status === 'suspended'
           ? <ActionForm action={suspendTenant} confirm={t('admin.liftAsk')}>{tenant}<SubmitButton>{t('admin.lift')}</SubmitButton></ActionForm>
           : <FormSheet title={t('admin.suspend')} trigger={<Button variant="danger">{t('admin.suspend')}</Button>} action={suspendTenant} submit={t('admin.suspend')}>{tenant}<input type="hidden" name="suspend" value="yes" /><p>{t('admin.suspendHelp')}</p><Field label={t('admin.reason')} name="reason" required minLength={3} maxLength={200} hint={t('admin.reasonHelp')} /></FormSheet>}
+      </section>
+
+      <section className="mt-9">
+        <h2 className="text-xl font-bold">{t('admin.verifyTitle')}</h2>
+        <p className="mt-1 mb-3 text-ink-soft">{t(v.listed ? 'admin.verifyListed' : 'admin.verifyHidden')}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          {v.on && v.checks.length > 0 ? <><Chip tone="success">{t('dealers.verified')}</Chip><span>{showDate(v.on, 'en')}: {v.checks.map((c) => t(`dealers.check.${c}`)).join(', ')}</span></> : <Chip>{t('admin.verifyNone')}</Chip>}
+          <FormSheet title={t('admin.verify')} trigger={<Button variant="secondary">{t('admin.verify')}</Button>} action={verifyTenant} submit={t('common.save')}>
+            {tenant}<p>{t('admin.verifyHelp')}</p>
+            <dl className="card space-y-2 p-4">{([[t('admin.verifyLegal'), v.legalName || '–'], [t('admin.verifyAddress'), v.address || '–'], [t('admin.verifyRera'), v.rera.map((r) => `${r.number} (${r.state}${r.until ? `, ${showDate(r.until, 'en')}` : ''})`).join(', ') || '–']] as const).map(([k, x]) => <div key={k}><dt className="text-base text-ink-soft">{k}</dt><dd className="font-medium break-words">{x}</dd></div>)}</dl>
+            <p className="text-ink-soft">{t('admin.verifyCheck')}</p>
+            {DEALER_CHECKS.map((c) => <CheckField key={c} label={t(`dealers.check.${c}`)} name="checks" value={c} defaultChecked={v.checks.includes(c)} />)}
+            <p className="text-ink-soft">{t('admin.verifyAgain')}</p>
+          </FormSheet>
+        </div>
       </section>
 
       <section className="mt-9">

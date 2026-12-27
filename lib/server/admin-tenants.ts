@@ -1,6 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { z } from 'zod'
+import { DEALER_CHECKS } from '@/lib/domain/directory'
 import { adminDb } from './admin-reads'
 
 const tenant = z.object({
@@ -15,3 +16,11 @@ export const adminTenants = cache(async (): Promise<AdminTenant[]> => {
   if (error) throw new Error(error.message)
   return z.array(tenant).parse(data)
 })
+
+const verification = z.object({ checks: z.array(z.enum(DEALER_CHECKS)), on: z.string().nullable(), listed: z.boolean(), legalName: z.string(), address: z.string(), rera: z.array(z.object({ number: z.string(), state: z.string(), until: z.string().nullable() })) })
+/** What the admin compares with a dealer's papers. All of it is on the dealer's own website too. */
+export async function adminVerification(tenant: string) {
+  const { data, error } = await (await adminDb()).rpc('admin_verification', { p_tenant: tenant })
+  if (error) throw new Error(error.message)
+  return verification.parse(data)
+}

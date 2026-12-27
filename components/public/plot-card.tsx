@@ -7,18 +7,19 @@ import type { Translate } from '@/lib/i18n'
 import { PropertyPicture } from './property-picture'
 import { shortSpecs } from './specs'
 import { AddToVisit } from './tray'
+import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 export const trayPlot = (p: PublicPlot) => ({ code: p.code, size: p.type === 'plot' && p.size < 10_000 ? String(Math.round(p.size)) : '' })
 export const typesText = (p: PublicPlot, t: Translate) => p.unitTypes.map((x) => t(`type.${x}`)).join(', ')
 
 /** One property in a list. The whole card is the link; the button on it is its own. */
-export function PlotCard({ plot: p, t, showCity, eager }: { plot: PublicPlot; t: Translate; showCity?: boolean; eager?: boolean }) {
+export function PlotCard({ plot: p, t, showCity, eager, dealer }: { plot: PublicPlot; t: Translate; showCity?: boolean; eager?: boolean; /** On the platform's website: whose it is. The card then leads to that dealer's own site. */ dealer?: { name: string; origin: string; badge?: ReactNode } }) {
   const specs = shortSpecs(p, t)
   return (
     <li className="card lift relative flex flex-col overflow-hidden rounded-xl">
       <div className="relative aspect-[4/3] overflow-hidden">
-        <div className="zoom absolute inset-0"><PropertyPicture plot={p} eager={eager} sizes="(min-width: 1024px) 25rem, (min-width: 640px) 46vw, 94vw" /></div>
+        <div className="zoom absolute inset-0"><PropertyPicture plot={p} origin={dealer?.origin} eager={eager} sizes="(min-width: 1024px) 25rem, (min-width: 640px) 46vw, 94vw" /></div>
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pr-12">
           <Chip className="bg-surface font-semibold shadow-soft">{t(`type.${p.type}`)}</Chip>
           {p.stage && <Chip tone={stageTone(p.stage)} className="font-semibold shadow-soft">{t(`stage.${p.stage}`)}</Chip>}
@@ -26,14 +27,14 @@ export function PlotCard({ plot: p, t, showCity, eager }: { plot: PublicPlot; t:
       </div>
       <div className="flex min-w-0 flex-1 flex-col p-4">
         <h3 className="tnum wide text-[1.25rem] leading-tight font-extrabold">
-          <Link href={plotPath(p)} className="after:absolute after:inset-0">{priceText(p, t)}<span className="sr-only">, {p.code.toUpperCase()}</span></Link>
+          <Link href={(dealer?.origin ?? '') + plotPath(p)} className="after:absolute after:inset-0">{priceText(p, t)}<span className="sr-only">, {p.code.toUpperCase()}</span></Link>
         </h3>
         <p className="tnum mt-1 text-lg leading-snug font-semibold">{whatText(p, t)}</p>
         {p.unitTypes.length > 0 && <p className="leading-snug text-ink-soft">{typesText(p, t)}</p>}
         {p.project && <p className="leading-snug text-ink-soft">{t('plot.inProject', { name: p.project.name })}</p>}
         <p className="mt-1.5 flex items-start gap-1.5 leading-snug text-ink-soft"><MapPin className="mt-0.5 size-4.5 shrink-0 text-accent-text" aria-hidden />{t.place(p.area)}{showCity && `, ${t.place(p.city)}`}</p>
         {specs.length > 0 && <ul className="tnum mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 font-medium">{specs.map(([Icon, text]) => <li key={text + Icon.displayName} className="flex items-center gap-1.5"><Icon className="size-4.5 text-ink-soft" aria-hidden />{text}</li>)}</ul>}
-        <div className="relative z-[1] mt-auto pt-4"><AddToVisit plot={trayPlot(p)} /></div>
+        {dealer ? <p className="mt-auto flex flex-wrap items-center gap-2 pt-4 leading-snug font-semibold">{dealer.name}{dealer.badge}</p> : <div className="relative z-[1] mt-auto pt-4"><AddToVisit plot={trayPlot(p)} /></div>}
       </div>
     </li>
   )

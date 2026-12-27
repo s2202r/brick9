@@ -1527,5 +1527,6 @@
   "setup.slotsHelp": "ਇਨ੍ਹਾਂ ਬਿਨਾਂ ਖਰੀਦਦਾਰ ਵਿਜ਼ਿਟ ਬੁੱਕ ਨਹੀਂ ਕਰ ਸਕਦਾ",
   "invoice.plain": "ਬਿੱਲ",
   "invoice.noGst": "ਵੇਚਣ ਵਾਲਾ GST ਵਿੱਚ ਰਜਿਸਟਰਡ ਨਹੀਂ ਹੈ। GST ਨਹੀਂ ਲਿਆ ਗਿਆ।",
-  "error.gst_needs_number": "GST ਨੰਬਰ ਤੋਂ ਬਿਨਾਂ GST ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।"
+  "error.gst_needs_number": "GST ਨੰਬਰ ਤੋਂ ਬਿਨਾਂ GST ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।",
+  "signup.soon": "ਨਵਾਂ ਪਤਾ ਖੁੱਲ੍ਹਣ ਵਿੱਚ ਇੱਕ-ਦੋ ਮਿੰਟ ਲੱਗ ਸਕਦੇ ਹਨ।"
 }

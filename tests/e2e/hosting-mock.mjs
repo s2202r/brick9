@@ -25,7 +25,7 @@ createServer(async (request, response) => {
     domains.set(body.name, { verified: !body.name.includes('held-') })
     return send(200, show(body.name))
   }
-  if (path === `/v6/domains/${host}/config`) return send(200, { misconfigured: !dns.has(host), configuredBy: null, acceptedChallenges: [], recommendedIPv4: [{ rank: 2, value: ['192.0.2.2'] }, { rank: 1, value: ['192.0.2.1'] }], recommendedCNAME: [{ rank: 1, value: 'abc.dns.example.' }] })
+  if (path === `/v6/domains/${host}/config`) return send(200, { misconfigured: !dns.has(host) && !dns.has(host.replace(/^[^.]+/, '*')), configuredBy: null, acceptedChallenges: [], recommendedIPv4: [{ rank: 2, value: ['192.0.2.2'] }, { rank: 1, value: ['192.0.2.1'] }], recommendedCNAME: [{ rank: 1, value: 'abc.dns.example.' }] })
   if (path === '/v9/projects/test/domains') return send(200, { domains: [] })
   if (!domains.has(host)) return send(404, { error: { code: 'not_found' } })
   if (path === `/v9/projects/test/domains/${host}/verify`) {

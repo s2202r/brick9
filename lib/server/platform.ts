@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { platformHost, serverPlatformName } from './env'
 import { publicClient } from './site'
 
-const shape = z.object({ name: z.string().nullable(), hosts: z.array(z.string()), main: z.string().nullable() })
+const shape = z.object({ name: z.string().nullable(), hosts: z.array(z.string()), main: z.string().nullable(), brokers: z.string().nullable() })
 export type PlatformIdentity = z.infer<typeof shape>
 
 /** The platform's name and addresses, as its admin set them. */

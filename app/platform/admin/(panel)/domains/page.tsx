@@ -11,7 +11,7 @@ export const generateMetadata = pageTitle('admin.domains')
 
 export default async function AdminDomains() {
   const [t, db, ready] = [await getT(), await adminDb(), await hostingReady()]
-  const { data, error } = await db.from('tenant_domains').select('id, hostname, status, error_code, checked_at, tenants(name)').eq('kind', 'custom').order('checked_at', { ascending: false, nullsFirst: true }).limit(500)
+  const { data, error } = await db.from('tenant_domains').select('id, hostname, status, error_code, checked_at, tenants(name)').or('kind.eq.custom,error_code.not.is.null').order('checked_at', { ascending: false, nullsFirst: true }).limit(500)
   if (error) throw new Error(error.message)
   const bad = (d: (typeof data)[number]) => Number(d.status === 'error' || !!d.error_code) * 2 + Number(d.status !== 'live')
   return (

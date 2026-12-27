@@ -1527,5 +1527,6 @@
   "setup.slotsHelp": "त्याशिवाय खरेदीदार व्हिजिट बुक करू शकत नाही",
   "invoice.plain": "बिल",
   "invoice.noGst": "विक्रेता GST मध्ये नोंदणीकृत नाही. GST आकारलेला नाही.",
-  "error.gst_needs_number": "GST क्रमांकाशिवाय GST आकारता येत नाही."
+  "error.gst_needs_number": "GST क्रमांकाशिवाय GST आकारता येत नाही.",
+  "signup.soon": "नवीन पत्ता उघडायला एक-दोन मिनिटे लागू शकतात."
 }

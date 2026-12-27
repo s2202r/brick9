@@ -9,6 +9,8 @@ export interface DomainHost {
   /** Asks for a hostname. Sending visitors on to the main one is done by proxy.ts, not by the host. */
   add(host: string): Promise<{ ok: true; apex: string } | { ok: false; reason: 'taken' | 'invalid' }>
   check(host: string): Promise<DomainReport & { apex: string }>
+  /** Whether a name leads here, and the CNAME value that would make it. The name need not be added first. */
+  dns(host: string): Promise<{ ok: boolean; cname: string | null }>
   remove(host: string): Promise<void>
 }
 
@@ -52,6 +54,12 @@ export async function domainHost(): Promise<DomainHost | null> {
     return { status: response.status, ok: response.ok, json, code: failure.safeParse(json).data?.error.code ?? '' }
   }
   const surprise = (what: string, r: { status: number; code: string }) => new Error(`Hosting provider: ${what} answered ${r.status} ${r.code}`)
+  const readDns = async (host: string) => {
+    const c = await call('GET', `/v6/domains/${host}/config`)
+    if (!c.ok) throw surprise('checking DNS', c)
+    return config.parse(c.json)
+  }
+  const best = <T,>(list: { rank: number; value: T }[]) => list.toSorted((a, b) => a.rank - b.rank)[0]?.value
   const project = `projects/${encodeURIComponent(env.project)}/domains`
 
   return {
@@ -75,16 +83,17 @@ export async function domainHost(): Promise<DomainHost | null> {
         if (v.ok) r = await call('GET', `/v9/${project}/${host}`)
       }
       const d = r.ok ? projectDomain.parse(r.json) : before
-      const c = await call('GET', `/v6/domains/${host}/config`)
-      if (!c.ok) throw surprise('checking DNS', c)
-      const dns = config.parse(c.json)
-      const best = <T,>(list: { rank: number; value: T }[]) => list.toSorted((a, b) => a.rank - b.rank)[0]?.value
+      const dns = await readDns(host)
       const records: DnsRecord[] = (d.verified ? [] : (d.verification ?? [])).map((v) => ({ type: v.type, name: recordName(v.domain, d.apexName), value: v.value }))
       const cname = best(dns.recommendedCNAME)
       if (host === d.apexName) for (const ip of best(dns.recommendedIPv4) ?? []) records.push({ type: 'A', name: '@', value: ip })
       else if (cname) records.push({ type: 'CNAME', name: recordName(host, d.apexName), value: cname })
       const misconfigured = dns.misconfigured
       return { apex: d.apexName, verified: d.verified, misconfigured, records, serving: d.verified && !misconfigured && (env.isTest || (await answers(host))) }
+    },
+    async dns(host) {
+      const dns = await readDns(host)
+      return { ok: !dns.misconfigured, cname: best(dns.recommendedCNAME) ?? null }
     },
     async remove(host) {
       const r = await call('DELETE', `/v9/${project}/${host}`)

@@ -12,6 +12,7 @@ import { marksFrom, newSlides, removePictures } from './brand'
 import { domainHost } from './hosting'
 import { readPlatformLook } from './public'
 import { dbFail, done, fail, type ActionState } from './result'
+import { connectAddress } from './broker-address'
 import { sendSoon } from './sender'
 import { serviceClient } from './supabase'
 
@@ -118,8 +119,9 @@ export async function recheckDomain(_: ActionState, form: FormData): Promise<Act
   if (!admin || !host.success) return fail('error.not_allowed')
   const provider = await domainHost()
   if (!provider) return fail('domain.notSetUp')
-  const { data: row } = await admin.db.from('tenant_domains').select('tenant_id, hostname, status').eq('hostname', host.data).eq('kind', 'custom').maybeSingle()
+  const { data: row } = await admin.db.from('tenant_domains').select('tenant_id, hostname, status, kind').eq('hostname', host.data).maybeSingle()
   if (!row) return fail('error.not_found')
+  if (row.kind === 'preview') return (await connectAddress(row.tenant_id, row.hostname)) ? saved() : fail('admin.addressStill')
   try {
     const report = await provider.check(row.hostname)
     const { status, error } = domainStatus(row.status, report)

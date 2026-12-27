@@ -26,7 +26,7 @@ async function platform(fresh = false): Promise<PlatformIdentity> {
   if (fresh || !identity || identity.until < Date.now()) {
     try { identity = { is: await platformIdentity(), until: Date.now() + TTL_MS } } catch (error) { console.error(error) }
   }
-  return identity?.is ?? { name: null, hosts: [], main: null }
+  return identity?.is ?? { name: null, hosts: [], main: null, brokers: null }
 }
 
 /** Refreshes an ageing login here, because pages cannot write cookies. */

@@ -1527,5 +1527,6 @@
   "setup.slotsHelp": "તેના વગર ખરીદનાર વિઝિટ બુક કરી શકતો નથી",
   "invoice.plain": "બિલ",
   "invoice.noGst": "વેચનાર GST માં નોંધાયેલ નથી. GST લેવામાં આવ્યો નથી.",
-  "error.gst_needs_number": "GST નંબર વગર GST લઈ શકાતો નથી."
+  "error.gst_needs_number": "GST નંબર વગર GST લઈ શકાતો નથી.",
+  "signup.soon": "નવું સરનામું ખૂલવામાં એક-બે મિનિટ લાગી શકે છે."
 }

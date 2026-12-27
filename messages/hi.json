@@ -1527,5 +1527,6 @@
   "setup.slotsHelp": "इनके बिना खरीदार विज़िट बुक नहीं कर सकता",
   "invoice.plain": "बिल",
   "invoice.noGst": "विक्रेता GST में पंजीकृत नहीं है। GST नहीं लिया गया।",
-  "error.gst_needs_number": "बिना GST नंबर के GST नहीं लिया जा सकता।"
+  "error.gst_needs_number": "बिना GST नंबर के GST नहीं लिया जा सकता।",
+  "signup.soon": "नया पता खुलने में एक-दो मिनट लग सकते हैं।"
 }

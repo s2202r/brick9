@@ -6,6 +6,7 @@ import { isTenantAddress } from '@/lib/domain/host'
 import { platformAdmin } from './access'
 import { platformHost } from './env'
 import { domainHost, type DomainHost } from './hosting'
+import { anyNameWorks } from './broker-address'
 import { allowed } from './limits'
 import { dbFail, done, fail, type ActionState } from './result'
 import { requestHost } from './site'
@@ -125,4 +126,32 @@ export async function removePlatformDomain(_: ActionState, form: FormData): Prom
   if (error) return dbFail(error)
   refresh()
   return done('domain.removed')
+}
+
+/** New brokers get name.example.in from now on, once the DNS line for every name under the domain is there. Until then the line is shown. */
+export async function giveBrokerAddresses(_: ActionState, form: FormData): Promise<ActionState> {
+  const b = await begin(form)
+  if (b.problem) return b.problem
+  const row = await known(b.admin, b.host)
+  if (!row) return fail('error.not_found')
+  try {
+    const { ok, record: line } = await anyNameWorks(b.provider, row.hostname)
+    const { error } = await b.admin.db.rpc('set_broker_domain', { p_host: row.hostname, p_on: ok, p_record: line })
+    if (error) return dbFail(error)
+    refresh()
+    return ok ? done('admin.brokersOn') : fail('admin.brokersDns')
+  } catch (error) {
+    console.error(error)
+    return fail('domain.noAnswer')
+  }
+}
+
+export async function stopBrokerAddresses(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  const host = z.string().max(253).safeParse(form.get('host'))
+  if (!admin || !host.success) return fail('error.not_allowed')
+  const { error } = await admin.db.rpc('set_broker_domain', { p_host: host.data, p_on: false, p_record: null })
+  if (error) return dbFail(error)
+  refresh()
+  return done('common.saved')
 }

@@ -25,6 +25,9 @@ export function parseHostAliases(value: string | undefined): Map<string, string>
 /** The first address of a new tenant, with * where its name goes. Vercel secures only one level under vercel.app, so there the name is joined with a dash. */
 export const tenantHostPattern = (platform: string) => (platform.endsWith('.vercel.app') ? platform.replace('.vercel.app', '-*.vercel.app') : `*.${platform}`)
 
+/** example.in for both example.in and www.example.in. */
+export const bareName = (host: string) => host.replace(/^www\./, '')
+
 /** Whether a name has the shape of the free addresses that brokers get. */
 export function isTenantAddress(host: string, platform: string): boolean {
   const [before, after] = tenantHostPattern(platform).split('*')

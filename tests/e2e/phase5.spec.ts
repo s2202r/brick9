@@ -34,6 +34,8 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
   await expect(admin.getByText('Buying is closed', { exact: false })).toBeVisible()
   // First without a GST number: saved, and nobody is told of any GST.
   for (const [label, value] of [['Price of one credit', '99.99'], ['Legal name', 'Sample Platform'], ['Address', 'Sample road, Sample town'], ['Invoice prefix', 'SMP']] as const) await admin.getByLabel(label).fill(value)
+  // Another test may have saved a seller with a number already.
+  await admin.getByRole('checkbox', { name: 'We have a GST number' }).uncheck()
   await expect(admin.getByLabel('GSTIN', { exact: true })).toHaveCount(0)
   await admin.getByRole('button', { name: 'Save karein' }).click()
   await expect(admin.getByText('Save ho gaya')).toBeVisible()
@@ -76,6 +78,36 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
   const tenant = made!.id as string
   expect(made!.status).toBe('onboarding')
   expect(await balance(tenant)).toBe(3)
+
+  // The platform gives new brokers an address under its own domain. Those who have one keep it.
+  await admin.goto(`${PLATFORM}/admin/address`)
+  await expect(admin.getByText('broker-name.localhost')).toBeVisible()
+  await admin.getByLabel('Domain', { exact: true }).fill('www.broker-home.example')
+  await admin.getByRole('button', { name: 'Domain jodein' }).click()
+  const dns = (host: string) => fetch('http://localhost:3101/dns-ready', { method: 'POST', body: JSON.stringify({ host }) })
+  const part = (name: string) => admin.getByRole('main').getByRole('listitem').filter({ has: admin.getByRole('heading', { name, exact: true }) })
+  await expect(part('www.broker-home.example')).toBeVisible()
+  await expect(part('broker-name.broker-home.example')).toHaveCount(0)
+  await dns('www.broker-home.example')
+  await part('www.broker-home.example').getByRole('button', { name: 'Abhi check karein' }).click()
+  await part('broker-name.broker-home.example').getByRole('button', { name: 'Use for new brokers' }).click()
+  await expect(admin.getByText('One DNS line is needed first.', { exact: false })).toBeVisible()
+  await expect(part('broker-name.broker-home.example')).toContainText('abc.dns.example.')
+  await dns('*.broker-home.example')
+  await part('broker-name.broker-home.example').getByRole('button', { name: 'Abhi check karein' }).click()
+  await expect(part('broker-name.broker-home.example').getByText('In use')).toBeVisible()
+  await owner.goto(`${PLATFORM}/onboarding?new`)
+  await owner.getByLabel('Business ka naam').fill('Doosra Udaharan')
+  await expect(owner.getByText('doosra-udaharan.broker-home.example')).toBeVisible()
+  await owner.getByLabel('Aapka naam').fill('Sample Owner')
+  await owner.getByText('Mujhe niyam manzoor hain.', { exact: false }).click()
+  await owner.getByRole('button', { name: 'Business kholein' }).click()
+  await expect(owner.getByText('doosra-udaharan.broker-home.example · Owner')).toBeVisible()
+  await expect(owner.getByText('naya-udaharan.localhost · Owner')).toBeVisible()
+  expect(await (await get(request, 'http://doosra-udaharan.broker-home.example/')).text()).toContain('Doosra Udaharan')
+  expect((await db.from('tenant_domains').select('error_code').eq('hostname', 'doosra-udaharan.broker-home.example').single()).data).toEqual({ error_code: null })
+  await part('broker-name.broker-home.example').getByRole('button', { name: 'Use the first address again' }).click()
+  await expect(admin.getByText('broker-name.localhost')).toBeVisible()
 
   // Set-up on the new address.
   await owner.waitForTimeout(5_500) // one code per number every 5 seconds

@@ -1364,7 +1364,7 @@
   "admin.reports": "Reports",
   "admin.reportsHelp": "What visitors say is wrong",
   "admin.domains": "Domains",
-  "admin.domainsHelp": "Custom domains, problems first",
+  "admin.domainsHelp": "Brokers' own domains, and free addresses with a problem. Problems first",
   "admin.requestsHelp2": "Areas that tenants asked for",
   "admin.locationsHelp2": "Countries, states, cities and areas",
   "admin.unitsHelp2": "Bigha, marla and others, by area",
@@ -1803,5 +1803,16 @@
   "admin.mainAsk": "Make {host} the main address? Visitors of our website will be sent there.",
   "admin.domainAdded": "Domain added. If DNS lines are shown, add them; then tap \"Check now\".",
   "admin.domainHint": "With or without www, both are connected. A free name such as our-name.vercel.app works too.",
-  "admin.brokerAddresses": "Brokers keep the addresses they have, and new brokers still get a free one under the first address."
+  "signup.soon": "Naya address khulne mein ek-do minute lag sakte hain.",
+  "admin.brokerTitle": "New brokers' addresses",
+  "admin.brokerHelp": "The free address a broker gets at sign-up. Brokers who already have one keep it.",
+  "admin.brokerNow": "New brokers now get",
+  "admin.brokerName": "broker-name",
+  "admin.brokerFirst": "To use your own domain here, connect it above first. It cannot be a free vercel.app name.",
+  "admin.brokerOn": "In use",
+  "admin.brokerStop": "Use the first address again",
+  "admin.brokerUse": "Use for new brokers",
+  "admin.brokersOn": "New brokers now get an address under this domain.",
+  "admin.brokersDns": "One DNS line is needed first. Add the line shown, then tap \"Check now\". It can take some time.",
+  "admin.addressStill": "This address still does not work. Check the Vercel token and the DNS line for all names (*)."
 }

@@ -8,7 +8,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 
 ## 2. Decisions only you can make
 
-- [ ] Platform name and domain, both under `/admin/address` (the domain needs the Vercel token first). Use a domain that carries nothing else, such as email
+- [ ] Platform name and domain, both under `/admin/address` (the domain needs the Vercel token first). There, also switch new brokers' addresses to it. Use a domain that carries nothing else, such as email
 - [ ] Price of one credit before GST, days per listing (now 30), free credits (now 3)
 - [ ] Refund rule for unused credits (the policy now says each request is looked at), and a phone number or email for brokers
 - [ ] The company's share of leads that come from the website, for Bisht Properties

@@ -1527,5 +1527,6 @@
   "setup.slotsHelp": "Without them buyers cannot book a visit",
   "invoice.plain": "Bill",
   "invoice.noGst": "The seller is not registered for GST. No GST is charged.",
-  "error.gst_needs_number": "GST cannot be charged without a GST number."
+  "error.gst_needs_number": "GST cannot be charged without a GST number.",
+  "signup.soon": "A new address can take a minute or two to open."
 }

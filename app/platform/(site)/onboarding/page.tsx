@@ -5,9 +5,9 @@ import { z } from 'zod'
 import { BusinessForm } from '@/components/platform/business-form'
 import { Button } from '@/components/ui/button'
 import { StaffWords } from '@/components/ui/staff-words'
-import { tenantHostPattern } from '@/lib/domain/host'
 import { currentUserId } from '@/lib/server/access'
-import { originOf, platformHost } from '@/lib/server/env'
+import { brokerPattern } from '@/lib/server/broker-address'
+import { originOf } from '@/lib/server/env'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { leave } from '@/lib/server/signup'
 import { sessionClient } from '@/lib/server/supabase'
@@ -29,7 +29,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
     return (
       <div className="mx-auto max-w-md px-4 pt-10">
         <h1 className="mb-7 text-[1.75rem] leading-[1.05] font-extrabold">{t('signup.about')}</h1>
-        <StaffWords><BusinessForm address={tenantHostPattern(platformHost() ?? '')} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
+        <StaffWords><BusinessForm address={await brokerPattern()} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
         <div className="mt-6">{out}</div>
       </div>
     )
@@ -37,7 +37,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   return (
     <div className="mx-auto max-w-xl px-4 pt-10">
       <h1 className="text-[1.75rem] leading-[1.05] font-extrabold">{t('signup.ready')}</h1>
-      <p className="mt-3 mb-7 text-lg text-ink-soft">{t('signup.readyHelp')}</p>
+      <p className="mt-3 mb-7 text-lg text-ink-soft">{t('signup.readyHelp')} {t('signup.soon')}</p>
       <ul className="space-y-4">
         {tenants.map((b) => (
           <li key={b.host ?? b.name} className="card rounded-xl p-5 shadow-soft">

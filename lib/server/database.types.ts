@@ -813,14 +813,14 @@ isOneToOne: false
                   ]
                 },"platform_domains": {
                   Row: {
-                    "checked_at": string | null,"created_at": string,"error_code": string | null,"hostname": string,"is_main": boolean,"records": NonNullable<Json>,"status": Database["public"]['Enums']["domain_status"],"updated_at": string
+                    "broker_record": Json | null,"checked_at": string | null,"created_at": string,"error_code": string | null,"for_brokers": boolean,"hostname": string,"is_main": boolean,"records": NonNullable<Json>,"status": Database["public"]['Enums']["domain_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname": string,"is_main"?: boolean,"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"updated_at"?: string
+                    "broker_record"?: Json | null,"checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"for_brokers"?: boolean,"hostname": string,"is_main"?: boolean,"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"updated_at"?: string
                   }
                   Update: {
-                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname"?: string,"is_main"?: boolean,"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"updated_at"?: string
+                    "broker_record"?: Json | null,"checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"for_brokers"?: boolean,"hostname"?: string,"is_main"?: boolean,"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1715,8 +1715,14 @@ isOneToOne: false
 "send_visit_link":
 { Args: { "p_device": string,"p_tenant": string,"p_visit": string }; Returns: string
                            },
+"set_address_problem":
+{ Args: { "p_error": string,"p_host": string,"p_tenant": string }; Returns: undefined
+                           },
 "set_billing_exempt":
 { Args: { "p_exempt": boolean,"p_tenant": string }; Returns: undefined
+                           },
+"set_broker_domain":
+{ Args: { "p_host": string,"p_on": boolean,"p_record": Json }; Returns: undefined
                            },
 "set_deal_share":
 { Args: { "p_deal": string,"p_share_bps": number,"p_tenant": string }; Returns: undefined

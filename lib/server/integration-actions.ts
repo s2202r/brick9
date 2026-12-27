@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { EMAIL_PROVIDERS, normaliseEmail, SMS_PROVIDERS } from '@/lib/domain/providers'
 import { platformAdmin } from './access'
-import { domainHost, hostingKeyWorks } from './hosting'
+import { connectAddress } from './broker-address'
+import { hostingKeyWorks } from './hosting'
 import { sendCodeByEmail, sendCodeByPhone } from './integrations'
 import { allowed } from './limits'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -52,7 +53,7 @@ export async function saveWhatsappApp(_: ActionState, form: FormData): Promise<A
   return error ? dbFail(error) : saved()
 }
 
-/** The key with which brokers connect their own domains. On vercel.app it also connects the addresses that new brokers already have. */
+/** The key with which brokers connect their own domains. It also connects the free addresses that new brokers already have. */
 export async function saveHosting(_: ActionState, form: FormData): Promise<ActionState> {
   const admin = await platformAdmin()
   if (!admin) return fail('error.not_allowed')
@@ -61,8 +62,8 @@ export async function saveHosting(_: ActionState, form: FormData): Promise<Actio
   try { if (!(await hostingKeyWorks(key.data))) return fail('admin.hostingKeyWrong') } catch { return fail('domain.noAnswer') }
   const { error } = await admin.db.rpc('save_integration', { p_kind: 'hosting', p_provider: 'vercel', p_config: {}, p_secrets: { key: key.data }, p_needed: ['key'] })
   if (error) return dbFail(error)
-  const [provider, rows] = [await domainHost(), await admin.db.from('tenant_domains').select('hostname').eq('kind', 'preview').like('hostname', '%.vercel.app').limit(200)]
-  for (const { hostname } of rows.data ?? []) await provider?.add(hostname).catch((e: unknown) => console.error('Address not connected', hostname, e))
+  const rows = await admin.db.from('tenant_domains').select('tenant_id, hostname').eq('kind', 'preview').or('hostname.like.*.vercel.app,error_code.not.is.null').limit(200)
+  for (const r of rows.data ?? []) await connectAddress(r.tenant_id, r.hostname)
   return saved()
 }
 

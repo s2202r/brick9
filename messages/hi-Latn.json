@@ -1805,7 +1805,7 @@
   "admin.domainHint": "With or without www, both are connected. A free name such as our-name.vercel.app works too.",
   "signup.soon": "Naya address khulne mein ek-do minute lag sakte hain.",
   "admin.brokerTitle": "New brokers' addresses",
-  "admin.brokerHelp": "The free address a broker gets at sign-up. Brokers who already have one keep it.",
+  "admin.brokerHelp": "The free address a broker gets at sign-up. Brokers who already have one keep it, until the owner moves under Menu, Domain. The old address then sends visitors to the new one.",
   "admin.brokerNow": "New brokers now get",
   "admin.brokerName": "broker-name",
   "admin.brokerFirst": "To use your own domain here, connect it above first. It cannot be a free vercel.app name.",
@@ -1814,5 +1814,12 @@
   "admin.brokerUse": "Use for new brokers",
   "admin.brokersOn": "New brokers now get an address under this domain.",
   "admin.brokersDns": "One DNS line is needed first. Add the line shown, then tap \"Check now\". It can take some time.",
-  "admin.addressStill": "This address still does not work. Check the Vercel token and the DNS line for all names (*)."
+  "admin.addressStill": "This address still does not work. Check the Vercel token and the DNS line for all names (*).",
+  "domain.moveTitle": "Aapki website ka naya address",
+  "domain.moveHelp": "Purana address chalta rahega aur logon ko naye par bhejega. Aap aur aapki team wahan ek baar phir login karein. Jin phone mein app hai, use hata kar naye address se dobara install karein aur notifications phir chalu karein.",
+  "domain.moveDo": "Is address par jayein",
+  "domain.moveAsk": "{host} par jana hai? Yahan se aap logout ho jayenge.",
+  "domain.moveSoon": "Naya address taiyar ho raha hai. Tab tak kuch nahi badlega. Kuch minute baad phir koshish karein.",
+  "domain.moveLater": "Naya address abhi use nahi ho sakta. Purana chalta rahega. Platform team ko dikkat dikh rahi hai.",
+  "domain.movedFrom": "Purana address: {host}. Yeh logon ko naye par bhejta hai."
 }

@@ -1099,14 +1099,14 @@ isOneToOne: false
                   ]
                 },"tenant_domains": {
                   Row: {
-                    "checked_at": string | null,"created_at": string,"error_code": string | null,"hostname": string,"id": string,"is_primary": boolean,"kind": Database["public"]['Enums']["domain_kind"],"records": NonNullable<Json>,"status": Database["public"]['Enums']["domain_status"],"tenant_id": string,"updated_at": string
+                    "checked_at": string | null,"created_at": string,"error_code": string | null,"hostname": string,"id": string,"is_primary": boolean,"kind": Database["public"]['Enums']["domain_kind"],"moved_to": string | null,"records": NonNullable<Json>,"status": Database["public"]['Enums']["domain_status"],"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname": string,"id"?: string,"is_primary"?: boolean,"kind"?: Database["public"]['Enums']["domain_kind"],"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"tenant_id": string,"updated_at"?: string
+                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname": string,"id"?: string,"is_primary"?: boolean,"kind"?: Database["public"]['Enums']["domain_kind"],"moved_to"?: string | null,"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname"?: string,"id"?: string,"is_primary"?: boolean,"kind"?: Database["public"]['Enums']["domain_kind"],"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"tenant_id"?: string,"updated_at"?: string
+                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname"?: string,"id"?: string,"is_primary"?: boolean,"kind"?: Database["public"]['Enums']["domain_kind"],"moved_to"?: string | null,"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1510,6 +1510,9 @@ isOneToOne: false
 "extend_claim":
 { Args: { "p_days": number,"p_lead": string,"p_tenant": string }; Returns: undefined
                            },
+"finish_address_move":
+{ Args: { "p_host": string,"p_tenant": string }; Returns: undefined
+                           },
 "finish_message":
 { Args: { "p_error": string,"p_message": string,"p_outcome": string,"p_provider_id": string }; Returns: undefined
                            },
@@ -1600,6 +1603,9 @@ isOneToOne: false
                            },
 "plot_missing":
 { Args: { "p_plot": string,"p_tenant": string }; Returns: (string)[]
+                           },
+"prepare_address_move":
+{ Args: { "p_tenant": string }; Returns: string
                            },
 "public_brand_image":
 { Args: { "p_kind": string,"p_tenant": string }; Returns: string

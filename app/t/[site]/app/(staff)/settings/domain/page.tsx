@@ -6,9 +6,10 @@ import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import type { DnsRecord, DomainStatus } from '@/lib/domain/domains'
 import { showDateTime } from '@/lib/domain/time'
 import { staffPage } from '@/lib/server/access'
-import { checkDomain, connectDomain, makePrimary, removeDomain } from '@/lib/server/domain-actions'
+import { checkDomain, connectDomain, makePrimary, moveAddress, removeDomain } from '@/lib/server/domain-actions'
 import { hostingReady } from '@/lib/server/hosting'
 import { getT, pageTitle } from '@/lib/server/lang'
+import { platformIdentity } from '@/lib/server/platform'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 
@@ -21,15 +22,27 @@ export default async function Domains({ params }: { params: Promise<{ site: stri
   const site = await getSite((await params).site)
   const staff = await staffPage(site, ['owner'])
   if (!staff) return <PermissionDenied />
-  const { data, error } = await staff.db.from('tenant_domains').select('hostname, kind, status, is_primary, error_code, records, checked_at').eq('tenant_id', site.tenantId).order('is_primary', { ascending: false }).order('created_at')
+  const { data, error } = await staff.db.from('tenant_domains').select('hostname, kind, status, is_primary, error_code, records, checked_at, moved_to').eq('tenant_id', site.tenantId).order('is_primary', { ascending: false }).order('created_at')
   if (error) throw new Error(error.message)
   const zone = await timeZoneOf(site.tenantId)
   const ready = await hostingReady()
   const own = data.filter((d) => d.kind === 'custom')
+  // Offered while the free address is what buyers use, and the platform has its own domain for brokers.
+  const { brokers } = await platformIdentity()
+  const target = ready && brokers && !own.some((d) => d.is_primary && d.status === 'live') ? `${site.slug}.${brokers}` : null
+  const offer = target && !data.some((d) => d.hostname === target && d.status === 'live' && !d.moved_to) ? target : null
   return (
     <>
       <PageTitle title={t('nav.domain')} help={t('domain.help')} />
       {!ready && <p role="status" className="card mb-5 rounded-lg px-5 py-4">{t('domain.notSetUp')}{site.primaryHost && <a href={`https://${site.primaryHost}`} className="tnum mt-1 flex min-h-11 items-center text-lg font-bold break-all text-accent-text underline underline-offset-4">{site.primaryHost}</a>}</p>}
+      {offer && (
+        <section className="card mb-6 p-5">
+          <h2 className="text-xl font-bold">{t('domain.moveTitle')}</h2>
+          <p className="mt-1 text-lg font-bold break-all text-accent-text">{offer}</p>
+          <p className="mt-2 mb-4 max-w-[60ch] text-ink-soft">{t('domain.moveHelp')}</p>
+          <ActionForm action={moveAddress} confirm={t('domain.moveAsk', { host: offer })}><SubmitButton>{t('domain.moveDo')}</SubmitButton></ActionForm>
+        </section>
+      )}
       <ul className="space-y-4">
         {own.map((d) => {
           const records = d.records as unknown as DnsRecord[]
@@ -59,7 +72,7 @@ export default async function Domains({ params }: { params: Promise<{ site: stri
           </ActionForm>
         </section>
       )}
-      {data.filter((d) => d.kind === 'preview').map((d) => <p key={d.hostname} className="mt-6 text-ink-soft">{t('domain.preview', { host: d.hostname })}</p>)}
+      {data.filter((d) => d.kind === 'preview' && d.status === 'live').map((d) => <p key={d.hostname} className="mt-6 text-ink-soft">{t(d.moved_to ? 'domain.movedFrom' : 'domain.preview', { host: d.hostname })}</p>)}
     </>
   )
 }

@@ -59,6 +59,32 @@ select lives_ok(format('insert into public.tenant_domains (tenant_id, hostname, 
 select throws_ok(format('insert into public.tenant_domains (tenant_id, hostname, kind, status) values (%L, ''www.platform.example'', ''preview'', ''live'')', :T), '23505', 'domain_taken', 'but never its own');
 select public.set_address_problem(:T, 'anna.platform.example', 'dns_missing');
 select is(public.resolve_host('anna.platform.example') ->> 'tenantId', :T, 'a noted problem does not close the address');
+delete from public.tenant_domains where hostname = 'anna.platform.example';
+
+-- An older broker moves.
+\set AGENT '''40000000-0000-4000-8000-000000000013'''
+select hostname as old_main from public.tenant_domains where tenant_id = :T and is_primary \gset
+select pg_temp.login(:AGENT);
+select throws_ok(format('select public.prepare_address_move(%L)', :T), '42501', 'not_allowed', 'an agent cannot move the business');
+reset role;
+select pg_temp.login('40000000-0000-4000-8000-000000000021');
+select throws_ok(format('select public.prepare_address_move(%L)', :T), '42501', 'not_allowed', 'nor another broker');
+reset role;
+select pg_temp.login(:OWNER);
+select is(public.prepare_address_move(:T), 'namuna.platform.example', 'the owner asks, and the name is made here');
+select is(public.prepare_address_move(:T), 'namuna.platform.example', 'asking twice is no problem');
+select throws_ok(format('select public.finish_address_move(%L, ''namuna.platform.example'')', :T), '42501', null, 'but only the server says that it opens');
+reset role;
+select is(public.resolve_host('namuna.preview.localhost') -> 'movedTo', 'null'::jsonb, 'until then the old address goes on');
+select throws_ok(format('select public.finish_address_move(%L, ''udaharan.localhost'')', :T), '22023', 'not_found', 'never to another broker''s address');
+select public.finish_address_move(:T, 'namuna.platform.example');
+select is(public.resolve_host('namuna.preview.localhost') ->> 'movedTo', 'namuna.platform.example', 'then it sends visitors on');
+select is(public.resolve_host('namuna.platform.example') -> 'movedTo', 'null'::jsonb, 'the new one does not');
+select is((select hostname from public.tenant_domains where tenant_id = :T and is_primary), :'old_main', 'a domain of their own stays the main one');
+select public.set_address_problem(:T, 'namuna.platform.example', 'dns_missing');
+select is(public.resolve_host('namuna.preview.localhost') -> 'movedTo', 'null'::jsonb, 'if the new one breaks, the old one answers again');
+select is(public.resolve_host('udaharan.localhost') -> 'movedTo', 'null'::jsonb, 'another broker is not touched');
+
 select public.set_platform_domain_status('www.platform.example', 'live', 'dns_changed', '[]');
 select is(public.platform_identity() -> 'main', 'null'::jsonb, 'nobody is sent to an address whose DNS broke');
 select pg_temp.login(:ADMIN);

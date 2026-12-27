@@ -27,7 +27,7 @@ const opened = async (page: Page) => {
 }
 
 test('from sign-up to an own domain, paying, suspension and taking everything along', async ({ browser, request }) => {
-  test.setTimeout(180_000)
+  test.setTimeout(240_000)
   const admin = await open(browser, 'admin')
   admin.on('dialog', (d) => void d.accept())
   await admin.goto(`${PLATFORM}/admin/credits`)
@@ -106,8 +106,6 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
   await expect(owner.getByText('naya-udaharan.localhost · Owner')).toBeVisible()
   expect(await (await get(request, 'http://doosra-udaharan.broker-home.example/')).text()).toContain('Doosra Udaharan')
   expect((await db.from('tenant_domains').select('error_code').eq('hostname', 'doosra-udaharan.broker-home.example').single()).data).toEqual({ error_code: null })
-  await part('broker-name.broker-home.example').getByRole('button', { name: 'Use the first address again' }).click()
-  await expect(admin.getByText('broker-name.localhost')).toBeVisible()
 
   // Set-up on the new address.
   await owner.waitForTimeout(5_500) // one code per number every 5 seconds
@@ -130,6 +128,22 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
   await owner.getByRole('button', { name: 'Publish karein' }).click()
   await expect(owner.getByText('Live', { exact: true })).toBeVisible()
   expect(await balance(tenant)).toBe(2)
+
+  // An older broker moves to the platform's own domain. The old address then sends visitors on, with the page they wanted.
+  const MOVED = 'naya-udaharan.broker-home.example'
+  await owner.route(`http://${MOVED}:3100/**`, (r) => r.fulfill({ body: 'new address' })) // the browser cannot look this name up
+  await owner.goto(`${SITE}/app/settings/domain`)
+  await expect(owner.getByText(MOVED)).toBeVisible()
+  expect((await get(request, `${SITE}/plots`)).status()).toBe(200)
+  await owner.getByRole('button', { name: 'Is address par jayein' }).click()
+  await owner.waitForURL(`http://${MOVED}:3100/app/settings/domain`)
+  expect(await (await get(request, `http://${MOVED}/plots`)).text()).toContain('150 gaj')
+  await expect.poll(async () => { const r = await get(request, `${SITE}/plots`); return [r.status(), r.headers().location] }, { timeout: 20_000 }).toEqual([307, `http://${MOVED}:3100/plots`])
+  // If the new address breaks, the old one answers again.
+  await db.from('tenant_domains').update({ error_code: 'dns_missing' }).eq('hostname', MOVED)
+  await expect.poll(async () => (await get(request, `${SITE}/plots`)).status(), { timeout: 20_000 }).toBe(200)
+  await part('broker-name.broker-home.example').getByRole('button', { name: 'Use the first address again' }).click()
+  await expect(admin.getByText('broker-name.localhost')).toBeVisible()
 
   // Their own domain. Only DNS is somebody else's work.
   await owner.goto(`${SITE}/app/settings/domain`)

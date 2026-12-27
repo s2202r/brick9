@@ -1,9 +1,11 @@
 'use server'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { domainStatus, readDomain, twinOf } from '@/lib/domain/domains'
 import { staffAction, type Staff } from './access'
-import { platformHost } from './env'
+import { connectAddress } from './broker-address'
+import { originOf, platformHost } from './env'
 import { domainHost, type DomainHost } from './hosting'
 import { allowed } from './limits'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -119,4 +121,22 @@ export async function removeDomain(_: ActionState, form: FormData): Promise<Acti
   if (error) return dbFail(error)
   refresh()
   return done('domain.removed')
+}
+
+/** From the older free address to one under the platform's own domain. The old address goes on as before until the new one really opens. */
+export async function moveAddress(_: ActionState, form: FormData): Promise<ActionState> {
+  const b = await begin(form)
+  if (b.problem) return b.problem
+  const p_tenant = b.staff.site.tenantId
+  const { data: host, error } = await b.staff.db.rpc('prepare_address_move', { p_tenant })
+  if (error) return dbFail(error)
+  if (!(await connectAddress(p_tenant, host))) return fail('domain.moveLater')
+  try { if (!(await b.provider.check(host)).serving) return fail('domain.moveSoon') } catch (failure) {
+    console.error(failure)
+    return fail('domain.noAnswer')
+  }
+  const done = await serviceClient().rpc('finish_address_move', { p_tenant, p_host: host })
+  if (done.error) return dbFail(done.error)
+  refresh()
+  redirect(`${originOf(host)}/app/settings/domain`)
 }

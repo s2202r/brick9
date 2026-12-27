@@ -86,6 +86,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`${request.nextUrl.protocol}//${site.primaryHost}${port}${pathname}${search}`), 308)
   }
 
+  if (site?.movedTo && (request.method === 'GET' || request.method === 'HEAD')) {
+    const port = request.headers.get('host')?.match(/:\d+$/)?.[0] ?? ''
+    return NextResponse.redirect(new URL(`${request.nextUrl.protocol}//${site.movedTo}${port}${pathname}${search}`), 307)
+  }
+
   const needsSession = /^\/(app|admin|signup|onboarding)(\/|$)/.test(pathname)
   const changed = needsSession ? await refreshSession(request) : []
 

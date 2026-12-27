@@ -1528,5 +1528,12 @@
   "invoice.plain": "Bill",
   "invoice.noGst": "The seller is not registered for GST. No GST is charged.",
   "error.gst_needs_number": "GST cannot be charged without a GST number.",
-  "signup.soon": "A new address can take a minute or two to open."
+  "signup.soon": "A new address can take a minute or two to open.",
+  "domain.moveTitle": "A new address for your website",
+  "domain.moveHelp": "The old address keeps working and sends visitors to the new one. You and your team log in once more there. On phones with the app, remove it and install it again from the new address, and allow notifications again.",
+  "domain.moveDo": "Move to this address",
+  "domain.moveAsk": "Move to {host}? You will be logged out here.",
+  "domain.moveSoon": "The new address is being prepared. Until then nothing changes. Try again in a few minutes.",
+  "domain.moveLater": "The new address cannot be used yet. Your old one goes on working. The platform team can see the problem.",
+  "domain.movedFrom": "Old address: {host}. It sends visitors to the new one."
 }

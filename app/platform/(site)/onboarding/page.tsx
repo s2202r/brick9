@@ -7,7 +7,7 @@ import { BusinessForm } from '@/components/platform/business-form'
 import { Button } from '@/components/ui/button'
 import { StaffWords } from '@/components/ui/staff-words'
 import { currentUserId } from '@/lib/server/access'
-import { brokerPattern } from '@/lib/server/broker-address'
+import { dealerPattern } from '@/lib/server/dealer-address'
 import { originOf } from '@/lib/server/env'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { leave } from '@/lib/server/signup'
@@ -29,7 +29,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   if (asking) {
     return (
       <><PageHead title={t('signup.about')} /><div className="mx-auto max-w-md px-4 pt-8">
-        <StaffWords><BusinessForm address={await brokerPattern()} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
+        <StaffWords><BusinessForm address={await dealerPattern()} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
         <div className="mt-6">{out}</div>
       </div></>
     )

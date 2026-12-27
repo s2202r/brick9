@@ -4,7 +4,7 @@ import { Field, SelectField } from '@/components/forms/field'
 import { toSqm, fromSqm } from '@/lib/domain/area'
 import { useT } from '@/lib/i18n/client'
 
-/** Between the units of the broker's own city, as the platform's admin entered them. */
+/** Between the units of the dealer's own city, as the platform's admin entered them. */
 export function AreaConverter({ units }: { units: { name: string; factor: number }[] }) {
   const t = useT()
   const [size, setSize] = useState('100')

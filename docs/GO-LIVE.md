@@ -8,23 +8,23 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 
 ## 2. Decisions only you can make
 
-- [ ] Platform name and domain, both under `/admin/address` (the domain needs the Vercel token first). There, also switch new brokers' addresses to it. Use a domain that carries nothing else, such as email
+- [ ] Platform name and domain, both under `/admin/address` (the domain needs the Vercel token first). There, also switch new dealers' addresses to it. Use a domain that carries nothing else, such as email
 - [ ] Price of one credit before GST, days per listing (now 30), free credits (now 3)
-- [ ] Refund rule for unused credits (the policy now says each request is looked at), and a phone number or email for brokers
+- [ ] Refund rule for unused credits (the policy now says each request is looked at), and a phone number or email for dealers
 - [ ] The company's share of leads that come from the website, for Bisht Properties
 - [ ] Domain of Bisht Properties
 
 ## 3. Checks by professionals
 
 - [ ] **Accountant:** whether you must register for GST at all (the app also works without a GST number and then charges none). If yes: the GST rate, the SAC code and a sample bill. Ask about the signature on the bill, CGST/SGST wording for union territories, e-invoicing, credit notes and the yearly number series. I could not open the official text of Rule 46 from here
-- [ ] **Lawyer:** all policies of the platform and of the brokers' sites (`content/policies/`), including who the named contact for complaints is, whether a one-year log must be kept after a deletion, and the notice in every language offered, the words "Papers checked by", who counts as responsible for false plots, data protection duties, whether a "coming soon" project may be advertised before its RERA number (the app asks for the number or a reason, and does not refuse), and the land-buying rule for each state from the law itself
+- [ ] **Lawyer:** all policies of the platform and of the dealers' sites (`content/policies/`), including who the named contact for complaints is, whether a one-year log must be kept after a deletion, and the notice in every language offered, the words "Papers checked by", who counts as responsible for false plots, data protection duties, whether a "coming soon" project may be advertised before its RERA number (the app asks for the number or a reason, and does not refuse), and the land-buying rule for each state from the law itself
 - [ ] **Native readers** for Punjabi, Marathi and Gujarati
 
 ## 4. Accounts
 
 - [ ] Supabase live project in Mumbai (`brick9.vercel.app` still reads the test database), on a plan with daily backups. Restore one backup once, to know that it works
 - [ ] Vercel project on a paid plan (the free Hobby plan is for non-commercial use), functions in Mumbai (`bom1`), the platform domain and its wildcard `*.platform-domain`
-- [ ] Vercel token limited to that team, for connecting brokers' domains
+- [ ] Vercel token limited to that team, for connecting dealers' domains
 - [ ] Razorpay account with finished KYC
 - [ ] WhatsApp Business account and approved templates (`docs/WHATSAPP.md`), if you want automatic messages from day one
 - [ ] The GitHub repository was public when last checked. Make it private if you do not want the code to be read
@@ -43,7 +43,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 
 ## 6. Try it on the live system
 
-- [ ] Sign up as a new broker with a real number and go live on a real domain, by hand, start to finish
+- [ ] Sign up as a new dealer with a real number and go live on a real domain, by hand, start to finish
 - [ ] Bisht Properties: create it by signing up, then **Make listings free**, so it uses the same path as everyone
 - [ ] One full round on two real phones: booking, visit with location, deal, commission
 - [ ] Notifications on Android and iPhone, and one visit with no network
@@ -62,6 +62,6 @@ Keep test keys until everything above is done.
 
 ## 8. The first two weeks
 
-- [ ] Open with a few brokers you know
+- [ ] Open with a few dealers you know
 - [ ] Look at Vercel's and Supabase's error logs each day
-- [ ] Ask an independent person to test the security before many brokers join
+- [ ] Ask an independent person to test the security before many dealers join

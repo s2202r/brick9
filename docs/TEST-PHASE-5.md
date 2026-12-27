@@ -6,15 +6,15 @@ Until SMS is connected the login screen asks for an email first. For these numbe
 
 | Person | Where | Mobile number | Code |
 | --- | --- | --- | --- |
-| New broker | The platform's address | 9000000032 | 123456 |
+| New dealer | The platform's address | 9000000032 | 123456 |
 | Platform admin | The platform's address, then `/admin/login` | 9000000001 | 123456 |
 
 ## 1. Price (3 minutes)
 
 1. As the admin, **Menu**, **Price and billing**. Fill in made-up details and save. A GSTIN that passes the check is `27AAPFU0939F1ZV`.
-2. Open the platform's first page. Is it clear in ten seconds what a broker gets and what it costs?
+2. Open the platform's first page. Is it clear in ten seconds what a dealer gets and what it costs?
 
-## 2. A new broker (8 minutes)
+## 2. A new dealer (8 minutes)
 
 1. On the platform's page, **Free mein shuru karein**. Enter the number, the code and a business name.
 2. Tap **App kholein** and log in once more. **Aaj** shows six steps. Do the first five, up to publishing a plot.
@@ -29,33 +29,33 @@ Until SMS is connected the login screen asks for an email first. For these numbe
 
 ## 4. Trust (3 minutes)
 
-1. As the admin, open the new broker under **Tenants**. Look for any buyer's name, phone or exact place. There must be none.
-2. As the broker, **Menu**, **Support ko dikhana**. Allow 1 hour. The admin can now look at the set-up, and the broker sees when that happened.
+1. As the admin, open the new dealer under **Tenants**. Look for any buyer's name, phone or exact place. There must be none.
+2. As the dealer, **Menu**, **Support ko dikhana**. Allow 1 hour. The admin can now look at the set-up, and the dealer sees when that happened.
 
 ## 5. Closing a business (3 minutes)
 
-1. As the admin, **Suspend** the new broker with a reason. Within 15 seconds the website says that it is closed.
-2. As the broker, the app shows the reason. **Menu**, **Sab data download** still gives one file with everything.
+1. As the admin, **Suspend** the new dealer with a reason. Within 15 seconds the website says that it is closed.
+2. As the dealer, the app shows the reason. **Menu**, **Sab data download** still gives one file with everything.
 3. As the admin, **Lift suspension**.
 
 ## 6. Videos (2 minutes)
 
-1. As the broker, open a plot and press **Video jodein**. Paste the link of one of your own Instagram Reels, then a YouTube Short, then a YouTube video.
+1. As the dealer, open a plot and press **Video jodein**. Paste the link of one of your own Instagram Reels, then a YouTube Short, then a YouTube video.
 2. Open the plot on the website, on your phone. Press play on each. All three must play inside the page.
 
 ## 7. Logo, tab icon and home page photos (3 minutes)
 
-1. As the broker, **Menu**, **Logo, rang aur photos**. Upload a logo, a square tab icon and three photos. Look at the website on your phone and in a browser tab.
+1. As the dealer, **Menu**, **Logo, rang aur photos**. Upload a logo, a square tab icon and three photos. Look at the website on your phone and in a browser tab.
 2. As the admin, **Menu**, **Website ka look** does the same for the platform's own website.
 
 ## 8. Every kind of property (5 minutes)
 
-1. As an agent (9000000013) on the sample broker's app: **Properties**, **Property jodein**, **Project**. Choose **Jaldi aa raha hai** and save. Then **Is project mein property jodein** and add a villa.
+1. As an agent (9000000013) on the sample dealer's app: **Properties**, **Property jodein**, **Project**. Choose **Jaldi aa raha hai** and save. Then **Is project mein property jodein** and add a villa.
 2. As the owner (9000000011): open both, check the papers, publish. The website shows the project with the villa in it.
 
 ## 9. The new look (3 minutes)
 
-1. Open the broker's website. Turn the city with your finger and tap a building.
+1. Open the dealer's website. Turn the city with your finger and tap a building.
 2. Tap the sun or moon button (on a phone it is in the menu). Is each theme easy to read outdoors?
 
 ## 10. SMS, WhatsApp and email (when you have the accounts)

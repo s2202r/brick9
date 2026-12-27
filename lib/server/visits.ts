@@ -66,7 +66,7 @@ export async function issueVisitLink(_: ActionState, form: FormData): Promise<Ac
   return done('visits.linkReady', { link, whatsapp: `https://wa.me/${phone ? phone.slice(1) : ''}?text=${text}` })
 }
 
-/** Asks the buyer to confirm, by WhatsApp from the broker's own number. */
+/** Asks the buyer to confirm, by WhatsApp from the dealer's own number. */
 export async function sendVisitLink(_: ActionState, form: FormData): Promise<ActionState> {
   const visit = await visitFor(form)
   if (!visit) return fail('error.not_allowed')

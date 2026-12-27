@@ -76,13 +76,13 @@ test('an owner changes the look and words of the website', async ({ browser, req
   await owner.goto(`${B}/app/settings/public-page`)
   await owner.getByLabel('Aapke baare mein').fill('Sample ke baare mein ek line.')
   await owner.getByLabel('WhatsApp number').fill('90000 00021')
-  await owner.getByRole('button', { name: 'Save karein' }).click()
+  await owner.getByRole('button', { name: 'Save karein', exact: true }).click()
   await expect(owner.getByText('Save ho gaya')).toBeVisible()
   await owner.goto(`${B}/app/settings/brand`)
   const png = await sharp({ create: { width: 60, height: 40, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).png().toBuffer()
   await owner.getByLabel('Logo', { exact: true }).setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png })
   await expect(owner.getByText('1 file taiyaar')).toBeVisible()
-  await owner.getByRole('button', { name: 'Save karein' }).click()
+  await owner.getByRole('button', { name: 'Save karein', exact: true }).click()
   await expect(owner.getByLabel('Logo hatayein')).toBeVisible()
   const html = await (await get(request, `${B}/`)).text()
   expect(html).toContain('Sample ke baare mein ek line.')
@@ -91,7 +91,7 @@ test('an owner changes the look and words of the website', async ({ browser, req
   expect(logo.headers()['content-type']).toBe('image/webp')
   // A see-through logo stays see-through.
   expect((await sharp(await logo.body()).stats()).isOpaque).toBe(false)
-  // Another broker's address does not serve it.
+  // Another dealer's address does not serve it.
   expect((await get(request, `${A}/media/logo/480`)).status()).toBe(404)
   expect((await get(request, `${B}/media/logo/999`)).status()).toBe(404)
 })

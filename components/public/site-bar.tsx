@@ -11,7 +11,7 @@ export const hasOwnBar = (path: string) => /^\/book(\/|$)/.test(path) || /-p-\d+
 
 export const barItem = 'press flex h-15 w-full flex-col items-center justify-center gap-0.5 px-1 text-[0.75rem] leading-tight font-medium text-ink-soft [&_svg]:size-6'
 
-/** On phones the way around stands at the bottom, under the thumb, and leaves the top to the broker's name. */
+/** On phones the way around stands at the bottom, under the thumb, and leaves the top to the dealer's name. */
 export function SiteBar({ words, phone, city, cities, links, out }: { words: { menu: string; home: string; find: string; call: string; login: string }; phone: string | null; city?: string; cities: { slug: string; name: string }[]; links: NavLink[]; out?: React.ReactNode }) {
   const path = usePathname()
   if (hasOwnBar(path)) return null

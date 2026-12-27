@@ -8,7 +8,7 @@ import { Hologram } from '@/components/art/hologram'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { Button } from '@/components/ui/button'
 import { LANGUAGES } from '@/lib/i18n'
-import { brokerPattern } from '@/lib/server/broker-address'
+import { dealerPattern } from '@/lib/server/dealer-address'
 import { platformName } from '@/lib/server/platform'
 import { getT } from '@/lib/server/lang'
 import { platformLook, platformTerms } from '@/lib/server/public'
@@ -27,14 +27,14 @@ export default async function Marketing() {
         <DealerSearch t={t} />
         <p className="mt-2 flex flex-wrap items-center gap-x-6 text-accent-text">
           <Link href="/dealers" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t('dealers.all')}</Link>
-          <Link href="#brokers" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t('dealers.join')}</Link>
+          <Link href="#dealers" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t('dealers.join')}</Link>
         </p>
       </HeroFrame>
 
-      <section id="brokers" className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-24">
+      <section id="dealers" className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-24">
         <h2 className="max-w-[22ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('try.title')}</h2>
         <p className="mt-3 mb-8 max-w-[56ch] text-lg text-ink-soft lg:mb-12 lg:text-xl">{t('try.text')}</p>
-        <TrySite address={await brokerPattern()} words={{ name: t('signup.business'), city: t('try.city'), colour: t('signup.colour'), start: t('try.start'), yours: t('try.yours'), sample: t('try.sample'), headline: t('home.headline'), find: t('find.go'), site: t('try.site'), app: t('try.app'), today: t('nav.today'), leads: t('nav.leads'), visits: t('nav.visits'), deals: t('nav.deals'), commission: t('commission.title'), reports: t('nav.reports'), plots: t('nav.plots') }} />
+        <TrySite address={await dealerPattern()} words={{ name: t('signup.business'), city: t('try.city'), colour: t('signup.colour'), start: t('try.start'), yours: t('try.yours'), sample: t('try.sample'), headline: t('home.headline'), find: t('find.go'), site: t('try.site'), app: t('try.app'), today: t('nav.today'), leads: t('nav.leads'), visits: t('nav.visits'), deals: t('nav.deals'), commission: t('commission.title'), reports: t('nav.reports'), plots: t('nav.plots') }} />
       </section>
 
       <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-20">

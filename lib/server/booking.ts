@@ -26,7 +26,7 @@ export function bookingLines(plots: PlotDetail[], buyerBps: number, site: Site, 
   ]
 }
 
-/** Travels with the form, so a price or brokerage that changed since the page opened is noticed before anything is booked. */
+/** Travels with the form, so a price or dealer fee that changed since the page opened is noticed before anything is booked. */
 export const sealOf = (tenantId: string, lines: string[]) => createHmac('sha256', secretKey()).update(`terms:${tenantId}\n${lines.join('\n')}`).digest('base64url')
 
 /** Land limits are about land. The inside of a flat, or a whole project's land, is not what the buyer would own. */

@@ -3,8 +3,10 @@ import {
   HemisphereLight, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, NormalBlending,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, RepeatWrapping, RingGeometry, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer, type Material,
 } from 'three'
+import { isLand, isWeather, type Land, type Weather } from '@/lib/domain/scene'
 import type { PropertyType } from '@/lib/domain/types'
 import { heightOf, SHAPES } from './shapes'
+import { AZIMUTH, chance, firShape, heightAt, makeClouds, makeFall, makeRiver, makeTerrain } from './town-land'
 
 export type TownItem = { type: PropertyType; tag: HTMLElement | null }
 type Options = { items: TownItem[]; calm: boolean; /** Comes to rest after its entrance. */ rest: boolean; gap: Element | null; avoid: Element[]; onFail: () => void }
@@ -15,24 +17,40 @@ const PITCH = 14
 const REACH = 8
 /** Blocks for listings, best place first. Seen from the front they stand clear of one another. */
 const SPOTS = [[0, 0], [-1, -1], [1, -1], [-1, 1], [-2, 0], [2, -2]] as const
-const AZIMUTH = 0.62
 const INTRO_S = 3.4
 
-/** The same town each time: a number between 0 and 1 for a place. */
-const chance = (a: number, b: number, c = 0) => { const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return x - Math.floor(x) }
 const settle = (t: number) => { const p = MathUtils.clamp(t, 0, 1) - 1; return 1 + 2.2 * p ** 3 + 1.2 * p ** 2 }
 
-type Look = { dark: boolean; sky: Color; low: Color; glow: Color; walls: Color[]; roof: Color; glass: Color; leaf: Color; road: string; pave: string; grass: string; line: string }
-function readLook(): Look {
-  const css = getComputedStyle(document.documentElement)
+type Look = { dark: boolean; sky: Color; low: Color; glow: Color; walls: Color[]; roof: Color; glass: Color; leaf: Color; ground: Color; tiles: Color[]; road: string; pave: string; grass: string; line: string }
+/** Grass and trees of each land: by day, by night. */
+const GRASS: Record<Land, [string, string]> = { city: ['#cfe0c4', '#0f2222'], mountains: ['#b7d3a0', '#11261f'], peaks: ['#c3d8b4', '#152b26'], valley: ['#a6cf8c', '#10281d'], forest: ['#9cc587', '#0e241b'], desert: ['#edd2a0', '#2b2119'] }
+const LEAF: Record<Land, [string, string]> = { city: ['#7fae7c', '#12382f'], mountains: ['#557f66', '#12342c'], peaks: ['#4f7a66', '#12332e'], valley: ['#6fa866', '#143b2b'], forest: ['#4f8a5c', '#103527'], desert: ['#98a468', '#2c3524'] }
+const TILES: Record<Land, [string[], string[]]> = {
+  city: [['#d99b7c', '#b9c3c8', '#e0b08e'], ['#3a2b30', '#2b3340', '#42302c']], mountains: [['#c0563f', '#5f8f86', '#8d9ba5'], ['#4a2a28', '#23403e', '#2b3642']],
+  peaks: [['#a85a44', '#7d5a48', '#56707e'], ['#422a28', '#33292a', '#22323d']],
+  valley: [['#d08a62', '#c4694c', '#d9b08a'], ['#43302c', '#482c26', '#453a30']], forest: [['#8a6a50', '#a5795a', '#6f7d70'], ['#33281f', '#3d2e24', '#29332c']], desert: [['#e2bd86', '#d8ab70', '#edd0a0'], ['#4a3728', '#433121', '#54402f']],
+}
+function readLook(host: Element, land: Land, weather: Weather): Look {
+  const css = getComputedStyle(host)
   const of = (name: string) => new Color(css.getPropertyValue(name).trim())
-  const dark = css.colorScheme === 'dark'
-  const glow = of('--glow')
-  const low = of('--sky-low')
+  const dark = getComputedStyle(document.documentElement).colorScheme === 'dark'
+  const n = dark ? 1 : 0
+  const [grass, leaf] = [new Color(GRASS[land][n]), new Color(LEAF[land][n])]
+  const straw = new Color(dark ? '#2a2618' : '#dccb93')
+  const white = new Color(dark ? '#5d7488' : '#fbfdff')
+  const dry = { clear: 0, rain: 0, snow: 0, mist: 0, hot: 0.45, dry: 0.8 }[weather]
+  if (land !== 'desert') { grass.lerp(straw, dry); leaf.lerp(new Color(dark ? '#38331f' : '#b09a55'), dry * 0.75) }
+  if (weather === 'rain') { grass.lerp(new Color(dark ? '#0c2a1c' : '#8cbf83'), 0.4); leaf.multiplyScalar(0.88) }
+  const roofs = TILES[land][n].map((c) => new Color(c))
+  if (weather === 'snow') { grass.lerp(white, 0.9); leaf.lerp(white, 0.52); for (const c of roofs) c.lerp(white, 0.86) }
+  const base = land === 'desert' ? (dark ? { road: '#1c1612', pave: '#3a2d22', line: '#7d6a55' } : { road: '#d3ba91', pave: '#f4e3c2', line: '#fdf5e4' }) : dark ? { road: '#0b131c', pave: '#1a2836', line: '#5f7b8c' } : { road: '#aebcc4', pave: '#e9eef0', line: '#ffffff' }
+  if (weather === 'rain') base.road = dark ? '#0d1a26' : '#8496a2'
+  if (weather === 'snow') Object.assign(base, dark ? { road: '#2b3c4c', pave: '#4b6072' } : { road: '#c3d0d9', pave: '#ffffff' })
+  const roof = new Color(land === 'desert' ? (dark ? '#4a3a2b' : '#ecd6ad') : dark ? '#1b2a38' : '#dfe6e8')
+  if (weather === 'snow') roof.lerp(white, 0.85)
   return {
-    dark, glow, low, sky: of('--sky'), glass: new Color(dark ? '#16283a' : '#8fb4c8'), roof: new Color(dark ? '#1b2a38' : '#dfe6e8'), leaf: new Color(dark ? '#12382f' : '#7fae7c'),
-    walls: (dark ? ['#1d2c3c', '#223447', '#192735', '#2a3a4c'] : ['#ffffff', '#fbf3e6', '#f1f5f6', '#f7e9dc']).map((c) => new Color(c)),
-    ...(dark ? { road: '#0b131c', pave: '#1a2836', grass: '#0f2222', line: '#5f7b8c' } : { road: '#aebcc4', pave: '#e9eef0', grass: '#cfe0c4', line: '#ffffff' }),
+    dark, glow: of('--glow'), low: of('--sky-low'), sky: of('--sky'), glass: new Color(dark ? '#16283a' : '#8fb4c8'), roof, leaf, ground: grass, grass: `#${grass.getHexString()}`, tiles: roofs, ...base,
+    walls: (land === 'desert' ? (dark ? ['#3a2c24', '#443328', '#33271f', '#4c3a2c'] : ['#f3dfbd', '#e8cda1', '#f8ead2', '#dfbf92']) : dark ? ['#1d2c3c', '#223447', '#192735', '#2a3a4c'] : ['#ffffff', '#fbf3e6', '#f1f5f6', '#f7e9dc']).map((c) => new Color(c)),
   }
 }
 
@@ -80,6 +98,9 @@ const WINDOWS = {
 
 /** The town: built once, drawn only while something moves and somebody can see it. */
 export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, onFail }: Options): Town {
+  const around = host.closest<HTMLElement>('[data-land]')?.dataset
+  const land = isLand(around?.land) ? around.land : 'city'
+  const weather = isWeather(around?.weather) ? around.weather : 'clear'
   const phone = matchMedia('(max-width: 640px)').matches
   const renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.75 : 1.6))
@@ -97,17 +118,17 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
   const uniforms = { uGlass: { value: new Color() }, uLamp: { value: new Color('#ffcf87') }, uGlow: { value: new Color() }, uNight: { value: 0 } }
 
   // Sky
-  const skyLook = { uSky: { value: new Color() }, uLow: { value: new Color() }, uGlow: { value: new Color() }, uNight: { value: 0 }, uSun: { value: new Vector3() } }
+  const skyLook = { uSky: { value: new Color() }, uLow: { value: new Color() }, uGlow: { value: new Color() }, uNight: { value: 0 }, uSunny: { value: 1 }, uSun: { value: new Vector3() } }
   const skyMaterial = keep(new ShaderMaterial({
     side: BackSide, depthWrite: false, fog: false, uniforms: skyLook,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform vec3 uSky, uLow, uGlow, uSun; uniform float uNight; varying vec3 vDir;
+    fragmentShader: `uniform vec3 uSky, uLow, uGlow, uSun; uniform float uNight, uSunny; varying vec3 vDir;
       void main() { vec3 d = normalize(vDir); float up = max(d.y, 0.);
         vec3 c = mix(uLow, uSky, smoothstep(0., .34, up));
         float near = max(dot(d, uSun), 0.);
-        c += mix(vec3(1., .86, .62) * (pow(near, 14.) * .16 + pow(near, 260.) * .5), (vec3(1., .5, .24) * pow(near, 5.) * .26 + uGlow * pow(near, 3.) * .05) * (1. - smoothstep(0., .3, up)), uNight);
+        c += mix(vec3(1., .86, .62) * uSunny * (pow(near, 14.) * .16 + pow(near, 260.) * .5), (vec3(1., .5, .24) * pow(near, 5.) * .26 + uGlow * pow(near, 3.) * .05) * (1. - smoothstep(0., .3, up)), uNight);
         vec2 grid = vec2(atan(d.x, d.z) * 90., d.y * 110.); vec2 cell = floor(grid); float luck = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-        c += uNight * step(.965, luck) * smoothstep(.32, .0, length(fract(grid) - .5)) * smoothstep(.1, .3, up) * .7 * fract(luck * 91.);
+        c += uNight * min(uSunny, 1.) * step(.965, luck) * smoothstep(.32, .0, length(fract(grid) - .5)) * smoothstep(.1, .3, up) * .7 * fract(luck * 91.);
         gl_FragColor = vec4(c, 1.);
         #include <colorspace_fragment>
       }`,
@@ -128,22 +149,36 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
   scene.add(sun, air)
 
   // Ground
-  const groundMaterial = keep(new MeshStandardMaterial({ roughness: 0.95 }))
+  const groundMaterial = keep(new MeshStandardMaterial(weather === 'rain' ? { roughness: 0.34, metalness: 0.12 } : { roughness: 0.95 }))
   const size = (REACH * 4 + 1) * PITCH
   const ground = new Mesh(keep(new PlaneGeometry(size, size)), groundMaterial)
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
   scene.add(ground)
 
+  // What lies round it, and what falls on it
+  const haze = { value: new Color() }
+  const terrain = land === 'city' ? null : keep(makeTerrain(land, weather, haze))
+  const clouds = keep(makeClouds(weather, haze))
+  const river = land === 'valley' ? keep(makeRiver(-3 * PITCH, PITCH, REACH)) : null
+  const fall = weather === 'rain' || weather === 'snow' || weather === 'mist' ? keep(makeFall(weather, phone)) : null
+  fall?.dots(renderer.getPixelRatio())
+  const nature = [terrain, clouds, river, fall].filter((x) => x !== null)
+  for (const x of nature) scene.add(x.mesh)
+
   // What stands on it
-  type Part = { x: number; y: number; z: number; w: number; h: number; d: number; front: number; seed: number; shade: number; item: number; wait: number }
+  type Part = { x: number; y: number; z: number; w: number; h: number; d: number; front: number; seed: number; shade: number; item: number; wait: number; base: number }
   const parts: Part[] = []
   const roofs: Part[] = []
-  const trees: { x: number; z: number; s: number; wait: number }[] = []
+  const trees: { x: number; z: number; s: number; wait: number; base: number }[] = []
   const home = new Map(items.slice(0, SPOTS.length).map((_, i) => [SPOTS[i]!.join(), i]))
   const waitOf = (x: number, z: number) => Math.hypot(x, z) / 75
-  const put = (list: Part[], x: number, z: number, w: number, d: number, h: number, front: number, y = 0, item = -1) => list.push({ x, y, z, w, d, h, front, seed: chance(x, z, h), shade: chance(z, x), item, wait: waitOf(x, z) })
-  const plant = (x: number, z: number, s: number) => trees.push({ x, z, s, wait: waitOf(x, z) + 0.15 })
+  // A town on a mountain climbs it in terraces; `base` is the terrace the next buildings stand on.
+  let base = 0
+  const put = (list: Part[], x: number, z: number, w: number, d: number, h: number, front: number, y = 0, item = -1) => list.push({ x, y, z, w, d, h, front, seed: chance(x, z, h), shade: chance(z, x), item, wait: waitOf(x, z), base })
+  const bare = land === 'desert' ? 0.72 : weather === 'dry' ? 0.4 : 0
+  const plant = (x: number, z: number, s: number) => { if (chance(x, z, 77) >= bare) trees.push({ x, z, s, wait: waitOf(x, z) + 0.15, base }) }
+  const wood = (x: number, z: number, n: number, y = false) => { for (let k = 0; k < n; k++) { const [a, b] = [x + (chance(x, z, k) - 0.5) * 13, z + (chance(z, x, k + 20) - 0.5) * 13]; if (y) base = heightAt(land, a, b) - 0.6; plant(a, b, 0.8 + chance(x, k, z) * 0.9) } }
   const tower = (x: number, z: number, w: number, d: number, h: number, front: number, item = -1) => {
     put(parts, x, z, w, d, h, front, 0, item)
     if (h > 9) { put(parts, x, z, w + 0.5, d + 0.5, 1.5, 0, 0, item); put(parts, x, z, w * 0.5, d * 0.5, 0.9, 0, h, item); put(parts, x, z, w + 0.24, d + 0.24, 0.24, 0, h - 0.1, item) } else put(parts, x, z, w + 0.2, d + 0.2, 0.2, 0, h - 0.05, item)
@@ -154,6 +189,13 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     const back = -(i * Math.sin(AZIMUTH) + j * Math.cos(AZIMUTH))
     if (back < -5.5) continue
     const item = home.get(`${i},${j}`)
+    base = 0
+    if (land !== 'city' && item === undefined) {
+      if (land === 'valley' && j === -3) continue
+      if (heightAt(land, x, z) > 0.7) { if (land !== 'desert') wood(x, z, land === 'forest' ? (phone ? 7 : 13) : phone ? 4 : 7, true); continue }
+      if (land === 'forest' && back > 0.4 && chance(i, j, 9) < 0.5) { wood(x, z, phone ? 12 : 20); continue }
+      if (land === 'mountains' && back >= 1.7) { const up = (back - 1.2) * 2.7; put(parts, x, z, 12.4, 12.4, up, 0, 0, -2); put(parts, x, z, 11.6, 11.6, 0.25, 0, up, -3); base = up }
+    }
     if (item !== undefined) {
       const type = items[item]!.type
       SHAPES[type].forEach(([l, t, w, d, h]) => tower(x + (l + w / 2 - 50) / 10, z + (t + d / 2 - 50) / 10, w / 10, d / 10, h / 10, type === 'warehouse' ? 0 : type === 'office' ? 2 : 1, item))
@@ -163,24 +205,24 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     const luck = chance(i, j, 5)
     if (luck < 0.13 || (back < 1 && back > -1.5 && Math.abs(i) + Math.abs(j) > 1 && luck < 0.3)) {
       for (let k = 0; k < 11; k++) plant(x + (chance(i, j, k) - 0.5) * 9, z + (chance(j, i, k + 20) - 0.5) * 9, 0.7 + chance(i, k, j) * 0.7)
-    } else if (back < 1.7) {
+    } else if (back < 1.7 || (land !== 'city' && luck < 0.72)) {
       for (const [a, b] of [[-2.5, -2.5], [2.5, -2.5], [-2.5, 2.5], [2.5, 2.5]] as const) {
         const r = chance(x + a, z + b)
         if (r < 0.16) { plant(x + a, z + b, 1.2); plant(x + a + 1.4, z + b + 0.8, 0.8); continue }
-        const [w, d, h] = [2.9 + r, 3.3 + chance(a, x, z) * 0.6, r > 0.72 ? 3.2 : 2.15]
+        const [w, d, h] = [2.9 + r, 3.3 + chance(a, x, z) * 0.6, (r > 0.72 ? 3.2 : 2.15) * (land === 'desert' ? 1 + chance(z, a, x) * 0.7 : 1)]
         put(parts, x + a, z + b, w, d, h, 1)
-        if (r < 0.62) put(roofs, x + a, z + b, w + 0.5, d + 0.5, 1.25, 0, h); else put(parts, x + a, z + b, w + 0.24, d + 0.24, 0.2, 0, h)
+        if (land !== 'desert' && (r < 0.62 || land === 'mountains')) put(roofs, x + a, z + b, w + 0.5, d + 0.5, 1.25, 0, h); else put(parts, x + a, z + b, w + 0.24, d + 0.24, 0.2, 0, h)
         plant(x + a + (a > 0 ? 2.2 : -2.2), z + b, 0.55)
       }
     } else {
       // The skyline swells to the right of the words and stays low behind them.
       const right = i * Math.cos(AZIMUTH) - j * Math.sin(AZIMUTH)
-      const tall = (4.5 + Math.min(back, 5) * 1.9) * (phone ? 0.8 : MathUtils.clamp(0.8 + right * 0.13, 0.42, 1.25))
+      const tall = (4.5 + Math.min(back, 5) * 1.9) * (phone ? 0.8 : MathUtils.clamp(0.8 + right * 0.13, 0.42, 1.25)) * (land === 'city' ? 1.08 : 0.5)
       const count = luck > 0.62 ? 1 : 2
       for (let k = 0; k < count; k++) {
         const r = chance(i, j, k + 40)
         const h = tall * (0.55 + r * 1.15)
-        const front = 1 + Math.floor(chance(j, i, k + 60) * 3)
+        const front = land === 'city' ? 1 + Math.floor(chance(j, i, k + 60) * 3) : 1
         if (count === 1) { tower(x, z, 7.4, 7, h * 0.72, front); tower(x, z, 5, 4.8, h * 1.12, front) } else tower(x + (k ? 2.7 : -2.7), z + (r - 0.5) * 2.4, 4.3, 5.4 + r * 2, h, front)
       }
       plant(x + 4.8, z + 4.8, 0.7); plant(x - 4.8, z + 4.8, 0.7)
@@ -206,7 +248,7 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
   const roofMaterial = keep(new MeshStandardMaterial({ roughness: 0.9 }))
   const tops = keep(new InstancedMesh(gable, roofMaterial, roofs.length))
   const leafMaterial = keep(new MeshStandardMaterial({ roughness: 1, flatShading: true }))
-  const crowns = keep(new InstancedMesh(keep(new IcosahedronGeometry(1, 1)), leafMaterial, trees.length))
+  const crowns = keep(new InstancedMesh(keep(land === 'mountains' || land === 'peaks' || land === 'forest' ? firShape() : new IcosahedronGeometry(1, 1)), leafMaterial, trees.length))
   for (const m of [boxes, tops, crowns]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m) }
 
   // Each listing: a lit edge round its lot, a beam into the sky, and a ring that spreads.
@@ -251,11 +293,11 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
   const grow = (time: number) => {
     const of = (wait: number) => (time >= INTRO_S ? 1 : Math.max(0.001, settle((time - 0.25 - wait) / 1.15)))
     const place = (mesh: InstancedMesh, list: Part[]) => {
-      list.forEach((p, i) => { const g = of(p.wait); mesh.setMatrixAt(i, put3.compose(at.set(p.x, p.y * g, p.z), straight, big.set(p.w, p.h * g, p.d))) })
+      list.forEach((p, i) => { const g = of(p.wait); mesh.setMatrixAt(i, put3.compose(at.set(p.x, p.base + p.y * g, p.z), straight, big.set(p.w, p.h * g, p.d))) })
       mesh.instanceMatrix.needsUpdate = true
     }
     place(boxes, parts); place(tops, roofs)
-    trees.forEach((p, i) => { const g = of(p.wait) * p.s; crowns.setMatrixAt(i, put3.compose(at.set(p.x, 1.15 * g, p.z), straight, big.set(0.95 * g, 1.2 * g, 0.95 * g))) })
+    trees.forEach((p, i) => { const g = of(p.wait) * p.s; crowns.setMatrixAt(i, put3.compose(at.set(p.x, p.base + 1.15 * g, p.z), straight, big.set(0.95 * g, 1.2 * g, 0.95 * g))) })
     crowns.instanceMatrix.needsUpdate = true
     renderer.shadowMap.needsUpdate = true
   }
@@ -271,24 +313,27 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     cars.instanceMatrix.needsUpdate = lamps.instanceMatrix.needsUpdate = true
   }
 
-  let look = readLook()
+  let look = readLook(host, land, weather)
   let reflection: { dispose: () => void } | null = null
   const dress = () => {
-    look = readLook()
+    look = readLook(host, land, weather)
     const { dark, glow, low, sky } = look
-    fog.color.copy(low)
+    fog.color.copy(low); haze.value.copy(low).lerp(sky, 0.45)
     skyLook.uSky.value.copy(sky); skyLook.uLow.value.copy(low); skyLook.uGlow.value.copy(glow); skyLook.uNight.value = dark ? 1 : 0
     skyLook.uSun.value.set(-0.62, dark ? 0.02 : 0.24, -0.75).normalize()
-    uniforms.uGlass.value.copy(look.glass); uniforms.uGlow.value.copy(glow); uniforms.uNight.value = dark ? 1 : 0
-    sun.color.set(dark ? '#a9c6ff' : '#ffe9c9'); sun.intensity = dark ? 0.9 : 2.5
-    air.color.set(dark ? '#4d6f96' : '#e6f2fa'); air.groundColor.set(dark ? '#0c1420' : '#d9d2c4'); air.intensity = dark ? 0.9 : 1.05
+    uniforms.uGlass.value.copy(look.glass); uniforms.uGlow.value.copy(glow); uniforms.uNight.value = dark ? 1 : weather === 'rain' ? 0.45 : weather === 'mist' ? 0.25 : 0
+    const light = { clear: 1, hot: 1.22, dry: 1.08, rain: 0.42, mist: 0.55, snow: 0.72 }[weather]
+    skyLook.uSunny.value = { clear: 1, hot: 2.4, dry: 1.3, rain: 0, mist: 0.25, snow: 0.35 }[weather]
+    sun.color.set(dark ? '#a9c6ff' : weather === 'hot' ? '#ffd596' : weather === 'rain' || weather === 'snow' || weather === 'mist' ? '#eef4fa' : '#ffe9c9'); sun.intensity = (dark ? 0.9 : 2.5) * light
+    air.color.set(dark ? '#4d6f96' : '#e6f2fa'); air.groundColor.set(dark ? '#0c1420' : '#d9d2c4'); air.intensity = (dark ? 0.9 : 1.05) * (weather === 'rain' || weather === 'mist' ? 1.45 : 1)
     groundMaterial.map?.dispose()
     groundMaterial.map = groundPicture(look); groundMaterial.needsUpdate = true
-    parts.forEach((p, i) => boxes.setColorAt(i, p.item >= 0 || p.front > 0 ? look.walls[Math.floor(p.shade * 4)]! : look.roof))
-    const tile = [new Color(dark ? '#3a2b30' : '#d99b7c'), new Color(dark ? '#2b3340' : '#b9c3c8'), new Color(dark ? '#42302c' : '#e0b08e')]
-    roofs.forEach((p, i) => tops.setColorAt(i, tile[Math.floor(p.shade * 3)]!))
+    const stone = new Color(dark ? '#243240' : '#b8bdb9')
+    for (const x of nature) x.paint({ dark, leaf: look.leaf, grass: look.ground, low, weather, land })
+    parts.forEach((p, i) => boxes.setColorAt(i, p.item === -2 ? stone : p.item === -3 ? look.ground : p.item >= 0 || p.front > 0 ? look.walls[Math.floor(p.shade * 4)]! : look.roof))
+    roofs.forEach((p, i) => tops.setColorAt(i, look.tiles[Math.floor(p.shade * 3)]!))
     trees.forEach((p, i) => crowns.setColorAt(i, new Color(look.leaf).multiplyScalar(0.82 + chance(p.x, p.z) * 0.36)))
-    for (const m of [boxes, tops, crowns]) m.instanceColor!.needsUpdate = true
+    for (const m of [boxes, tops, crowns]) if (m.instanceColor) m.instanceColor.needsUpdate = true
     for (const l of lots) {
       l.edge.color.copy(glow); l.wash.color.copy(glow); l.ringMaterial.color.copy(glow); l.beam.uniforms.uGlow!.value.copy(glow)
       l.beam.blending = dark ? AdditiveBlending : NormalBlending
@@ -316,7 +361,7 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
   const stand = (time: number) => {
     const p = calm ? 1 : 1 - (1 - MathUtils.clamp(time / INTRO_S, 0, 1)) ** 4
     const a = AZIMUTH + turn - (1 - p) * 1.15
-    const up = MathUtils.lerp(1.12, phone ? 0.29 : 0.25, p)
+    const up = MathUtils.lerp(1.12, land === 'city' ? (phone ? 0.29 : 0.25) : phone ? 0.17 : 0.215, p)
     const r = distance * close * MathUtils.lerp(1.75, 1, p)
     camera.position.set(aim.x + Math.sin(a) * Math.cos(up) * r, aim.y + Math.sin(up) * r, aim.z + Math.cos(a) * Math.cos(up) * r)
     camera.lookAt(aim)
@@ -334,13 +379,14 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     const room = gap?.getBoundingClientRect()
     const beside = matchMedia('(min-width: 1024px)').matches && gap !== null
     const left = gap?.getAttribute('data-town-gap') === 'left'
-    const [fx, fy] = [beside ? (left ? 0.34 : 0.66) : 0.5, room && room.height > 0 && !beside ? (room.top + room.height * 0.62 - box.top) / height : room && beside && !left ? Math.min(0.6, (room.bottom - box.top) / height - 0.15) : 0.6]
+    const [fx, fy] = [beside ? (left ? 0.34 : 0.66) : 0.5, room && room.height > 0 && !beside ? (room.top + room.height * (land === 'city' ? 0.62 : 0.74) - box.top) / height : room && beside && !left ? Math.min(0.6, (room.bottom - box.top) / height - 0.15) : 0.6]
     camera.setViewOffset(width, height, width * (0.5 - fx), height * (0.5 - fy), width, height)
     // Wide enough for the listings on every screen.
     const wide = beside ? 82 : width < 640 ? 52 : 66
     distance = wide / (2 * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect)
     distance = MathUtils.clamp(distance, 52, 170)
-    fog.near = distance * 0.95; fog.far = distance + 115
+    fog.near = distance * (weather === 'mist' ? 0.72 : weather === 'rain' ? 0.8 : land === 'city' ? 0.95 : 1.25); fog.far = distance + (land === 'city' ? 115 : 270) * (weather === 'mist' ? 0.45 : weather === 'rain' ? 0.85 : 1)
+    fall?.span((height * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)))
     walls = avoid.map((e) => e.getBoundingClientRect()).map((r) => ({ l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top }))
     for (const l of lots) if (l.item.tag) { l.width = l.item.tag.offsetWidth; l.height = l.item.tag.offsetHeight - Math.max(0, 20 + l.lift) }
   }
@@ -372,6 +418,7 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     }
   }
 
+  let [prepared, gone] = [false, false]
   let [time, clock, playing, seen, frame, slow, dirty] = [calm ? INTRO_S : 0, 0, !calm, true, 0, 0, true]
   let grown = false
   const draw = () => {
@@ -385,7 +432,7 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     })
     parts.forEach((p, i) => { if (p.item >= 0) info.setZ(i, lots[p.item]!.on * lit) })
     info.needsUpdate = true
-    moveCars(clock); stand(time); nameThem(time)
+    clouds.move(clock); fall?.move(clock); moveCars(clock); stand(time); nameThem(time)
     renderer.render(scene, camera)
   }
   let last = 0
@@ -409,23 +456,29 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     draw()
     if (playing || time < INTRO_S || !settled || dirty) wake()
   }
-  const wake = () => { dirty = true; if (seen && !document.hidden && frame === 0) frame = requestAnimationFrame(step) }
+  const wake = () => { dirty = true; if (prepared && seen && !document.hidden && frame === 0) frame = requestAnimationFrame(step) }
   const stir = () => { if (frame === 0) last = performance.now() - 16; if (calm) { turn = turnTo; close = closeTo; aim.copy(aimTo); for (const l of lots) l.on = l.want } wake() }
 
-  const size2 = new ResizeObserver(() => { fit(); if (width) draw() })
+  const size2 = new ResizeObserver(() => { fit(); if (width && prepared) draw() })
   const theme = () => { dress(); stir() }
   const dark = matchMedia('(prefers-color-scheme: dark)')
   const mode = new MutationObserver(theme)
   const lost = (e: Event) => { e.preventDefault(); onFail() }
   const back = () => { if (!document.hidden) stir() }
-  dress(); fit(); draw()
+  dress(); fit()
+  // The phone prepares the picture beside the page, so a tap on a link never waits for it.
+  void renderer.compileAsync(scene, camera).then(() => {
+    if (gone) return
+    prepared = true
+    draw()
+    requestAnimationFrame(() => { canvas.classList.add('on') })
+    if (!calm) stir()
+  }).catch(() => { if (!gone) onFail() })
   size2.observe(host); for (const e of avoid) size2.observe(e)
   dark.addEventListener('change', theme)
   mode.observe(document.documentElement, { attributes: true, attributeFilter: ['data-mode'] })
   canvas.addEventListener('webglcontextlost', lost)
   document.addEventListener('visibilitychange', back)
-  requestAnimationFrame(() => { canvas.classList.add('on') })
-  if (!calm) stir()
 
   return {
     drag: (px) => { turnTo = MathUtils.clamp(turnTo + px, -0.85, 0.85); stir() },
@@ -444,9 +497,10 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     play: (on) => { playing = on; stir() },
     show: (on) => { seen = on; if (on) stir(); else { cancelAnimationFrame(frame); frame = 0 } },
     dispose: () => {
+      gone = true
       cancelAnimationFrame(frame); size2.disconnect(); mode.disconnect()
       dark.removeEventListener('change', theme); document.removeEventListener('visibilitychange', back); canvas.removeEventListener('webglcontextlost', lost)
-      reflection?.dispose(); groundMaterial.map?.dispose(); rubbish.toReversed().forEach((x) => x.dispose()); canvas.remove()
+      reflection?.dispose(); groundMaterial.map?.dispose(); rubbish.toReversed().forEach((x) => x.dispose()); renderer.forceContextLoss(); canvas.remove()
     },
   }
 }

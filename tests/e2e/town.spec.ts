@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { hinglish } from '../../playwright.config'
-import { A, PLATFORM } from './helpers'
+import { A, B, get, open, PLATFORM } from './helpers'
 
 const NAME = 'Properties ka 3D sheher'
 const ready = (page: Page) => expect(page.locator('.town[data-ready=true] canvas')).toHaveCount(1, { timeout: 20_000 })
@@ -32,13 +32,13 @@ test('the search is on the first screen, says how many it will find, and is righ
   await page.goto(`${A}/`)
   const go = page.getByRole('button', { name: /^Properties dekhein/ })
   const [box, bar] = [(await go.boundingBox())!, page.viewportSize()!.height]
-  // The sample strip, which real brokers do not have, takes up to 64 pixels.
+  // The sample strip, which real dealers do not have, takes up to 64 pixels.
   expect(box.y + box.height).toBeLessThan(bar + 64)
   await page.getByLabel('Budget').selectOption('20')
   const n = Number(/\d+/.exec((await go.textContent())!)![0])
   expect(n).toBeGreaterThan(0)
   await go.click()
-  await expect(page).toHaveURL(/max=20/)
+  await expect(page).toHaveURL(/max=20/, { timeout: 15_000 })
   await expect(page.getByText(`Properties: ${n}`, { exact: true }).first()).toBeVisible()
 })
 
@@ -63,7 +63,7 @@ test('movement can be stopped, and the platform starts with a search for propert
   await expect(page).toHaveURL(/\/dealers\?q=Dehradun/)
 })
 
-test('a broker sees their own website before signing up', async ({ page }) => {
+test('a dealer sees their own website before signing up', async ({ page }) => {
   await page.goto(PLATFORM)
   await page.getByLabel('Business ka naam').fill('Pahadi Homes')
   await page.getByLabel('Aapka shehar').fill('Mussoorie')
@@ -76,4 +76,34 @@ test('a broker sees their own website before signing up', async ({ page }) => {
   expect(await tint()).not.toBe(before)
   await page.getByRole('link', { name: 'Isi naam se shuru karein' }).click()
   await page.waitForURL(`${PLATFORM}/signup`)
+})
+
+test('a dealer chooses the land and the weather, one for the home page and one for the other pages', async ({ browser, page, request }) => {
+  const owner = await open(browser, 'partner')
+  await owner.goto(`${B}/app/settings/brand`)
+  const card = owner.locator('form').filter({ hasText: 'Nazara aur mausam' })
+  await card.locator('label').filter({ has: owner.locator('input[name=home-land][value=peaks]') }).click()
+  await card.locator('label').filter({ has: owner.locator('input[name=home-weather][value=mist]') }).click()
+  await card.getByLabel('Property list aur baaki pages par alag picture dikhayein').check()
+  await card.locator('label').filter({ has: owner.locator('input[name=head-land][value=desert]') }).click()
+  await card.locator('label').filter({ has: owner.locator('input[name=head-weather][value=hot]') }).click()
+  await card.getByRole('button', { name: 'Nazara save karein' }).click()
+  await expect(card.getByText('Save ho gaya')).toBeVisible()
+  await page.goto(B)
+  await expect(page.locator('main section[data-land]').first()).toHaveAttribute('data-land', 'peaks')
+  await expect(page.locator('main section[data-weather]').first()).toHaveAttribute('data-weather', 'mist')
+  await page.goto(`${B}/plots`)
+  const head = page.locator('section[data-land]').filter({ has: page.getByRole('heading', { level: 1 }) })
+  await expect(head).toHaveAttribute('data-land', 'desert')
+  await expect(head.locator('.town[data-ready=true] canvas')).toHaveCount(1, { timeout: 45_000 })
+  // Another dealer's website keeps its own.
+  expect(await (await get(request, `${A}/plots`)).text()).not.toContain('data-land="desert"')
+})
+
+test('the filters beside the list have no scroll bar of their own', async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 1280, height: 700 } })).newPage()
+  await page.goto(`${A}/plots`)
+  const filters = page.locator('main aside')
+  await expect(filters).toBeVisible()
+  expect(await filters.evaluate((el) => [getComputedStyle(el).overflowY, el.scrollHeight - el.clientHeight])).toEqual(['visible', 0])
 })

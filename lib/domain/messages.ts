@@ -36,7 +36,7 @@ export const templateValue = (text: string) => text.replace(/\s+/g, ' ').trim().
 export const BUYER_MESSAGES = ['visit_confirm', 'visit_booked', 'visit_reminder', 'visit_cancelled'] as const
 export type BuyerMessage = (typeof BUYER_MESSAGES)[number]
 
-/** The five values of every template, in order: buyer, broker, date, time, and a link (or the broker's phone once there is nothing left to open). */
+/** The five values of every template, in order: buyer, dealer, date, time, and a link (or the dealer's phone once there is nothing left to open). */
 export function templateValues(m: { lead: string; tenant: string; date: string; from: string; to: string }, last: string, lang: string): string[] {
   return [m.lead, m.tenant, showDate(m.date, lang), `${showTime(m.from)} - ${showTime(m.to)}`, last].map(templateValue)
 }

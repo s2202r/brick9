@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { POLICY_DATE } from '@/lib/domain/policies'
 import { currentUserId } from './access'
-import { brokerPattern, connectAddress } from './broker-address'
+import { dealerPattern, connectAddress } from './dealer-address'
 import { currentLang } from './lang'
 import { allowed } from './limits'
 import { isPlatformHost } from './platform'
@@ -27,7 +27,7 @@ export async function openBusiness(_: ActionState, form: FormData): Promise<Acti
   const contact = v.phone ? await readPhone(v.phone) : null
   if (v.phone && !contact) return fail('error.bad_phone')
   if (!(await allowed('open-business', user, 20, 3600))) return fail('login.tooMany')
-  const pattern = await brokerPattern()
+  const pattern = await dealerPattern()
   const { data, error } = await serviceClient().rpc('create_tenant', {
     p_user: user, p_person: v.person, p_name: v.name, p_slug: v.slug, p_accent: v.accent, p_contact: contact as string, p_lang: await currentLang(), p_base_host: pattern, p_terms: POLICY_DATE,
   })

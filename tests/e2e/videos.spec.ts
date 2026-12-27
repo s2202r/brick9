@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { A, open, publishPlot } from './helpers'
 
-test('a broker adds a reel, a short and a video, and a buyer plays them', async ({ browser }) => {
+test('a dealer adds a reel, a short and a video, and a buyer plays them', async ({ browser }) => {
   const owner = await open(browser, 'ownerA')
   const code = (await publishPlot(owner, '165', '17500', '30.31, 77.91')).toLowerCase()
   const add = async (link: string) => {
@@ -9,9 +9,9 @@ test('a broker adds a reel, a short and a video, and a buyer plays them', async 
     await owner.getByLabel('Video ka link').fill(link)
     await owner.getByRole('dialog').getByRole('button', { name: 'Save karein' }).click()
   }
-  await add('https://www.instagram.com/some.broker/')
+  await add('https://www.instagram.com/some.dealer/')
   await expect(owner.getByText('Yeh link samajh nahi aaya', { exact: false })).toBeVisible()
-  await expect(owner.getByLabel('Video ka link')).toHaveValue('https://www.instagram.com/some.broker/')
+  await expect(owner.getByLabel('Video ka link')).toHaveValue('https://www.instagram.com/some.dealer/')
   await owner.getByRole('button', { name: 'Band karein' }).click()
   for (const [i, link] of ['https://www.instagram.com/reel/Sample_reel1/?igsh=x', 'https://youtube.com/shorts/SampleShrt1', 'https://youtu.be/SampleVide1'].entries()) {
     await add(link)

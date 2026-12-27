@@ -1,13 +1,13 @@
 # WhatsApp messages
 
-Buyers get four messages, from the broker's own WhatsApp business number: a link to confirm a visit, the confirmed visit, a reminder, and a cancellation. Until a number is connected nothing is sent, and staff send links from their own WhatsApp as before.
+Buyers get four messages, from the dealer's own WhatsApp business number: a link to confirm a visit, the confirmed visit, a reminder, and a cancellation. Until a number is connected nothing is sent, and staff send links from their own WhatsApp as before.
 
 Meta's own documentation could not be opened while this was built. The request and report formats come from search results and published code libraries, and were tested only against a stand-in. **Send one real message to your own phone before any buyer gets one.**
 
 ## What is needed
 
 1. A Meta Business account, verified, with a WhatsApp Business account in it.
-2. A phone number for each broker. Check with Meta what happens to a number that is already used in the WhatsApp app.
+2. A phone number for each dealer. Check with Meta what happens to a number that is already used in the WhatsApp app.
 3. A Meta app with the WhatsApp product, and a permanent (system user) token that may send messages for that account.
 4. The four templates below, approved.
 
@@ -23,14 +23,14 @@ Meta's own documentation could not be opened while this was built. The request a
    | `WHATSAPP_LANGS` | Languages with approved templates, `hi,en` at first. Everyone else gets the first one |
 
 2. In the Meta app's webhook settings, enter `https://YOUR_PLATFORM_HOST/api/hooks/whatsapp` and the same verify token. Subscribe to `messages`.
-3. Log in as platform admin, **Messages**, and enter the broker's phone number ID and number.
+3. Log in as platform admin, **Messages**, and enter the dealer's phone number ID and number.
 4. Book a visit with your own number and check that the message arrives, that the link opens, and that **Menu, WhatsApp messages** shows it as delivered.
 
-All brokers' numbers must be in the business account the token can use.
+All dealers' numbers must be in the business account the token can use.
 
 ## Templates
 
-Category **Utility**, body only, no header or buttons. The names and the order of the five values must be exactly these. `{{1}}` buyer, `{{2}}` broker, `{{3}}` date, `{{4}}` time, `{{5}}` link, or the broker's phone number in the cancellation.
+Category **Utility**, body only, no header or buttons. The names and the order of the five values must be exactly these. `{{1}}` buyer, `{{2}}` dealer, `{{3}}` date, `{{4}}` time, `{{5}}` link, or the dealer's phone number in the cancellation.
 
 ### `visit_confirm`
 

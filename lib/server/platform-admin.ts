@@ -5,6 +5,7 @@ import { DEALER_CHECKS } from '@/lib/domain/directory'
 import { gstinOk } from '@/lib/domain/billing'
 import { rupeesToPaise } from '@/lib/domain/money'
 import { domainStatus } from '@/lib/domain/domains'
+import { readScene } from '@/lib/domain/scene'
 import { changeSlides } from '@/lib/domain/slides'
 import { DEFAULT_ACCENT, parseHex } from '@/lib/domain/theme'
 import { percentToBps } from '@/lib/domain/visits'
@@ -13,7 +14,7 @@ import { marksFrom, newSlides, removePictures } from './brand'
 import { domainHost } from './hosting'
 import { readPlatformLook } from './public'
 import { dbFail, done, fail, type ActionState } from './result'
-import { connectAddress } from './broker-address'
+import { connectAddress } from './dealer-address'
 import { sendSoon } from './sender'
 import { serviceClient } from './supabase'
 
@@ -175,6 +176,15 @@ async function saveLook(form: FormData, change: 'marks' | 'add' | 'change'): Pro
   if (error) { await removePictures(db, added!); return dbFail(error) }
   await removePictures(db, old!)
   return saved()
+}
+/** The land and the weather on the platform's own website. */
+export async function savePlatformScene(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  if (!admin) return fail('error.not_allowed')
+  const scene = readScene(form)
+  if (!scene) return fail('error.bad_value')
+  const { error } = await admin.db.rpc('save_platform_scene', { p_scene: scene })
+  return error ? dbFail(error) : saved()
 }
 export async function savePlatformBrand(_: ActionState, form: FormData): Promise<ActionState> { return saveLook(form, 'marks') }
 export async function addPlatformSlides(_: ActionState, form: FormData): Promise<ActionState> { return saveLook(form, 'add') }

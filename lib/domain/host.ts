@@ -30,7 +30,7 @@ export const tenantHostPattern = (platform: string) => (platform.endsWith('.verc
 /** example.in for both example.in and www.example.in. */
 export const bareName = (host: string) => host.replace(/^www\./, '')
 
-/** Whether a name has the shape of the free addresses that brokers get. */
+/** Whether a name has the shape of the free addresses that dealers get. */
 export function isTenantAddress(host: string, platform: string): boolean {
   const [before, after] = tenantHostPattern(platform).split('*')
   return host.length > before!.length + after!.length && host.startsWith(before!) && host.endsWith(after!)

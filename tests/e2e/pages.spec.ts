@@ -44,7 +44,7 @@ test('the owner fills the menu, and empty or switched off pages stay away', asyn
   await page.getByLabel('Aapka naam').fill('Sample Applicant')
   await page.getByLabel('mobile number', { exact: false }).fill('9811100001')
   await send(page, 'Application bhejein')
-  // The other broker's site has none of it.
+  // The other dealer's site has none of it.
   expect((await get(request, `${B}/testimonials`)).status()).toBe(404)
 
   await owner.goto(`${A}/app/enquiries`)

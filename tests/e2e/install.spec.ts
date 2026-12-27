@@ -6,7 +6,7 @@ const fresh = { storageState: { ...hinglish, origins: [] } }
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'
 const COMPUTER = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
 
-for (const [where, name] of [[A, 'broker'], [PLATFORM, 'platform']] as const) {
+for (const [where, name] of [[A, 'dealer'], [PLATFORM, 'platform']] as const) {
   test(`a visitor on a phone is offered the app of the ${name}, once`, async ({ browser }) => {
     const page = await (await browser.newContext(fresh)).newPage()
     await page.goto(where)

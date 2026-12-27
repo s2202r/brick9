@@ -20,7 +20,7 @@ select is((select array_agg(r || ' ' || p.proname order by 1) from pg_proc p, un
 
 select pg_temp.login(:OWNER);
 select lives_ok(format('update public.tenants set hero_paths = array[%L, %L], icon_path = %L, scenery = ''photo'' where id = %L', pg_temp.pic(:T, 1), pg_temp.pic(:T, 2), pg_temp.pic(:T, 3), :T), 'an owner saves photos and an icon');
-select throws_ok(format('update public.tenants set hero_paths = array[%L] where id = %L', pg_temp.pic(:B, 1), :T), '23514', null, 'but not another broker''s picture');
+select throws_ok(format('update public.tenants set hero_paths = array[%L] where id = %L', pg_temp.pic(:B, 1), :T), '23514', null, 'but not another dealer''s picture');
 select throws_ok(format('update public.tenants set icon_path = %L where id = %L', pg_temp.pic(:B, 1), :T), '23514', null, 'nor as an icon');
 select throws_ok(format('update public.tenants set hero_paths = array_fill(%L::text, array[6]) where id = %L', pg_temp.pic(:T, 1), :T), '23514', null, 'five photos are the most');
 select throws_ok(format('update public.tenants set hero_paths = array[null]::text[] where id = %L', :T), '23514', null, 'and none may be empty');
@@ -38,7 +38,7 @@ select throws_ok(format('update public.tenants set hero_model = ''video'' where 
 select throws_ok(format('update public.tenants set hero_plots = array_fill(gen_random_uuid(), array[7]) where id = %L', :T), '23514', null, 'and six listings at most');
 update public.tenants set hero_model = 'off' where id = :B;
 reset role;
-select is((select hero_model from public.tenants where id = :B), 'town', 'another broker''s picture stays');
+select is((select hero_model from public.tenants where id = :B), 'town', 'another dealer''s picture stays');
 select pg_temp.login(:MANAGER);
 update public.tenants set hero_model = 'off' where id = :T;
 reset role;
@@ -51,11 +51,32 @@ select is((public.public_site(:T) ->> 'slides')::int, 0, 'with a drawn view chos
 
 select pg_temp.login(:ADMIN);
 select lives_ok(format('select public.save_platform_look(''#112233'', %L, null, array[%L])', pg_temp.pic('platform', 1), pg_temp.pic('platform', 2)), 'the admin sets the platform''s look');
-select throws_ok(format('select public.save_platform_look(''#112233'', null, null, array[%L])', pg_temp.pic(:T, 1)), '22023', 'bad_value', 'but not with a broker''s picture');
+select throws_ok(format('select public.save_platform_look(''#112233'', null, null, array[%L])', pg_temp.pic(:T, 1)), '22023', 'bad_value', 'but not with a dealer''s picture');
 select throws_ok('select public.save_platform_look(''red;}'', null, null, ''{}'')', '22023', 'bad_value', 'and not with something that is no colour');
-select throws_ok(format('insert into storage.objects (bucket_id, name) values (''brand'', %L)', pg_temp.pic(:T, 9)), '42501', null, 'the admin puts nothing in a broker''s folder');
+select throws_ok(format('insert into storage.objects (bucket_id, name) values (''brand'', %L)', pg_temp.pic(:T, 9)), '42501', null, 'the admin puts nothing in a dealer''s folder');
 reset role;
-select is(public.platform_look() - 'version', jsonb_build_object('accent', '#112233', 'logo', pg_temp.pic('platform', 1), 'icon', null, 'slides', jsonb_build_array(pg_temp.pic('platform', 2))), 'and the website reads it back');
+select is(public.platform_look() - 'version' - 'scene', jsonb_build_object('accent', '#112233', 'logo', pg_temp.pic('platform', 1), 'icon', null, 'slides', jsonb_build_array(pg_temp.pic('platform', 2))), 'and the website reads it back');
 select is((select count(*)::int from public.audit_log a where a.entity = 'platform_look' and a::text like '%#112233%'), 1, 'the change is in the log');
+
+-- The land and the weather round the town.
+select is(public.platform_look() #>> '{scene,home,land}', 'valley', 'until the admin chooses, the platform stands in a valley');
+select pg_temp.login(:OWNER);
+select lives_ok(format('update public.tenants set hero_land = ''mountains'', hero_weather = ''snow'', head_land = ''desert'', head_weather = ''hot'' where id = %L', :T), 'an owner chooses land and weather');
+select throws_ok(format('update public.tenants set hero_land = ''moon'' where id = %L', :T), '23514', null, 'only a land that exists');
+select throws_ok(format('update public.tenants set head_weather = null where id = %L', :T), '23514', null, 'and never half a choice');
+select throws_ok('select public.save_platform_scene(''{"home": {"land": "city", "weather": "clear"}}'')', null, null, 'an owner does not choose for the platform');
+update public.tenants set hero_land = 'forest' where id = :B;
+select pg_temp.login(:MANAGER);
+update public.tenants set hero_land = 'city' where id = :T;
+reset role;
+select is((select hero_land from public.tenants where id = :B), 'city', 'another dealer''s land stays');
+select is(public.public_site(:T) -> 'scene', '{"home": {"land": "mountains", "weather": "snow"}, "head": {"land": "desert", "weather": "hot"}}'::jsonb, 'a manager does not change it, and the website learns the choice');
+select is(public.public_site(:B) -> 'scene' -> 'head', 'null'::jsonb, 'without an own choice the other pages follow the home page');
+select pg_temp.login(:ADMIN);
+select throws_ok('select public.save_platform_scene(''{"home": {"land": "city"}}'')', '22023', 'bad_value', 'half a choice is refused');
+select throws_ok('select public.save_platform_scene(''{"home": {"land": "city", "weather": "rain"}, "head": {"land": "x", "weather": "rain"}}'')', '22023', 'bad_value', 'and so is an unknown land');
+select lives_ok('select public.save_platform_scene(''{"home": {"land": "city", "weather": "rain", "more": 1}, "head": null}'')', 'the admin chooses for the platform');
+reset role;
+select is(public.platform_look() -> 'scene', '{"home": {"land": "city", "weather": "rain"}, "head": null}'::jsonb, 'and nothing else is kept');
 select * from finish();
 rollback;

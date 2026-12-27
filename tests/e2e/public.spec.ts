@@ -111,7 +111,7 @@ test('changed terms and scripts are turned away', async ({ browser }) => {
   await fillBooking(page, '7:30 am – 8:00 am', 'Tamper', '9820000020')
   await page.locator('input[name=seal]').evaluate((e: HTMLInputElement) => { e.value = 'x' })
   await confirm(page)
-  await expect(page.getByText('Daam ya brokerage abhi badli hai.', { exact: false })).toBeVisible()
+  await expect(page.getByText('Daam ya dealer fee abhi badli hai.', { exact: false })).toBeVisible()
   await fillBooking(page, '7:30 am – 8:00 am', 'Robot', '9820000020')
   await page.locator('input[name=website]').evaluate((e: HTMLInputElement) => { e.value = 'http://spam.example' })
   await confirm(page)
@@ -129,7 +129,7 @@ test('a visit can be booked on the free address too', async ({ browser }) => {
   await expect(page).toHaveURL(new RegExp(`^${free}`))
 })
 
-test('two brokers never mix, even when both pages come from the cache', async ({ request }) => {
+test('two dealers never mix, even when both pages come from the cache', async ({ request }) => {
   const [mineA, mineB] = [/Bhauwala|Uttarakhand|Namuna|namuna\./, /Udaharan|udaharan\.|Indore/]
   for (let round = 0; round < 3; round++) {
     for (const path of ['/', '/plots', '/sitemap.xml', '/robots.txt', '/contact']) {
@@ -142,7 +142,7 @@ test('two brokers never mix, even when both pages come from the cache', async ({
   }
   expect(await (await get(request, `${A}/sitemap.xml`)).text()).toContain('<loc>https://namuna.localhost/dehradun/bhauwala/100-gaj-p-102</loc>')
   expect(await (await get(request, `${B}/sitemap.xml`)).text()).toContain('<loc>https://udaharan.localhost/')
-  // Plot numbers repeat between brokers; the hostname decides which one it is.
+  // Plot numbers repeat between dealers; the hostname decides which one it is.
   const [pa, pb] = await Promise.all([get(request, `${A}/og/p-102`), get(request, `${B}/og/p-102`)])
   expect(pa.headers()['content-type']).toBe('image/png')
   expect((await pa.body()).equals(await pb.body())).toBe(false)
@@ -300,8 +300,9 @@ test('on a phone the whole name is readable and the menu is at the bottom', asyn
   expect(await name.evaluate((e) => e.scrollWidth <= e.clientWidth && e.getBoundingClientRect().width > 60)).toBe(true)
   const bar = page.getByRole('navigation', { name: 'Menu' })
   await expect(bar.getByRole('link', { name: 'Login' })).toBeVisible()
+  // Without a graphics card the 3D town takes the test browser's time, so the pages get longer to change.
   await bar.getByRole('link', { name: 'Khojein' }).click()
-  await expect(page).toHaveURL(`${B}/plots`)
+  await expect(page).toHaveURL(`${B}/plots`, { timeout: 15_000 })
   // The filters float over the list, clear of the bar, wherever the visitor has scrolled to.
   const filters = page.getByRole('button', { name: 'Filter', exact: false }).first()
   await page.mouse.wheel(0, 500)
@@ -310,6 +311,6 @@ test('on a phone the whole name is readable and the menu is at the bottom', asyn
   expect(f!.y + f!.height).toBeLessThan(b!.y)
   await bar.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('dialog').getByRole('link', { name: 'Sampark karein' }).click()
-  await expect(page).toHaveURL(`${B}/contact`)
+  await expect(page).toHaveURL(`${B}/contact`, { timeout: 15_000 })
   await expect(page.getByRole('banner').getByRole('button', { name: 'Menu' })).toHaveCount(0)
 })

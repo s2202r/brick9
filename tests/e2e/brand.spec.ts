@@ -25,7 +25,7 @@ test('an owner sets the tab icon and a photo slider, and only their own site cha
   await expect.poll(async () => near(await middle(await (await get(request, `${B}/media/hero-1/480`)).body()), [0, 0, 204])).toBe(true)
   await owner.getByLabel('Tab icon (favicon)').setInputFiles(await picture('#00aa44', 300, 300))
   await expect(owner.getByText('1 file taiyaar')).toBeVisible()
-  await owner.getByRole('button', { name: 'Save karein' }).click()
+  await owner.getByRole('button', { name: 'Save karein', exact: true }).click()
   await expect(owner.getByLabel('Tab icon hatayein')).toBeVisible()
   const icon = await get(request, `${B}/app-icon/512`)
   expect(icon.headers()['content-type']).toBe('image/png')
@@ -91,13 +91,13 @@ test('an owner chooses, changes and switches off the 3D view', async ({ browser 
   await expect(city.getByRole('link').first()).toBeVisible()
 })
 
-test('the platform admin dresses the platform website, and a broker\'s stays as it is', async ({ browser, request }) => {
+test('the platform admin dresses the platform website, and a dealer\'s stays as it is', async ({ browser, request }) => {
   const admin = await open(browser, 'admin')
   await admin.goto(`${PLATFORM}/admin/look`)
   await admin.getByLabel('Logo', { exact: true }).setInputFiles(await picture('#123456', 300, 100))
   await admin.getByLabel('Tab icon (favicon)').setInputFiles(await picture('#00aa44', 200, 200))
   await expect(admin.getByText('1 file taiyaar')).toHaveCount(2)
-  await admin.getByRole('button', { name: 'Save karein' }).click()
+  await admin.getByRole('button', { name: 'Save karein', exact: true }).click()
   await expect(admin.getByLabel('Logo hatayein')).toBeVisible()
   await upload(admin)
   expect((await get(request, `${PLATFORM}/mark`)).headers()['content-type']).toBe('image/png')
@@ -115,12 +115,12 @@ test('the platform admin dresses the platform website, and a broker\'s stays as 
   }
   await admin.getByLabel('Logo hatayein').check()
   await admin.getByLabel('Tab icon hatayein').check()
-  await admin.getByRole('button', { name: 'Save karein' }).click()
+  await admin.getByRole('button', { name: 'Save karein', exact: true }).click()
   await expect(admin.getByLabel('Logo hatayein')).toHaveCount(0)
   expect((await get(request, `${PLATFORM}/mark`)).headers()['content-type']).toBe('image/svg+xml')
 })
 
-test('a broker cannot open the platform look', async ({ browser }) => {
+test('a dealer cannot open the platform look', async ({ browser }) => {
   const owner = await open(browser, 'ownerA')
   await owner.goto(`${PLATFORM}/admin/look`)
   await expect(owner.getByLabel('Logo', { exact: true })).toHaveCount(0)

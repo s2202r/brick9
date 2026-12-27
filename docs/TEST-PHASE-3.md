@@ -24,7 +24,7 @@ Use made-up buyers, never a real person's number.
 
 1. Tap **Visit mein jodein** on three plots. A fourth is refused.
 2. **Visit book karein**. Remove one plot, choose a day and time, and fill in a made-up name and number.
-3. Read the brokerage line. Is it clear?
+3. Read the dealer fee line. Is it clear?
 4. Tick the box, then **Visit pakki karein**.
 
 ## 3. The owner sees it (3 minutes)

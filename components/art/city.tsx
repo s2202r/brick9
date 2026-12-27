@@ -23,7 +23,7 @@ const Block = ({ box: [x, y, w, d, h], on }: { box: Box; on?: boolean }) => {
 }
 
 /**
- * The broker's own listings as a small city that turns under the finger. Plain boxes and CSS, no 3D library, so it is light enough for a cheap phone.
+ * The dealer's own listings as a small city that turns under the finger. Plain boxes and CSS, no 3D library, so it is light enough for a cheap phone.
  * Where a building stands says nothing about where the property is.
  */
 export function City({ items, label, hint, className }: { items: CityItem[]; label?: string; hint?: string; className?: string }) {

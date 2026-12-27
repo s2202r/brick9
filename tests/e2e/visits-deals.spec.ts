@@ -82,7 +82,7 @@ test('lead, buyer confirms, start, check in, complete, deal, payable, paid', asy
   await owner.getByRole('dialog').getByRole('button', { name: 'Deal banayein' }).click()
   await expect(owner.getByText('₹0 mila, ₹20,000 mein se')).toBeVisible()
   await expect(owner.getByText('Seller ka agreement sign nahi hai')).toBeVisible()
-  await expect(owner.getByText('Brokerage ka intezaar')).toBeVisible()
+  await expect(owner.getByText('Dealer fee ka intezaar')).toBeVisible()
   const receive = async (amount: string) => {
     await owner.getByRole('button', { name: 'Paisa mila' }).click()
     await owner.getByLabel('Kitna (₹)').fill(amount)

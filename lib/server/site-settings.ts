@@ -2,6 +2,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { readSocial, SOCIAL } from '@/lib/domain/social'
+import { readScene } from '@/lib/domain/scene'
 import { HERO_MODELS, MAX_HERO } from '@/lib/domain/hero'
 import { changeSlides } from '@/lib/domain/slides'
 import { parseHex } from '@/lib/domain/theme'
@@ -33,7 +34,7 @@ export async function saveBrand(_: ActionState, form: FormData): Promise<ActionS
 
 const hero = z.object({ model: z.enum(HERO_MODELS), plots: z.array(z.uuid()).max(MAX_HERO) })
 
-/** The 3D picture on the home page and whether the uploaded photos are shown. Picks that are not this broker's are dropped here and would never be drawn. */
+/** The 3D picture on the home page and whether the uploaded photos are shown. Picks that are not this dealer's are dropped here and would never be drawn. */
 export async function saveHero(_: ActionState, form: FormData): Promise<ActionState> {
   const staff = await staffAction(['owner'])
   if (!staff) return fail('error.not_allowed')
@@ -47,6 +48,16 @@ export async function saveHero(_: ActionState, form: FormData): Promise<ActionSt
     hero_model: input.data.model, hero_plots: input.data.plots.filter((x) => own.data!.some((p) => p.id === x)),
     ...(photos ? { scenery: 'photo' } : now.data!.scenery === 'photo' && { scenery: 'hills' }),
   }).eq('id', id)
+  return error ? dbFail(error) : saved()
+}
+
+/** The land and the weather on the home page and on top of the other pages. */
+export async function saveScene(_: ActionState, form: FormData): Promise<ActionState> {
+  const staff = await staffAction(['owner'])
+  if (!staff) return fail('error.not_allowed')
+  const scene = readScene(form)
+  if (!scene) return fail('error.bad_value')
+  const { error } = await staff.db.from('tenants').update({ hero_land: scene.home.land, hero_weather: scene.home.weather, head_land: scene.head?.land ?? null, head_weather: scene.head?.weather ?? null }).eq('id', staff.site.tenantId)
   return error ? dbFail(error) : saved()
 }
 
@@ -84,7 +95,7 @@ const page = z.object({
   phone: z.string().trim().max(30), whatsapp: z.string().trim().max(30), email: z.union([z.literal(''), z.email().max(200)]),
 })
 
-/** Whether the platform's dealer list shows this broker. */
+/** Whether the platform's dealer list shows this dealer. */
 export async function saveListed(_: ActionState, form: FormData): Promise<ActionState> {
   const staff = await staffAction(['owner'])
   if (!staff) return fail('error.not_allowed')

@@ -26,7 +26,7 @@ const siteSchema = z.object({
   homeTitle: z.string().nullable(),
   headline: z.string().nullable(),
   primaryHost: z.string().nullable(),
-  /** Set on an older free address whose broker has moved. */
+  /** Set on an older free address whose dealer has moved. */
   movedTo: z.string().nullable(),
 })
 export type Site = z.infer<typeof siteSchema>

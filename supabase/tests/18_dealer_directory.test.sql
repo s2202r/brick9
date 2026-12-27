@@ -43,7 +43,7 @@ select is(public.public_dealer_search('muna', true) #>> '{dealers,0,host}', 'nam
 
 -- Verified
 select pg_temp.login(:OWNER);
-select throws_ok(format('select public.verify_tenant(%L, ''{identity}'')', :T), '42501', 'not_allowed', 'a broker cannot verify');
+select throws_ok(format('select public.verify_tenant(%L, ''{identity}'')', :T), '42501', 'not_allowed', 'a dealer cannot verify');
 select throws_ok(format('select public.admin_verification(%L)', :T), '42501', 'not_allowed', 'nor open the admin''s view');
 select throws_ok(format('update public.tenants set verified_checks = ''{identity}'', verified_on = current_date where id = %L', :T), '42501', null, 'nor write it in the table');
 reset role;

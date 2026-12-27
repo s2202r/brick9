@@ -34,7 +34,7 @@ select is((select created_by from public.plots where id = pg_temp.g('villa')), :
 select is((select status::text from public.plots where id = pg_temp.g('villa')), 'draft', 'as a draft');
 select throws_ok(format('insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, rate_paise, created_by) values (%L, %L, 100, %L, 100, %L)', :T, :AREA, :GAJ, :OWNER), '42501', null, 'nobody says who they are');
 select throws_ok(format('insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, rate_paise, status) values (%L, %L, 100, %L, 100, ''published'')', :T, :AREA, :GAJ), '42501', null, 'or that it is live');
-select throws_ok(format('insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, rate_paise) values (%L, %L, 1000, %L, 100)', :B, :BAREA, :SQFT), '42501', null, 'or that it belongs to another broker');
+select throws_ok(format('insert into public.plots (tenant_id, location_id, size_entered, size_unit_id, rate_paise) values (%L, %L, 1000, %L, 100)', :B, :BAREA, :SQFT), '42501', null, 'or that it belongs to another dealer');
 select is(pg_temp.touched(format('update public.plots set asking_paise = 1700000000 where id = %L', pg_temp.g('villa'))), 1::bigint, 'the agent corrects their own draft');
 select lives_ok(format('insert into public.plot_locations (tenant_id, plot_id, lat, lng) values (%L, %L, 30.37, 77.93)', :T, pg_temp.g('villa')), 'and marks its place');
 select throws_ok(format('insert into public.plot_private (tenant_id, plot_id, seller_name) values (%L, %L, ''X'')', :T, pg_temp.g('villa')), '42501', null, 'but never the seller');
@@ -61,7 +61,7 @@ select pg_temp.login(:AGENT);
 update public.plots set size_entered = 250 where id = pg_temp.g('villa');
 reset role; select is((select count(*) from public.plot_checks where plot_id = pg_temp.g('villa')), 0::bigint, 'another size needs the papers looked at again');
 select pg_temp.login(:OTHER);
-select is((select count(*) from public.plots where id = pg_temp.g('villa') and tenant_id = :T and created_by <> :OTHER::uuid), 0::bigint, 'an agent of two brokers does not see a colleague''s draft');
+select is((select count(*) from public.plots where id = pg_temp.g('villa') and tenant_id = :T and created_by <> :OTHER::uuid), 0::bigint, 'an agent of two dealers does not see a colleague''s draft');
 reset role;
 
 -- ------------------------------------------------ what each kind needs
@@ -74,7 +74,7 @@ select ok(public.plot_missing(:T, pg_temp.g('villa')) @> array['layout_approval'
 select ok(not public.plot_missing(:T, pg_temp.g('managers')) @> array['building_approval'], 'bare land does not');
 reset role;
 select pg_temp.login(:OTHER);
-select throws_ok(format('insert into public.plots (tenant_id, location_id, property_type, project_id, size_entered, size_unit_id, asking_paise) values (%L, %L, ''villa'', %L, 1000, %L, 100000)', :B, :BAREA, pg_temp.g('project'), :SQFT), null, null, 'a unit cannot join another broker''s project');
+select throws_ok(format('insert into public.plots (tenant_id, location_id, property_type, project_id, size_entered, size_unit_id, asking_paise) values (%L, %L, ''villa'', %L, 1000, %L, 100000)', :B, :BAREA, pg_temp.g('project'), :SQFT), null, null, 'a unit cannot join another dealer''s project');
 reset role;
 
 -- ------------------------------------------------ the website

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { EMAIL_PROVIDERS, normaliseEmail, SMS_PROVIDERS } from '@/lib/domain/providers'
 import { platformAdmin } from './access'
-import { connectAddress } from './broker-address'
+import { connectAddress } from './dealer-address'
 import { hostingKeyWorks } from './hosting'
 import { sendCodeByEmail, sendCodeByPhone } from './integrations'
 import { allowed } from './limits'
@@ -53,7 +53,7 @@ export async function saveWhatsappApp(_: ActionState, form: FormData): Promise<A
   return error ? dbFail(error) : saved()
 }
 
-/** The key with which brokers connect their own domains. It also connects the free addresses that new brokers already have. */
+/** The key with which dealers connect their own domains. It also connects the free addresses that new dealers already have. */
 export async function saveHosting(_: ActionState, form: FormData): Promise<ActionState> {
   const admin = await platformAdmin()
   if (!admin) return fail('error.not_allowed')

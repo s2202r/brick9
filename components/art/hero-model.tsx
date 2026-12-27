@@ -8,7 +8,7 @@ import { Hologram } from './hologram'
 export type HeroItem = CityItem & { title: string; code: string; frontM: number | null; depthM: number | null; sqm: number }
 export type HeroProps = { kind: Kind; items: HeroItem[]; label: string; hint: string }
 
-/** The 3D picture of a broker's home page. Without a listing to show, both kinds become the plain town, which carries no names or prices. */
+/** The 3D picture of a dealer's home page. Without a listing to show, both kinds become the plain town, which carries no names or prices. */
 export function HeroModel({ kind, items, label, hint, className }: HeroProps & { className?: string }) {
   if (kind === 'off') return null
   const [one] = items

@@ -4,6 +4,7 @@ import { cardGrid, PlotCard } from '@/components/public/plot-card'
 import { PlotMap } from '@/components/public/plot-map'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/states'
+import { heroListings } from '@/lib/domain/hero'
 import { GROUP_KEYS, inGroup, priceText, whatText } from '@/lib/domain/property'
 import { areaPath, filterCount, filterQuery, layoutMap, plotPath, searchPlots, type Filters } from '@/lib/domain/search'
 import type { Translate } from '@/lib/i18n'
@@ -31,7 +32,7 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
   )
   return (
     <>
-    <PageHead title={heading} before={area && city && <p><Link href={`/${city.slug}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t.place(city)}</Link></p>} />
+    <PageHead title={heading} town={{ items: heroListings('town', [], scope).map((p) => ({ key: p.id, type: p.type })), label: t('city.label'), pause: t('city.pause'), play: t('city.play') }} before={area && city && <p><Link href={`/${city.slug}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t.place(city)}</Link></p>} />
     <div className="mx-auto max-w-7xl px-4 lg:px-8">
       {scope.length === 0 ? <div className="mt-6"><EmptyState title={t('find.noneYet')} help={t('find.noneYetHelp')} action={site.contactPhone ? <Button asChild><a href={`tel:${site.contactPhone}`}>{t('home.call')}: {site.contactPhone}</a></Button> : undefined} /></div> : (
         <>
@@ -41,7 +42,7 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
           </nav>
         )}
         <div className="mt-5 lg:mt-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-7">
-          <aside className="hidden self-start card rounded-xl p-5 lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto" aria-label={t('find.filters')}>{form()}</aside>
+          <aside className="hidden self-start card rounded-xl p-5 lg:block" aria-label={t('find.filters')}>{form()}</aside>
           <div>
             <div className="mb-4 flex flex-wrap items-center gap-3">
               <p role="status" className="tnum mr-auto text-lg font-semibold">{t('find.found', { n: found.length })}</p>

@@ -18,7 +18,7 @@ const enquiry = z.object({
   lakh: z.union([none, z.coerce.number().min(0.1).max(100_000)]).default(null),
 })
 
-/** A visitor's need, property or job request. It goes to the broker's office and nowhere else. */
+/** A visitor's need, property or job request. It goes to the dealer's office and nowhere else. */
 export async function sendEnquiry(_: ActionState, form: FormData): Promise<ActionState> {
   const [site, host] = [await currentSite(), await requestHost()]
   if (!site || !host) return fail('error.unexpected')

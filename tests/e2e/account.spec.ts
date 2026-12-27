@@ -35,7 +35,7 @@ test('the admin sees the account and logs out on the platform website', async ({
   expect(await cookies(page)).toEqual([])
 })
 
-test('a team member sees the account and logs out on the broker\'s website, and stays there', async ({ page }) => {
+test('a team member sees the account and logs out on the dealer\'s website, and stays there', async ({ page }) => {
   await login(page, A, '9000000012')
   await page.goto(`${A}/app/login`)
   await expect(page).toHaveURL(`${A}/app`)

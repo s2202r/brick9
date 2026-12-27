@@ -1,4 +1,4 @@
--- SAMPLE. One listing of every kind for the first sample broker, to look at the design. None of them exists.
+-- SAMPLE. One listing of every kind for the first sample dealer, to look at the design. None of them exists.
 -- Not part of a reset, because the tests count the plots in sample.sql. Run it by hand on a local or test database only; a second run changes nothing.
 begin;
 do $$

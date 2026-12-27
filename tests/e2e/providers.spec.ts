@@ -35,7 +35,7 @@ test('the admin pastes a key, tests it, and codes go out with it', async ({ brow
   const person = await (await browser.newContext()).newPage()
   await person.goto(`${PLATFORM}/signup`)
   if (await person.getByRole('button', { name: 'Email se login karein' }).isVisible()) await person.getByRole('button', { name: 'Email se login karein' }).click()
-  await person.getByLabel('Email').fill('new.broker@example.com')
+  await person.getByLabel('Email').fill('new.dealer@example.com')
   await person.waitForTimeout(3_000) // the bot check refuses a form that is sent at once
   await person.getByRole('button', { name: 'Code bhejein' }).click()
   await expect(person.getByLabel('6 ank ka code')).toBeVisible()

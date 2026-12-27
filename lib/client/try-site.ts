@@ -2,7 +2,7 @@ export const COLOURS = ['#a53a20', '#1f6b4a', '#1d5fa8', '#8a5a00', '#7a2e4d', '
 
 type Tried = { name: string; accent: string }
 const KEY = 'try-site'
-/** What a broker tried on the front page, kept in this tab until they open the business. It never leaves the phone by itself. */
+/** What a dealer tried on the front page, kept in this tab until they open the business. It never leaves the phone by itself. */
 export const keepTry = (v: Tried) => { try { sessionStorage.setItem(KEY, JSON.stringify(v)) } catch {} }
 export const readTry = (): Tried | null => {
   try {

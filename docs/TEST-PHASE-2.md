@@ -21,7 +21,7 @@ Use made-up buyers, never a real person's number.
 ## 2. Owner: get a plot ready (8 minutes)
 
 1. Log in as the owner. **Menu**, **Visit ka samay**: check there is a time that is open now. If not, add one.
-2. **Menu**, **Brokerage aur niyam**: check that the buyer's brokerage and the agent's share are filled in.
+2. **Menu**, **Dealer fee aur niyam**: check that the buyer's dealer fee and the agent's share are filled in.
 3. **Plots**, **Plot jodein**. Fill in the size and rate, then save.
 4. The plot page shows what is still missing. Fill in the land details, both papers and one photo.
 5. Stand outside. Tap **Exact jagah**, then **Main abhi plot par hoon**. This spot is now "the plot" for the test.
@@ -38,7 +38,7 @@ Use made-up buyers, never a real person's number.
 ## 4. Buyer: confirm (2 minutes)
 
 1. Open the link. There is no login.
-2. Read the brokerage line. Is it clear to someone who has never seen the app? Try it in another language.
+2. Read the dealer fee line. Is it clear to someone who has never seen the app? Try it in another language.
 3. Tick the box, then **Visit confirm karein**.
 
 ## 5. Agent: the visit (5 minutes)
@@ -52,7 +52,7 @@ Use made-up buyers, never a real person's number.
 ## 6. Owner: the money (3 minutes)
 
 1. **Menu**, **Visits**: open the visit and make the deal with a price.
-2. In the deal, tap **Paisa mila** and enter half of the brokerage. The agent's commission becomes payable for that half only.
+2. In the deal, tap **Paisa mila** and enter half of the dealer fee. The agent's commission becomes payable for that half only.
 3. Enter the rest, then mark the agent as paid.
 4. On the agent's phone, open **Menu**: the earning shows. The agent has no **Deals** page and cannot see what the office received.
 

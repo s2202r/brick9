@@ -1,3 +1,4 @@
+import { SceneForm } from '@/components/brand/scene-form'
 import { MarkFields, SlidesEditor } from '@/components/brand/look-fields'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field } from '@/components/forms/field'
@@ -9,7 +10,7 @@ import { getT, pageTitle } from '@/lib/server/lang'
 import { livePlots, siteInfo } from '@/lib/server/public'
 import { getSite } from '@/lib/server/site'
 import { HeroForm } from './hero-form'
-import { addSlides, changeSlide, saveBrand } from '@/lib/server/site-settings'
+import { addSlides, changeSlide, saveBrand, saveScene } from '@/lib/server/site-settings'
 
 export const generateMetadata = pageTitle('nav.brand')
 
@@ -20,7 +21,7 @@ export default async function Brand({ params }: { params: Promise<{ site: string
   if (!staff) return <PermissionDenied />
   const { data, error } = await staff.db.from('tenants').select('name, accent, scenery, logo_path, icon_path, hero_paths, hero_model, hero_plots').eq('id', site.tenantId).single()
   if (error) throw new Error(error.message)
-  const [{ assetVersion }, live] = await Promise.all([siteInfo(site.tenantId), livePlots(site.tenantId)])
+  const [{ assetVersion, scene }, live] = await Promise.all([siteInfo(site.tenantId), livePlots(site.tenantId)])
   const listings = live.map((p) => ({ id: p.id, key: p.id, type: p.type, title: p.name ?? priceText(p, t), detail: `${p.code.toUpperCase()} · ${t(`type.${p.type}`)} · ${t.place(p.area)}`, code: p.code, frontM: p.frontM, depthM: p.depthM, sqm: p.sqm }))
   return (
     <>
@@ -31,6 +32,7 @@ export default async function Brand({ params }: { params: Promise<{ site: string
         <MarkFields logo={data.logo_path && `/media/logo/480?v=${assetVersion}`} icon={data.icon_path && `/media/icon/480?v=${assetVersion}`} />
         <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
       </ActionForm>
+      <SceneForm scene={scene} action={saveScene} />
       <HeroForm model={HERO_MODELS.find((m) => m === data.hero_model) ?? 'town'} picked={data.hero_plots.filter((id) => listings.some((p) => p.id === id))} listings={listings} photos={data.hero_paths.length > 0 ? { on: data.scenery === 'photo' } : null} />
       <SlidesEditor paths={data.hero_paths} version={assetVersion} add={addSlides} change={changeSlide} />
     </>

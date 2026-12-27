@@ -13,7 +13,7 @@ test('a visitor and a team member can each read in their own language', async ({
     await expect(visitor.locator('html')).toHaveAttribute('lang', code)
     if (login) await expect(visitor.getByRole('heading', { name: login })).toBeVisible()
   }
-  // Remembered on this phone, for this broker only.
+  // Remembered on this phone, for this dealer only.
   await visitor.reload()
   await expect(visitor.locator('html')).toHaveAttribute('lang', 'gu')
   await visitor.goto(`${B}/app/login`)

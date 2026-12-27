@@ -1,4 +1,4 @@
-/** The services a broker can link to. The database allows the same addresses (private.good_social). */
+/** The services a dealer can link to. The database allows the same addresses (private.good_social). */
 const SERVICES = {
   instagram: { name: 'Instagram', hosts: /^(www\.)?instagram\.com$/, handle: 'https://www.instagram.com/' },
   facebook: { name: 'Facebook', hosts: /^(www\.|m\.|web\.)?(facebook\.com|fb\.com)$/, handle: 'https://www.facebook.com/' },

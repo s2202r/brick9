@@ -95,7 +95,7 @@ export async function proxy(request: NextRequest) {
   const headers = new Headers(request.headers)
   for (const name of [...headers.keys()]) if (name.startsWith('x-tenant') || name.startsWith('x-site')) headers.delete(name)
 
-  // A suspended broker's plots are not shown. Their own app, and the pages a buyer has a right to, stay open.
+  // A suspended dealer's plots are not shown. Their own app, and the pages a buyer has a right to, stay open.
   if (site?.status === 'suspended' && !OPEN_WHEN_SUSPENDED.test(pathname)) {
     return NextResponse.rewrite(to(`/t/${encodeURIComponent(host)}/closed`), { request: { headers }, status: 503, headers: { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' } })
   }

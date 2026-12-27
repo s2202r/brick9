@@ -1,7 +1,7 @@
 import { GROUP_KEYS, GROUPS } from './property'
 import type { PropertyType } from './types'
 
-/** The 3D picture on top of a broker's home page: a town of own listings, one listing, a town with nobody's listings, or none. */
+/** The 3D picture on top of a dealer's home page: a town of own listings, one listing, a town with nobody's listings, or none. */
 export const HERO_MODELS = ['town', 'one', 'plain', 'off'] as const
 export type HeroModel = (typeof HERO_MODELS)[number]
 export const MAX_HERO = 6

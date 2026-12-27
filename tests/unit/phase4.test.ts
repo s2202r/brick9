@@ -27,7 +27,7 @@ describe('messages', () => {
   it('fills a template with five values that WhatsApp accepts', () => {
     expect(templateValue(' a\n\tb     c ')).toBe('a b c')
     expect(templateValue('  ')).toBe('-')
-    expect(templateValues({ lead: 'Buyer', tenant: 'Broker', date: '2026-01-05', from: '10:00', to: '11:00' }, 'https://x.example/v/1', 'hi-Latn')).toEqual(['Buyer', 'Broker', '5 Jan 2026', '10:00 am - 11:00 am', 'https://x.example/v/1'])
+    expect(templateValues({ lead: 'Buyer', tenant: 'Dealer', date: '2026-01-05', from: '10:00', to: '11:00' }, 'https://x.example/v/1', 'hi-Latn')).toEqual(['Buyer', 'Dealer', '5 Jan 2026', '10:00 am - 11:00 am', 'https://x.example/v/1'])
   })
   it('hears "stop" in every language, and only when it is all that was said', () => {
     for (const said of ['STOP', ' stop. ', 'Band karo!', 'बंद करें', 'બંધ', 'ਬੰਦ', 'थांबवा']) expect(buyerWish(said)).toBe('stop')

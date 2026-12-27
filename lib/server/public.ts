@@ -1,4 +1,5 @@
 import 'server-only'
+import { LANDS, PLAIN, WEATHERS } from '@/lib/domain/scene'
 import { HERO_MODELS } from '@/lib/domain/hero'
 import { unstable_cache } from 'next/cache'
 import { cookies } from 'next/headers'
@@ -57,7 +58,10 @@ export type PlotDetail = z.infer<typeof detailed>
 const city = place.extend({ isDefault: z.boolean(), unit: z.object({ ...named, factor: z.number() }).nullable(), areas: z.array(place) })
 export type SiteCity = z.infer<typeof city>
 const item = z.object({ id: z.string(), title: z.string(), place: z.string(), body: z.string() })
+const place3d = z.object({ land: z.enum(LANDS), weather: z.enum(WEATHERS) })
+const sceneShape = z.object({ home: place3d, head: place3d.nullable() }).default({ home: PLAIN, head: null })
 const info = z.object({
+  scene: sceneShape,
   social: z.object({ instagram: z.string(), facebook: z.string(), youtube: z.string(), x: z.string(), linkedin: z.string() }).partial().default({}),
   about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), pages: z.array(z.string()).default([]), testimonials: z.array(item).default([]), jobs: z.array(item).default([]), units: z.array(z.object({ ...named, factor: z.number() })).default([]),
   heroModel: z.enum(HERO_MODELS).default('town'), heroPlots: z.array(z.string()).default([]), assetVersion: z.number(), areaTitle: z.string(),
@@ -84,7 +88,7 @@ export const platformTerms = cache(async () => {
   return terms.parse(data)
 })
 
-const platformLookShape = z.object({ accent: z.string().nullable(), logo: z.string().nullable(), icon: z.string().nullable(), slides: z.array(z.string()), version: z.number() })
+const platformLookShape = z.object({ accent: z.string().nullable(), logo: z.string().nullable(), icon: z.string().nullable(), slides: z.array(z.string()), version: z.number(), scene: sceneShape })
 /** The platform website's own look, as its admin set it. */
 export async function readPlatformLook() {
   const { data, error } = await serviceClient().rpc('platform_look')

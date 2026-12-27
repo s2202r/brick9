@@ -194,8 +194,8 @@ select throws_ok(format('select public.create_deal(%L, %L, %L, 100)', :T, pg_tem
 select throws_ok(format('select public.record_receipt(%L, %L, ''buyer'', 1, current_date)', :T, pg_temp.g('deal')), '42501', null, 'a manager cannot record money');
 select is((select count(*)::int from public.deal_terms), 0, 'or see the rates');
 reset role;
-select results_eq(format('select buyer_due_paise, seller_due_paise, agent_share_kind from public.deal_terms where deal_id = %L', pg_temp.g('deal')), $$values (1850001::bigint, 0::bigint, 'own')$$, 'no seller agreement, no seller brokerage');
-select results_eq(format('select total_paise, payable_paise, status from public.commissions where deal_id = %L', pg_temp.g('deal')), $$values (925000::bigint, 0::bigint, 'waiting')$$, 'commission is half the buyer brokerage, rounded down, and waits for money');
+select results_eq(format('select buyer_due_paise, seller_due_paise, agent_share_kind from public.deal_terms where deal_id = %L', pg_temp.g('deal')), $$values (1850001::bigint, 0::bigint, 'own')$$, 'no seller agreement, no seller dealer fee');
+select results_eq(format('select total_paise, payable_paise, status from public.commissions where deal_id = %L', pg_temp.g('deal')), $$values (925000::bigint, 0::bigint, 'waiting')$$, 'commission is half the buyer dealer fee, rounded down, and waits for money');
 
 select pg_temp.login(:OWNER);
 select public.record_receipt(:T, pg_temp.g('deal'), 'buyer', 1000000, current_date - 1);
@@ -214,7 +214,7 @@ select throws_ok(format('select public.cancel_deal(%L, %L, ''mistake'')', :T, pg
 
 -- company lead with no share set
 insert into v select 'deal2', public.create_deal(:T, pg_temp.g('company'), pg_temp.g('p1'), 100000000);
-select results_eq(format('select t.seller_due_paise, t.agent_share_kind, c.status from public.deal_terms t join public.commissions c using (deal_id) where deal_id = %L', pg_temp.g('deal2')), $$values (2000000::bigint, 'company', 'rate_needed')$$, 'signed agreement earns seller brokerage; a missing share is asked for, not guessed');
+select results_eq(format('select t.seller_due_paise, t.agent_share_kind, c.status from public.deal_terms t join public.commissions c using (deal_id) where deal_id = %L', pg_temp.g('deal2')), $$values (2000000::bigint, 'company', 'rate_needed')$$, 'signed agreement earns seller dealer fee; a missing share is asked for, not guessed');
 select public.set_deal_share(:T, pg_temp.g('deal2'), 3000);
 select is((select total_paise from public.commissions where deal_id = pg_temp.g('deal2')), 300000::bigint, 'then it is worked out');
 select throws_ok(format('select public.set_deal_share(%L, %L, 1)', :T, pg_temp.g('deal2')), '23514', 'share_already_set', 'and fixed');

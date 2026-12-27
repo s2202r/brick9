@@ -19,10 +19,10 @@ const strong = () => {
 }
 
 /**
- * A 3D town that builds itself behind the first words of a home page. The broker's own listings stand in it, lit; the search lights the kind the visitor picks.
+ * A 3D town that builds itself behind the first words of a home page. The dealer's own listings stand in it, lit; the search lights the kind the visitor picks.
  * The 3D library arrives after the page can be used. Where a building stands says nothing about where the property is.
  */
-export function Town({ items, words, className }: { items: CityItem[]; words?: Words; className?: string }) {
+export function Town({ items, words, backed, className }: { items: CityItem[]; words?: Words; /** Something is drawn behind it already, so a weak phone needs no boxes. */ backed?: boolean; className?: string }) {
   const host = useRef<HTMLDivElement>(null)
   const town = useRef<Running | null>(null)
   const tags = useRef<(HTMLDivElement | null)[]>([])
@@ -40,6 +40,8 @@ export function Town({ items, words, className }: { items: CityItem[]; words?: W
       if (!strong()) return flat()
       try {
         const { startTown } = await import('./town-scene')
+        // Building it waits for a quiet moment, so the page answers taps first.
+        await new Promise<void>((done) => { if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 2500 }); else setTimeout(done, 300) })
         if (gone) return
         const section = el.closest('section')
         town.current = startTown(el, {
@@ -74,6 +76,7 @@ export function Town({ items, words, className }: { items: CityItem[]; words?: W
     town.current?.drag(-by * 0.005)
   }
   const named = items.some((x) => x.title)
+  if (kind === 'boxes' && backed) return null
   if (kind === 'boxes') return <City items={items} label={words?.label} className={cn('town-boxes', className)} />
   return (
     <div ref={host} role={named && words ? 'group' : undefined} aria-label={named ? words?.label : undefined} aria-hidden={named && words ? undefined : true} data-ready={kind === 'town'} className={cn('town overflow-hidden select-none', className)}

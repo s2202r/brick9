@@ -1,3 +1,4 @@
+import { SceneForm } from '@/components/brand/scene-form'
 import { MarkFields, SlidesEditor } from '@/components/brand/look-fields'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field } from '@/components/forms/field'
@@ -5,7 +6,7 @@ import { PageTitle } from '@/components/ui/states'
 import { DEFAULT_ACCENT } from '@/lib/domain/theme'
 import { adminDb } from '@/lib/server/admin-reads'
 import { getT, pageTitle } from '@/lib/server/lang'
-import { addPlatformSlides, changePlatformSlide, savePlatformBrand } from '@/lib/server/platform-admin'
+import { addPlatformSlides, changePlatformSlide, savePlatformBrand, savePlatformScene } from '@/lib/server/platform-admin'
 import { platformLook } from '@/lib/server/public'
 
 export const generateMetadata = pageTitle('admin.look')
@@ -21,6 +22,7 @@ export default async function PlatformBrand() {
         <MarkFields logo={look.logo && `/media/logo/480?v=${look.version}`} icon={look.icon && `/media/icon/480?v=${look.version}`} />
         <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
       </ActionForm>
+      <SceneForm scene={look.scene} action={savePlatformScene} />
       <SlidesEditor paths={look.slides} version={look.version} add={addPlatformSlides} change={changePlatformSlide} />
     </>
   )

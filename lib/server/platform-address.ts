@@ -6,7 +6,7 @@ import { isTenantAddress } from '@/lib/domain/host'
 import { platformAdmin } from './access'
 import { platformHost } from './env'
 import { domainHost, type DomainHost } from './hosting'
-import { anyNameWorks } from './broker-address'
+import { anyNameWorks } from './dealer-address'
 import { allowed } from './limits'
 import { dbFail, done, fail, type ActionState } from './result'
 import { requestHost } from './site'
@@ -55,7 +55,7 @@ export async function connectPlatformDomain(_: ActionState, form: FormData): Pro
   if (b.problem) return b.problem
   const { admin, provider, host } = b
   const base = platformHost()
-  // Names of the shape that brokers' free addresses have must stay free for brokers.
+  // Names of the shape that dealers' free addresses have must stay free for dealers.
   if (!host || !base || host === base || isTenantAddress(host, base)) return fail('error.domain_invalid')
   const before = await known(admin, host)
   if (!before) {
@@ -128,8 +128,8 @@ export async function removePlatformDomain(_: ActionState, form: FormData): Prom
   return done('domain.removed')
 }
 
-/** New brokers get name.example.in from now on, once the DNS line for every name under the domain is there. Until then the line is shown. */
-export async function giveBrokerAddresses(_: ActionState, form: FormData): Promise<ActionState> {
+/** New dealers get name.example.in from now on, once the DNS line for every name under the domain is there. Until then the line is shown. */
+export async function giveDealerAddresses(_: ActionState, form: FormData): Promise<ActionState> {
   const b = await begin(form)
   if (b.problem) return b.problem
   const row = await known(b.admin, b.host)
@@ -139,14 +139,14 @@ export async function giveBrokerAddresses(_: ActionState, form: FormData): Promi
     const { error } = await b.admin.db.rpc('set_broker_domain', { p_host: row.hostname, p_on: ok, p_record: line })
     if (error) return dbFail(error)
     refresh()
-    return ok ? done('admin.brokersOn') : fail('admin.brokersDns')
+    return ok ? done('admin.dealersOn') : fail('admin.dealersDns')
   } catch (error) {
     console.error(error)
     return fail('domain.noAnswer')
   }
 }
 
-export async function stopBrokerAddresses(_: ActionState, form: FormData): Promise<ActionState> {
+export async function stopDealerAddresses(_: ActionState, form: FormData): Promise<ActionState> {
   const admin = await platformAdmin()
   const host = z.string().max(253).safeParse(form.get('host'))
   if (!admin || !host.success) return fail('error.not_allowed')

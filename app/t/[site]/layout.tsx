@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { SceneProvider } from '@/components/art/scene'
 import { themeCss } from '@/lib/domain/theme'
 import { fillTemplate } from '@/lib/domain/template'
 import { siteInfo } from '@/lib/server/public'
@@ -19,7 +20,7 @@ export default async function SiteLayout({ children, params }: Props) {
     <>
       {/* themeCss only ever emits #rrggbb values it has computed */}
       <style dangerouslySetInnerHTML={{ __html: themeCss(site.accent) }} />
-      {children}
+      <SceneProvider scene={(await siteInfo(site.tenantId)).scene}>{children}</SceneProvider>
     </>
   )
 }

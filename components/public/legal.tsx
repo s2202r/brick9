@@ -6,7 +6,7 @@ import { siteInfo } from '@/lib/server/public'
 import { getSite } from '@/lib/server/site'
 import { pageMeta } from '@/lib/server/website'
 
-/** A policy on a broker's own website. */
+/** A policy on a dealer's own website. */
 export async function Legal({ segment, name, children }: { segment: string; name: PolicyName; children?: React.ReactNode }) {
   const site = await getSite(segment)
   const info = await siteInfo(site.tenantId)

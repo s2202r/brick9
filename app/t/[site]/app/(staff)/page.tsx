@@ -1,6 +1,7 @@
 import { BellRing, Globe, LandPlot, MapPinned, Phone, Plus, UserPlus } from 'lucide-react'
 import Link from 'next/link'
 import { z } from 'zod'
+import { Air } from '@/components/art/scene'
 import { Town } from '@/components/art/town'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { SetupCard } from '@/components/away/setup-card'
@@ -71,7 +72,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
     <>
       <LiveRefresh />
       {/* The day at a glance, beside what is on the website right now. */}
-      <section className="wide-page card lit sky relative isolate mb-6 flex min-h-[38rem] flex-col overflow-hidden rounded-xl text-on-night lg:mb-8 lg:min-h-[29rem] lg:justify-center">
+      <Air part="home" className="wide-page card lit sky relative isolate mb-6 flex min-h-[38rem] flex-col overflow-hidden rounded-xl text-on-night lg:mb-8 lg:min-h-[29rem] lg:justify-center">
         <Town items={models.length > 0 ? models : EMPTY_CITY} words={models.length > 0 ? { label: t('city.label'), pause: t('city.pause'), play: t('city.play') } : undefined} className="absolute inset-0" />
         <div aria-hidden className="sky-veil pointer-events-none absolute inset-0" />
         <div data-town-avoid className="pointer-events-none relative z-10 flex flex-col justify-center p-5 lg:max-w-[27rem] lg:p-9 [&_a]:pointer-events-auto">
@@ -83,7 +84,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
           </ul>
         </div>
         <div data-town-gap className="pointer-events-none min-h-[15rem] flex-1 lg:absolute lg:inset-0" />
-      </section>
+      </Air>
       <AppCard publicKey={push?.publicKey ?? null} />
       {membership.role === 'owner' && site.status === 'onboarding' && <SetupCard staff={staff} />}
       {any.data!.length > 0 && (

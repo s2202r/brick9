@@ -25,7 +25,7 @@ select throws_ok(pg_temp.put(:T, :'live', 'youtube', 'abcdefghij1'), '23505', nu
 select throws_ok(pg_temp.put(:T, :'live', 'youtube', 'https://evil.example/x'), '23514', null, 'a web address is refused');
 select throws_ok(pg_temp.put(:T, :'live', 'reel', 'abc/../../x'), '23514', null, 'and a path');
 select throws_ok(pg_temp.put(:T, :'live', 'other', 'abcdefghij1'), '23514', null, 'and another website');
-select throws_ok(pg_temp.put(:T, :'other', 'reel', 'Cabc_-99999'), '23503', null, 'another broker''s plot under my own name is refused');
+select throws_ok(pg_temp.put(:T, :'other', 'reel', 'Cabc_-99999'), '23503', null, 'another dealer''s plot under my own name is refused');
 select throws_ok(pg_temp.put(:B, :'other', 'reel', 'Cabc_-99999'), '42501', null, 'and under theirs');
 select throws_ok('update public.plot_videos set code = ''abcdefghij2''', '42501', null, 'a video cannot be changed, only removed');
 select pg_temp.put(:T, :'live', 'youtube', 'abcdefghi' || lpad(n::text, 2, '0')) as q from generate_series(1, 4) n \gexec
@@ -44,7 +44,7 @@ select is(public.public_plot(:T, :'draft_code'), null, 'and nothing of a draft')
 
 update public.tenants set status = 'suspended' where id = :T;
 select pg_temp.login('40000000-0000-4000-8000-000000000011');
-select throws_ok(format('delete from public.plot_videos where plot_id = %L', :'live'), '23514', 'tenant_suspended', 'a suspended broker changes nothing');
+select throws_ok(format('delete from public.plot_videos where plot_id = %L', :'live'), '23514', 'tenant_suspended', 'a suspended dealer changes nothing');
 reset role;
 select * from finish();
 rollback;

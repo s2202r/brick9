@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n/client'
 import { issueVisitLink, sendVisitLink } from '@/lib/server/visits'
 
-/** With the broker's WhatsApp number connected the app sends the link itself. Sending it by hand always stays possible. */
+/** With the dealer's WhatsApp number connected the app sends the link itself. Sending it by hand always stays possible. */
 export function BuyerLink({ visit, again, automatic }: { visit: string; again: boolean; automatic: boolean }) {
   const t = useT()
   const [ready, setReady] = useState<{ link: string; whatsapp: string } | null>(null)

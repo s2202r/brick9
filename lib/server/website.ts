@@ -24,10 +24,10 @@ export async function pageMeta(site: Site, m: { title: string; description: stri
 export const placeTitle = (site: Site, info: SiteInfo, t: Translate, city: SiteCity, area?: SiteCity['areas'][number]) =>
   fillTemplate(area ? info.areaTitle : (site.homeTitle ?? '{brand}'), { brand: site.name, city: t.place(city), area: area && t.place(area) })
 const STANDARD = new Set(Object.values(DICTIONARIES).map((words) => words['home.headline']))
-/** The big line on the home page. The broker's own words stay as written; the standard line follows the reader's language. */
+/** The big line on the home page. The dealer's own words stay as written; the standard line follows the reader's language. */
 export function headline(site: Site, t: Translate, city: SiteCity | null): string {
   const own = site.headline && !STANDARD.has(site.headline) ? site.headline : null
-  // A name in another script would look odd in the middle of the broker's sentence.
+  // A name in another script would look odd in the middle of the dealer's sentence.
   const latin = own && !/[\u0900-\u0dff]/.test(own)
   const text = fillTemplate(own ?? t('home.headline'), { brand: site.name, city: city && (latin ? city.name_en : t.place(city)) })
   // Without a city the sentence starts in the middle.

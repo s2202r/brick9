@@ -1231,14 +1231,14 @@ isOneToOne: true
                   ]
                 },"tenants": {
                   Row: {
-                    "accent": string,"billing_exempt": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"created_by": string | null,"hero_model": string,"hero_paths": (string)[],"hero_plots": (string)[],"icon_path": string | null,"id": string,"in_directory": boolean,"is_sample": boolean,"languages": (string)[],"last_plot_no": number,"logo_path": string | null,"name": string,"scenery": Database["public"]['Enums']["scenery"],"slug": string,"status": Database["public"]['Enums']["tenant_status"],"suspended_at": string | null,"suspended_reason": string | null,"updated_at": string,"verified_checks": (string)[],"verified_on": string | null,"whatsapp_phone": string | null
+                    "accent": string,"billing_exempt": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"created_by": string | null,"head_land": string | null,"head_weather": string | null,"hero_land": string,"hero_model": string,"hero_paths": (string)[],"hero_plots": (string)[],"hero_weather": string,"icon_path": string | null,"id": string,"in_directory": boolean,"is_sample": boolean,"languages": (string)[],"last_plot_no": number,"logo_path": string | null,"name": string,"scenery": Database["public"]['Enums']["scenery"],"slug": string,"status": Database["public"]['Enums']["tenant_status"],"suspended_at": string | null,"suspended_reason": string | null,"updated_at": string,"verified_checks": (string)[],"verified_on": string | null,"whatsapp_phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"hero_model"?: string,"hero_paths"?: (string)[],"hero_plots"?: (string)[],"icon_path"?: string | null,"id"?: string,"in_directory"?: boolean,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name": string,"scenery"?: Database["public"]['Enums']["scenery"],"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"verified_checks"?: (string)[],"verified_on"?: string | null,"whatsapp_phone"?: string | null
+                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"head_land"?: string | null,"head_weather"?: string | null,"hero_land"?: string,"hero_model"?: string,"hero_paths"?: (string)[],"hero_plots"?: (string)[],"hero_weather"?: string,"icon_path"?: string | null,"id"?: string,"in_directory"?: boolean,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name": string,"scenery"?: Database["public"]['Enums']["scenery"],"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"verified_checks"?: (string)[],"verified_on"?: string | null,"whatsapp_phone"?: string | null
                   }
                   Update: {
-                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"hero_model"?: string,"hero_paths"?: (string)[],"hero_plots"?: (string)[],"icon_path"?: string | null,"id"?: string,"in_directory"?: boolean,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name"?: string,"scenery"?: Database["public"]['Enums']["scenery"],"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"verified_checks"?: (string)[],"verified_on"?: string | null,"whatsapp_phone"?: string | null
+                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"head_land"?: string | null,"head_weather"?: string | null,"hero_land"?: string,"hero_model"?: string,"hero_paths"?: (string)[],"hero_plots"?: (string)[],"hero_weather"?: string,"icon_path"?: string | null,"id"?: string,"in_directory"?: boolean,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name"?: string,"scenery"?: Database["public"]['Enums']["scenery"],"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"verified_checks"?: (string)[],"verified_on"?: string | null,"whatsapp_phone"?: string | null
                   }
                   Relationships: [
                     
@@ -1720,6 +1720,9 @@ isOneToOne: false
                            },
 "save_platform_name":
 { Args: { "p_name": string }; Returns: undefined
+                           },
+"save_platform_scene":
+{ Args: { "p_scene": Json }; Returns: undefined
                            },
 "save_push":
 { Args: { "p_auth": string,"p_endpoint": string,"p_lang": string,"p_p256dh": string,"p_tenant": string }; Returns: undefined

@@ -6,7 +6,7 @@ it('gives a new tenant an address that can have a certificate', () => {
   expect(tenantHostPattern('brick9.vercel.app')).toBe('brick9-*.vercel.app')
 })
 
-it('knows the shape of a broker\'s free address', () => {
+it('knows the shape of a dealer\'s free address', () => {
   expect(isTenantAddress('brick9-anna.vercel.app', 'brick9.vercel.app')).toBe(true)
   expect(isTenantAddress('plots.vercel.app', 'brick9.vercel.app')).toBe(false)
   expect(isTenantAddress('anna.example.in', 'example.in')).toBe(true)

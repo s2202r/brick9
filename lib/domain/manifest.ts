@@ -1,6 +1,6 @@
 import { deriveAccent, GROUND } from './theme'
 
-/** What a phone needs to keep a website as an app. The team's app and the visitors' app of one broker are two apps, told apart by where they start. */
+/** What a phone needs to keep a website as an app. The team's app and the visitors' app of one dealer are two apps, told apart by where they start. */
 export function appManifest({ name, start, accent, icon }: { name: string; start: '/' | '/app'; accent: string; icon: (size: number) => string }) {
   const of = (size: number, purpose: string) => ({ src: icon(size), sizes: `${size}x${size}`, type: 'image/png', purpose })
   return {

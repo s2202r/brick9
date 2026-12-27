@@ -292,9 +292,49 @@ a.card, a.stat { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* The sky and the land of a dealer's choice (components/art/scene.tsx). Light skies stay light enough for dark words, dark ones dark enough for light words. */
+:root { --cap: #ffffff; --fall: #7d97a6; }
+[data-land='peaks'] { --hill-far: #f6fafd; --hill: #9db4a4; --city-tree: #64876f; }
+[data-land='mountains'] { --hill-far: #b3c6d2; --hill: #93b089; --city-tree: #7ea376; }
+[data-land='valley'] { --hill-far: #b9cfda; --hill: #a5c78f; --city-tree: #7fb06d; }
+[data-land='forest'] { --hill-far: #a9c6ad; --hill: #7fa988; --city-tree: #5c906a; }
+[data-land='desert'] { --hill-far: #f0d5a6; --hill: #e6bf84; --city-tree: #d6a765; }
+[data-weather='hot'] { --sky: #f6dcae; --sky-low: #fff0cf; --sun: #fffbe6; }
+[data-weather='dry'] { --sky: #d6dfdc; --sky-low: #f6e8cc; }
+[data-weather='rain'] { --sky: #c1ced6; --sky-low: #e1e8eb; --sun: transparent; }
+[data-weather='mist'] { --sky: #ccd6da; --sky-low: #edf0f0; --sun: #f3f5f3; --city-far: #d2dcdf; --city-mid: #bccacf; --city-near: #9fb2ba; }
+[data-land='peaks'][data-weather='clear'] { --sky: #a9cfec; --sky-low: #cfe4f2; }
+[data-weather='snow'] { --sky: #c6d8e6; --sky-low: #f3f7fa; --city-tree: #fbfdff; --sun: #f4f8fb; --hill: #eef4f8; --hill-far: #d3e0ea; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-mode='light']) { --cap: #9db3c4; --fall: #6f8da3; }
+  :root:not([data-mode='light']) [data-land='peaks'] { --hill-far: #8fa8bc; --hill: #1a3339; --city-tree: #0f2723; }
+  :root:not([data-mode='light']) [data-land='mountains'] { --hill-far: #1a2f43; --hill: #15302e; --city-tree: #10261f; }
+  :root:not([data-mode='light']) [data-land='valley'] { --hill-far: #1a2f43; --hill: #163628; --city-tree: #102a1d; }
+  :root:not([data-mode='light']) [data-land='forest'] { --hill-far: #15302f; --hill: #112a24; --city-tree: #0b1f19; }
+  :root:not([data-mode='light']) [data-land='desert'] { --hill-far: #3d2f2b; --hill: #33261f; --city-tree: #271c16; }
+  :root:not([data-mode='light']) [data-weather='hot'] { --sky: #160f18; --sky-low: #4b2a22; --sun: #5b3426; }
+  :root:not([data-mode='light']) [data-weather='dry'] { --sky: #0d0f17; --sky-low: #372b2a; }
+  :root:not([data-mode='light']) [data-weather='rain'] { --sky: #0a1118; --sky-low: #1c2933; --sun: transparent; }
+  :root:not([data-mode='light']) [data-weather='mist'] { --sky: #0e161c; --sky-low: #2b3a43; --sun: #33434d; --city-far: #26343d; --city-mid: #1d2a32; --city-near: #141f26; }
+  :root:not([data-mode='light']) [data-land='peaks'][data-weather='clear'] { --sky: #0b1626; --sky-low: #35506e; }
+  :root:not([data-mode='light']) [data-weather='snow'] { --sky: #0b1524; --sky-low: #2c4157; --city-tree: #7e95a8; --sun: #33445a; --hill: #5f7689; --hill-far: #3a5064; }
+}
+:root[data-mode='dark'] { --cap: #9db3c4; --fall: #6f8da3; }
+:root[data-mode='dark'] [data-land='peaks'] { --hill-far: #8fa8bc; --hill: #1a3339; --city-tree: #0f2723; }
+:root[data-mode='dark'] [data-land='mountains'] { --hill-far: #1a2f43; --hill: #15302e; --city-tree: #10261f; }
+:root[data-mode='dark'] [data-land='valley'] { --hill-far: #1a2f43; --hill: #163628; --city-tree: #102a1d; }
+:root[data-mode='dark'] [data-land='forest'] { --hill-far: #15302f; --hill: #112a24; --city-tree: #0b1f19; }
+:root[data-mode='dark'] [data-land='desert'] { --hill-far: #3d2f2b; --hill: #33261f; --city-tree: #271c16; }
+:root[data-mode='dark'] [data-weather='hot'] { --sky: #160f18; --sky-low: #4b2a22; --sun: #5b3426; }
+:root[data-mode='dark'] [data-weather='dry'] { --sky: #0d0f17; --sky-low: #372b2a; }
+:root[data-mode='dark'] [data-weather='rain'] { --sky: #0a1118; --sky-low: #1c2933; --sun: transparent; }
+:root[data-mode='dark'] [data-weather='mist'] { --sky: #0e161c; --sky-low: #2b3a43; --sun: #33434d; --city-far: #26343d; --city-mid: #1d2a32; --city-near: #141f26; }
+:root[data-mode='dark'] [data-land='peaks'][data-weather='clear'] { --sky: #0b1626; --sky-low: #35506e; }
+:root[data-mode='dark'] [data-weather='snow'] { --sky: #0b1524; --sky-low: #2c4157; --city-tree: #7e95a8; --sun: #33445a; --hill: #5f7689; --hill-far: #3a5064; }
+
 /* The first screen. The same two colours paint the sky inside the 3D town, so it fades in without a jump. */
 .sky { background: linear-gradient(var(--sky), var(--sky-low) 62%); }
-.sky-veil { background: linear-gradient(color-mix(in srgb, var(--sky) 92%, transparent) 20%, transparent 54%); }
+.sky-veil { background: linear-gradient(color-mix(in srgb, var(--sky) 92%, transparent) 20%, transparent 47%); }
 @media (min-width: 1024px) { .sky-veil { background: radial-gradient(75% 90% at 0 26%, color-mix(in srgb, var(--sky) 94%, transparent) 25%, transparent 68%); } }
 /* Words stand on the left, so the town is fainter there. */
 .skyline-veil::after { content: ''; position: absolute; inset: 0; z-index: -10; background: linear-gradient(90deg, color-mix(in srgb, var(--sky) 94%, transparent) 34%, transparent 80%); }

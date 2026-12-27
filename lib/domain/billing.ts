@@ -13,7 +13,7 @@ export function gstinOk(text: string): boolean {
   return SIGNS[(36 - (sum % 36)) % 36] === text[14]
 }
 
-/** Where brokers send money by bank transfer. The platform admin fills it in. */
+/** Where dealers send money by bank transfer. The platform admin fills it in. */
 export const bankDetails = z.object({ name: z.string(), account: z.string(), ifsc: z.string(), bank: z.string(), upi: z.string(), note: z.string() })
 export type BankDetails = z.infer<typeof bankDetails>
 

@@ -27,7 +27,7 @@ export default async function Domains({ params }: { params: Promise<{ site: stri
   const zone = await timeZoneOf(site.tenantId)
   const ready = await hostingReady()
   const own = data.filter((d) => d.kind === 'custom')
-  // Offered while the free address is what buyers use, and the platform has its own domain for brokers.
+  // Offered while the free address is what buyers use, and the platform has its own domain for dealers.
   const { brokers } = await platformIdentity()
   const target = ready && brokers && !own.some((d) => d.is_primary && d.status === 'live') ? `${site.slug}.${brokers}` : null
   const offer = target && !data.some((d) => d.hostname === target && d.status === 'live' && !d.moved_to) ? target : null

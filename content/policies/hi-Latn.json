@@ -2,22 +2,22 @@
 "site": {
 "privacy": { "intro": "Yahan likha hai ki {us} aapki kaunsi jaankari leta hai, kyun leta hai, aur aap uske baare mein kya kar sakte hain.", "sections": [
 ["Zimmedar kaun hai", "Aapki jaankari ka istemal {us} tay karta hai aur wahi zimmedar hai (Digital Personal Data Protection Act, 2023 mein: data fiduciary). {platform} yeh website aur app {us} ke liye chalata hai aur uske kehne par kaam karta hai (data processor)."],
-["Hum kya lete hain", "Visit book karte ya property ke baare mein poochte waqt: naam, mobile number, chuni hui properties, din aur time, aur aap property wale state mein rehte hain ya nahi.", "Requirement, property ya naukri ka form bhejte waqt: naam, mobile number aur jo aap form mein likhte hain.", "Visit par: kaunsi properties dikhayi, kab, aur aapne kya kaha.", "Khareedne par: tay daam aur brokerage. Is website par hum Aadhaar, PAN ya bank ki jaankari nahi maangte."],
-["Kis kaam ke liye", "Visit tay karne, uske baare mein phone ya WhatsApp karne, dikhayi hui properties yaad rakhne, brokerage ka hisaab karne aur kanoon ki zimmedari poori karne ke liye. Aur kisi kaam ke liye nahi. Hum ise bechte nahi hain."],
+["Hum kya lete hain", "Visit book karte ya property ke baare mein poochte waqt: naam, mobile number, chuni hui properties, din aur time, aur aap property wale state mein rehte hain ya nahi.", "Requirement, property ya naukri ka form bhejte waqt: naam, mobile number aur jo aap form mein likhte hain.", "Visit par: kaunsi properties dikhayi, kab, aur aapne kya kaha.", "Khareedne par: tay daam aur dealer fee. Is website par hum Aadhaar, PAN ya bank ki jaankari nahi maangte."],
+["Kis kaam ke liye", "Visit tay karne, uske baare mein phone ya WhatsApp karne, dikhayi hui properties yaad rakhne, dealer fee ka hisaab karne aur kanoon ki zimmedari poori karne ke liye. Aur kisi kaam ke liye nahi. Hum ise bechte nahi hain."],
 ["Aapki ijazat", "Jaankari dete waqt aapne ijazat di thi, isliye hum use karte hain. Aap ijazat kabhi bhi wapas le sakte hain, utni hi aasani se, is page ke form se. Ho chuki visits ka record sahi rehta hai, aur jo kanoon rakhne ko kehta hai woh hum rakh sakte hain."],
-["Kaun dekhta hai", "{us} ki team: agent ko sirf apne buyers dikhte hain. {platform} system chalata hai, uski team ki screen par aapka naam ya number nahi dikhta. Doosre brokers aapko nahi dekh sakte. Sarkari daftar ya court ko jaankari sirf tab, jab kanoon kahe."],
+["Kaun dekhta hai", "{us} ki team: agent ko sirf apne buyers dikhte hain. {platform} system chalata hai, uski team ki screen par aapka naam ya number nahi dikhta. Doosre dealers aapko nahi dekh sakte. Sarkari daftar ya court ko jaankari sirf tab, jab kanoon kahe."],
 ["Location, cookies aur video", "Yeh website aapki location kabhi nahi maangti. Visit ke dauran sirf agent ki location likhi jaati hai.", "Hum chhoti cookies rakhte hain: bhasha, light ya dark, sheher, aur is phone ka ek random number jo jhoothi booking pakadne mein madad karta hai. Advertising tracking nahi hai.", "YouTube ya Instagram ka video tabhi khulta hai jab aap play dabate hain. Tab woh company aapki visit dekh sakti hai aur apni cookies laga sakti hai. Naksha kholne par map ki tasveerein OpenStreetMap se aati hain, jo aapka internet address aur dikhaya gaya ilaka dekh sakta hai."],
 ["Kab tak rakhte hain", "Jab tak hum property mein aapki madad aur hisaab kar rahe hain, ya jab tak aap delete karne ko na kahein. Visit ki location 180 din baad delete hoti hai, jab tak deal ya jhagda khula na ho. Bheje gaye messages ka record bhi 180 din baad delete hota hai.", "Requirement, property aur naukri ke form ki jaankari kaam poora hone ke 180 din baad delete hoti hai."],
 ["Bachche", "Yeh service 18 saal ya usse bade logon ke liye hai. Kisi bachche ki jaankari na dein. Agar de di ho to batayein, hum delete kar denge."],
 ["Sawaal aur shikayat", "Likhein ya phone karein: {contact}. \"Data protection\" page par aapke adhikaar aur shikayat ka tareeka hai."]
 ]},
 "terms": { "intro": "Is website ko use karne aur {us} ke saath visit book karne par yeh shartein lagti hain.", "sections": [
-["Hum kya karte hain", "{us} yahan dikhayi properties ka broker hai. Sauda hamesha aapke aur seller ke beech hota hai. Hum seller nahi hain, jab tak page par na likha ho."],
+["Hum kya karte hain", "{us} yahan dikhayi properties ka dealer hai. Sauda hamesha aapke aur seller ke beech hota hai. Hum seller nahi hain, jab tak page par na likha ho."],
 ["Visit book karna", "Dekhna free hai. Booking se property aapke liye rukti nahi, aur visit se pehle bik bhi sakti hai. Sirf apne number se book karein, aur na aa sakein to cancel karein."],
 ["Daam, size aur chitra", "Hum dhyan se likhte hain, par yeh badal sakte hain ya galti ho sakti hai. Paisa dene se pehle property napwayein aur daam likhit mein lein. Chitra sirf chitra hain. Un par likha hota hai, aur woh property ki photo nahi hain."],
 ["Coming soon aur new launch", "Naye project ka plan, tareekh, daam aur suvidhayein badal sakti hain. Booking ya payment se pehle state authority ki website par project ka RERA registration dekhein."],
 ["Papers", "\"Papers checked\" ka matlab hai ki {us} ne us din woh papers dekhe. Yeh sarkari manzoori ya guarantee nahi hai. Khareedne se pehle apne vakil se check karwayein."],
-["Brokerage aur payment", "Brokerage visit book karte waqt dikhti hai. Yeh website property ka paisa nahi leti. Humare naam se aaye message par kisi ke personal account mein paisa na dein. Pehle humein phone karein."],
+["Dealer fee aur payment", "Dealer fee visit book karte waqt dikhti hai. Yeh website property ka paisa nahi leti. Humare naam se aaye message par kisi ke personal account mein paisa na dein. Pehle humein phone karein."],
 ["Sahi istemal", "Galat jaankari na dein, machine se website copy na karein, use kharab na karein, aur yahan ki photo ya text bina ijazat use na karein."],
 ["Seema", "Apne kaam aur apni galti ke liye hum zimmedar hain. Seller, builder, bank ya sarkari daftar ke kaam ke liye nahi. Kanoon se mila aapka koi adhikaar yahan kam nahi hota."],
 ["Kanoon aur shikayat", "Bharat ka kanoon lagta hai. Pehle humein batayein: {contact}. Aap state ki consumer ya RERA authority ke paas bhi ja sakte hain."]
@@ -25,16 +25,16 @@
 "data-protection": { "intro": "Digital Personal Data Protection (DPDP) Act, 2023 mein aapke adhikaar, aur {us} ke saath unka istemal.", "sections": [
 ["Aapke adhikaar", "Dekhna: humare paas kya jaankari hai aur kisko di gayi.", "Theek karwana: jo galat ya adhoora hai.", "Delete karwana: naam, number aur notes hat jaate hain. Poore ho chuke deal ka hisaab bina naam ke rehta hai. Paisa ya jhagda khula ho to delete nahi ho sakta.", "Ijazat wapas lena, kabhi bhi.", "Kisi ko nominate karna, jo aapki mrityu ya asamarthta mein yeh adhikaar use kare.", "Shikayat karna aur jawab paana."],
 ["Kaise maangein", "\"Apni jaankari ke baare mein request\" wala form bharein. Pehle hum aapke diye number par phone karte hain, taaki koi aur aapke naam se na maange. Jawab 30 din mein milta hai. Koi paisa nahi lagta."],
-["Hum kaise bachate hain", "Sahi pata aur phone number sirf unhe dikhta hai jinhe zaroorat hai, aur agent jab bhi number kholta hai, record banta hai. Data encrypted jaata hai. Har broker ka data alag rakha jaata hai. Database Mumbai, India mein hai."],
+["Hum kaise bachate hain", "Sahi pata aur phone number sirf unhe dikhta hai jinhe zaroorat hai, aur agent jab bhi number kholta hai, record banta hai. Data encrypted jaata hai. Har dealer ka data alag rakha jaata hai. Database Mumbai, India mein hai."],
 ["Agar kuch galat ho jaye", "Aapki jaankari kho jaye ya kisi galat haath mein jaye, to hum bina der batate hain: kya hua, aapke liye iska kya matlab hai, humne kya kiya aur aap kya karein. Niyam ke hisaab se Data Protection Board of India ko bhi batate hain."],
 ["Shikayat", "{us} mein zimmedar vyakti ko likhein ya phone karein: {contact}. Jawab se santusht na hon to Data Protection Board of India ke paas ja sakte hain."]
 ]},
 "responsibilities": { "intro": "Kis baat ka zimmedar kaun hai.", "sections": [
-["{us}", "Sirf woh property dikhana jo bech sakta hai. Sahi daam, size aur papers ki tareekh. Property dikhana, jo kami pata ho woh batana, visit se pehle brokerage batana, aur aapki jaankari bachana."],
+["{us}", "Sirf woh property dikhana jo bech sakta hai. Sahi daam, size aur papers ki tareekh. Property dikhana, jo kami pata ho woh batana, visit se pehle dealer fee batana, aur aapki jaankari bachana."],
 ["Seller ya builder", "Property ka malik hona, bechne ka haq, manzooriyan, building ki quality aur time par kabza. Project ke liye RERA registration."],
 ["Aap, buyer", "Apne vakil se papers check karwana, property napwana, yeh dekhna ki us state mein aap zameen khareed sakte hain, sahi jaankari dena, aur sirf likhit receipt par paisa dena."],
 ["{platform}", "Website aur app ko surakshit chalana. {platform} kisi property ka malik nahi hai, na use check karta, bechta ya guarantee deta hai, aur saude mein shaamil nahi hota."],
-["Jhoothi listing batayein", "Har property par link hai: \"Is property mein kuch galat hai?\". Report {platform} ke paas jaati hai, broker ke paas nahi."]
+["Jhoothi listing batayein", "Har property par link hai: \"Is property mein kuch galat hai?\". Report {platform} ke paas jaati hai, dealer ke paas nahi."]
 ]},
 "code-of-conduct": { "intro": "{us} aur uske agents buyers ke saath aise pesh aate hain. Aap humein yeh yaad dila sakte hain.", "sections": [
 ["Imaandari", "Hum asli daam aur size batate hain. Jaldi karwane ke liye jhoothe buyer, offer ya aakhri tareekh nahi banate. Jo nahi pata, woh saaf bolte hain."],
@@ -47,7 +47,7 @@
 ]}
 },
 "platform": {
-"privacy": { "intro": "Yeh brokers, unki team aur {us} ki website dekhne walon ke liye hai. Buyers ke liye har broker ki apni website ka notice lagta hai.", "sections": [
+"privacy": { "intro": "Yeh dealers, unki team aur {us} ki website dekhne walon ke liye hai. Buyers ke liye har dealer ki apni website ka notice lagta hai.", "sections": [
 ["Hum kya lete hain", "Naam, mobile number ya email, business ka naam, bill ke liye pata aur GSTIN, aur app mein woh kaam jinka paise ya suraksha ke liye record zaroori hai (jaise listing kisne publish ki).", "Notifications chalu hon to unhe bhejne ka address."],
 ["Kis kaam ke liye", "Login, website aur app chalane, bill, suraksha aur support, aur service ki zaroori khabar ke liye. Hum ise bechte nahi aur advertising mein use nahi karte."],
 ["Kaun madad karta hai", "Hosting, code aur message bhejne wali, aur payment company ko sirf utna milta hai jitna unke kaam ke liye chahiye. Card ya UPI ki jaankari payment company ke paas jaati hai, humare paas nahi. Video ya map jodne par us company ke niyam bhi lagte hain."],
@@ -69,18 +69,18 @@
 ["Badlaav", "Zaroori badlaav shuru hone se pehle batate hain. Na maanein to band karke data le ja sakte hain."],
 ["Kanoon aur contact", "Bharat ka kanoon lagta hai. Sawaal aur shikayat: {contact}"]
 ]},
-"data-protection": { "intro": "Digital Personal Data Protection (DPDP) Act, 2023 ki zimmedari {us} aur broker mein kaise batti hai.", "sections": [
-["Kaun kya hai", "Buyer ki jaankari kyun aur kaise use ho, yeh broker tay karta hai: data fiduciary. {us} broker ke kehne par use rakhta aur dikhata hai: data processor. Broker ke apne account ki jaankari ke liye {us} data fiduciary hai."],
-["Broker ko kya karna hai", "Sirf visit ya saude ke liye zaroori jaankari lena, usi kaam mein use karna, buyer ki request ka 30 din mein app mein jawab dena, har member ko sirf zaroori role dena, aur doosre kaam ke liye app se list copy na karna."],
-["{us} kya karta hai", "Sirf broker ke kehne par kaam, har broker ka data alag, data encrypted bhejna, agent ne phone number kab khola iska record, aur sahi jagah tatha seller ki jaankari public website se door.", "Humari team buyer ka naam ya number nahi dekh sakti. Owner ijazat de to support thode time ke liye set-up dekh sakta hai, aur har baar ka record owner ko dikhta hai."],
+"data-protection": { "intro": "Digital Personal Data Protection (DPDP) Act, 2023 ki zimmedari {us} aur dealer mein kaise batti hai.", "sections": [
+["Kaun kya hai", "Buyer ki jaankari kyun aur kaise use ho, yeh dealer tay karta hai: data fiduciary. {us} dealer ke kehne par use rakhta aur dikhata hai: data processor. Dealer ke apne account ki jaankari ke liye {us} data fiduciary hai."],
+["Dealer ko kya karna hai", "Sirf visit ya saude ke liye zaroori jaankari lena, usi kaam mein use karna, buyer ki request ka 30 din mein app mein jawab dena, har member ko sirf zaroori role dena, aur doosre kaam ke liye app se list copy na karna."],
+["{us} kya karta hai", "Sirf dealer ke kehne par kaam, har dealer ka data alag, data encrypted bhejna, agent ne phone number kab khola iska record, aur sahi jagah tatha seller ki jaankari public website se door.", "Humari team buyer ka naam ya number nahi dekh sakti. Owner ijazat de to support thode time ke liye set-up dekh sakta hai, aur har baar ka record owner ko dikhta hai."],
 ["Madad karne wali companies", "Hosting, message, email aur payment companies humare liye data sambhalti hain. Mukhya database Mumbai, India mein hai."],
 ["Buyers ki request", "Owner ke app mein tareekh ke saath aati hai. App se copy dena, theek karna, message band karna aur delete karna ho sakta hai. Paisa ya jhagda khula ho to delete rukta hai."],
-["Data leak ho to", "Jise pata chale, woh doosre ko turant bataye. Buyers aur Data Protection Board of India ko bina der batane ke liye jo chahiye woh hum broker ko dete hain, aur niyam ke hisaab se poori report 72 ghante mein."],
+["Data leak ho to", "Jise pata chale, woh doosre ko turant bataye. Buyers aur Data Protection Board of India ko bina der batane ke liye jo chahiye woh hum dealer ko dete hain, aur niyam ke hisaab se poori report 72 ghante mein."],
 ["Ant mein", "Account band hone par bhi owner sab download kar sakta hai aur delete karne ko keh sakta hai. Hum sirf woh rakhte hain jo kanoon kahe."],
 ["Contact", "{contact}"]
 ]},
 "responsibilities": { "intro": "Chhoti list, taaki kisi ko andaza na lagana pade.", "sections": [
-["Broker (owner)", "Sachchi listing, dekhe hue papers, ya saaf likhna ki check nahi kiye, valid RERA number, har photo aur video use karne ka haq, likhit brokerage, brokerage par GST aur income tax, buyers ki jaankari, aur team ka har kaam."],
+["Dealer (owner)", "Sachchi listing, dekhe hue papers, ya saaf likhna ki check nahi kiye, valid RERA number, har photo aur video use karne ka haq, likhit dealer fee, dealer fee par GST aur income tax, buyers ki jaankari, aur team ka har kaam."],
 ["Manager aur agent", "Sirf asli buyers, unki ijazat se. Visit par jo kaha woh karein. Location sirf visit ke dauran likhi jaati hai. Apne naam par paisa kabhi na lein."],
 ["{us}", "Chalti hui surakshit service, credits ki sahi ginti, sahi bill, kharabi par madad, aur jhoothi listing ki report par karwai."],
 ["{us} kya nahi karta", "Zameen ka title check nahi karta, listing manzoor nahi karta, buyers ka vaada nahi karta, saude ka paisa nahi rakhta, aur commission ke jhagde ka faisla nahi karta. App record dikhata hai, faisla owner karta hai."],
@@ -91,7 +91,7 @@
 ["Sahi shabd", "Apne naam aur tareekh ke saath \"Papers checked by\" likhein. \"Government approved\", \"guaranteed\" ya \"100% clear\" kabhi nahi. Project abhi sirf aane wala hai to saaf batayein."],
 ["Buyer ki izzat", "Dharm, jaati, gender, disability, bhasha ya jagah par bhedbhav nahi. Theek time par phone. Mana karein to band."],
 ["Agents ke beech", "Buyer se baat karke hi register karein. Kharidi ya copy ki hui list na daalein. Doosre agent ka buyer na lein. Jhagda ho to visit ke record ke saath owner ke paas jayein."],
-["Saaf paisa", "Sirf likhit receipt. Agent ke haath mein cash token nahi, chhupi brokerage nahi, papers mein madad ke liye paisa nahi."],
+["Saaf paisa", "Sirf likhit receipt. Agent ke haath mein cash token nahi, chhupi dealer fee nahi, papers mein madad ke liye paisa nahi."],
 ["Privacy", "Buyer ki photo na lein. Uska naam, number ya property ki sahi jagah public na karein."],
 ["Nahi maana to", "Hum har report dekhte hain. Baat kitni badi hai uske hisaab se: notice, listing hatana, ya website band karna. Wajah batayi jaati hai aur aap jawab de sakte hain.", "Report karein: {contact}"]
 ]},

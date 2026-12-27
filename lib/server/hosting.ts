@@ -32,7 +32,7 @@ async function access() {
 }
 export const hostingReady = async () => (await access()) !== null
 
-/** Whether a key opens this project. Asked before the key is saved, so a wrong one is not found out by a broker. */
+/** Whether a key opens this project. Asked before the key is saved, so a wrong one is not found out by a dealer. */
 export async function hostingKeyWorks(token: string): Promise<boolean> {
   const env = hostingFromEnv()
   if (!env) return false

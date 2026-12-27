@@ -30,7 +30,7 @@ select lives_ok(format('select public.create_invite(%L, null, ''Anu'', ''agent''
 select throws_ok(format('select public.create_invite(%L, null, ''Anu'', ''agent'', ''h2'')', :T), '23514', null, 'an invite names a number or an address');
 reset role;
 select is(public.may_receive_email_code('anu@example.com', :T), true, 'an invited address gets a code');
-select is(public.may_receive_email_code('anu@example.com', '50000000-0000-4000-8000-00000000000b'), false, 'but not on another broker''s site');
+select is(public.may_receive_email_code('anu@example.com', '50000000-0000-4000-8000-00000000000b'), false, 'but not on another dealer''s site');
 select is(public.may_receive_email_code('anu@example.com', null), false, 'or for the platform admin');
 select pg_temp.login(:EVE);
 select throws_ok(format('select public.accept_invite(%L, ''mail'')', :T), '42501', 'not_allowed', 'an address nobody confirmed opens nothing');
@@ -50,7 +50,7 @@ select is(public.refuse_password_login('{"authentication_method": "otp", "claims
 
 -- ------------------------------------------------ keys
 select pg_temp.login(:OWNER);
-select throws_ok($$ select public.save_integration('sms', 'msg91', '{}', '{"key": "secret-key-1234"}', array['key']) $$, '42501', 'not_allowed', 'a broker cannot set the platform''s keys');
+select throws_ok($$ select public.save_integration('sms', 'msg91', '{}', '{"key": "secret-key-1234"}', array['key']) $$, '42501', 'not_allowed', 'a dealer cannot set the platform''s keys');
 select throws_ok($$ select public.set_integration('sms', false) $$, '42501', 'not_allowed', 'or switch them off');
 reset role; select pg_temp.login(:ADMIN);
 select throws_ok($$ select public.save_integration('sms', 'msg91', '{}', '{"key": " "}', array['key']) $$, '23514', 'key_needed', 'a key is needed the first time');
@@ -70,7 +70,7 @@ reset role;
 select is(public.integration_secret('sms'), null, 'and nothing is sent any more');
 select is(public.active_integrations(), '{}'::text[], 'nor offered at login');
 select pg_temp.login(:OWNER);
-select is((select count(*) from public.integrations), 0::bigint, 'a broker does not see which companies the platform uses');
+select is((select count(*) from public.integrations), 0::bigint, 'a dealer does not see which companies the platform uses');
 reset role;
 select lives_ok($$ select public.create_tenant('40000000-0000-4000-8000-000000000011', 'X', 'Star', 'star-one', '#123456', null, 'en', 'site-*.example', '1') $$, 'a business opens');
 select ok(exists (select 1 from public.tenant_domains where hostname = 'site-star-one.example'), 'the platform may say where the name goes in the address');

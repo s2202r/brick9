@@ -9,7 +9,7 @@ import { serviceClient } from './supabase'
 
 const report = z.object({ kind: z.enum(REPORT_KINDS), plot: z.string().max(20).default(''), message: z.string().trim().min(3).max(1000), contact: z.string().trim().max(120).default('') })
 
-/** A visitor tells the platform that something about this site is wrong. The broker is not told. */
+/** A visitor tells the platform that something about this site is wrong. The dealer is not told. */
 export async function reportAbuse(_: ActionState, form: FormData): Promise<ActionState> {
   const [site, host] = [await currentSite(), await requestHost()]
   if (!site || !host) return fail('error.unexpected')

@@ -8,19 +8,19 @@ import type { DnsRecord, DomainStatus } from '@/lib/domain/domains'
 import { bareName } from '@/lib/domain/host'
 import { showDateTime } from '@/lib/domain/time'
 import { adminDb } from '@/lib/server/admin-reads'
-import { brokerPattern } from '@/lib/server/broker-address'
+import { dealerPattern } from '@/lib/server/dealer-address'
 import { platformHost } from '@/lib/server/env'
 import { hostingReady } from '@/lib/server/hosting'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { platformName } from '@/lib/server/platform'
-import { checkPlatformDomain, connectPlatformDomain, giveBrokerAddresses, makePlatformMain, removePlatformDomain, savePlatformName, stopBrokerAddresses } from '@/lib/server/platform-address'
+import { checkPlatformDomain, connectPlatformDomain, giveDealerAddresses, makePlatformMain, removePlatformDomain, savePlatformName, stopDealerAddresses } from '@/lib/server/platform-address'
 
 export const generateMetadata = pageTitle('admin.address')
 
 const tones: Record<DomainStatus, Tone> = { waiting_dns: 'warning', verified: 'accent', live: 'success', error: 'danger' }
 
 export default async function PlatformAddress() {
-  const [t, db, ready, name, pattern] = [await getT(), await adminDb(), await hostingReady(), await platformName(), await brokerPattern()]
+  const [t, db, ready, name, pattern] = [await getT(), await adminDb(), await hostingReady(), await platformName(), await dealerPattern()]
   const { data, error } = await db.from('platform_domains').select('*').order('is_main', { ascending: false }).order('created_at')
   if (error) throw new Error(error.message)
   const main = data.find((d) => d.is_main)
@@ -71,21 +71,21 @@ export default async function PlatformAddress() {
         </ActionForm>
       ) : <p className="mt-3 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t('admin.noHosting')} <Link href="/admin/integrations" className="underline underline-offset-4">{t('admin.integrations')}</Link></p>}
 
-      <h2 className="mt-10 text-xl font-bold">{t('admin.brokerTitle')}</h2>
-      <p className="mt-1 max-w-[60ch] text-ink-soft">{t('admin.brokerHelp')}</p>
-      <div className="card mt-4 p-4"><p className="text-ink-soft">{t('admin.brokerNow')}</p><p className="text-lg font-bold break-all">{pattern.replace('*', t('admin.brokerName'))}</p></div>
-      {bases.length === 0 && <p className="mt-4 rounded-md bg-sunken px-4 py-3">{t('admin.brokerFirst')}</p>}
+      <h2 className="mt-10 text-xl font-bold">{t('admin.dealerTitle')}</h2>
+      <p className="mt-1 max-w-[60ch] text-ink-soft">{t('admin.dealerHelp')}</p>
+      <div className="card mt-4 p-4"><p className="text-ink-soft">{t('admin.dealerNow')}</p><p className="text-lg font-bold break-all">{pattern.replace('*', t('admin.dealerName'))}</p></div>
+      {bases.length === 0 && <p className="mt-4 rounded-md bg-sunken px-4 py-3">{t('admin.dealerFirst')}</p>}
       <ul className="mt-4 space-y-4">
         {bases.map((d) => {
           const hidden = <input type="hidden" name="host" value={d.hostname} />
           const line = d.broker_record as DnsRecord | null
           return (
             <li key={d.hostname} className="card p-4">
-              <div className="flex flex-wrap items-center gap-2"><h3 className="mr-auto text-lg font-bold break-all">{t('admin.brokerName')}.{bareName(d.hostname)}</h3>{d.for_brokers && <Chip tone="success">{t('admin.brokerOn')}</Chip>}</div>
+              <div className="flex flex-wrap items-center gap-2"><h3 className="mr-auto text-lg font-bold break-all">{t('admin.dealerName')}.{bareName(d.hostname)}</h3>{d.for_brokers && <Chip tone="success">{t('admin.dealerOn')}</Chip>}</div>
               {!d.for_brokers && line && <DnsRecords records={[line]} />}
               <div className="mt-3">
-                {d.for_brokers ? <ActionForm action={stopBrokerAddresses}>{hidden}<SubmitButton size="sm" variant="secondary">{t('admin.brokerStop')}</SubmitButton></ActionForm>
-                  : ready && <ActionForm action={giveBrokerAddresses}>{hidden}<SubmitButton size="sm">{t(line ? 'domain.check' : 'admin.brokerUse')}</SubmitButton></ActionForm>}
+                {d.for_brokers ? <ActionForm action={stopDealerAddresses}>{hidden}<SubmitButton size="sm" variant="secondary">{t('admin.dealerStop')}</SubmitButton></ActionForm>
+                  : ready && <ActionForm action={giveDealerAddresses}>{hidden}<SubmitButton size="sm">{t(line ? 'domain.check' : 'admin.dealerUse')}</SubmitButton></ActionForm>}
               </div>
             </li>
           )

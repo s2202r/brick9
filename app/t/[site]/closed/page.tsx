@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { getT } from '@/lib/server/lang'
 import { getSite } from '@/lib/server/site'
 
-/** What visitors see while the platform has suspended a broker. proxy.ts sends them here. */
+/** What visitors see while the platform has suspended a dealer. proxy.ts sends them here. */
 export default async function Closed({ params }: { params: Promise<{ site: string }> }) {
   const t = await getT()
   const site = await getSite((await params).site)

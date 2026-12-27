@@ -21,7 +21,7 @@ const Phone = ({ label, className, children }: { label: string; className?: stri
   </figure>
 )
 
-/** A broker types a name and sees their own website and app at once, before giving a number or an email. The name stays on the phone until they open the business. */
+/** A dealer types a name and sees their own website and app at once, before giving a number or an email. The name stays on the phone until they open the business. */
 export function TrySite({ words: w, address }: { words: TryWords; address: string }) {
   const [name, setName] = useState('')
   const [city, setCity] = useState('')

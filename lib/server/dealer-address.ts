@@ -7,13 +7,13 @@ import { domainHost, hostingReady, type DomainHost } from './hosting'
 import { platformIdentity } from './platform'
 import { serviceClient } from './supabase'
 
-/** The free address of a new broker, with * where the name goes: under the platform's own domain if the admin chose that, else under the server's first address. */
-export async function brokerPattern(): Promise<string> {
+/** The free address of a new dealer, with * where the name goes: under the platform's own domain if the admin chose that, else under the server's first address. */
+export async function dealerPattern(): Promise<string> {
   const { brokers } = await platformIdentity()
   return brokers && (await hostingReady()) ? `*.${brokers}` : tenantHostPattern(platformHost()!)
 }
 
-/** Asks the hosting provider to serve a broker's free address, and notes a problem for the admin. Never throws: the business is open already. */
+/** Asks the hosting provider to serve a dealer's free address, and notes a problem for the admin. Never throws: the business is open already. */
 export async function connectAddress(tenant: string, host: string): Promise<boolean> {
   // A first address on a domain of its own was set up with a wildcard.
   const first = platformHost()!

@@ -23,7 +23,7 @@ select pg_temp.login(:OWNER);
 select lives_ok(format('insert into public.site_items (tenant_id, kind, title, body, permitted_at) values (%L, ''testimonial'', ''Sample Buyer'', ''Sample words'', now())', :A), 'an owner adds a customer''s words');
 select throws_ok(format('insert into public.site_items (tenant_id, kind, title, body) values (%L, ''testimonial'', ''Sample Buyer'', ''Sample words'')', :A), '23514', null, 'but not without saying that the customer agreed');
 select lives_ok(format('insert into public.site_items (tenant_id, kind, title, body) values (%L, ''job'', ''Sample Job'', ''Sample work'')', :A), 'and a job');
-select throws_ok(format('insert into public.site_items (tenant_id, kind, title, body) values (%L, ''job'', ''Sample Job'', ''Sample work'')', :B), '42501', null, 'not on another broker''s site');
+select throws_ok(format('insert into public.site_items (tenant_id, kind, title, body) values (%L, ''job'', ''Sample Job'', ''Sample work'')', :B), '42501', null, 'not on another dealer''s site');
 select throws_ok(format('update public.tenant_settings set site_pages = array[''casino''] where tenant_id = %L', :A), '23514', null, 'only pages that exist');
 reset role;
 select pg_temp.login(:MANAGER);
@@ -36,7 +36,7 @@ select cmp_ok(jsonb_array_length(public.public_site(:A) -> 'units'), '>=', 3, 'a
 select lives_ok(format('select public.send_enquiry(%L, ''namuna.localhost'', ''requirement'', ''Sample Asker'', ''+919000000071'', ''villa'', %L, 5000000000, null, ''near a road'', ''I agree'')', :A, :AREA), 'a visitor sends a need');
 select lives_ok(format('select public.send_enquiry(%L, ''namuna.localhost'', ''job'', ''Sample Worker'', ''+919000000072'', null, null, null, (select id from public.site_items where kind = ''job'' and tenant_id = %L), '''', ''I agree'')', :A, :A), 'or asks for a job');
 select throws_ok(format('select public.send_enquiry(%L, ''udaharan.localhost'', ''requirement'', ''Sample Asker'', ''+919000000071'', null, null, null, null, '''', ''I agree'')', :A), '42501', null, 'not from another site');
-select throws_ok(format('select public.send_enquiry(%L, ''udaharan.localhost'', ''job'', ''Sample Worker'', ''+919000000071'', null, null, null, (select id from public.site_items where kind = ''job'' and tenant_id = %L), '''', ''I agree'')', :B, :A), '22023', null, 'nor for another broker''s job');
+select throws_ok(format('select public.send_enquiry(%L, ''udaharan.localhost'', ''job'', ''Sample Worker'', ''+919000000071'', null, null, null, (select id from public.site_items where kind = ''job'' and tenant_id = %L), '''', ''I agree'')', :B, :A), '22023', null, 'nor for another dealer''s job');
 update public.tenant_settings set site_pages = array['careers'] where tenant_id = :A;
 select throws_ok(format('select public.send_enquiry(%L, ''namuna.localhost'', ''property'', ''Sample Asker'', ''+919000000071'', null, null, null, null, '''', ''I agree'')', :A), '42501', null, 'a page that is off takes nothing');
 select is((select count(*)::int from public.alerts where tenant_id = :A and kind = 'enquiry'), 2, 'the office is told each time');
@@ -65,6 +65,6 @@ select private.delete_old_enquiries();
 select is((select count(*)::int from public.enquiries where tenant_id = :A), 0, 'finished ones go after 180 days');
 
 update public.tenants set status = 'suspended' where id = :A;
-select throws_ok(format('select public.send_enquiry(%L, ''namuna.localhost'', ''job'', ''Sample Worker'', ''+919000000072'', null, null, null, (select id from public.site_items where kind = ''job'' and tenant_id = %L), '''', ''I agree'')', :A, :A), '42501', null, 'a suspended broker gets none');
+select throws_ok(format('select public.send_enquiry(%L, ''namuna.localhost'', ''job'', ''Sample Worker'', ''+919000000072'', null, null, null, (select id from public.site_items where kind = ''job'' and tenant_id = %L), '''', ''I agree'')', :A, :A), '42501', null, 'a suspended dealer gets none');
 select * from finish();
 rollback;

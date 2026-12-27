@@ -60,7 +60,7 @@
 ["What you get", "A website and an app for your team. Properties, prices, photos, papers and the words on your website come from you, and you are responsible for them."],
 ["Your account", "Open it with your own number or email. Invite each person by name and remove those who leave. What your team does in the app counts as done by you. Codes are for one person; never share them."],
 ["What you may list", "Only property that you are allowed to sell or advertise. Not a project that must be registered under RERA and is not, not land that may not be sold, and nothing with false photos or papers. Your own RERA number must be true and valid."],
-["Credits", "1 credit keeps 1 listing live for {days} days. A project page is a listing too. Pausing does not add days. Prices are shown before you pay, GST is added on top."],
+["Credits", "1 credit keeps 1 listing live for {days} days. A project page is a listing too. Pausing does not add days. Prices are shown before you pay, GST, where it applies, is added on top."],
 ["Buyers' details", "They belong to your business relationship with the buyer. You are responsible for them under the DPDP Act, and we handle them for you. See \"Data protection\"."],
 ["Closing or stopping", "You can stop at any time and download all your data. If listings are false or the law is broken, we can close the website. We tell you why, and you can answer. Your data stays available for download."],
 ["Service", "We work carefully, but no online service runs without a break. We do not promise a number of buyers or sales."],
@@ -101,7 +101,7 @@
 ["Paid by bank transfer", "Upload the proof with the bank's reference number. We look in our bank account and then add the credits. If we refuse a transfer, we give the reason. Only you and we can open the proof."],
 ["Unused credits", "Ask us. We look at each request and answer in writing. A used credit is not returned, because the listing was live."],
 ["If we close a listing", "A listing closed because it was false or against the law gets no credit back."],
-["How money comes back", "To the same card, UPI or account it came from, with a credit note for GST. The time it takes depends on your bank."],
+["How money comes back", "To the same card, UPI or account it came from, with a credit note where GST was charged. The time it takes depends on your bank."],
 ["Contact", "{contact}"]
 ]}
 }

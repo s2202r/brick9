@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field, TextField } from '@/components/forms/field'
+import { SwitchFields } from '@/components/forms/switch-fields'
 import { PageTitle } from '@/components/ui/states'
 import { bankDetails } from '@/lib/domain/billing'
 import { showDateTime } from '@/lib/domain/time'
@@ -28,7 +29,6 @@ export default async function AdminCredits() {
       <ActionForm action={saveBillingSettings} className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t('admin.price')} name="price" type="number" step="0.01" min={1} required defaultValue={num('listing_price_paise', 100)} hint={t('admin.priceHelp')} />
-          <Field label={t('admin.gst')} name="gst" type="number" step="0.01" min={0} max={100} required defaultValue={num('gst_bps', 100)} hint={t('admin.gstHelp')} />
           <Field label={t('admin.days')} name="days" type="number" min={1} max={365} required defaultValue={num('listing_days')} />
           <Field label={t('admin.free')} name="free" type="number" min={0} max={100} required defaultValue={num('free_credits')} />
         </div>
@@ -36,12 +36,17 @@ export default async function AdminCredits() {
         <Field label={t('admin.legalName')} name="name" required maxLength={160} defaultValue={s.name} />
         <TextField label={t('admin.address')} name="address" required minLength={5} maxLength={400} rows={3} defaultValue={s.address} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="GSTIN" name="gstin" required maxLength={15} autoCapitalize="characters" defaultValue={s.gstin} />
-          <Field label={t('admin.sac')} name="sac" required inputMode="numeric" pattern="\d{4,8}" defaultValue={s.sac} hint={t('admin.sacHelp')} />
           <Field label={t('admin.prefix')} name="prefix" required maxLength={4} pattern="[A-Za-z0-9]{1,4}" defaultValue={typeof prefix === 'string' ? prefix : ''} hint={t('admin.prefixHelp')} />
           <Field label={t('admin.email')} name="email" type="email" defaultValue={s.email} />
           <Field label={t('admin.phone')} name="phone" type="tel" defaultValue={s.phone} />
         </div>
+        <SwitchFields name="registered" label={t('admin.registered')} startOn={!!s.gstin}
+          on={<div className="grid gap-4 sm:grid-cols-2">
+            <Field label="GSTIN" name="gstin" required maxLength={15} autoCapitalize="characters" defaultValue={s.gstin} />
+            <Field label={t('admin.sac')} name="sac" required inputMode="numeric" pattern="\d{4,8}" defaultValue={s.sac} hint={t('admin.sacHelp')} />
+            <Field label={t('admin.gst')} name="gst" type="number" step="0.01" min={0} max={100} required defaultValue={s.gstin ? num('gst_bps', 100) : undefined} hint={t('admin.gstHelp')} />
+          </div>}
+          off={<p className="text-ink-soft">{t('admin.notRegistered')}</p>} />
         <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
       </ActionForm>
       <section className="mt-10">

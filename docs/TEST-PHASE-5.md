@@ -25,7 +25,7 @@ Until SMS is connected the login screen asks for an email first. For these numbe
 ## 3. Paying (4 minutes, needs Razorpay test keys)
 
 1. **Menu**, **Credits**. Fill in the bill details, choose 5 and pay with one of Razorpay's test cards.
-2. The credits arrive by themselves. **GST bills** has the bill. Show it to your accountant.
+2. The credits arrive by themselves. **Bills** has the bill. Show it to your accountant.
 
 ## 4. Trust (3 minutes)
 

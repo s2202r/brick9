@@ -9,7 +9,7 @@ Multi-tenant, white-label property sales platform for Indian plot brokers. Each 
 - `docs/WHATSAPP.md`: message templates and connecting a number
 - `docs/GO-LIVE.md`: what must be done before real brokers use it
 
-**Status:** all five phases are built. Phase 5 waits for the user's test and approval (`docs/TEST-PHASE-5.md`). It is not live: `docs/GO-LIVE.md` lists what is missing. Razorpay stays in test mode until the user says otherwise.
+**Status:** all five phases are built and approved by the user. It is not live: `docs/GO-LIVE.md` lists what is missing. Razorpay stays in test mode until the user says otherwise.
 
 ## Stack
 

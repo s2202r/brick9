@@ -19,9 +19,10 @@ const saved = () => { revalidatePath('/', 'layout'); return done('common.saved')
 const reason = z.string().trim().min(3).max(200)
 
 const settings = z.object({
-  price: z.coerce.number().min(1).max(1_000_000), days: z.coerce.number().int().min(1).max(365), free: z.coerce.number().int().min(0).max(100), gst: z.coerce.number().min(0).max(100),
-  prefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{1,4}$/), name: z.string().trim().min(1).max(160), address: z.string().trim().min(5).max(400), gstin: z.string().trim().toUpperCase(),
-  sac: z.string().trim().regex(/^\d{4,8}$/), email: z.union([z.literal(''), z.email()]), phone: z.string().trim().max(30),
+  registered: z.literal('on').optional(),
+  price: z.coerce.number().min(1).max(1_000_000), days: z.coerce.number().int().min(1).max(365), free: z.coerce.number().int().min(0).max(100), gst: z.coerce.number().min(0).max(100).default(0),
+  prefix: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{1,4}$/), name: z.string().trim().min(1).max(160), address: z.string().trim().min(5).max(400), gstin: z.string().trim().toUpperCase().default(''),
+  sac: z.string().trim().regex(/^(\d{4,8})?$/).default(''), email: z.union([z.literal(''), z.email()]), phone: z.string().trim().max(30),
 })
 
 export async function saveBillingSettings(_: ActionState, form: FormData): Promise<ActionState> {
@@ -30,10 +31,12 @@ export async function saveBillingSettings(_: ActionState, form: FormData): Promi
   const input = settings.safeParse(Object.fromEntries(form))
   if (!input.success) return fail('error.bad_value')
   const v = input.data
-  if (!gstinOk(v.gstin)) return fail('admin.badGstin')
+  // Without a GST number nothing of GST is kept: charging it would be wrong.
+  const gst = v.registered === 'on'
+  if (gst && !gstinOk(v.gstin)) return fail('admin.badGstin')
   const { error } = await admin.db.rpc('save_billing_settings', {
-    p_price: rupeesToPaise(v.price), p_days: v.days, p_free: v.free, p_gst_bps: percentToBps(v.gst), p_prefix: v.prefix,
-    p_seller: { name: v.name, address: v.address, gstin: v.gstin, stateCode: v.gstin.slice(0, 2), sac: v.sac, ...(v.email && { email: v.email }), ...(v.phone && { phone: v.phone }) },
+    p_price: rupeesToPaise(v.price), p_days: v.days, p_free: v.free, p_gst_bps: gst ? percentToBps(v.gst) : 0, p_prefix: v.prefix,
+    p_seller: { name: v.name, address: v.address, ...(gst && { gstin: v.gstin, stateCode: v.gstin.slice(0, 2), sac: v.sac }), ...(v.email && { email: v.email }), ...(v.phone && { phone: v.phone }) },
   })
   return error ? dbFail(error) : saved()
 }

@@ -157,7 +157,7 @@ test('the board moves a lead by button and by mouse, and suggests who covers the
   await column('Naya').getByRole('button', { name: 'Stage badlein: Board Buyer' }).click()
   await owner.getByRole('dialog').getByRole('button', { name: 'Baat hui' }).click()
   await expect(column('Baat hui').getByText('Board Buyer')).toBeVisible()
-  await column('Baat hui').getByRole('listitem').filter({ hasText: 'Board Buyer' }).dragTo(column('Mol-bhaav'))
+  await column('Baat hui').getByRole('listitem').filter({ hasText: 'Board Buyer' }).dragTo(column('Mol-bhaav'), { targetPosition: { x: 80, y: 30 } })
   await expect(column('Mol-bhaav').getByText('Board Buyer')).toBeVisible()
   await expect.poll(async () => (await db.from('leads').select('stage').eq('id', lead!.id).single()).data?.stage).toBe('negotiating')
 

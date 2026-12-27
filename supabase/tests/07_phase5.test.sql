@@ -149,6 +149,10 @@ select pg_temp.login(:ADMIN);
 \set SELLER '''{"name": "Sample Platform", "address": "Sample road 1", "gstin": "05AAAAA0000A1Z5", "stateCode": "05", "sac": "998365"}'''
 select throws_ok($$ select public.save_billing_settings(10000, 30, 3, 1800, 'PP', '{"name": "x", "address": "xxxxx", "gstin": "bad", "stateCode": "05", "sac": "998365"}') $$, '22023', 'bad_value', 'a wrong tax number is refused');
 select throws_ok($$ select public.save_billing_settings(10000, 30, 3, 1800, 'PP', '{"name": "x"}') $$, '22023', 'bad_value', 'missing details are refused');
+select throws_ok($$ select public.save_billing_settings(10000, 30, 3, 1800, 'PP', '{"name": "Sample", "address": "Sample road"}') $$, '22023', 'gst_needs_number', 'no GST can be charged without a GST number');
+select lives_ok($$ select public.save_billing_settings(10000, 30, 3, 0, 'PP', '{"name": "Sample", "address": "Sample road", "stateCode": "05", "sac": "998365"}') $$, 'without GST the details can be saved');
+select is(public.platform_terms() ->> 'open', 'true', 'and buying opens');
+select is(public.platform_terms() -> 'seller', '{"name": "Sample", "address": "Sample road"}'::jsonb, 'with nothing of GST kept');
 select lives_ok(format('select public.save_billing_settings(33333, 30, 3, 1800, %L, %L)', 'PP', :SELLER), 'the platform sets the price');
 select is(public.platform_terms() ->> 'open', 'true', 'and buying opens');
 select pg_temp.login(:OWNER_B);
@@ -192,6 +196,24 @@ select is((select array_agg(right(number, 5) order by number) from public.invoic
 select matches((select min(number) from public.invoices), '^PP/\d\d-\d\d/00001$', 'with the financial year');
 select throws_ok('update public.invoices set total_paise = 1', '42501', null, 'an invoice cannot be changed');
 select is((select count(*) from public.alerts where tenant_id = :B and kind = 'credits_added'), 2::bigint, 'the owner is told');
+
+-- Without a GST number: no tax, a plain bill, and a payment begun before keeps the seller and the tax it was made with.
+select pg_temp.login(:OWNER_B);
+insert into v select 'gst', (public.start_payment(:B, 1) ->> 'id')::uuid;
+reset role;
+select set_config('app.keep', (select jsonb_object_agg(key, value)::text from public.platform_settings where key in ('seller', 'gst_bps')), true);
+update public.platform_settings set value = '{"name": "Plain", "address": "Sample road"}' where key = 'seller';
+update public.platform_settings set value = '0' where key = 'gst_bps';
+select pg_temp.login(:OWNER_B);
+insert into v select 'plain', (public.start_payment(:B, 2) ->> 'id')::uuid;
+reset role;
+select pg_temp.nobody();
+select is((select array[taxable_paise, cgst_paise, sgst_paise, igst_paise, total_paise] from public.payments where id = pg_temp.g('plain')), array[66666, 0, 0, 0, 66666]::bigint[], 'no tax is added');
+select public.attach_order(pg_temp.g('gst'), 'order_g'), public.attach_order(pg_temp.g('plain'), 'order_p');
+select public.payment_event('evt_g', 'order.paid', 'order_g', 'pay_g', 39333, 'INR'), public.payment_event('evt_p', 'order.paid', 'order_p', 'pay_p', 66666, 'INR');
+select results_eq(format('select seller ->> ''name'', seller ? ''gstin'', sac, igst_paise from public.invoices where payment_id in (%L, %L) order by igst_paise', pg_temp.g('plain'), pg_temp.g('gst')),
+  $$values ('Plain', false, '', 0::bigint), ('Sample Platform', true, '998365', 6000::bigint)$$, 'each bill names the seller its tax was worked out for');
+update public.platform_settings p set value = current_setting('app.keep')::jsonb -> p.key where p.key in ('seller', 'gst_bps');
 
 -- Same state: two halves.
 select pg_temp.login(:OWNER_A);

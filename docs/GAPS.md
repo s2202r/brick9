@@ -139,6 +139,7 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H35 | All states, districts, cities and areas of India (asked by the user) | From open data: the India Post directory (data.gov.in) and GeoNames (CC BY 4.0). "City" is the town or taluk an area belongs to. Names are English only. New or missing areas can still be asked for |
 | H36 | Booking on the free address (asked by the user; the spec switched it off before the own domain) | Open there too. Search engines are still kept away until the broker has an own domain |
 | H37 | Found when the spec was compared with the software again | Added: the leads board next to the list, team members who cover the buyer's city first when a lead is given out (a suggestion only), and visit times as a set-up step |
+| H38 | The platform has no GST number (asked by the user) | Price and payment details can be saved without one. Then no GST is charged, and the bill is a plain bill that says so. Bills keep one number series, also after registering later: ask the accountant |
 | H30 | Policies: privacy, terms, DPDP, responsibilities, code of conduct, refunds (asked by the user after Phase 5) | Written from what the software does, for brokers' sites and for the platform. Full text in English, Hinglish and Hindi; other languages get the short version and the English text. Not checked by a lawyer |
 
 ## Sources behind these notes

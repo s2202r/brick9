@@ -74,7 +74,7 @@ export const oldAddress = async (citySlug: string, areaSlug = ''): Promise<strin
 }
 
 const terms = z.object({ pricePaise: z.number().nullable(), days: z.number(), freeCredits: z.number(), gstBps: z.number().nullable(), open: z.boolean(),
-  seller: z.object({ name: z.string(), address: z.string(), gstin: z.string(), state: z.string(), stateCode: z.string(), email: z.string().optional(), phone: z.string().optional() }).nullable() })
+  seller: z.object({ name: z.string(), address: z.string(), gstin: z.string().optional(), state: z.string().optional(), stateCode: z.string().optional(), email: z.string().optional(), phone: z.string().optional() }).nullable() })
 /** Price, duration and free credits, as the platform has set them. The same for everybody. */
 export const platformTerms = cache(async () => {
   const { data, error } = await serviceClient().rpc('platform_terms')

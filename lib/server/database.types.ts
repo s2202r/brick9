@@ -773,14 +773,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "buyer": NonNullable<Json>,"cgst_paise": number,"created_at": string,"created_by_membership_id": string,"credits": number,"gst_bps": number,"id": string,"igst_paise": number,"last_problem": string | null,"order_id": string | null,"paid_at": string | null,"provider_payment_id": string | null,"sgst_paise": number,"status": string,"taxable_paise": number,"tenant_id": string,"total_paise": number,"unit_price_paise": number,"updated_at": string
+                    "buyer": NonNullable<Json>,"cgst_paise": number,"created_at": string,"created_by_membership_id": string,"credits": number,"gst_bps": number,"id": string,"igst_paise": number,"last_problem": string | null,"order_id": string | null,"paid_at": string | null,"provider_payment_id": string | null,"seller": Json | null,"sgst_paise": number,"status": string,"taxable_paise": number,"tenant_id": string,"total_paise": number,"unit_price_paise": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "buyer": NonNullable<Json>,"cgst_paise"?: number,"created_at"?: string,"created_by_membership_id": string,"credits": number,"gst_bps": number,"id"?: string,"igst_paise"?: number,"last_problem"?: string | null,"order_id"?: string | null,"paid_at"?: string | null,"provider_payment_id"?: string | null,"sgst_paise"?: number,"status"?: string,"taxable_paise": number,"tenant_id": string,"total_paise": number,"unit_price_paise": number,"updated_at"?: string
+                    "buyer": NonNullable<Json>,"cgst_paise"?: number,"created_at"?: string,"created_by_membership_id": string,"credits": number,"gst_bps": number,"id"?: string,"igst_paise"?: number,"last_problem"?: string | null,"order_id"?: string | null,"paid_at"?: string | null,"provider_payment_id"?: string | null,"seller"?: Json | null,"sgst_paise"?: number,"status"?: string,"taxable_paise": number,"tenant_id": string,"total_paise": number,"unit_price_paise": number,"updated_at"?: string
                   }
                   Update: {
-                    "buyer"?: NonNullable<Json>,"cgst_paise"?: number,"created_at"?: string,"created_by_membership_id"?: string,"credits"?: number,"gst_bps"?: number,"id"?: string,"igst_paise"?: number,"last_problem"?: string | null,"order_id"?: string | null,"paid_at"?: string | null,"provider_payment_id"?: string | null,"sgst_paise"?: number,"status"?: string,"taxable_paise"?: number,"tenant_id"?: string,"total_paise"?: number,"unit_price_paise"?: number,"updated_at"?: string
+                    "buyer"?: NonNullable<Json>,"cgst_paise"?: number,"created_at"?: string,"created_by_membership_id"?: string,"credits"?: number,"gst_bps"?: number,"id"?: string,"igst_paise"?: number,"last_problem"?: string | null,"order_id"?: string | null,"paid_at"?: string | null,"provider_payment_id"?: string | null,"seller"?: Json | null,"sgst_paise"?: number,"status"?: string,"taxable_paise"?: number,"tenant_id"?: string,"total_paise"?: number,"unit_price_paise"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {

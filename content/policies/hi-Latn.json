@@ -60,7 +60,7 @@
 ["Aapko kya milta hai", "Team ke liye website aur app. Property, daam, photo, papers aur website ke shabd aapke hain aur unki zimmedari aapki hai."],
 ["Aapka account", "Apne number ya email se kholein. Har vyakti ko naam se invite karein aur jaane wale ko hatayein. Team app mein jo kare, woh aapka kiya maana jaata hai. Code sirf ek vyakti ke liye hai, kisi ko na dein."],
 ["Kya list kar sakte hain", "Sirf woh property jise bechne ya dikhane ka aapko haq hai. Aisa project nahi jo RERA mein zaroori hote hue bhi registered na ho, aisi zameen nahi jo bik nahi sakti, aur jhoothi photo ya papers nahi. Aapka RERA number sahi aur valid hona chahiye."],
-["Credits", "1 credit se 1 listing {days} din live rehti hai. Project page bhi ek listing hai. Rokne se din nahi badhte. Daam payment se pehle dikhta hai, GST alag se judta hai."],
+["Credits", "1 credit se 1 listing {days} din live rehti hai. Project page bhi ek listing hai. Rokne se din nahi badhte. Daam payment se pehle dikhta hai, GST lagta ho to alag se judta hai."],
 ["Buyers ki jaankari", "Yeh aapke aur buyer ke rishte ki hai. DPDP Act mein aap zimmedar hain, hum aapke liye sambhalte hain. \"Data protection\" dekhein."],
 ["Band karna", "Aap kabhi bhi band kar sakte hain aur saara data download kar sakte hain. Listing jhoothi ho ya kanoon toote to hum website band kar sakte hain. Wajah batate hain aur aap jawab de sakte hain. Data download ke liye rehta hai."],
 ["Service", "Hum dhyan se kaam karte hain, par koi online service bina ruke nahi chalti. Kitne buyer ya saude aayenge, yeh vaada hum nahi karte."],
@@ -101,7 +101,7 @@
 ["Bank transfer se payment", "Bank ke reference number ke saath proof upload karein. Hum apne bank account mein dekhkar credit jodte hain. Transfer na maanein to wajah batate hain. Proof sirf aap aur hum khol sakte hain."],
 ["Bache hue credits", "Humse poochein. Hum har request dekhte hain aur likhit jawab dete hain. Laga hua credit wapas nahi hota, kyunki listing live thi."],
 ["Hum listing band karein to", "Jhoothi ya kanoon ke khilaf hone par band hui listing ka credit wapas nahi hota."],
-["Paisa kaise aata hai", "Usi card, UPI ya account mein jahan se aaya tha, GST ke credit note ke saath. Kitna time lagega, yeh bank par hai."],
+["Paisa kaise aata hai", "Usi card, UPI ya account mein jahan se aaya tha, GST liya gaya ho to credit note ke saath. Kitna time lagega, yeh bank par hai."],
 ["Contact", "{contact}"]
 ]}
 }

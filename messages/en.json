@@ -1026,7 +1026,7 @@
   "reports.empty": "Nothing happened in this period",
   "reports.emptyHelp": "Choose a longer period or everywhere.",
   "nav.credits": "Credits",
-  "nav.invoices": "GST invoices",
+  "nav.invoices": "Bills",
   "nav.support": "Support access",
   "nav.export": "Download all data",
   "menu.credits": "How many are left, and buy more",
@@ -1204,7 +1204,7 @@
   "market.price1": "Drafts, team members and leads cost nothing",
   "market.price2": "Changing the price, photos or description of a live plot is free",
   "market.price3": "A reminder 5 days and 1 day before the time ends",
-  "market.price4": "A GST invoice for every payment",
+  "market.price4": "A bill for every payment",
   "market.asked": "Questions brokers ask",
   "market.q1": "Do I need my own domain?",
   "market.a1": "Not to start. We give you an address. To appear on Google, connect your own domain; the app shows each step.",
@@ -1524,5 +1524,8 @@
   "leads.covers": "Covers {city}",
   "leads.coversNot": "Other cities",
   "setup.slots": "Set your visit times",
-  "setup.slotsHelp": "Without them buyers cannot book a visit"
+  "setup.slotsHelp": "Without them buyers cannot book a visit",
+  "invoice.plain": "Bill",
+  "invoice.noGst": "The seller is not registered for GST. No GST is charged.",
+  "error.gst_needs_number": "GST cannot be charged without a GST number."
 }

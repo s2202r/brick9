@@ -62,7 +62,7 @@ export function BuyCredits({ pricePaise, gstBps, sameState }: { pricePaise: numb
         <Field label={t('credits.howMany')} name="credits" type="number" inputMode="numeric" min={1} max={500} required value={n} onChange={(e) => setN(e.target.value)} />
         <dl className="tnum space-y-1 border-t border-line pt-3 text-lg">
           <div className="flex justify-between gap-4"><dt className="text-ink-soft">{count} × {billRupees(pricePaise)}</dt><dd>{billRupees(sum.net)}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-ink-soft">{t('credits.gst', { rate: gstBps / 100 })}</dt><dd>{billRupees(sum.tax)}</dd></div>
+          {gstBps > 0 && <div className="flex justify-between gap-4"><dt className="text-ink-soft">{t('credits.gst', { rate: gstBps / 100 })}</dt><dd>{billRupees(sum.tax)}</dd></div>}
           <div className="flex justify-between gap-4 text-xl font-bold"><dt>{t('credits.total')}</dt><dd>{billRupees(sum.total)}</dd></div>
         </dl>
         <SubmitButton block size="lg" aria-disabled={note === 'waiting' || undefined}>{t('credits.pay')}</SubmitButton>

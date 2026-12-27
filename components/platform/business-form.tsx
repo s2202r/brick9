@@ -1,17 +1,20 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { CheckField, Field } from '@/components/forms/field'
 import { slugFrom } from '@/lib/domain/slug'
+import { COLOURS, readTry } from '@/lib/client/try-site'
 import { useT } from '@/lib/i18n/client'
 import { openBusiness } from '@/lib/server/signup'
-
-const COLOURS = ['#a53a20', '#1f6b4a', '#1d5fa8', '#8a5a00', '#7a2e4d', '#30424d']
 
 export function BusinessForm({ address, phone }: { address: string; phone: string }) {
   const t = useT()
   const [name, setName] = useState('')
   const [slug, setSlug] = useState<string | null>(null)
+  const [accent, setAccent] = useState<string>(COLOURS[0])
+  // The tab knows what was tried on the front page; the server does not.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { const tried = readTry(); if (tried) { setName(tried.name); setAccent(tried.accent) } }, [])
   const shown = slug ?? slugFrom(name)
   return (
     <ActionForm action={openBusiness} className="space-y-6">
@@ -25,7 +28,7 @@ export function BusinessForm({ address, phone }: { address: string; phone: strin
         <div className="flex flex-wrap gap-3">
           {COLOURS.map((c, i) => (
             <label key={c} className="grid size-14 cursor-pointer place-items-center rounded-md border-2 border-line bg-surface has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2">
-              <input type="radio" name="accent" value={c} defaultChecked={i === 0} aria-label={t('signup.colourN', { n: i + 1 })} className="sr-only" /><span className="size-10 rounded-sm" style={{ background: c }} />
+              <input type="radio" name="accent" value={c} checked={c === accent} onChange={() => setAccent(c)} aria-label={t('signup.colourN', { n: i + 1 })} className="sr-only" /><span className="size-10 rounded-sm" style={{ background: c }} />
             </label>
           ))}
         </div>

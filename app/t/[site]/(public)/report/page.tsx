@@ -1,3 +1,4 @@
+import { PageHead } from '@/components/public/page-head'
 import type { Metadata } from 'next'
 import { ReportForm } from '@/components/privacy/report-form'
 import { makeTicket } from '@/lib/server/human'
@@ -12,10 +13,11 @@ export default async function Report({ params, searchParams }: { params: Promise
   const { plot } = await searchParams
   const code = typeof plot === 'string' && /^p-\d{1,9}$/.test(plot) ? plot : ''
   return (
-    <div className="mx-auto max-w-xl px-4 pt-8">
-      <h1 className="text-[1.625rem] leading-[1.1] font-extrabold">{t('report.title')}{code && ` · ${code.toUpperCase()}`}</h1>
-      <p className="mt-2 mb-7 text-lg text-ink-soft">{t('report.intro')}</p>
+    <>
+      <PageHead title={t('report.title') + (code && ` · ${code.toUpperCase()}`)} text={t('report.intro')} />
+      <div className="mx-auto max-w-xl px-4 pt-8 lg:pt-12">
       <ReportForm plot={code} ticket={makeTicket((await requestHost()) ?? '')} />
-    </div>
+      </div>
+    </>
   )
 }

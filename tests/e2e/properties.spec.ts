@@ -119,20 +119,3 @@ test('light or dark: the phone decides until the visitor does', async ({ browser
   await page.goto(`${A}/plots`)
   expect(await ground()).toBe(light)
 })
-
-test('the city turns under the finger, and a tap opens the property', async ({ browser }) => {
-  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage()
-  await page.goto(`${A}/`)
-  const city = page.getByRole('group', { name: 'Properties ka 3D sheher' })
-  const spin = () => page.locator('.city-ground').evaluate((e) => getComputedStyle(e).getPropertyValue('--spin'))
-  const box = (await city.boundingBox())!
-  const [before, y] = [await spin(), box.y + box.height * 0.8]
-  await page.mouse.move(box.x + 300, y)
-  await page.mouse.down()
-  await page.mouse.move(box.x + 420, y, { steps: 5 })
-  await page.mouse.up()
-  expect(await spin()).not.toBe(before)
-  await page.reload()
-  await city.getByRole('link').first().click()
-  await expect(page).toHaveURL(/-p-\d+$/)
-})

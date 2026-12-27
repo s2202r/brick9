@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
 import { CityPicker } from '@/components/public/city-picker'
+import { Skyline } from '@/components/art/skyline'
 import { InstallNotice } from '@/components/public/install-notice'
 import { MyVisitLink } from '@/components/public/my-visit-link'
 import { NavSheet } from '@/components/public/nav-sheet'
@@ -68,7 +69,8 @@ export default async function PublicLayout({ children, params }: { children: Rea
       </header>
       <CatchInstall />
       <main id="main">{children}</main>
-      <footer className="deep mt-20 bg-night text-on-night">
+      <footer className="dusk mt-20 bg-night text-on-night">
+        <div className="sky relative h-24 overflow-hidden lg:h-44"><Skyline name={site.name} className="absolute inset-0 size-full" /></div>
         <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">
           <div>
             <p className="wide text-3xl leading-tight font-extrabold">{site.name}</p>

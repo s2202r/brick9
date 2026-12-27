@@ -54,7 +54,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
   const visitRows = (['confirmed', 'completed', 'no_show', 'cancelled'] as const).map((s): [string, number] => [t(`visit.${s}`), r.visits[s] ?? 0])
   const planned = Object.values(r.visits).reduce((a, b) => a + b, 0)
   const nothing = r.leads + planned + r.deals === 0
-  const tile = (label: string, value: string | number) => <div key={label} className="card p-4"><dt className="leading-tight text-ink-soft">{label}</dt><dd className="tnum wide mt-2 text-3xl leading-none font-extrabold">{value}</dd></div>
+  const tile = (label: string, value: string | number) => <div key={label} className="stat p-4 lg:p-5"><dt className="leading-tight text-ink-soft">{label}</dt><dd className="tnum wide mt-2 text-3xl leading-none font-extrabold">{value}</dd></div>
 
   return (
     <>

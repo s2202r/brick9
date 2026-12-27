@@ -2,29 +2,14 @@
 import Link from 'next/link'
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import type { PropertyType } from '@/lib/domain/types'
+import { heightOf, SHAPES, type Box } from './shapes'
 
 export type CityItem = { key: string; type: PropertyType; title?: string; detail?: string; href?: string }
 
-/** Boxes of one property on its 100 x 100 lot: left, top, width, depth, height. Land has none; its boundary is lit instead. */
-type Box = [number, number, number, number, number]
-const SHAPES: Record<PropertyType, Box[]> = {
-  plot: [],
-  house: [[18, 18, 64, 64, 34], [18, 18, 40, 64, 58]],
-  villa: [[8, 30, 84, 46, 26], [44, 14, 46, 62, 48]],
-  floor: [[22, 14, 56, 72, 74]],
-  apartment: [[20, 20, 60, 60, 172]],
-  farmhouse: [[24, 30, 56, 34, 24]],
-  shop: [[6, 26, 88, 48, 32]],
-  office: [[14, 24, 72, 52, 122], [28, 34, 44, 32, 146]],
-  warehouse: [[2, 10, 96, 80, 38]],
-  project: [[4, 4, 36, 36, 150], [58, 8, 36, 36, 196], [30, 58, 40, 36, 118]],
-}
 const LOTS = [20, 140, 360, 480] as const
 /** Lots that stay clear of one another and of a phone's edges, from the back to the front. A phone names only those on the lots marked for it. */
 const PLACES = [[0, 0, true], [2, 0, true], [0, 2, true], [3, 1, false], [1, 3, false], [2, 2, true]] as const
 const FILL = [0, 96, 64, 0, 82, 48, 0, 58, 54, 0, 40, 34, 0, 44, 30, 0]
-
-const heightOf = (type: PropertyType) => Math.max(16, ...SHAPES[type].map((x) => x[4]))
 
 const Block = ({ box: [x, y, w, d, h], on }: { box: Box; on?: boolean }) => {
   const long: CSSProperties = { left: 0, width: w, height: h, transformOrigin: 'top', transform: 'rotateX(90deg)' }

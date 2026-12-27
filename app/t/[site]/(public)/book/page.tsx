@@ -1,3 +1,4 @@
+import { PageHead } from '@/components/public/page-head'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BookForm } from '@/components/public/book-form'
@@ -26,7 +27,7 @@ export default async function Book({ params, searchParams }: { params: Promise<{
   const codes = plots.map((p) => p.code)
   const lost = wanted.split(',').filter(Boolean).length > plots.length
   const call = site.contactPhone && <Button asChild size="lg"><a href={`tel:${site.contactPhone}`}>{t('home.call')}: {site.contactPhone}</a></Button>
-  const shell = (children: React.ReactNode) => <div className="mx-auto max-w-xl px-4 pt-7"><h1 className="mb-5 text-[1.625rem] leading-[1.1] font-extrabold lg:text-5xl">{t('tray.book')}</h1>{children}</div>
+  const shell = (children: React.ReactNode) => <><PageHead title={t('tray.book')} /><div className="mx-auto max-w-xl px-4 pt-7">{children}</div></>
   const note = (text: string) => <p role="status" className="mb-4 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{text}</p>
 
   if (plots.length === 0) return shell(<>{lost && note(t('book.lost'))}{wanted && <TraySync plots={[]} />}<EmptyState title={t('tray.empty')} help={t('book.emptyHelp')} action={<Button asChild><Link href="/plots">{t('site.backToPlots')}</Link></Button>} /></>)

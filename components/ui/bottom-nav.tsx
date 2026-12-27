@@ -14,7 +14,7 @@ export function BottomNav({ items, label, brand, active, groups = [], foot }: { 
   // On a phone only the bar is there, so its last item stands for everything behind it.
   const barBest = items.some((i) => i.href === best) ? best : items.at(-1)?.href
   return (
-    <nav aria-label={label} className="fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-20 mx-auto max-w-lg rounded-xl border border-line bg-surface shadow-lift lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:mx-0 lg:w-68 lg:rounded-none lg:border-y-0 lg:flex lg:flex-col lg:border-l-0 lg:shadow-none">
+    <nav aria-label={label} className="dusk fixed inset-x-3 bottom-[max(env(safe-area-inset-bottom),0.75rem)] z-20 mx-auto max-w-lg rounded-xl border border-line bg-surface shadow-lift lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:mx-0 lg:w-68 lg:rounded-none lg:border-y-0 lg:flex lg:flex-col lg:border-l-0 lg:shadow-none">
       <div className="wide hidden px-6 pt-7 pb-5 text-2xl leading-tight font-extrabold lg:block">{brand}</div>
       <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-3 lg:pb-6">
       <ul className="flex px-1.5 lg:flex-col lg:gap-1 lg:px-0">
@@ -27,9 +27,9 @@ export function BottomNav({ items, label, brand, active, groups = [], foot }: { 
                 aria-current={current ? 'page' : undefined}
                 className={cn(
                   'press flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.75rem] leading-tight font-medium text-ink-soft lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-md lg:px-3 lg:text-left lg:text-[1rem]',
-                  current && 'font-bold text-accent-text lg:bg-accent-soft',
+                  current && 'font-bold text-accent-text lg:bg-accent-soft lg:shadow-[inset_3px_0_0_var(--glow)]',
                   // On a wide screen the page itself is in the rail, so "Menu" need not stand for it.
-                  current && item.href !== best && groups.length > 0 && 'lg:bg-transparent lg:font-medium lg:text-ink-soft',
+                  current && item.href !== best && groups.length > 0 && 'lg:bg-transparent lg:font-medium lg:text-ink-soft lg:shadow-none',
                 )}
               >
                 <span className={cn('grid h-8 w-14 place-items-center rounded-full transition-colors duration-200 lg:w-8 [&_svg]:size-6', item.primary ? 'w-11 rounded-md bg-accent text-on-accent' : current && 'bg-accent-soft', !item.primary && current && item.href !== best && groups.length > 0 && 'lg:bg-transparent')}>{item.icon}</span>

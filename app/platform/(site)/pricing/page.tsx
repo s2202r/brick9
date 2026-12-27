@@ -1,3 +1,4 @@
+import { PageHead } from '@/components/public/page-head'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PriceCard } from '@/components/platform/price'
@@ -9,11 +10,12 @@ export const generateMetadata = async (): Promise<Metadata> => { const t = await
 export default async function Pricing() {
   const t = await getT()
   return (
-    <div className="mx-auto max-w-2xl px-4 pt-10 lg:pt-16">
-      <h1 className="text-[1.75rem] leading-[1.05] font-extrabold lg:text-6xl">{t('market.pricingTitle')}</h1>
-      <p className="mt-3 mb-8 text-lg text-ink-soft lg:text-xl">{t('market.pricingHelp')}</p>
+    <>
+      <PageHead title={t('market.pricingTitle')} text={t('market.pricingHelp')} />
+      <div className="relative z-10 mx-auto max-w-2xl px-4 pt-8 lg:-mt-16 lg:pt-0">
       <PriceCard />
       <Button asChild size="lg" block className="mt-6"><Link href="/signup">{t('market.start')}</Link></Button>
-    </div>
+      </div>
+    </>
   )
 }

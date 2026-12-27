@@ -31,6 +31,15 @@
   --model-grid: #c3d1d6;
   --model-pane: #c4d4da;
   --lamp: #ffc861;
+  --sky: #bcd9ea;
+  --sky-low: #fdeedd;
+  --city-far: #c2d6e1;
+  --city-mid: #a5c0cf;
+  --city-near: #83a4b6;
+  --city-tree: #6d9a78;
+  --pane-on: #fff6df;
+  --pane-off: #a9c6d5;
+  --sun: #fff8e6;
 }
 /* The same dark values twice: for a phone that is set to dark, and for a visitor who chose it. */
 @media (prefers-color-scheme: dark) {
@@ -59,9 +68,18 @@
     --model-grid: #23424b;
     --model-pane: #24454e;
     --lamp: #ffe0a3;
+    --sky: #050d1c;
+    --sky-low: #1b2f45;
+    --city-far: #14283b;
+    --city-mid: #10202f;
+    --city-near: #0a1622;
+    --city-tree: #07121a;
+    --pane-on: #ffcf87;
+    --pane-off: #16293a;
+    --sun: #3a3440;
   }
 }
-:root[data-mode='dark'] {
+:root[data-mode='dark'], .dusk {
   color-scheme: dark;
   --ground: #060a0c;
   --surface: #0e1619;
@@ -86,6 +104,15 @@
   --model-grid: #23424b;
   --model-pane: #24454e;
   --lamp: #ffe0a3;
+  --sky: #050d1c;
+  --sky-low: #1b2f45;
+  --city-far: #14283b;
+  --city-mid: #10202f;
+  --city-near: #0a1622;
+  --city-tree: #07121a;
+  --pane-on: #ffcf87;
+  --pane-off: #16293a;
+  --sun: #3a3440;
 }
 /* A band that stays dark in both themes: the footer, and words over a photo. */
 .deep {
@@ -98,6 +125,15 @@
   --model-grid: #23424b;
   --model-pane: #24454e;
   --lamp: #ffe0a3;
+  --sky: #050d1c;
+  --sky-low: #1b2f45;
+  --city-far: #14283b;
+  --city-mid: #10202f;
+  --city-near: #0a1622;
+  --city-tree: #07121a;
+  --pane-on: #ffcf87;
+  --pane-off: #16293a;
+  --sun: #3a3440;
 }
 
 @theme inline {
@@ -156,6 +192,9 @@
   button:not(:disabled), [role='button'] { cursor: pointer; }
 }
 
+/* Dark in both themes, words and all: the rail of the team's app, its bar on phones, and the footers. */
+.dusk { color: var(--ink); }
+
 /* The button shows the theme one tap away. */
 .when-dark { display: none; }
 :root[data-mode='dark'] .when-dark { display: block; }
@@ -194,6 +233,11 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 260' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M-10 70 90 40l110 26 90-38 140 30M-10 160l80-22 118 34 104-30 140 26M-10 236l96-18 120 28 98-20 126 24M90 40 70 138l16 80 -10 50M200 66l-12 106 18 74M290 28l2 114 12 84M390 46l-8 110 14 90'/%3E%3Cg fill='%23000' stroke='none'%3E%3Ccircle cx='90' cy='40' r='4'/%3E%3Ccircle cx='200' cy='66' r='4'/%3E%3Ccircle cx='290' cy='28' r='4'/%3E%3Ccircle cx='70' cy='138' r='4'/%3E%3Ccircle cx='188' cy='172' r='4'/%3E%3Ccircle cx='292' cy='142' r='4'/%3E%3C/g%3E%3C/svg%3E") top right / max(420px, 100%) auto;
   }
 }
+/* A number that matters. */
+@utility stat {
+  position: relative; overflow: hidden; background: linear-gradient(160deg, var(--surface) 45%, var(--accent-soft)); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft);
+  &::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, var(--glow), transparent); }
+}
 /* A lit edge, for the few things that matter most. */
 @utility lit { border-color: color-mix(in srgb, var(--glow) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 25%, transparent), 0 0 44px -10px color-mix(in srgb, var(--glow) 60%, transparent); }
 /* A fine grid that fades out, as on a surveyor's screen. */
@@ -221,6 +265,9 @@
 @keyframes reveal { from { transform: translateY(44px); } to { transform: none; } }
 .twinkle { animation: twinkle 5s ease-in-out infinite; }
 .glow { animation: glow 5s ease-in-out infinite; }
+/* Whatever can be opened answers the pointer. */
+a.card, a.stat { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 220ms, border-color 220ms; }
+@media (hover: hover) { a.card:hover, a.stat:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--glow) 55%, transparent); box-shadow: var(--shadow-lift); } }
 .hover-pin { animation: bob 3.6s ease-in-out infinite; }
 .drive { animation: drive 24s linear infinite; }
 /* Sections come up as they are scrolled to, where the browser can do it without a script. */
@@ -244,6 +291,25 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The first screen. The same two colours paint the sky inside the 3D town, so it fades in without a jump. */
+.sky { background: linear-gradient(var(--sky), var(--sky-low) 62%); }
+.sky-veil { background: linear-gradient(color-mix(in srgb, var(--sky) 92%, transparent) 20%, transparent 54%); }
+@media (min-width: 1024px) { .sky-veil { background: radial-gradient(75% 90% at 0 26%, color-mix(in srgb, var(--sky) 94%, transparent) 25%, transparent 68%); } }
+/* Words stand on the left, so the town is fainter there. */
+.skyline-veil::after { content: ''; position: absolute; inset: 0; z-index: -10; background: linear-gradient(90deg, color-mix(in srgb, var(--sky) 94%, transparent) 34%, transparent 80%); }
+@media (max-width: 1023px) { .skyline-veil::after { background: linear-gradient(color-mix(in srgb, var(--sky) 90%, transparent) 55%, color-mix(in srgb, var(--sky) 45%, transparent)); } }
+/* What a drawn property stands in: sky above, its own light below. */
+.stage { background: radial-gradient(70% 55% at 50% 74%, color-mix(in srgb, var(--glow) 24%, transparent), transparent), linear-gradient(var(--sky), var(--sky-low) 80%); }
+.town { touch-action: pan-y; cursor: grab; }
+.town:active { cursor: grabbing; }
+.town-canvas { opacity: 0; transition: opacity 900ms ease-out; }
+.town-canvas.on { opacity: 1; }
+.town-tag { position: absolute; top: 0; left: 0; z-index: 1; visibility: hidden; opacity: 0; transition: opacity 260ms; }
+.town-tag[data-on='true'] { visibility: visible; opacity: 1; }
+.town-pause { display: grid; top: 1rem; }
+.town-boxes { padding-block: 8rem 15rem; }
+@media (prefers-reduced-motion: reduce) { .town-pause { display: none; } }
 
 /* The city is real 3D made of plain boxes. Each box is laid on the ground and given walls. */
 .city { perspective: 1500px; touch-action: pan-y; cursor: grab; --s: 0.5; }

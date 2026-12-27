@@ -80,11 +80,12 @@ export function glowOf(input: string, mode: Mode): string {
   return untilReadable(pure, [GROUND[mode].surface, GROUND[mode].ground], mode === 'light' ? '#000000' : '#ffffff', 4.8)
 }
 
-/** Follows the phone, unless the visitor chose a theme. `.deep` is a band that is dark in both. */
-export function themeCss(accent: string): string {
+/** Follows the phone, unless the visitor chose a theme. `.deep` is a band whose drawings are dark in both, `.dusk` one where everything is. */
+export function themeCss(accent: string, scope?: '.try'): string {
   const vars = (mode: Mode) => {
     const s = deriveAccent(accent, mode)
     return `--accent:${s.accent};--on-accent:${s.onAccent};--accent-text:${s.accentText};--accent-soft:${s.accentSoft};--glow:${glowOf(accent, mode)};`
   }
-  return `:root,:root[data-mode=light]{${vars('light')}}@media (prefers-color-scheme:dark){:root:not([data-mode=light]){${vars('dark')}}}:root[data-mode=dark]{${vars('dark')}}.deep{--glow:${glowOf(accent, 'dark')}}`
+  if (scope) return `${scope}{${vars('light')}}@media (prefers-color-scheme:dark){:root:not([data-mode=light]) ${scope}{${vars('dark')}}}:root[data-mode=light] ${scope}{${vars('light')}}:root[data-mode=dark] ${scope}{${vars('dark')}}`
+  return `:root,:root[data-mode=light]{${vars('light')}}@media (prefers-color-scheme:dark){:root:not([data-mode=light]){${vars('dark')}}}:root[data-mode=dark]{${vars('dark')}}.deep{--glow:${glowOf(accent, 'dark')}}.dusk{${vars('dark')}}`
 }

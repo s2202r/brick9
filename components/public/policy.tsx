@@ -1,3 +1,4 @@
+import { PageHead } from './page-head'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { showDate } from '@/lib/domain/time'
@@ -18,6 +19,8 @@ export async function PolicyPage({ whose, name, us, platform, contact, days, chi
   const policy = policyText(whose, name, t.lang, { us, platform, contact, days: days ?? '' })
   const short = policy.lang === t.lang ? undefined : SHORT[`${whose}.${name}`]
   return (
+    <>
+    <PageHead title={t(`policy.${name}`)} text={t('policy.since', { date: showDate(POLICY_DATE, t.lang) })} />
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-x-16 gap-y-8 px-4 pt-8 lg:grid-cols-[17rem_1fr] lg:px-8 lg:pt-14">
       <nav aria-label={t('policy.all')} className="lg:sticky lg:top-28 lg:self-start">
         <ul className="strip flex gap-2 overflow-x-auto max-lg:-mx-4 max-lg:px-4 max-lg:pb-1 lg:flex-col">
@@ -29,8 +32,6 @@ export async function PolicyPage({ whose, name, us, platform, contact, days, chi
         </ul>
       </nav>
       <article className="max-w-3xl min-w-0">
-        <h1 className="text-[1.625rem] leading-[1.1] font-extrabold lg:text-5xl">{t(`policy.${name}`)}</h1>
-        <p className="mt-3 text-ink-soft">{t('policy.since', { date: showDate(POLICY_DATE, t.lang) })}</p>
         {short && <div className="mt-6 space-y-4 text-lg">{short.map((key) => <p key={key}>{t(key, { tenant: us, platform, contact, days: days ?? '' })}</p>)}</div>}
         {policy.lang !== t.lang && <p className="card mt-6 p-4">{t('policy.inEnglish')}</p>}
         <div lang={policy.lang}>
@@ -45,5 +46,6 @@ export async function PolicyPage({ whose, name, us, platform, contact, days, chi
         </div>
       </article>
     </div>
+    </>
   )
 }

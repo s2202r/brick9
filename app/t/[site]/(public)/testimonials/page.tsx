@@ -7,7 +7,7 @@ export default async function Testimonials({ params }: SitePageProps) {
   const { t, site, info } = await openPage(params, 'testimonials')
   return (
     <>
-      <PageHead title={t('pages.testimonials')} text={t('pages.testimonialsText', { tenant: site.name })} art="floor" />
+      <PageHead title={t('pages.testimonials')} text={t('pages.testimonialsText', { tenant: site.name })} />
       <div className="mx-auto max-w-7xl px-4 pt-12 lg:px-8 lg:pt-16">
         <ul className="gap-5 md:columns-2 xl:columns-3">
           {info.testimonials.map((x) => (

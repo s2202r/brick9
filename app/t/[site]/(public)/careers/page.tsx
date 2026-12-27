@@ -13,7 +13,7 @@ export default async function Careers({ params }: SitePageProps) {
   const { ticket } = await enquiryChoices(page)
   return (
     <>
-      <PageHead title={t('pages.careers')} text={t('pages.careersText', { tenant: site.name })} art="office" />
+      <PageHead title={t('pages.careers')} text={t('pages.careersText', { tenant: site.name })} />
       <ul className="mx-auto grid max-w-7xl gap-5 px-4 pt-12 md:grid-cols-2 lg:px-8 lg:pt-16">
         {info.jobs.map((j) => (
           <li key={j.id} className="card flex flex-col rounded-xl p-6">

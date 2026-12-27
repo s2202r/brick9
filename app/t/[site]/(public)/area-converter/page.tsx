@@ -8,7 +8,7 @@ export default async function Converter({ params }: SitePageProps) {
   const { t, info } = await openPage(params, 'area-converter')
   return (
     <>
-      <PageHead title={t('pages.area-converter')} text={t('pages.areaText')} art="plot" />
+      <PageHead title={t('pages.area-converter')} text={t('pages.areaText')} />
       <div className="mx-auto max-w-3xl px-4 pt-10 lg:pt-14"><AreaConverter units={info.units.map((u) => ({ name: t.place(u), factor: u.factor }))} /><p className="mt-4 text-ink-soft">{t('pages.areaNote')}</p></div>
     </>
   )

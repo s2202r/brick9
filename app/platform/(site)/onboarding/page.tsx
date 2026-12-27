@@ -1,3 +1,4 @@
+import { PageHead } from '@/components/public/page-head'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -27,17 +28,16 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const out = <form action={leave}><Button type="submit" variant="quiet" className="-ml-3">{t('profile.logout')}</Button></form>
   if (asking) {
     return (
-      <div className="mx-auto max-w-md px-4 pt-10">
-        <h1 className="mb-7 text-[1.75rem] leading-[1.05] font-extrabold">{t('signup.about')}</h1>
+      <><PageHead title={t('signup.about')} /><div className="mx-auto max-w-md px-4 pt-8">
         <StaffWords><BusinessForm address={await brokerPattern()} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
         <div className="mt-6">{out}</div>
-      </div>
+      </div></>
     )
   }
   return (
-    <div className="mx-auto max-w-xl px-4 pt-10">
-      <h1 className="text-[1.75rem] leading-[1.05] font-extrabold">{t('signup.ready')}</h1>
-      <p className="mt-3 mb-7 text-lg text-ink-soft">{t('signup.readyHelp')} {t('signup.soon')}</p>
+    <>
+      <PageHead title={t('signup.ready')} text={`${t('signup.readyHelp')} ${t('signup.soon')}`} />
+      <div className="mx-auto max-w-xl px-4 pt-8">
       <ul className="space-y-4">
         {tenants.map((b) => (
           <li key={b.host ?? b.name} className="card rounded-xl p-5 shadow-soft">
@@ -48,6 +48,7 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
         ))}
       </ul>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><Link href="/onboarding?new" className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('signup.another')}</Link>{out}</div>
-    </div>
+      </div>
+    </>
   )
 }

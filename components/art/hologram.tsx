@@ -13,7 +13,7 @@ function Solid({ box: [x, y, z, w, d, h, cw = 0, cd = 0, rows = 0], seed }: { bo
   const panes = (cols: number, at: (u: number, v: number) => P3) => Array.from({ length: cols * rows }, (_, i) => {
     const [c, r] = [i % cols, Math.floor(i / cols)]
     const [u, v, uu, vv] = [(c + 0.22) / cols, (r + 0.25) / rows, (c + 0.78) / cols, (r + 0.75) / rows]
-    return (i * 7 + seed + r * 3) % 5 < 2 ? <polygon key={i} points={poly([at(u, v), at(uu, v), at(uu, vv), at(u, vv)])} fill={(i + seed) % 3 ? 'var(--lamp)' : 'var(--glow)'} stroke="none" /> : null
+    return (i * 7 + seed + r * 3) % 5 < 2 ? <polygon key={i} points={poly([at(u, v), at(uu, v), at(uu, vv), at(u, vv)])} fill={(i + seed) % 3 ? 'var(--lamp)' : 'var(--holo-glass)'} stroke="none" /> : null
   })
   return (
     <g>
@@ -71,8 +71,8 @@ export function Hologram({ type, code, frontM, depthM, sqm = 100, roadM, labels,
   }
   const id = `holo-${type}`
   return (
-    <svg viewBox={type === 'plot' ? '-200 -140 400 300' : '-200 -190 400 300'} preserveAspectRatio="xMidYMid slice" role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : true} className={cn('bg-night', className)}
-      style={{ '--holo-left': 'color-mix(in srgb, var(--glow) 26%, var(--model))', '--holo-right': 'color-mix(in srgb, var(--glow) 13%, var(--model))', '--holo-top': 'color-mix(in srgb, var(--glow) 48%, var(--model))' } as React.CSSProperties}>
+    <svg viewBox={type === 'plot' ? '-200 -140 400 300' : '-200 -190 400 300'} preserveAspectRatio="xMidYMid slice" role={alt ? 'img' : undefined} aria-label={alt} aria-hidden={alt ? undefined : true} className={cn('stage', className)}
+      style={{ '--holo-left': 'color-mix(in srgb, var(--glow) 16%, var(--model))', '--holo-right': 'color-mix(in srgb, var(--glow) 7%, var(--model))', '--holo-top': 'color-mix(in srgb, var(--glow) 58%, var(--model))', '--holo-glass': 'color-mix(in srgb, var(--city-mid) 80%, var(--model))' } as React.CSSProperties}>
       <defs><radialGradient id={id}><stop offset="0" stopColor="var(--glow)" stopOpacity={0.42} /><stop offset="1" stopColor="var(--glow)" stopOpacity={0} /></radialGradient></defs>
       <g stroke="var(--model-grid)" strokeWidth={0.8}>{Array.from({ length: 17 }, (_, i) => (i - 8) * 40).map((v) => <path key={v} d={`M${iso([v, -320, 0])}L${iso([v, 320, 0])}M${iso([-320, v, 0])}L${iso([320, v, 0])}`} />)}</g>
       <ellipse cx={0} cy={10} rx={190} ry={105} fill={`url(#${id})`} />

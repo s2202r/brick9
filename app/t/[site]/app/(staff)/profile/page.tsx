@@ -1,3 +1,4 @@
+import { Skyline } from '@/components/art/skyline'
 import { ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
@@ -23,7 +24,8 @@ export default async function Profile({ params }: { params: Promise<{ site: stri
   const { role } = staff.membership
   return (
     <>
-      <div className="wide-page card lit grid-field mb-8 flex flex-wrap items-center gap-4 overflow-hidden rounded-xl bg-night p-5 text-on-night lg:p-7">
+      <div className="wide-page card lit sky skyline-veil relative isolate mb-8 flex min-h-40 flex-wrap items-center gap-4 overflow-hidden rounded-xl p-5 text-on-night lg:min-h-52 lg:p-8">
+        <Skyline name={site.name} className="absolute inset-x-0 bottom-0 -z-20 h-full w-full" />
         <Avatar name={staff.membership.display_name} className="size-16 text-2xl" />
         <div className="min-w-0 flex-1 basis-40"><h1 className="text-[1.375rem] leading-tight font-extrabold">{staff.membership.display_name}</h1><p className="text-on-night-soft">{t(`role.${staff.membership.role}`)} · {site.name}</p></div>
         <Button asChild variant="secondary"><a href="/" target="_blank" rel="noreferrer"><ExternalLink />{t('page.open')}</a></Button>

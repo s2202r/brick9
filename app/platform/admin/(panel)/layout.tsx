@@ -17,10 +17,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const out = <form action={logout}><Button type="submit" variant="quiet" size="sm">{t('profile.logout')}</Button></form>
   if (!admin) return <div className="min-h-dvh"><PermissionDenied />{out}</div>
   return (
-    <div className="min-h-dvh pb-28 lg:pb-10 lg:pl-56">
+    <div className="min-h-dvh pb-28 lg:pb-10 lg:pl-68">
       <OfflineBanner />
-      <header className="sticky top-0 z-20 border-b border-line bg-surface shadow-soft"><div className="mx-auto flex min-h-14 max-w-4xl items-center justify-between gap-3 px-4 lg:px-10"><p className="mr-auto font-bold">{t('admin.title')}</p><ModeButton />{out}</div></header>
-      <div className="mx-auto max-w-4xl px-4 pt-6 lg:px-10">
+      <header className="dusk sticky top-0 z-20 border-b border-line bg-surface shadow-soft lg:left-68"><div className="flex min-h-14 items-center justify-between gap-3 px-4 lg:px-10"><p className="mr-auto font-bold">{t('admin.title')}</p><ModeButton />{out}</div></header>
+      <div className="rise mx-auto max-w-4xl px-4 pt-6 has-[.wide-page]:max-w-7xl lg:px-10">
         <main>{children}</main>
       </div>
       <BottomNav brand={await platformName()} label={t('admin.title')} items={[

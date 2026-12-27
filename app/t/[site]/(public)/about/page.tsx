@@ -10,7 +10,7 @@ export default async function About({ params }: SitePageProps) {
   const { t, site, info } = await openPage(params, 'about')
   return (
     <>
-      <PageHead title={site.name} text={t('pages.aboutText', { tenant: site.name })} art="project" />
+      <PageHead title={site.name} text={t('pages.aboutText', { tenant: site.name })} />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 pt-12 lg:grid-cols-[1.6fr_1fr] lg:gap-16 lg:px-8 lg:pt-16">
         <p className="max-w-[62ch] text-xl leading-relaxed whitespace-pre-line">{info.about}</p>
         <aside className="card h-fit space-y-5 rounded-xl p-6">

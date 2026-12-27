@@ -1582,5 +1582,17 @@
   "page.notVerified": "Not verified yet. The platform team checks your papers and sets the mark. A new business name has to be checked again.",
   "error.rera_missing": "This business has no valid RERA number saved.",
   "page.listOff": "Take my business off the dealer list",
-  "site.account": "My account"
+  "site.account": "My account",
+  "city.pause": "Stop the movement",
+  "city.play": "Let it move",
+  "market.find": "Find property near you",
+  "market.findText": "Type an area or a city. See the dealers there and what they have for sale.",
+  "try.title": "Dealers: see your own website right now",
+  "try.text": "Type your business name and pick a colour. No number or email needed to look.",
+  "try.city": "Your city",
+  "try.start": "Start with this name",
+  "try.yours": "Your business",
+  "try.sample": "Sample",
+  "try.site": "Your website",
+  "try.app": "Your team's app"
 }

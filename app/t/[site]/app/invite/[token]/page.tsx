@@ -1,3 +1,4 @@
+import { EntryScene } from '@/components/art/entry-scene'
 import { redirect } from 'next/navigation'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { PlotOutline } from '@/components/plot/plot-outline'
@@ -16,15 +17,15 @@ export default async function Invite({ params }: { params: Promise<{ site: strin
   const site = await getSite(segment)
   if (!(await currentUserId())) redirect(`/app/login?next=${encodeURIComponent(`/app/invite/${token}`)}`)
   return (
-    <main className="mx-auto max-w-sm px-4 pt-14">
+    <main><EntryScene>
       <PlotOutline state="selected" className="size-16" />
-      <h1 className="mt-4 text-3xl leading-tight font-bold">{t('invite.join', { tenant: site.name })}</h1>
+      <h1 className="mt-4 text-[1.625rem] leading-[1.1] font-extrabold">{t('invite.join', { tenant: site.name })}</h1>
       <p className="mt-2 mb-6 text-ink-soft">{t('invite.help')}</p>
       <ActionForm action={acceptInvite}>
         <input type="hidden" name="token" value={token} />
         <SubmitButton block size="lg">{t('invite.accept')}</SubmitButton>
       </ActionForm>
       <form action={logout} className="mt-4"><Button type="submit" variant="quiet" className="-ml-3">{t('invite.otherNumber')}</Button></form>
-    </main>
+    </EntryScene></main>
   )
 }

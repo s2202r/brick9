@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { domainStatus, readDomain, recordName, twinOf } from '@/lib/domain/domains'
 import { goodProof } from '@/lib/domain/proof'
-import { codeFromSlug, filterCount, filterQuery, layoutMap, mapTiles, plotPath, readFilters, searchPlots, similarPlots, sqft, type PublicPlot } from '@/lib/domain/search'
+import { codeFromSlug, countTally, filterCount, filterQuery, layoutMap, mapTiles, plotPath, readFilters, searchPlots, similarPlots, sqft, tally, type PublicPlot } from '@/lib/domain/search'
 import { byDay } from '@/lib/domain/slots'
 import { checkTicket, makeTicket } from '@/lib/server/human'
 import { jsonLd, whatsappLink } from '@/lib/server/website'
@@ -44,6 +44,11 @@ describe('search', () => {
     // A plot whose road is not known is not promised to be on a 20 ft road.
     expect(codes(searchPlots(plots, { ...none, road: 20, sort: 'low' }, 1))).toEqual(['p-1', 'p-2', 'p-4'])
     expect(codes(searchPlots(plots, { ...none, sort: 'big' }, 1))[0]).toBe('p-4')
+  })
+  it('counts beforehand exactly what the search will find', () => {
+    const rows = tally(plots)
+    for (const type of [null, 'plots', 'projects'] as const) for (const area of ['', 'south']) for (const max of [null, 5, 20, 200])
+      expect(countTally(rows, { type, area, max })).toBe(searchPlots(plots, { ...none, type, areas: area ? [area] : [], max }, 1).length)
   })
   it('suggests plots in the same city, nearest price first', () => {
     expect(codes(similarPlots([...plots, plot(9)], plots[0]!))).toEqual(['p-3', 'p-9', 'p-2'])

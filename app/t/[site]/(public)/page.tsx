@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/states'
 import { heroListings } from '@/lib/domain/hero'
 import { GROUP_KEYS, inGroup, priceText } from '@/lib/domain/property'
-import { areaPath, plotPath } from '@/lib/domain/search'
+import { areaPath, plotPath, tally } from '@/lib/domain/search'
 import { getT } from '@/lib/server/lang'
 import { chosenCity, livePlots, siteInfo } from '@/lib/server/public'
 import { getSite } from '@/lib/server/site'
@@ -43,9 +43,9 @@ export default async function Home({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@type': 'RealEstateAgent', name: site.name, url: base, telephone: site.contactPhone ?? undefined, email: info.email ?? undefined, address: info.address || undefined, areaServed: info.cities.map((c) => c.name_en) })} />
-      <HeroFrame count={info.slides} version={info.assetVersion} title={headline(site, t, city)} text={t('home.promise')} model={{ kind: info.heroModel, items: models.map(({ key, type, title, detail, href, code, frontM, depthM, sqm }) => ({ key, type, title, detail, href, code, frontM, depthM, sqm })), label: t('city.label'), hint: t('city.hint') }}>
+      <HeroFrame count={info.slides} version={info.assetVersion} title={headline(site, t, city)} text={t('home.promise')} model={{ kind: info.heroModel, items: models.map(({ key, type, title, detail, href, code, frontM, depthM, sqm }) => ({ key, type, title, detail, href, code, frontM, depthM, sqm })), label: t('city.label'), hint: t('city.hint'), pause: t('city.pause'), play: t('city.play') }}>
         {city && here.length > 0
-          ? <QuickSearch city={city.slug} groups={GROUP_KEYS.filter((g) => here.some((p) => inGroup(p, g)))} areas={areas.map((a) => ({ slug: a.slug, name: t.place(a) }))} t={t} />
+          ? <QuickSearch city={city.slug} groups={GROUP_KEYS.filter((g) => here.some((p) => inGroup(p, g)))} areas={areas.map((a) => ({ slug: a.slug, name: t.place(a) }))} rows={tally(here)} />
           : site.contactPhone && <Button asChild size="lg" block><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}: {site.contactPhone}</a></Button>}
       </HeroFrame>
 

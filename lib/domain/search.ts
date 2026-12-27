@@ -64,6 +64,21 @@ export function filterQuery(f: Partial<Filters>): string {
 
 export const filterCount = (f: Filters) => f.areas.length + [f.min, f.max, f.sizeMin, f.sizeMax, f.road, f.beds, f.type].filter((v) => v !== null).length
 
+/** How many listings there are of each sort, small enough to send with the page, so the search can say what it will find before it is pressed. */
+export type Tally = { groups: Group[]; area: string; step: number | null; n: number }[]
+export function tally(plots: PublicPlot[]): Tally {
+  const rows = new Map<string, Tally[number]>()
+  for (const p of plots) {
+    const groups = GROUP_KEYS.filter((g) => inGroup(p, g))
+    const step = p.pricePaise === null ? null : PRICE_STEPS.find((n) => p.pricePaise! <= n * LAKH_PAISE) ?? null
+    const key = [groups.join(), p.area.slug, step].join('|')
+    const row = rows.get(key) ?? { groups, area: p.area.slug, step, n: 0 }
+    row.n += 1; rows.set(key, row)
+  }
+  return [...rows.values()]
+}
+export const countTally = (rows: Tally, f: { type: Group | null; area: string; max: number | null }) => rows.filter((r) => (!f.type || r.groups.includes(f.type)) && (!f.area || r.area === f.area) && (f.max === null || (r.step !== null && r.step <= f.max))).reduce((n, r) => n + r.n, 0)
+
 const LAKH_PAISE = 10_000_000
 /** "From 45 lakh" has no upper end. */
 const highest = (p: PublicPlot) => p.priceToPaise ?? (p.type === 'project' ? Infinity : p.pricePaise!)

@@ -1,3 +1,4 @@
+import { PageHead } from '@/components/public/page-head'
 import { ChevronRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -55,16 +56,15 @@ export default async function Dealers({ params, searchParams }: Props) {
   const hits = q.q.length >= 2 && (await allowed('dealer-search', await clientAddress(), 60, 600)) ? await searchDealers(q.q) : null
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-8 lg:px-8 lg:pt-12">
-      {d.path.length > 0 && !searching && (
+    <>
+      <PageHead title={searching ? t('dealers.results', { q: q.q }) : here ? t('dealers.titleIn', { place: t.place(here) }) : t('dealers.title')} before={d.path.length > 0 && !searching && (
         <nav aria-label={t('dealers.places')} className="mb-3"><ol className="flex flex-wrap items-center gap-x-1 text-ink-soft">
           <li><Link href="/dealers" className="inline-flex min-h-11 items-center underline underline-offset-4">{t('dealers.everywhere')}</Link></li>
           {d.path.map((p, i) => <li key={p.level} className="flex items-center gap-1"><ChevronRight className="size-4" aria-hidden />{i === d.path.length - 1 ? <span aria-current="page" className="font-semibold text-ink">{t.place(p)}</span> : <Link href={directoryPath(d.path.slice(0, i + 1))} className="inline-flex min-h-11 items-center underline underline-offset-4">{t.place(p)}</Link>}</li>)}
         </ol></nav>
-      )}
-      <h1 className="text-[1.75rem] leading-[1.05] font-extrabold lg:text-5xl">{searching ? t('dealers.results', { q: q.q }) : here ? t('dealers.titleIn', { place: t.place(here) }) : t('dealers.title')}</h1>
-      <p className="mt-3 mb-6 max-w-[62ch] text-ink-soft">{t('dealers.meaning', { platform })}</p>
-      <DealerSearch t={t} value={q.q} />
+      )}><div className="mt-6 max-w-2xl text-ink"><DealerSearch t={t} value={q.q} /></div></PageHead>
+      <div className="mx-auto max-w-7xl px-4 pt-6 lg:px-8">
+      <p className="max-w-[72ch] text-ink-soft">{t('dealers.meaning', { platform })}</p>
 
       {searching ? (
         <div className="mt-8">{hits && hits.places.length + hits.dealers.length > 0 ? <SearchHits hits={hits} t={t} /> : <EmptyState title={t('dealers.noHits', { q: q.q })} help={t('dealers.noHitsHelp')} />}</div>
@@ -90,6 +90,7 @@ export default async function Dealers({ params, searchParams }: Props) {
         </>
       )}
       <p className="mt-10 text-ink-soft">{t('dealers.join')} <Link href="/signup" className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('market.start')}</Link></p>
-    </div>
+      </div>
+    </>
   )
 }

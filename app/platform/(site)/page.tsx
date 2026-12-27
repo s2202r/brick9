@@ -2,11 +2,13 @@ import type { Metadata } from 'next'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { DealerSearch } from '@/components/platform/dealers'
+import { TrySite } from '@/components/platform/try-site'
 import { PriceCard } from '@/components/platform/price'
 import { Hologram } from '@/components/art/hologram'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { Button } from '@/components/ui/button'
 import { LANGUAGES } from '@/lib/i18n'
+import { brokerPattern } from '@/lib/server/broker-address'
 import { platformName } from '@/lib/server/platform'
 import { getT } from '@/lib/server/lang'
 import { platformLook, platformTerms } from '@/lib/server/public'
@@ -21,19 +23,28 @@ export default async function Marketing() {
   const start = <Button asChild size="lg"><Link href="/signup">{t('market.start')}<ArrowRight aria-hidden /></Link></Button>
   return (
     <>
-      <HeroFrame count={look.slides.length} version={look.version} title={t('market.headline')} text={t('market.promise')} model={{ kind: 'town', label: t('city.label'), hint: t('market.cityHint'), items: (['apartment', 'villa', 'shop', 'plot', 'warehouse', 'project'] as const).map((x) => ({ key: x, type: x, title: t(`type.${x}`), code: x, frontM: null, depthM: null, sqm: 100 })) }}>
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          {terms.freeCredits > 0 && <p className="text-xl leading-snug font-bold lg:max-w-[34ch] lg:text-2xl">{t('market.free', { n: terms.freeCredits })}</p>}
-          <div className="flex flex-col gap-3 sm:flex-row">{start}<Button asChild size="lg" variant="secondary"><Link href="/pricing">{t('market.seePrice')}</Link></Button></div>
-        </div>
+      <HeroFrame count={look.slides.length} version={look.version} title={t('market.find')} text={t('market.findText')} model={{ kind: 'town', label: t('city.label'), hint: t('market.cityHint'), pause: t('city.pause'), play: t('city.play'), items: (['project', 'villa', 'shop', 'plot', 'apartment', 'warehouse'] as const).map((x) => ({ key: x, type: x, title: t(`type.${x}`), code: x, frontM: null, depthM: null, sqm: 100 })) }}>
+        <DealerSearch t={t} />
+        <p className="mt-2 flex flex-wrap items-center gap-x-6 text-accent-text">
+          <Link href="/dealers" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t('dealers.all')}</Link>
+          <Link href="#brokers" className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t('dealers.join')}</Link>
+        </p>
       </HeroFrame>
 
-      <section className="mx-auto max-w-7xl px-4 pt-12 lg:px-8 lg:pt-20">
-        <div className="card rounded-xl p-5 shadow-lift sm:p-8">
-          <h2 className="text-2xl leading-tight font-extrabold lg:text-4xl">{t('dealers.find')}</h2>
-          <p className="mt-2 mb-5 max-w-[56ch] text-ink-soft">{t('dealers.findHelp')}</p>
-          <DealerSearch t={t} />
-          <p className="mt-3"><Link href="/dealers" className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('dealers.all')}</Link></p>
+      <section id="brokers" className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-24">
+        <h2 className="max-w-[22ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('try.title')}</h2>
+        <p className="mt-3 mb-8 max-w-[56ch] text-lg text-ink-soft lg:mb-12 lg:text-xl">{t('try.text')}</p>
+        <TrySite address={await brokerPattern()} words={{ name: t('signup.business'), city: t('try.city'), colour: t('signup.colour'), start: t('try.start'), yours: t('try.yours'), sample: t('try.sample'), headline: t('home.headline'), find: t('find.go'), site: t('try.site'), app: t('try.app'), today: t('nav.today'), leads: t('nav.leads'), visits: t('nav.visits'), deals: t('nav.deals'), commission: t('commission.title'), reports: t('nav.reports'), plots: t('nav.plots') }} />
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-20">
+        <div className="survey flex flex-col gap-7 rounded-xl bg-accent px-6 py-10 text-on-accent lg:flex-row lg:items-center lg:justify-between lg:px-14 lg:py-14">
+          <div><h2 className="max-w-[20ch] text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t('market.headline')}</h2><p className="mt-3 max-w-[52ch] text-lg">{t('market.promise')}</p></div>
+          <div className="flex shrink-0 flex-col gap-3">
+            {terms.freeCredits > 0 && <p className="text-xl leading-snug font-bold">{t('market.free', { n: terms.freeCredits })}</p>}
+            <Button asChild size="lg" variant="inverse"><Link href="/signup">{t('market.start')}<ArrowRight aria-hidden /></Link></Button>
+            <Link href="/pricing" className="inline-flex min-h-11 items-center justify-center font-semibold underline underline-offset-4">{t('market.seePrice')}</Link>
+          </div>
         </div>
       </section>
 

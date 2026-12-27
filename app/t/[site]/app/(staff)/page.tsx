@@ -1,7 +1,7 @@
 import { BellRing, Globe, LandPlot, MapPinned, Phone, Plus, UserPlus } from 'lucide-react'
 import Link from 'next/link'
 import { z } from 'zod'
-import { City } from '@/components/art/city'
+import { Town } from '@/components/art/town'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { SetupCard } from '@/components/away/setup-card'
 import { AppCard } from '@/components/away/push'
@@ -71,8 +71,10 @@ export default async function Today({ params }: { params: Promise<{ site: string
     <>
       <LiveRefresh />
       {/* The day at a glance, beside what is on the website right now. */}
-      <section className="wide-page card lit grid-field mb-6 overflow-hidden rounded-xl bg-night text-on-night lg:grid lg:min-h-[25rem] lg:grid-cols-[1fr_1.15fr] lg:mb-8">
-        <div className="relative z-10 flex flex-col justify-center p-5 lg:p-9">
+      <section className="wide-page card lit sky relative isolate mb-6 flex min-h-[38rem] flex-col overflow-hidden rounded-xl text-on-night lg:mb-8 lg:min-h-[29rem] lg:justify-center">
+        <Town items={models.length > 0 ? models : EMPTY_CITY} words={models.length > 0 ? { label: t('city.label'), pause: t('city.pause'), play: t('city.play') } : undefined} className="absolute inset-0" />
+        <div aria-hidden className="sky-veil pointer-events-none absolute inset-0" />
+        <div data-town-avoid className="pointer-events-none relative z-10 flex flex-col justify-center p-5 lg:max-w-[27rem] lg:p-9 [&_a]:pointer-events-auto">
           <p className="tnum text-on-night-soft">{showDate(localDate(now, zone), t.lang)}</p>
           <h1 className="mt-1 text-[1.5rem] leading-[1.08] font-extrabold lg:text-5xl">{t('today.greeting', { name: membership.display_name })}</h1>
           <p className="tnum mt-3 flex flex-wrap gap-x-5 gap-y-1 text-lg text-on-night-soft"><Link href="/app/plots" className="inline-flex min-h-11 items-center gap-2 underline decoration-line-strong underline-offset-4"><b className="wide text-2xl text-on-night">{live.count ?? 0}</b>{t('today.live')}</Link>{!isAgent && (drafts.count ?? 0) > 0 && <Link href="/app/plots" className="inline-flex min-h-11 items-center gap-2 underline decoration-line-strong underline-offset-4"><b className="wide text-2xl text-on-night">{drafts.count}</b>{t('today.draft')}</Link>}</p>
@@ -80,7 +82,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
             {quick.map(([href, label, Icon], i) => <li key={href}><Link href={href} className={cn('press flex h-full min-h-14 items-center gap-3 rounded-md border px-3.5 leading-tight font-semibold', i === 0 ? 'border-accent bg-accent text-on-accent' : 'border-line-strong bg-surface text-ink')}><Icon className="size-5 shrink-0" aria-hidden />{label}</Link></li>)}
           </ul>
         </div>
-        {models.length > 0 ? <City items={models} label={t('city.label')} className="mt-12 h-[19rem] lg:mt-0 lg:h-full lg:pt-8 lg:[&_.city]:[--s:0.6]!" /> : <City items={EMPTY_CITY} className="h-[17rem] lg:h-full lg:[&_.city]:[--s:0.68]!" />}
+        <div data-town-gap className="pointer-events-none min-h-[15rem] flex-1 lg:absolute lg:inset-0" />
       </section>
       <AppCard publicKey={push?.publicKey ?? null} />
       {membership.role === 'owner' && site.status === 'onboarding' && <SetupCard staff={staff} />}
@@ -92,8 +94,8 @@ export default async function Today({ params }: { params: Promise<{ site: string
             ['#alerts', t('today.alerts'), alerts.data!.length, <BellRing key="i" />, alerts.data!.length > 0],
           ] as const).map(([href, label, n, icon, urgent]) => (
             <li key={href}>
-              <Link href={href} className="card press flex h-full flex-col justify-between gap-3 p-3.5">
-                <span className={cn('grid size-9 place-items-center rounded-sm [&_svg]:size-5', urgent ? 'bg-accent text-on-accent' : 'bg-sunken text-ink-soft')} aria-hidden>{icon}</span>
+              <Link href={href} className="stat press flex h-full flex-col justify-between gap-3 p-3.5 lg:p-5">
+                <span className={cn('grid size-9 place-items-center rounded-sm [&_svg]:size-5', urgent ? 'bg-accent text-on-accent' : 'bg-accent-soft text-accent-text')} aria-hidden>{icon}</span>
                 <span><span className="tnum wide block text-3xl leading-none font-extrabold">{n}</span><span className="mt-1 block text-base leading-tight text-ink-soft">{label}</span></span>
               </Link>
             </li>

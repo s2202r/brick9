@@ -1,28 +1,41 @@
 import type { ReactNode } from 'react'
 import { HeroModel, type HeroProps } from '@/components/art/hero-model'
+import { Town } from '@/components/art/town'
+import { EMPTY_CITY } from '@/lib/domain/property'
 import { cn } from '@/lib/utils'
 import { HeroSlider } from './hero-slider'
 
-type Props = { count: number; version: number; title: string; text: string; model: HeroProps; children: ReactNode }
+type Props = { count: number; version: number; title: string; text: string; model: HeroProps & { pause: string; play: string }; children: ReactNode }
 
-/** The words beside the broker's 3D picture. Uploaded photos take the whole width instead, and the picture follows below them. */
+/**
+ * The first screen: the picture fills all of it, the words stand above and the search below, so both are there without scrolling.
+ * The picture is the broker's choice: the 3D town, one listing, or nothing. Uploaded photos take its place, and it follows below them.
+ */
 export function HeroFrame({ count, version, title, text, model: show, children }: Props) {
-  const [photos, off] = [count > 0, show.kind === 'off']
-  const words = (
-    <div className={photos ? 'max-w-3xl' : 'relative z-10 max-lg:pointer-events-none'}>
-      <h1 className={cn(off ? 'max-w-[18ch]' : 'max-w-[12ch]', 'text-[1.875rem] leading-[1.02] font-extrabold sm:text-6xl lg:text-[2.375rem] xl:text-[2.75rem]')}>{title}</h1>
-      <p className="mt-5 max-w-[34ch] text-xl leading-snug text-on-night-soft lg:text-[1.125rem]">{text}</p>
-    </div>
-  )
-  const model = !off && <HeroModel {...show} className={photos ? 'h-[24rem] pb-14 lg:h-[38rem] lg:pb-0 lg:pt-10' : 'h-[22rem] sm:h-[28rem] max-lg:mb-16 lg:absolute lg:inset-y-0 lg:right-0 lg:h-full lg:w-[56%]'} />
+  const [photos, off, one] = [count > 0, show.kind === 'off', show.kind === 'one' && show.items.length > 0]
+  const town = !off && !one
+  const named = show.kind === 'town' && show.items.length > 0
+  const model = (className: string) => town
+    ? <Town items={named ? show.items : EMPTY_CITY} words={named ? { label: show.label, pause: show.pause, play: show.play } : undefined} className={className} />
+    : one && <HeroModel {...show} className={className} />
   return (
     <>
-      <section className={cn('grid-field overflow-hidden bg-night text-on-night', photos && 'deep')}>
-        {photos && <><HeroSlider count={count} version={version} /><div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-b from-night/85 via-night/70 to-night lg:bg-linear-to-r lg:from-night/95 lg:via-night/65 lg:to-night/20" /></>}
-        <div className={cn('relative mx-auto max-w-7xl px-4 pt-12 lg:flex lg:items-center lg:px-8 lg:pt-0 lg:pb-24', off && !photos ? 'pb-14 lg:min-h-[26rem]' : 'lg:min-h-[40rem]', photos && 'pointer-events-none min-h-[34rem] pb-36')}>{words}{!photos && model && <div className="-mx-4 lg:static lg:mx-0">{model}</div>}</div>
+      <section className={cn('sky relative isolate flex flex-col overflow-hidden text-on-night', photos && 'deep', off && !photos ? 'lg:min-h-[30rem]' : 'min-h-[max(33rem,calc(100svh-7.9rem))] lg:min-h-[clamp(36rem,calc(100svh-7.6rem),62rem)]')}>
+        {photos && <><HeroSlider count={count} version={version} /><div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-b from-night/85 via-night/30 to-night/80 lg:bg-linear-to-r lg:from-night/85 lg:via-night/35 lg:to-transparent" /></>}
+        {!photos && town && model('absolute inset-0')}
+        {!photos && one && model('absolute inset-x-0 top-32 bottom-60 lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[56%]')}
+        {!photos && <div aria-hidden className="sky-veil pointer-events-none absolute inset-0" />}
+        <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl px-4 pt-7 sm:pt-12 lg:px-8 lg:pt-20">
+          <div data-town-avoid className="rise max-w-[34rem]">
+            <h1 className={cn(off ? 'max-w-[18ch]' : 'max-w-[15ch]', 'pr-10 sm:pr-0 text-[1.875rem] leading-[1.04] font-extrabold sm:text-6xl lg:text-[2.375rem] xl:text-[2.75rem]')}>{title}</h1>
+            <p className="mt-3 max-w-[36ch] text-lg leading-snug text-on-night-soft lg:mt-5 lg:text-[1.125rem]">{text}</p>
+          </div>
+        </div>
+        <div data-town-gap className={cn('pointer-events-none flex-1', off && !photos ? 'min-h-10' : 'min-h-[11rem]')} />
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-3 pb-3 lg:px-8 lg:pb-8"><div data-town-avoid className="card lit rounded-xl p-4 text-ink sm:p-6">{children}</div></div>
       </section>
-      <div className="relative z-10 mx-auto mt-6 max-w-7xl px-3 lg:-mt-20 lg:px-8"><div className="card lit rounded-xl p-5 sm:p-7">{children}</div></div>
-      {photos && model && <section className="grid-field mt-14 overflow-hidden bg-night text-on-night">{model}</section>}
+      {!off && show.hint && !photos && <p className="px-4 pt-3 text-center text-base text-ink-soft">{show.hint}</p>}
+      {photos && !off && <section className="sky relative isolate mt-14 h-[26rem] overflow-hidden text-on-night lg:h-[38rem]">{model('absolute inset-0')}</section>}
     </>
   )
 }

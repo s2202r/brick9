@@ -1,3 +1,4 @@
+import { PageHead } from '@/components/public/page-head'
 import type { Metadata } from 'next'
 import { PrivacyForm } from '@/components/privacy/request-form'
 import { makeTicket } from '@/lib/server/human'
@@ -10,10 +11,11 @@ export default async function PrivacyRequest({ params }: { params: Promise<{ sit
   const t = await getT()
   const site = await getSite((await params).site)
   return (
-    <div className="mx-auto max-w-xl px-4 pt-8">
-      <h1 className="text-[1.625rem] leading-[1.1] font-extrabold">{t('ask.title')}</h1>
-      <p className="mt-2 mb-7 text-lg text-ink-soft">{t('ask.intro', { tenant: site.name })}</p>
+    <>
+      <PageHead title={t('ask.title')} text={t('ask.intro', { tenant: site.name })} />
+      <div className="mx-auto max-w-xl px-4 pt-8 lg:pt-12">
       <PrivacyForm ticket={makeTicket((await requestHost()) ?? '')} />
-    </div>
+      </div>
+    </>
   )
 }

@@ -1879,5 +1879,17 @@
   "admin.verifyCheck": "Compare with papers the dealer sends you, and look the RERA number up on the state’s RERA website.",
   "admin.verifyAgain": "A changed business name takes the whole mark away. A changed RERA number takes the RERA tick away.",
   "page.listOff": "Mera business dealer list se hatayein",
-  "site.account": "Mera account"
+  "site.account": "Mera account",
+  "city.pause": "Hilna rokein",
+  "city.play": "Phir chalayein",
+  "market.find": "Apne ilaake mein property dhoondhein",
+  "market.findText": "Area ya shehar likhein. Wahan ke dealer aur unki properties dekhein.",
+  "try.title": "Dealer hain? Apni website abhi dekhein",
+  "try.text": "Apne business ka naam likhein aur rang chunein. Dekhne ke liye number ya email nahi chahiye.",
+  "try.city": "Aapka shehar",
+  "try.start": "Isi naam se shuru karein",
+  "try.yours": "Aapka business",
+  "try.sample": "Namuna",
+  "try.site": "Aapki website",
+  "try.app": "Aapki team ki app"
 }

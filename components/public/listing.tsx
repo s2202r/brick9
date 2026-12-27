@@ -10,6 +10,7 @@ import type { Translate } from '@/lib/i18n'
 import { livePlots, type SiteCity } from '@/lib/server/public'
 import type { Site } from '@/lib/server/site'
 import { cn } from '@/lib/utils'
+import { PageHead } from './page-head'
 import { FilterForm } from './filters'
 import { FilterSheet } from './filter-sheet'
 
@@ -29,9 +30,9 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
     <Link href={path + filterQuery({ ...f, view })} scroll={false} replace aria-current={f.view === view ? 'true' : undefined} className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 font-semibold', f.view === view ? 'bg-ink text-ground' : 'text-ink')}><Icon className="size-5" aria-hidden />{t(`find.${view}`)}</Link>
   )
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-8 lg:px-8 lg:pt-14">
-      {area && city && <p><Link href={`/${city.slug}`} className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t.place(city)}</Link></p>}
-      <h1 className="text-[1.875rem] leading-[1.05] font-extrabold lg:text-6xl">{heading}</h1>
+    <>
+    <PageHead title={heading} before={area && city && <p><Link href={`/${city.slug}`} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t.place(city)}</Link></p>} />
+    <div className="mx-auto max-w-7xl px-4 lg:px-8">
       {scope.length === 0 ? <div className="mt-6"><EmptyState title={t('find.noneYet')} help={t('find.noneYetHelp')} action={site.contactPhone ? <Button asChild><a href={`tel:${site.contactPhone}`}>{t('home.call')}: {site.contactPhone}</a></Button> : undefined} /></div> : (
         <>
         {groups.length > 1 && (
@@ -64,5 +65,6 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
         </nav>
       )}
     </div>
+    </>
   )
 }

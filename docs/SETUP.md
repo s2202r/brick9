@@ -92,8 +92,8 @@ Deploy the branch as a Preview deployment. `HOST_ALIASES` is ignored in Producti
 | `SUPABASE_SECRET_KEY` | Secret key. Mark it sensitive |
 | `SEND_SMS_HOOK_SECRET` | The hook secret, starting `v1,whsec_`. Mark it sensitive |
 | `SMS_PROVIDER` | `console` for testing. It is refused in Production |
-| `PLATFORM_HOST` | The platform hostname, without `https://` |
-| `PLATFORM_NAME` | The platform's name |
+| `PLATFORM_HOST` | The platform hostname, without `https://`. It always works, also after the admin connects another domain in `/admin/address` |
+| `PLATFORM_NAME` | The platform's name until its admin sets one in `/admin/address` |
 | `HOST_ALIASES` | Preview only: `your-tenant-test-host=namuna.localhost` |
 | `HOSTING_TOKEN` | Not needed when the platform admin saves the token under **Keys and connections**. Optional: a Vercel access token for the team that owns this project. Without it the Domain screen says it is switched off. Mark it sensitive |
 | `HOSTING_PROJECT_ID` | Vercel project ID, under the project's Settings, General |

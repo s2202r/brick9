@@ -1,7 +1,7 @@
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field } from '@/components/forms/field'
-import { CopyText } from '@/components/ui/copy-text'
 import { Chip, type Tone } from '@/components/ui/chip'
+import { DnsRecords } from '@/components/ui/dns-records'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import type { DnsRecord, DomainStatus } from '@/lib/domain/domains'
 import { showDateTime } from '@/lib/domain/time'
@@ -39,22 +39,7 @@ export default async function Domains({ params }: { params: Promise<{ site: stri
               <div className="flex flex-wrap items-center gap-2"><h2 className="mr-auto text-lg font-bold break-all">{d.hostname}</h2>{d.is_primary && <Chip>{t('domain.main')}</Chip>}<Chip tone={tones[d.status]}>{t(`domain.status.${d.status}`)}</Chip></div>
               {d.error_code && <p className="mt-2 font-medium text-danger">{t('domain.dnsChanged')}</p>}
               {d.status === 'verified' && <p className="mt-2 text-ink-soft">{t('domain.almost')}</p>}
-              {(d.status === 'waiting_dns' || d.error_code) && records.length > 0 && (
-                <>
-                  <p className="mt-2 text-ink-soft">{t('domain.steps')}</p>
-                  <ol className="mt-3 space-y-3">
-                    {records.map((r) => (
-                      <li key={r.type + r.name + r.value} className="rounded-md bg-sunken p-3">
-                        <dl className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4 gap-y-1">
-                          <dt className="text-ink-soft">{t('domain.type')}</dt><dd className="col-span-2 font-semibold">{r.type}</dd>
-                          <dt className="text-ink-soft">{t('domain.name')}</dt><dd className="font-semibold break-all">{r.name}</dd><CopyText text={r.name} />
-                          <dt className="text-ink-soft">{t('domain.value')}</dt><dd className="font-semibold break-all">{r.value}</dd><CopyText text={r.value} />
-                        </dl>
-                      </li>
-                    ))}
-                  </ol>
-                </>
-              )}
+              {(d.status === 'waiting_dns' || d.error_code) && records.length > 0 && <DnsRecords records={records} />}
               {d.checked_at && <p className="tnum mt-3 text-base text-ink-soft">{t('domain.checked', { time: showDateTime(d.checked_at, zone, t.lang) })}</p>}
               <div className="mt-3 flex flex-wrap gap-2">
                 {ready && <ActionForm action={checkDomain}>{hidden}<SubmitButton size="sm" variant={d.status === 'live' ? 'secondary' : 'primary'}>{t('domain.check')}</SubmitButton></ActionForm>}

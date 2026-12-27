@@ -13,8 +13,10 @@ export const isLive = () => (process.env.VERCEL_ENV ? process.env.VERCEL_ENV ===
 export const supabaseUrl = () => need('SUPABASE_URL')
 export const publishableKey = () => need('SUPABASE_PUBLISHABLE_KEY')
 export const secretKey = () => need('SUPABASE_SECRET_KEY')
+/** The address this server was set up with. It always works; `platformAddress` in platform.ts is the one the admin chose. */
 export const platformHost = () => cleanHost(need('PLATFORM_HOST'))
-export const platformName = () => process.env.PLATFORM_NAME ?? ''
+/** Used until the admin has given a name. */
+export const serverPlatformName = () => process.env.PLATFORM_NAME ?? ''
 
 export const hostAliases = () => (isLive() ? new Map<string, string>() : parseHostAliases(process.env.HOST_ALIASES))
 export const designPreviewEnabled = () => !isLive() && (process.env.NODE_ENV !== 'production' || process.env.DESIGN_PREVIEW === '1')

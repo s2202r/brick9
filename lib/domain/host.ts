@@ -24,3 +24,15 @@ export function parseHostAliases(value: string | undefined): Map<string, string>
 
 /** The first address of a new tenant, with * where its name goes. Vercel secures only one level under vercel.app, so there the name is joined with a dash. */
 export const tenantHostPattern = (platform: string) => (platform.endsWith('.vercel.app') ? platform.replace('.vercel.app', '-*.vercel.app') : `*.${platform}`)
+
+/** Whether a name has the shape of the free addresses that brokers get. */
+export function isTenantAddress(host: string, platform: string): boolean {
+  const [before, after] = tenantHostPattern(platform).split('*')
+  return host.length > before!.length + after!.length && host.startsWith(before!) && host.endsWith(after!)
+}
+
+/** Where a visitor of one of the platform's addresses should go instead, or null to stay. The server's first address keeps the admin screens, so a broken domain never locks the admin out. */
+export function platformRedirect(host: string, path: string, server: string | null, main: string | null): string | null {
+  if (!main || host === main) return null
+  return host !== server || /^\/(|pricing|privacy|terms|signup|onboarding|policies\/.*)$/.test(path) ? main : null
+}

@@ -351,6 +351,6 @@ select private.run_listing_periods();
 select is((select contact from public.abuse_reports), null, 'and forgets who reported it after ninety days');
 
 -- Nothing in this phase is open to people who are not signed in.
-select is((select array_agg(p.proname::text order by p.proname) from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')), array['phone_formats', 'resolve_host'], 'anonymous callers have the same two functions as before');
+select is((select array_agg(p.proname::text order by p.proname) from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')), array['phone_formats', 'platform_identity', 'resolve_host'], 'anonymous callers have the same functions as before, and the platform''s public name');
 select * from finish();
 rollback;

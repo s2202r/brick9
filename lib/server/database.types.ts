@@ -811,6 +811,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"platform_domains": {
+                  Row: {
+                    "checked_at": string | null,"created_at": string,"error_code": string | null,"hostname": string,"is_main": boolean,"records": NonNullable<Json>,"status": Database["public"]['Enums']["domain_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname": string,"is_main"?: boolean,"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "checked_at"?: string | null,"created_at"?: string,"error_code"?: string | null,"hostname"?: string,"is_main"?: boolean,"records"?: NonNullable<Json>,"status"?: Database["public"]['Enums']["domain_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"platform_settings": {
                   Row: {
                     "created_at": string,"key": string,"updated_at": string,"value": NonNullable<Json>
@@ -1448,6 +1462,9 @@ isOneToOne: false
 "claim_messages":
 { Args: { "p_channels": (string)[],"p_limit": number }; Returns: Json
                            },
+"claim_platform_domain":
+{ Args: { "p_host": string }; Returns: undefined
+                           },
 "close_enquiry":
 { Args: { "p_enquiry": string,"p_tenant": string }; Returns: undefined
                            },
@@ -1520,6 +1537,9 @@ isOneToOne: false
 "make_domain_primary":
 { Args: { "p_host": string,"p_tenant": string }; Returns: undefined
                            },
+"make_platform_main":
+{ Args: { "p_host": string }; Returns: undefined
+                           },
 "may_receive_code":
 { Args: { "p_phone": string,"p_tenant": string }; Returns: boolean
                            },
@@ -1568,6 +1588,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "pattern": string,"prefix": string
             }[]
+                           },
+"platform_identity":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "platform_look":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1626,6 +1649,9 @@ isOneToOne: false
 "remove_domain":
 { Args: { "p_host": string,"p_tenant": string }; Returns: undefined
                            },
+"remove_platform_domain":
+{ Args: { "p_host": string }; Returns: undefined
+                           },
 "renew_listing":
 { Args: { "p_plot": string,"p_tenant": string }; Returns: undefined
                            },
@@ -1677,6 +1703,9 @@ isOneToOne: false
 "save_platform_look":
 { Args: { "p_accent": string,"p_icon": string,"p_logo": string,"p_slides": (string)[] }; Returns: undefined
                            },
+"save_platform_name":
+{ Args: { "p_name": string }; Returns: undefined
+                           },
 "save_push":
 { Args: { "p_auth": string,"p_endpoint": string,"p_lang": string,"p_p256dh": string,"p_tenant": string }; Returns: undefined
                            },
@@ -1706,6 +1735,9 @@ isOneToOne: false
                            },
 "set_my_language":
 { Args: { "p_lang": string,"p_tenant": string }; Returns: undefined
+                           },
+"set_platform_domain_status":
+{ Args: { "p_error": string,"p_host": string,"p_records": Json,"p_status": Database["public"]['Enums']["domain_status"] }; Returns: undefined
                            },
 "set_plot_status":
 { Args: { "p_plot": string,"p_status": Database["public"]['Enums']["plot_status"],"p_tenant": string }; Returns: undefined

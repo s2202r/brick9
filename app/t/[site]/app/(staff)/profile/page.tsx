@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button'
 import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
 import { PermissionDenied } from '@/components/ui/states'
-import { originOf, platformHost } from '@/lib/server/env'
+import { originOf } from '@/lib/server/env'
+import { platformAddress } from '@/lib/server/platform'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
@@ -45,7 +46,7 @@ export default async function Profile({ params }: { params: Promise<{ site: stri
         ))}
       </div>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3"><p className="text-ink-soft">{t('lang.help')}</p><span className="flex flex-wrap gap-2"><LanguagePicker /><ModeButton words /></span></div>
-      <p className="mb-8"><a href={`${originOf(platformHost()!)}/policies/code-of-conduct`} className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('policy.staff')}</a></p>
+      <p className="mb-8"><a href={`${originOf((await platformAddress())!)}/policies/code-of-conduct`} className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('policy.staff')}</a></p>
       <LogoutButton />
     </>
   )

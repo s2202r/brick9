@@ -8,6 +8,7 @@ import { platformHost } from './env'
 import { domainHost } from './hosting'
 import { currentLang } from './lang'
 import { allowed } from './limits'
+import { isPlatformHost } from './platform'
 import { dbFail, fail, type ActionState } from './result'
 import { readPhone, requestHost } from './site'
 import { serviceClient, sessionClient } from './supabase'
@@ -21,20 +22,22 @@ const business = z.object({
 /** Opens a business for the person who is logged in here. Their identity and the web address come from the server. */
 export async function openBusiness(_: ActionState, form: FormData): Promise<ActionState> {
   const [host, user] = [await requestHost(), await currentUserId()]
-  if (!host || host !== platformHost() || !user) return fail('error.not_allowed')
+  if (!host || !(await isPlatformHost(host)) || !user) return fail('error.not_allowed')
   const input = business.safeParse(Object.fromEntries(form))
   if (!input.success) return fail(form.get('terms') === 'on' ? 'error.bad_value' : 'signup.termsNeeded')
   const v = input.data
   const contact = v.phone ? await readPhone(v.phone) : null
   if (v.phone && !contact) return fail('error.bad_phone')
   if (!(await allowed('open-business', user, 20, 3600))) return fail('login.tooMany')
-  const pattern = tenantHostPattern(host)
+  // Brokers' free addresses stay under the server's first address, which is set up for them.
+  const base = platformHost()!
+  const pattern = tenantHostPattern(base)
   const { error } = await serviceClient().rpc('create_tenant', {
     p_user: user, p_person: v.person, p_name: v.name, p_slug: v.slug, p_accent: v.accent, p_contact: contact as string, p_lang: await currentLang(), p_base_host: pattern, p_terms: POLICY_DATE,
   })
   if (error) return dbFail(error)
   // A domain of our own has a wildcard. On vercel.app each address must be asked for.
-  if (host.endsWith('.vercel.app')) {
+  if (base.endsWith('.vercel.app')) {
     const address = pattern.replace('*', v.slug)
     try {
       const added = await (await domainHost())?.add(address)

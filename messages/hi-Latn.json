@@ -1425,7 +1425,7 @@
   "admin.free": "Free credits for a new owner",
   "admin.seller": "On the invoice",
   "admin.legalName": "Legal name",
-  "admin.address": "Address",
+  "admin.address": "Name and web address",
   "admin.sac": "SAC code",
   "admin.sacHelp": "The service code for GST. Ask your accountant.",
   "admin.prefix": "Invoice prefix",
@@ -1792,5 +1792,16 @@
   "invoice.noGst": "Seller GST mein registered nahi hai. GST nahi liya gaya.",
   "admin.registered": "We have a GST number (GSTIN)",
   "admin.notRegistered": "No GST is charged and bills do not mention any. Tick this once you are registered. Ask your accountant whether you must be.",
-  "error.gst_needs_number": "Bina GST number ke GST nahi liya ja sakta."
+  "error.gst_needs_number": "Bina GST number ke GST nahi liya ja sakta.",
+  "admin.addressHelp": "What our platform is called and where it opens",
+  "admin.platformName": "Platform name",
+  "admin.platformNameHelp": "Shown on our website, in login emails and in the policies. If you uploaded a logo with the old name, change it under Website look.",
+  "admin.saveName": "Save name",
+  "admin.webAddress": "Web address",
+  "admin.webAddressHelp": "Connect a domain you own. Once it works, make it the main one: visitors of the other addresses are then sent there. Log in once more on the new address.",
+  "admin.firstAddress": "The first address. The admin panel always opens here too, even if a domain breaks.",
+  "admin.mainAsk": "Make {host} the main address? Visitors of our website will be sent there.",
+  "admin.domainAdded": "Domain added. If DNS lines are shown, add them; then tap \"Check now\".",
+  "admin.domainHint": "With or without www, both are connected. A free name such as our-name.vercel.app works too.",
+  "admin.brokerAddresses": "Brokers keep the addresses they have, and new brokers still get a free one under the first address."
 }

@@ -25,7 +25,7 @@ select is((select array_agg(c.relname::text) from pg_class c where c.relnamespac
   and (has_table_privilege('anon', c.oid, 'select, insert, update, delete, truncate') or has_any_column_privilege('anon', c.oid, 'select, insert, update'))),
   null, 'anonymous has no privilege on any table');
 select is((select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')), array['phone_formats', 'resolve_host'], 'anonymous can call only two functions');
+  where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')), array['phone_formats', 'platform_identity', 'resolve_host'], 'anonymous can call only three functions');
 select is((select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute') and p.proname in ('take_rate_limit', 'may_receive_code')), null, 'login helpers are server only');
 set local role anon;

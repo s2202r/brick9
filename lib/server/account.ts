@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { gstinOk, transferReference } from '@/lib/domain/billing'
 import { rupeesToPaise } from '@/lib/domain/money'
 import { staffAction } from './access'
-import { platformName } from './env'
+import { platformName } from './platform'
 import { cleanDocument } from './images'
 import { allowed } from './limits'
 import { paymentProvider } from './payments'
@@ -49,7 +49,7 @@ export async function buyCredits(_: ActionState, form: FormData): Promise<Action
   // The order is written down before anybody can pay it.
   const { error } = await serviceClient().rpc('attach_order', { p_payment: p.id, p_order: order })
   if (error) return dbFail(error)
-  return done(undefined, { payment: p.id, order, key: provider.publicKey, paise: p.totalPaise, title: platformName() } satisfies Checkout)
+  return done(undefined, { payment: p.id, order, key: provider.publicKey, paise: p.totalPaise, title: await platformName() } satisfies Checkout)
 }
 
 /** Says that money was sent, with the proof. It adds nothing by itself: the platform admin looks in the bank account first. */

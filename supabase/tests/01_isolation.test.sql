@@ -64,7 +64,7 @@ create temp table tenant_tables as
 -- Tables with no tenant must be named here on purpose.
 select is(
   (select array_agg(tablename::text order by tablename) from pg_tables where schemaname = 'public' and tablename not in (select name from tenant_tables)),
-  array['gst_states', 'integrations', 'invoice_counters', 'land_units', 'location_redirects', 'locations', 'platform_admins', 'platform_settings', 'rate_limits', 'state_rules', 'webhook_events'],
+  array['gst_states', 'integrations', 'invoice_counters', 'land_units', 'location_redirects', 'locations', 'platform_admins', 'platform_domains', 'platform_settings', 'rate_limits', 'state_rules', 'webhook_events'],
   'every table without a tenant_id is a known platform table');
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity), 0,
   'row level security is on for every table');

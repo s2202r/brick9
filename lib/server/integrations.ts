@@ -2,7 +2,8 @@ import 'server-only'
 import { cache } from 'react'
 import { z } from 'zod'
 import { EMAIL_PROVIDERS, reasonOf, SMS_PROVIDERS, type Call, type Config } from '@/lib/domain/providers'
-import { isLive, platformName, whatsappFromEnv } from './env'
+import { isLive, whatsappFromEnv } from './env'
+import { platformName } from './platform'
 import { translatorIn } from './lang'
 import { serviceClient } from './supabase'
 
@@ -48,7 +49,7 @@ export async function sendCodeByPhone(phone: string, code: string): Promise<void
   if (!own) {
     if (process.env.SMS_PROVIDER !== 'console' || isLive()) throw new Error('No SMS provider is set up')
     // The text is fixed: Indian operators deliver only wording registered with them.
-    console.info(`[dev otp] ${phone}: ${translatorIn('hi-Latn')('otp.message', { platform: platformName(), code })}`)
+    console.info(`[dev otp] ${phone}: ${translatorIn('hi-Latn')('otp.message', { platform: await platformName(), code })}`)
     return
   }
   const provider = SMS_PROVIDERS[own.provider as keyof typeof SMS_PROVIDERS]
@@ -67,7 +68,7 @@ export async function sendCodeByEmail(email: string, code: string): Promise<void
   const own = await integration('email')
   const provider = own && EMAIL_PROVIDERS[own.provider as keyof typeof EMAIL_PROVIDERS]
   if (!provider) throw new Error('No email provider is set up')
-  const name = platformName()
+  const name = await platformName()
   const text = `Your login code / Aapka login code: ${code}\n\nIt works for 10 minutes. Do not share it with anyone. If you did not ask for it, ignore this email.\n${name}`
   const html = `<div style="font-family:Arial,sans-serif;max-width:420px;margin:0 auto;padding:24px;color:#13201b"><p style="font-size:16px;margin:0 0 16px">Your login code / Aapka login code:</p><p style="font-size:34px;font-weight:bold;letter-spacing:8px;margin:0 0 16px">${code.replace(/\D/g, '')}</p><p style="font-size:14px;color:#4c5a53;margin:0">It works for 10 minutes. Do not share it with anyone. If you did not ask for it, ignore this email.</p><p style="font-size:14px;color:#4c5a53">${name.replace(/[<>&]/g, '')}</p></div>`
   const config = { ...own.config, ...own.secrets }

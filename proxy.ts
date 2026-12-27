@@ -1,7 +1,8 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { cleanHost } from '@/lib/domain/host'
+import { cleanHost, platformRedirect } from '@/lib/domain/host'
 import { hostAliases, platformHost, publishableKey, supabaseUrl } from '@/lib/server/env'
+import { platformIdentity, type PlatformIdentity } from '@/lib/server/platform'
 import { resolveHost, type Site } from '@/lib/server/site'
 import { cookieOptions } from '@/lib/server/supabase'
 
@@ -17,6 +18,15 @@ async function findSite(host: string): Promise<Site | null> {
   if (site) known.set(host, { site, until: Date.now() + TTL_MS })
   else known.delete(host)
   return site
+}
+
+let identity: { is: PlatformIdentity; until: number } | null = null
+/** The platform's own addresses. A database that does not answer must not take the first address away. */
+async function platform(fresh = false): Promise<PlatformIdentity> {
+  if (fresh || !identity || identity.until < Date.now()) {
+    try { identity = { is: await platformIdentity(), until: Date.now() + TTL_MS } } catch (error) { console.error(error) }
+  }
+  return identity?.is ?? { name: null, hosts: [], main: null }
 }
 
 /** Refreshes an ageing login here, because pages cannot write cookies. */
@@ -53,9 +63,23 @@ export async function proxy(request: NextRequest) {
   // Internal routes exist only as rewrite targets.
   if (/^\/(t|platform|site-not-found)(\/|$)/.test(pathname)) return missing()
 
-  const isPlatform = host === platformHost()
+  const server = platformHost()
+  let own = await platform()
+  let isPlatform = host === server || own.hosts.includes(host)
   const site = isPlatform ? null : await findSite(host)
+  if (!isPlatform && !site) {
+    // An address that was connected a moment ago.
+    own = await platform(true)
+    isPlatform = own.hosts.includes(host)
+  }
   if (!isPlatform && !site) return missing()
+
+  const elsewhere = isPlatform && (request.method === 'GET' || request.method === 'HEAD') && platformRedirect(host, pathname, server, own.main)
+  if (elsewhere) {
+    const port = request.headers.get('host')?.match(/:\d+$/)?.[0] ?? ''
+    // Not permanent: the admin may choose another address, and browsers never forget a permanent one.
+    return NextResponse.redirect(new URL(`${request.nextUrl.protocol}//${elsewhere}${port}${pathname}${search}`), 307)
+  }
 
   if (site?.kind === 'custom' && site.primaryHost && site.primaryHost !== host) {
     const port = request.headers.get('host')?.match(/:\d+$/)?.[0] ?? ''

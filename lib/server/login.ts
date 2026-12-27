@@ -6,11 +6,11 @@ import { safeNextPath } from '@/lib/domain/host'
 import { normalisePhone } from '@/lib/domain/phone'
 import { normaliseEmail } from '@/lib/domain/providers'
 import { isLang } from '@/lib/i18n'
-import { platformHost } from './env'
 import { looksHuman } from './human'
 import { integration, sendCodeByEmail } from './integrations'
 import { allowed, clientAddress } from './limits'
 import { dropPush } from './notify-actions'
+import { isPlatformHost } from './platform'
 import { dbFail, done, fail, type ActionState } from './result'
 import { currentSite, phoneFormats, requestHost } from './site'
 import { cookieOptions, serviceClient, sessionClient } from './supabase'
@@ -51,7 +51,7 @@ async function sendCode(who: Who): Promise<ActionState> {
 
 /** The tenant id, null for the platform's own site, or undefined when the host is neither. */
 async function loginScope(): Promise<string | null | undefined> {
-  if ((await requestHost()) === platformHost()) return null
+  if (await isPlatformHost(await requestHost())) return null
   return (await currentSite())?.tenantId
 }
 
@@ -73,7 +73,7 @@ export async function requestCode(_: ActionState, form: FormData): Promise<Actio
 /** On the platform's own address anyone may ask for a code, to open a business. Hence the bot check, and tighter limits. */
 export async function requestSignupCode(_: ActionState, form: FormData): Promise<ActionState> {
   const host = await requestHost()
-  if (!host || host !== platformHost()) return fail('error.not_allowed')
+  if (!host || !(await isPlatformHost(host))) return fail('error.not_allowed')
   const who = await readWho(form)
   if (!who) return badWho(form)
   if (!(await looksHuman(host, form))) return fail('book.tryAgain')
@@ -104,5 +104,5 @@ export async function logout(pushAddress?: unknown): Promise<void> {
   // A phone that is handed on must not go on showing this person's news.
   if (typeof pushAddress === 'string') await dropPush(pushAddress)
   await (await sessionClient()).auth.signOut({ scope: 'local' })
-  redirect((await requestHost()) === platformHost() ? '/admin/login' : '/app/login')
+  redirect(await isPlatformHost(await requestHost()) ? '/admin/login' : '/app/login')
 }

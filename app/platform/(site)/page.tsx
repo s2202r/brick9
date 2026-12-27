@@ -6,12 +6,12 @@ import { Hologram } from '@/components/art/hologram'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { Button } from '@/components/ui/button'
 import { LANGUAGES } from '@/lib/i18n'
-import { platformName } from '@/lib/server/env'
+import { platformName } from '@/lib/server/platform'
 import { getT } from '@/lib/server/lang'
 import { platformLook, platformTerms } from '@/lib/server/public'
 import { cn } from '@/lib/utils'
 
-export const generateMetadata = async (): Promise<Metadata> => { const t = await getT(); return { title: { absolute: `${platformName()}: ${t('market.headline')}` }, description: t('market.promise') } }
+export const generateMetadata = async (): Promise<Metadata> => { const t = await getT(); return { title: { absolute: `${await platformName()}: ${t('market.headline')}` }, description: t('market.promise') } }
 
 const parts = ['site', 'papers', 'lead', 'visit', 'money'] as const
 

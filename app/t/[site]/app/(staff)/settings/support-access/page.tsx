@@ -4,7 +4,7 @@ import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { showDateTime } from '@/lib/domain/time'
 import { staffPage } from '@/lib/server/access'
 import { allowSupport, stopSupport } from '@/lib/server/account'
-import { platformName } from '@/lib/server/env'
+import { platformName } from '@/lib/server/platform'
 import { getT, isMessageKey, pageTitle } from '@/lib/server/lang'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
@@ -25,7 +25,7 @@ export default async function SupportAccess({ params }: { params: Promise<{ site
   const open = grants.data![0]
   return (
     <>
-      <PageTitle title={t('nav.support')} help={t('support.help', { platform: platformName() })} />
+      <PageTitle title={t('nav.support')} help={t('support.help', { platform: await platformName() })} />
       {open ? (
         <section className="card p-5">
           <p className="text-xl font-bold">{t('support.open', { time: showDateTime(open.expires_at, zone, t.lang) })}</p>

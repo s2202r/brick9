@@ -7,7 +7,7 @@ import { OfflineBanner } from '@/components/ui/offline-banner'
 import { PermissionDenied } from '@/components/ui/states'
 import { getT } from '@/lib/server/lang'
 import { currentUserId, platformAdmin } from '@/lib/server/access'
-import { platformName } from '@/lib/server/env'
+import { platformName } from '@/lib/server/platform'
 import { logout } from '@/lib/server/login'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <div className="mx-auto max-w-4xl px-4 pt-6 lg:px-10">
         <main>{children}</main>
       </div>
-      <BottomNav brand={platformName()} label={t('admin.title')} items={[
+      <BottomNav brand={await platformName()} label={t('admin.title')} items={[
         { href: '/admin/tenants', label: t('admin.tenants'), icon: <Building2 /> },
         { href: '/admin/payments', label: t('admin.payments'), icon: <IndianRupee /> },
         { href: '/admin/abuse', label: t('admin.reports'), icon: <Flag /> },

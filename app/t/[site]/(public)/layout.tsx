@@ -1,13 +1,16 @@
 import { Phone, UserRound } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
 import { CityPicker } from '@/components/public/city-picker'
+import { InstallNotice } from '@/components/public/install-notice'
 import { MyVisitLink } from '@/components/public/my-visit-link'
 import { NavSheet } from '@/components/public/nav-sheet'
 import { SiteBar } from '@/components/public/site-bar'
 import { SocialLinks } from '@/components/public/social-links'
 import { TrayBar } from '@/components/public/tray'
 import { Button } from '@/components/ui/button'
+import { CatchInstall } from '@/components/ui/catch-install'
 import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
 import { StaffWords } from '@/components/ui/staff-words'
@@ -18,6 +21,10 @@ import { currentUserId } from '@/lib/server/access'
 import { getT } from '@/lib/server/lang'
 import { chosenCity, livePlots, siteInfo } from '@/lib/server/public'
 import { getSite } from '@/lib/server/site'
+
+export async function generateMetadata({ params }: { params: Promise<{ site: string }> }): Promise<Metadata> {
+  return { manifest: '/site.webmanifest', appleWebApp: { capable: true, title: (await getSite((await params).site)).name } }
+}
 
 export default async function PublicLayout({ children, params }: { children: React.ReactNode; params: Promise<{ site: string }> }) {
   const t = await getT()
@@ -57,7 +64,9 @@ export default async function PublicLayout({ children, params }: { children: Rea
             {links.map((l) => <li key={l.href}><Link href={l.href} className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold xl:px-3 whitespace-nowrap hover:bg-sunken hover:text-accent-text">{l.label}</Link></li>)}
           </ul>
         </nav>
+        {!signedIn && <InstallNotice icon={`/app-icon/192?v=${info.assetVersion}`} />}
       </header>
+      <CatchInstall />
       <main id="main">{children}</main>
       <footer className="deep mt-20 bg-night text-on-night">
         <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">

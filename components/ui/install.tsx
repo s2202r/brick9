@@ -8,6 +8,7 @@ let waiting: Prompt | null = null
 const listeners = new Set<() => void>()
 const tell = () => listeners.forEach((l) => l())
 if (typeof window !== 'undefined') {
+  waiting = (window as { installOffer?: Prompt }).installOffer ?? null
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); waiting = e as Prompt; tell() })
   window.addEventListener('appinstalled', () => { waiting = null; tell() })
 }

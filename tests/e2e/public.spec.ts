@@ -146,7 +146,10 @@ test('two brokers never mix, even when both pages come from the cache', async ({
   const [pa, pb] = await Promise.all([get(request, `${A}/og/p-102`), get(request, `${B}/og/p-102`)])
   expect(pa.headers()['content-type']).toBe('image/png')
   expect((await pa.body()).equals(await pb.body())).toBe(false)
-  expect(await (await get(request, `${A}/`)).text()).not.toContain('manifest.webmanifest')
+  // Visitors get an app that opens the website, never the team's.
+  const home = await (await get(request, `${A}/`)).text()
+  expect(home).toContain('/site.webmanifest')
+  expect(home).not.toContain('manifest.webmanifest')
 })
 
 test('one address for each plot, and nothing private in it', async ({ request }) => {

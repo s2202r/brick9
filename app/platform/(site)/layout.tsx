@@ -1,7 +1,10 @@
 import { LogOut } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
+import { InstallNotice } from '@/components/public/install-notice'
 import { NavSheet } from '@/components/public/nav-sheet'
 import { Button } from '@/components/ui/button'
+import { CatchInstall } from '@/components/ui/catch-install'
 import { ModeButton } from '@/components/ui/mode'
 import { LanguagePicker } from '@/components/ui/language'
 import { OfflineBanner } from '@/components/ui/offline-banner'
@@ -11,6 +14,8 @@ import { leave } from '@/lib/server/signup'
 import { platformName } from '@/lib/server/platform'
 import { getT } from '@/lib/server/lang'
 import { platformLook, platformTerms } from '@/lib/server/public'
+
+export const generateMetadata = async (): Promise<Metadata> => ({ manifest: '/site.webmanifest', appleWebApp: { capable: true, title: await platformName() }, icons: { icon: `/mark?v=${(await platformLook()).version}`, apple: `/mark?size=180&v=${(await platformLook()).version}` } })
 
 export default async function PlatformSite({ children }: { children: React.ReactNode }) {
   const [t, { seller }, look] = [await getT(), await platformTerms(), await platformLook()]
@@ -34,7 +39,9 @@ export default async function PlatformSite({ children }: { children: React.React
           <NavSheet alone links={[{ href: '/dealers', label: t('dealers.nav') }, { href: '/pricing', label: t('market.pricing') }, mine]}
             out={account && <form action={leave}><Button type="submit" block variant="secondary"><LogOut aria-hidden />{t('profile.logout')}</Button></form>} />
         </div>
+        {!account && <InstallNotice icon={`/mark?v=${look.version}`} />}
       </header>
+      <CatchInstall />
       <main id="main">{children}</main>
       <footer className="deep mt-20 bg-night text-on-night">
         <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">

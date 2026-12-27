@@ -8,7 +8,7 @@ import { cookieOptions } from '@/lib/server/supabase'
 
 const TTL_MS = 15_000
 const OPEN_WHEN_SUSPENDED = /^\/(app|app-icon|media|manifest\.webmanifest|sw\.js|privacy|terms|my-visit|v|report)(\/|$)/
-const NOT_A_PAGE = /^\/(media|app-icon|mark|og|manifest\.webmanifest|sw\.js|robots\.txt|sitemap\.xml)(\/|$)/
+const NOT_A_PAGE = /^\/(media|app-icon|mark|og|(?:site|manifest)\.webmanifest|sw\.js|robots\.txt|sitemap\.xml)(\/|$)/
 const known = new Map<string, { site: Site; until: number }>()
 
 async function findSite(host: string): Promise<Site | null> {
@@ -112,7 +112,7 @@ export async function proxy(request: NextRequest) {
   const response = NextResponse.rewrite(to(prefix + inside), { request: { headers } })
   for (const { name, value, options } of changed) response.cookies.set(name, value, options)
   if (needsSession || loggedIn) response.headers.set('Cache-Control', 'private, no-store')
-  if (needsSession || (isPlatform ? !/^\/(dealers(\/.*)?|pricing|terms|privacy|policies\/.*|mark|robots\.txt|media\/.*)?$/.test(pathname) : !site || site.kind === 'preview' || site.isSample)) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  if (needsSession || (isPlatform ? !/^\/(dealers(\/.*)?|pricing|terms|privacy|policies\/.*|mark|site\.webmanifest|robots\.txt|media\/.*)?$/.test(pathname) : !site || site.kind === 'preview' || site.isSample)) response.headers.set('X-Robots-Tag', 'noindex, nofollow')
   return response
 }
 

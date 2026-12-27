@@ -1,7 +1,9 @@
 import { defineConfig, devices } from '@playwright/test'
 
 /** The tests read Hinglish. What a new visitor gets, English, is checked in language.spec.ts. */
-export const hinglish = { cookies: ['localhost', 'namuna.localhost', 'namuna.preview.localhost', 'naya-udaharan.localhost', 'nobody.localhost', 'udaharan.localhost'].map((domain) => ({ name: 'lang', value: 'hi-Latn', domain, path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' as const })), origins: [] }
+export const hinglish = { cookies: ['localhost', 'namuna.localhost', 'namuna.preview.localhost', 'naya-udaharan.localhost', 'nobody.localhost', 'udaharan.localhost'].map((domain) => ({ name: 'lang', value: 'hi-Latn', domain, path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' as const })),
+  // The offer to install the app would lie over what a test presses. install.spec.ts looks at it.
+  origins: ['localhost', 'namuna.localhost', 'udaharan.localhost'].map((host) => ({ origin: `http://${host}:3100`, localStorage: [{ name: 'install-later', value: '9999999999999' }] })) }
 
 /** Runs the production build against local Supabase. LOCAL_BUILD allows cookies over plain http. */
 export default defineConfig({

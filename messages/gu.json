@@ -1515,5 +1515,14 @@
   "site.follow": "અમને ફોલો કરો",
   "error.bad_social": "સોશિયલ મીડિયાની એક લિંક બરાબર નથી. ઍપમાં તમારું પેજ ખોલો, લિંક કૉપિ કરીને અહીં પેસ્ટ કરો.",
   "bar.home": "હોમ",
-  "bar.find": "શોધો"
+  "bar.find": "શોધો",
+  "leads.board": "બોર્ડ",
+  "leads.list": "યાદી",
+  "leads.everything": "બધી",
+  "leads.move": "સ્ટેજ બદલો",
+  "leads.wonHelp": "લીડના પેજ પર ડીલ કરો ત્યારે જ તે “ડીલ થઈ” માં જાય છે.",
+  "leads.covers": "{city} સંભાળે છે",
+  "leads.coversNot": "બીજાં શહેરો",
+  "setup.slots": "વિઝિટના સમય ઉમેરો",
+  "setup.slotsHelp": "તેના વગર ખરીદનાર વિઝિટ બુક કરી શકતો નથી"
 }

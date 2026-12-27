@@ -1538,6 +1538,9 @@ isOneToOne: false
 "money_summary":
 { Args: { "p_tenant": string }; Returns: Json
                            },
+"move_lead":
+{ Args: { "p_lead": string,"p_stage": Database["public"]['Enums']["lead_stage"],"p_tenant": string }; Returns: undefined
+                           },
 "my_tenants":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

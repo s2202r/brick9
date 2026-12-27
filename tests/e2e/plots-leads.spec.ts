@@ -1,6 +1,11 @@
+import { createClient } from '@supabase/supabase-js'
 import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
 import { A, addLead, B, fillPapers, open } from './helpers'
+
+process.loadEnvFile('.env.local')
+const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } })
+const TENANT_A = '50000000-0000-4000-8000-00000000000a'
 
 /** The screen says "not found", and nothing about the record was sent, not even hidden. (The status is 200: the loading screen has already been sent.) */
 async function expectHidden(page: Page, url: string, secrets: string[]) {
@@ -140,4 +145,31 @@ test('only an owner can move a lead away from the agent who brought it, with a r
   await owner.getByRole('button', { name: 'Save karein' }).click()
   await expect(owner.getByText(/Lead diya: Sample Partner · Agent chhutti par hai/)).toBeVisible()
   await expectHidden(agent, url, ['Agent Ka Buyer', '9810000301'])
+})
+
+test('the board moves a lead by button and by mouse, and suggests who covers the city', async ({ browser }) => {
+  const { data: lead } = await db.from('leads').insert({ tenant_id: TENANT_A, name: 'Board Buyer', source: 'phone', phone_last3: '777', interest_location_id: '10000000-0000-4000-8000-000000000011' }).select('id').single()
+  const owner = await open(browser, 'ownerA')
+  await owner.setViewportSize({ width: 1600, height: 900 })
+  await owner.goto(`${A}/app/leads`)
+  await owner.getByRole('link', { name: 'Board', exact: true }).click()
+  const column = (name: string) => owner.getByRole('region', { name, exact: true })
+  await column('Naya').getByRole('button', { name: 'Stage badlein: Board Buyer' }).click()
+  await owner.getByRole('dialog').getByRole('button', { name: 'Baat hui' }).click()
+  await expect(column('Baat hui').getByText('Board Buyer')).toBeVisible()
+  await column('Baat hui').getByRole('listitem').filter({ hasText: 'Board Buyer' }).dragTo(column('Mol-bhaav'))
+  await expect(column('Mol-bhaav').getByText('Board Buyer')).toBeVisible()
+  await expect.poll(async () => (await db.from('leads').select('stage').eq('id', lead!.id).single()).data?.stage).toBe('negotiating')
+
+  // The agent covers Dehradun only, and this buyer wants Indore, so the agent stands under the others.
+  const { data: agent } = await db.from('memberships').select('id').eq('tenant_id', TENANT_A).eq('display_name', 'Sample Agent').single()
+  const cities = (await db.from('locations').select('id, slug').eq('level', 'city').in('slug', ['dehradun', 'indore'])).data!
+  const id = (slug: string) => cities.find((c) => c.slug === slug)!.id
+  expect((await db.from('leads').update({ interest_location_id: id('indore') }).eq('id', lead!.id)).error).toBeNull()
+  expect((await db.from('membership_locations').insert({ tenant_id: TENANT_A, membership_id: agent!.id, location_id: id('dehradun') })).error).toBeNull()
+  await owner.goto(`${A}/app/leads/${lead!.id}`)
+  await owner.getByRole('button', { name: 'Agent chunein' }).click()
+  await expect(owner.locator('optgroup').first()).toHaveAttribute('label', 'Indore sambhalte hain')
+  await expect(owner.locator('optgroup').nth(1).locator('option')).toHaveText(['Sample Agent (Agent)'])
+  await db.from('membership_locations').delete().eq('membership_id', agent!.id)
 })

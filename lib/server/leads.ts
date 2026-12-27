@@ -75,6 +75,15 @@ export async function updateLead(_: ActionState, form: FormData): Promise<Action
 }
 
 /** The full number leaves the server only here, for one contact, and the database writes down who asked. */
+/** From the board: the stage only. */
+export async function moveLead(lead: string, stage: string): Promise<ActionState> {
+  const staff = await staffAction(everyone)
+  const input = z.object({ lead: z.uuid(), stage: z.enum(HAND_STAGES) }).safeParse({ lead, stage })
+  if (!staff || !input.success) return fail('error.not_allowed')
+  const { error } = await staff.db.rpc('move_lead', { p_tenant: staff.site.tenantId, p_lead: input.data.lead, p_stage: input.data.stage })
+  return error ? dbFail(error) : saved()
+}
+
 export async function contactLead(lead: string, how: 'call' | 'whatsapp'): Promise<{ href: string } | { error: string }> {
   const staff = await staffAction(everyone)
   const input = z.object({ lead: z.uuid(), how: z.enum(['call', 'whatsapp']) }).safeParse({ lead, how })

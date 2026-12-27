@@ -31,8 +31,8 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
   if (!staff) return <PermissionDenied />
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
-  const [lead, contact, events, team, disputes, zone, visits, deals, plots] = await Promise.all([
-    db.from('leads').select('*, locations:interest_location_id(name_en, name_hi, parent:parent_id(name_en, name_hi)), plots!leads_tenant_id_interest_plot_id_fkey(id, code)').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
+  const [lead, contact, events, team, disputes, zone, visits, deals, plots, covers] = await Promise.all([
+    db.from('leads').select('*, locations:interest_location_id(id, name_en, name_hi, level, parent:parent_id(id, name_en, name_hi)), plots!leads_tenant_id_interest_plot_id_fkey(id, code)').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle(),
     db.from('lead_contacts').select('phone').eq('tenant_id', site.tenantId).eq('lead_id', id).maybeSingle(),
     db.from('lead_events').select('id, kind, detail, actor_membership_id, created_at').eq('tenant_id', site.tenantId).eq('lead_id', id).order('created_at', { ascending: false }).limit(200),
     db.from('memberships').select('id, display_name, role, status').eq('tenant_id', site.tenantId).order('display_name'),
@@ -41,8 +41,9 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
     db.from('visits').select('id, visit_date, status, visit_slots(starts_at)').eq('tenant_id', site.tenantId).eq('lead_id', id).order('visit_date', { ascending: false }).limit(20),
     db.from('deals').select('id, price_paise, status').eq('tenant_id', site.tenantId).eq('lead_id', id).order('created_at', { ascending: false }),
     membership.role === 'agent' ? { data: [], error: null } : db.from('plots').select('id, code, price_paise, property_type, name, bedrooms').eq('tenant_id', site.tenantId).neq('property_type', 'project').in('status', ['published', 'paused']).order('created_at', { ascending: false }).limit(200),
+    db.from('membership_locations').select('membership_id, location_id').eq('tenant_id', site.tenantId),
   ])
-  const failed = visits.error ?? deals.error ?? plots.error ?? lead.error ?? contact.error ?? events.error ?? team.error ?? disputes.error
+  const failed = covers.error ?? visits.error ?? deals.error ?? plots.error ?? lead.error ?? contact.error ?? events.error ?? team.error ?? disputes.error
   if (failed) throw new Error(failed.message)
   const l = lead.data
   if (!l) notFound()
@@ -52,6 +53,12 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
   const isOwner = membership.role === 'owner'
   const brought = !!l.brought_by_membership_id && l.brought_by_membership_id === l.owner_membership_id
   const mayAssign = isOwner || (!isAgent && !brought)
+  // Who covers the buyer's city stands first. Someone with no cities chosen covers them all.
+  const city = l.locations?.level === 'city' ? l.locations : l.locations?.parent
+  const covering = (member: string) => { const own = covers.data!.filter((c) => c.membership_id === member); return own.length === 0 || own.some((c) => c.location_id === city?.id) }
+  const working = team.data!.filter((m) => m.status === 'active')
+  const choices = (list: typeof working) => list.map((m) => <option key={m.id} value={m.id}>{m.display_name} ({t(`role.${m.role}`)})</option>)
+  const [near, far] = [working.filter((m) => covering(m.id)), working.filter((m) => !covering(m.id))]
   const hidden = <input type="hidden" name="lead" value={l.id} />
   const stages = l.stage === 'won' ? (['won'] as const) : HAND_STAGES
 
@@ -133,7 +140,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             {hidden}
             <SelectField label={t('leads.handledBy')} name="member" defaultValue={l.owner_membership_id ?? ''}>
               <option value="">{t('leads.nobody')}</option>
-              {team.data!.filter((m) => m.status === 'active').map((m) => <option key={m.id} value={m.id}>{m.display_name} ({t(`role.${m.role}`)})</option>)}
+              {far.length === 0 || !city ? choices(working) : <><optgroup label={t('leads.covers', { city: t.place(city) })}>{choices(near)}</optgroup><optgroup label={t('leads.coversNot')}>{choices(far)}</optgroup></>}
             </SelectField>
             <Field label={t('leads.reason')} name="reason" maxLength={300} required={brought} hint={brought ? t('leads.reasonHelp', { name: names.get(l.brought_by_membership_id!) ?? '' }) : undefined} />
           </FormSheet>

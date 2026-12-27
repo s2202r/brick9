@@ -103,7 +103,7 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | # | Change | How it is built |
 | --- | --- | --- |
 | H1 | Let people choose their language. The spec planned Hinglish first and more in Phase 4 | Hinglish (default), English, Hindi, Punjabi, Marathi and Gujarati, chosen on the login page, the menu and the buyer page, and remembered on that phone. Punjabi, Marathi and Gujarati are computer translated and need a native reader. The buyer's confirmation stores the exact words shown |
-| H2 | Map provider (E7, G5) | The list's map is our own drawing: approximate spots, north up, a scale, no roads or borders. It costs nothing, sends no visitor data to anyone and cannot show a wrong border. A street map can be added later |
+| H2 | Map provider (E7, G5) | Pictures from OpenStreetMap behind the approximate spots (asked by the user after Phase 5). It costs nothing, but its free service is meant for light use and does not promise to stay up; with many visitors take a paid map service. How it draws India's borders was not checked by a lawyer |
 | H3 | Phone numbers in website bookings are not checked with a code | A code for every booking needs the SMS provider and loses visitors. Instead: two open visits per number, limits per device and address, a hidden check that stops simple scripts, and the owner's team calls to confirm |
 | H4 | A removed domain whose DNS still points here | Its owner should delete the DNS lines too, or another account could connect that name later |
 | H5 | Search titles and share pictures | Titles use the tenant's template and the reader's language. Share pictures are in English, because the drawing library has only Latin letters |
@@ -138,6 +138,7 @@ Every item has a recommended answer. **Status: approved on 26 December 2026.** I
 | H34 | English first (asked by the user; the spec said Hinglish) | English for visitors, team and messages until somebody picks another language |
 | H35 | All states, districts, cities and areas of India (asked by the user) | From open data: the India Post directory (data.gov.in) and GeoNames (CC BY 4.0). "City" is the town or taluk an area belongs to. Names are English only. New or missing areas can still be asked for |
 | H36 | Booking on the free address (asked by the user; the spec switched it off before the own domain) | Open there too. Search engines are still kept away until the broker has an own domain |
+| H37 | Found when the spec was compared with the software again | Added: the leads board next to the list, team members who cover the buyer's city first when a lead is given out (a suggestion only), and visit times as a set-up step |
 | H30 | Policies: privacy, terms, DPDP, responsibilities, code of conduct, refunds (asked by the user after Phase 5) | Written from what the software does, for brokers' sites and for the platform. Full text in English, Hinglish and Hindi; other languages get the short version and the English text. Not checked by a lawyer |
 
 ## Sources behind these notes

@@ -1778,5 +1778,14 @@
   "site.follow": "Humein follow karein",
   "error.bad_social": "Social media ka ek link sahi nahi hai. App mein apna page kholein, link copy karke yahan paste karein.",
   "bar.home": "Home",
-  "bar.find": "Khojein"
+  "bar.find": "Khojein",
+  "leads.board": "Board",
+  "leads.list": "List",
+  "leads.everything": "Sabhi",
+  "leads.move": "Stage badlein",
+  "leads.wonHelp": "“Deal ho gayi” tab hota hai jab aap lead ke page par deal banate hain.",
+  "leads.covers": "{city} sambhalte hain",
+  "leads.coversNot": "Doosre sheher",
+  "setup.slots": "Visit ke samay jodein",
+  "setup.slotsHelp": "Inke bina buyer visit book nahi kar sakta"
 }

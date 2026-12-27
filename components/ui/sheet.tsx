@@ -5,11 +5,11 @@ import type { ReactNode } from 'react'
 import { useT } from '@/lib/i18n/client'
 
 /** Slides up from the bottom on every size; on wide screens it is a narrow sheet in the middle. */
-export function Sheet({ trigger, title, children, open, onOpenChange }: { trigger: ReactNode; title: string; children: ReactNode; open?: boolean; onOpenChange?: (open: boolean) => void }) {
+export function Sheet({ trigger, title, children, open, onOpenChange }: { trigger?: ReactNode; title: string; children: ReactNode; open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const t = useT()
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+      {trigger && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-30 bg-[#000]/45" />
         <Dialog.Content aria-describedby={undefined} className="sheet-in fixed inset-x-0 bottom-0 z-40 mx-auto max-h-[90dvh] max-w-xl overflow-y-auto rounded-t-xl bg-ground px-4 pt-3 pb-safe shadow-lift">

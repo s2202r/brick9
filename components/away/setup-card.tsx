@@ -6,8 +6,8 @@ import { PlotProgress } from '@/components/plot/plot-progress'
 import type { Staff } from '@/lib/server/access'
 import { getT } from '@/lib/server/lang'
 
-const steps = [['areas', '/app/settings/locations'], ['brand', '/app/settings/brand'], ['details', '/app/settings/public-page'], ['plot', '/app/plots/new'], ['published', '/app/plots'], ['domain', '/app/settings/domain']] as const
-const progress = z.object({ areas: z.boolean(), brand: z.boolean(), details: z.boolean(), plot: z.boolean(), published: z.boolean(), domain: z.boolean() })
+const steps = [['areas', '/app/settings/locations'], ['brand', '/app/settings/brand'], ['details', '/app/settings/public-page'], ['plot', '/app/plots/new'], ['published', '/app/plots'], ['slots', '/app/settings/slots'], ['domain', '/app/settings/domain']] as const
+const progress = z.object({ areas: z.boolean(), brand: z.boolean(), details: z.boolean(), plot: z.boolean(), published: z.boolean(), slots: z.boolean(), domain: z.boolean() })
 
 /** What a new business still has to do before its own website is open. Goes away once its domain works. */
 export async function SetupCard({ staff }: { staff: Staff }) {

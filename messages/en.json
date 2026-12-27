@@ -1515,5 +1515,14 @@
   "site.follow": "Follow us",
   "error.bad_social": "One of the social media addresses is not right. Open your page in the app, copy its link and paste it here.",
   "bar.home": "Home",
-  "bar.find": "Search"
+  "bar.find": "Search",
+  "leads.board": "Board",
+  "leads.list": "List",
+  "leads.everything": "All",
+  "leads.move": "Move",
+  "leads.wonHelp": "A lead becomes “Deal made” when you make a deal on its page.",
+  "leads.covers": "Covers {city}",
+  "leads.coversNot": "Other cities",
+  "setup.slots": "Set your visit times",
+  "setup.slotsHelp": "Without them buyers cannot book a visit"
 }

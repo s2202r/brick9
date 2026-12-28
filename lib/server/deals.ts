@@ -62,6 +62,15 @@ export async function cancelDeal(_: ActionState, form: FormData): Promise<Action
   return error ? dbFail(error) : saved()
 }
 
+/** A rented property is free again. It goes back to "paused", ready to be put online. */
+export async function endTenancy(_: ActionState, form: FormData): Promise<ActionState> {
+  const staff = await staffAction(['owner', 'manager'])
+  const id = z.uuid().safeParse(form.get('deal'))
+  if (!staff || !id.success) return fail('error.not_allowed')
+  const { error } = await staff.db.rpc('end_tenancy', { p_tenant: staff.site.tenantId, p_deal: id.data })
+  return error ? dbFail(error) : saved()
+}
+
 export async function payCommission(_: ActionState, form: FormData): Promise<ActionState> {
   const staff = await staffAction(['owner'])
   const input = z.object({ commission: z.uuid(), expected: z.coerce.number().int().positive() }).safeParse(Object.fromEntries(form))

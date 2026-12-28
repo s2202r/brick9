@@ -38,7 +38,7 @@ export default async function EditPlot({ params }: { params: Promise<{ site: str
       <PageTitle title={`${t('plots.edit')}: ${p.code.toUpperCase()}`} />
       <PlotForm areas={areas} projects={parent ? [...projects, { id: parent.id, name: parent.name ?? '', area: parent.location_id }] : projects} start={{
         id: p.id, landLocked: p.status !== 'draft', area: p.location_id, unit: p.size_unit_id, size: String(p.size_entered), rate: p.rate_paise === null ? '' : String(p.rate_paise / 100),
-        type: p.property_type, price: p.asking_paise === null ? '' : String(p.asking_paise / 100), priceTo: p.price_to_paise === null ? '' : String(p.price_to_paise / 100),
+        type: p.property_type, offer: p.for_rent ? 'rent' : 'sale', deposit: p.deposit_paise === null ? '' : String(p.deposit_paise / 100), maintenance: p.maintenance_paise === null ? '' : String(p.maintenance_paise / 100), minMonths: text(p.min_months), price: p.asking_paise === null ? '' : String(p.asking_paise / 100), priceTo: p.price_to_paise === null ? '' : String(p.price_to_paise / 100),
         bedrooms: text(p.bedrooms), bathrooms: text(p.bathrooms), floorNo: text(p.floor_no), floors: text(p.floors), parking: text(p.parking), furnishing: text(p.furnishing), built: p.built_sqm === null ? '' : String(sqft(p.built_sqm)),
         name: text(p.name), developer: text(p.developer), stage: text(p.stage), unitTypes: p.unit_types, unitCount: text(p.unit_count), launchOn: text(p.launch_on), possessionOn: text(p.possession_on), project: text(p.project_id),
         front: feet(p.front_m), depth: feet(p.depth_m), road: feet(p.road_width_m), facing: p.facing ?? '', description: p.description,

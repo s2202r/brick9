@@ -20,6 +20,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 - [ ] **Lawyer:** all policies of the platform and of the dealers' sites (`content/policies/`), including who the named contact for complaints is, whether a one-year log must be kept after a deletion, and the notice in every language offered, the words "Papers checked by", who counts as responsible for false plots, data protection duties, whether a "coming soon" project may be advertised before its RERA number (the app asks for the number or a reason, and does not refuse), and the land-buying rule for each state from the law itself
 - [ ] **Lawyer, property care:** the sentences on a report, who is liable for a wrong report, going onto land for an owner, keeping ownership papers, and caretakers (wages, police verification, who is liable). Try it with one or two dealers first
 - [ ] **Lawyer, contractors and advisers:** the platform's part when work is bad or late, licences some trades need (electricians, architects, surveyors), the sentence about vastu, and what a developer must show about RERA
+- [ ] **Lawyer, rent, quotations and reviews:** the dealer fee on a rental, whether an online yes to a quotation is enough, and when a review must be taken off
 - [ ] **Native readers** for Punjabi, Marathi and Gujarati
 
 ## 4. Accounts

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { MessageCircle, Phone, Wallet } from 'lucide-react'
+import { MessageCircle, Phone, Star, Wallet } from 'lucide-react'
+import Link from 'next/link'
 import { PrintButton } from '@/components/billing/print-button'
 import { besideLast, CareReport } from '@/components/care/care-report'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
@@ -118,6 +119,7 @@ export default async function MyProperty({ params }: { params: Promise<{ site: s
           )
         })}
         <div className="print:hidden"><StaffWords><PrintButton /></StaffWords></div>
+        {page.properties.some((p) => p.jobs.some((j) => j.report)) && <Button asChild variant="secondary" className="mt-3 print:hidden"><Link href={`/review/${token}`}><Star aria-hidden />{t('review.write')}</Link></Button>}
         <p className="mt-6 rounded-lg bg-sunken px-4 py-3 font-medium print:hidden">{t('mycare.keep')}</p>
         {contact}
       </div>

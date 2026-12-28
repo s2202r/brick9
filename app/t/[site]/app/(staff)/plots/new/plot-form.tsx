@@ -15,7 +15,7 @@ import { createDraftPlot, updatePlot } from '@/lib/server/plots'
 /** What the form starts with when a listing is edited. Lengths are in feet, the built-up area in square feet, money in rupees. */
 export type PlotStart = {
   id: string; landLocked: boolean; area: string; unit: string; size: string; rate: string; front: string; depth: string; road: string; facing: string; description: string
-  type: PropertyType; price: string; priceTo: string; bedrooms: string; bathrooms: string; floorNo: string; floors: string; parking: string; furnishing: string; built: string
+  type: PropertyType; offer: 'sale' | 'rent'; deposit: string; maintenance: string; minMonths: string; price: string; priceTo: string; bedrooms: string; bathrooms: string; floorNo: string; floors: string; parking: string; furnishing: string; built: string
   name: string; developer: string; stage: string; unitTypes: PropertyType[]; unitCount: string; launchOn: string; possessionOn: string; project: string
 }
 
@@ -35,13 +35,17 @@ export function PlotForm({ areas, projects, start, within }: { areas: AreaOption
   const [front, setFront] = useState(start?.front ?? '')
   const [depth, setDepth] = useState(start?.depth ?? '')
   const [road, setRoad] = useState(start?.road ?? '')
+  const [offer, setOffer] = useState<'sale' | 'rent'>(start?.offer ?? 'sale')
   const is = traits(type)
+  // A whole project is not let; its units are.
+  const rent = offer === 'rent' && !is.project
+  const byRate = is.byRate && !rent
   // The inside of a flat or shop is told in square feet, land in the unit people use there.
   const usual = is.carpet ? area.units.find((u) => Math.abs(u.factor - FT * FT) < 0.0001) : undefined
   const unit = area.units.find((u) => u.id === unitId) ?? usual ?? area.units.find((u) => u.isDefault) ?? area.units[0]!
   const cities = [...new Set(areas.map((a) => a.city))]
   const [f, d, r] = [Number(front), Number(depth), Number(road)]
-  const total = is.byRate ? (Number(size) > 0 && Number(rate) > 0 && Number(size) * Number(rate) < 1e12 ? plotPricePaise(Number(size), rupeesToPaise(Number(rate))) : null) : Number(price) > 0 && Number(price) <= 1e12 ? rupeesToPaise(Number(price)) : null
+  const total = byRate ? (Number(size) > 0 && Number(rate) > 0 && Number(size) * Number(rate) < 1e12 ? plotPricePaise(Number(size), rupeesToPaise(Number(rate))) : null) : Number(price) > 0 && Number(price) <= 1e12 ? rupeesToPaise(Number(price)) : null
   const number = { type: 'number', inputMode: 'decimal', step: 'any', min: '0' } as const
   const whole = { type: 'number', inputMode: 'numeric', step: '1', min: '1' } as const
 
@@ -62,6 +66,20 @@ export function PlotForm({ areas, projects, start, within }: { areas: AreaOption
           })}
         </div>
       </fieldset>
+
+      {locked && <input type="hidden" name="offer" value={offer} />}
+      {!is.project && (
+        <fieldset disabled={locked}>
+          <legend className="mb-2 font-medium">{t('offer.ask')}</legend>
+          <div className="grid grid-cols-2 gap-2">
+            {(['sale', 'rent'] as const).map((x) => (
+              <label key={x} className="press flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 border-line bg-surface px-3 text-center font-semibold has-checked:border-accent has-checked:bg-accent-soft has-checked:text-accent-text has-disabled:cursor-default has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent-text">
+                <input type="radio" name="offer" value={x} checked={offer === x} onChange={() => setOffer(x)} className="sr-only" />{t(x === 'rent' ? 'offer.rent' : 'offer.sale')}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       {is.project ? (
         <>
@@ -92,18 +110,27 @@ export function PlotForm({ areas, projects, start, within }: { areas: AreaOption
           {area.units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
         </SelectField>
       </div>
-      {is.byRate
+      {byRate
         ? <Field label={t('plots.rate', { unit: unit.name })} name="rate" {...number} required value={rate} onChange={(e) => setRate(e.target.value)} />
         : is.project
           ? <div className="grid grid-cols-2 items-end gap-3"><Field label={t('plots.priceFrom')} name="price" {...number} value={price} onChange={(e) => setPrice(e.target.value)} /><Field label={t('plots.priceTo')} name="price_to" {...number} defaultValue={start?.priceTo} /></div>
-          : <Field label={t('plots.priceTotal')} name="price" {...number} required value={price} onChange={(e) => setPrice(e.target.value)} />}
+          : <Field label={t(rent ? 'plots.rentMonth' : 'plots.priceTotal')} name="price" {...number} required value={price} onChange={(e) => setPrice(e.target.value)} />}
       {is.project && <p className="-mt-4 text-base text-ink-soft">{t('plots.priceOptional')}</p>}
       {total !== null && (
         <p className="tnum rounded-lg bg-accent-soft px-4 py-3" role="status">
-          <span className="block text-base text-ink-soft">{t('plots.price')}</span>
+          <span className="block text-base text-ink-soft">{t(rent ? 'spec.rent' : 'plots.price')}</span>
           <span className="block text-2xl font-extrabold">{formatRupees(total)}</span>
           {Number(size) > 0 && <span className="block text-base text-ink-soft">{formatArea(toSqm(Number(size), { sqmFactor: unit.factor }), { sqmFactor: 1, nameEn: t('unit.sqm') })}</span>}
         </p>
+      )}
+
+      {rent && (
+        <div className="grid grid-cols-2 items-end gap-3">
+          <Field label={t('plots.deposit')} name="deposit" {...number} defaultValue={start?.deposit} />
+          <Field label={t('plots.maintenance')} name="maintenance" {...number} defaultValue={start?.maintenance} />
+          <Field label={t('spec.freeFrom')} name="possession_on" type="date" defaultValue={start?.possessionOn} />
+          <Field label={t('plots.minMonths')} name="min_months" {...whole} max="120" defaultValue={start?.minMonths} />
+        </div>
       )}
 
       {is.built && (
@@ -118,7 +145,7 @@ export function PlotForm({ areas, projects, start, within }: { areas: AreaOption
         </div>
       )}
       {is.project && <Field label={t('spec.units')} name="unit_count" {...whole} max="100000" defaultValue={start?.unitCount} />}
-      {!is.byRate && (
+      {!is.byRate && !rent && (
         <div className="grid grid-cols-2 items-end gap-3">
           {is.project && <Field label={t('spec.launch')} name="launch_on" type="date" defaultValue={start?.launchOn} />}
           <Field label={t('spec.possession')} name="possession_on" type="date" defaultValue={start?.possessionOn} />

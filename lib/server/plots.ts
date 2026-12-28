@@ -33,6 +33,7 @@ const factsSchema = z.object({
   built: optional(z.coerce.number().positive().max(10_000_000)),
   name: words, developer: words, stage: optional(z.enum(PROJECT_STAGES)), unit_count: count(100_000), launch_on: day, possession_on: day,
   project: optional(z.uuid()),
+  offer: z.enum(['sale', 'rent']).default('sale'), deposit: optional(z.coerce.number().min(0).max(1_000_000_000_000)), maintenance: optional(z.coerce.number().min(0).max(1_000_000_000_000)), min_months: count(120),
   road: optionalFeet,
   front: optionalFeet,
   depth: optionalFeet,
@@ -42,9 +43,11 @@ const factsSchema = z.object({
 const landSchema = z.object({ area: z.uuid(), size: z.coerce.number().positive().max(10_000_000), unit: z.uuid() })
 
 const paise = (v: number | null) => (v === null ? null : rupeesToPaise(v))
+const rents = (v: z.infer<typeof factsSchema>, type: PropertyType) => v.offer === 'rent' && !traits(type).project
 /** Facts that do not belong to this kind of property are dropped by the database too. */
 const facts = (v: z.infer<typeof factsSchema>, type: PropertyType, form: FormData) => ({
-  ...(traits(type).byRate ? { rate_paise: paise(v.rate) } : { asking_paise: paise(v.price) }),
+  for_rent: rents(v, type), deposit_paise: paise(v.deposit), maintenance_paise: paise(v.maintenance), min_months: v.min_months,
+  ...(traits(type).byRate && !rents(v, type) ? { rate_paise: paise(v.rate) } : { asking_paise: paise(v.price) }),
   price_to_paise: paise(v.price_to), bedrooms: v.bedrooms, bathrooms: v.bathrooms, floor_no: v.floor_no, floors: v.floors, parking: v.parking, furnishing: v.furnishing,
   built_sqm: v.built === null ? null : round(v.built * FT * FT, 2),
   name: v.name, developer: v.developer, stage: v.stage, unit_types: z.array(z.enum(UNIT_TYPES)).catch([]).parse(form.getAll('unit_types')), unit_count: v.unit_count, launch_on: v.launch_on, possession_on: v.possession_on, project_id: v.project,
@@ -96,14 +99,16 @@ export async function updatePlot(_: ActionState, form: FormData): Promise<Action
   if (missing) return fail(missing)
   const { error } = await plot.staff.db.from('plots').update({ ...(where?.data && { property_type: type, ...land(where.data) }), ...facts(input.data, type, form) }).eq('tenant_id', plot.staff.site.tenantId).eq('id', plot.id)
   if (error) return dbFail(error)
+  revalidatePath('/', 'layout')
   redirect(`/app/plots/${plot.id}`)
 }
 
 const legalSchema = z.object({
   land_use: z.preprocess(orNull, z.enum(LAND_USES).nullable()),
-  municipal: z.enum(['', 'inside', 'outside']),
-  rera: z.string().trim().max(100),
-  no_rera: z.string().trim().max(300),
+  // A property to rent is asked for its land use only.
+  municipal: z.enum(['', 'inside', 'outside']).default(''),
+  rera: z.string().trim().max(100).default(''),
+  no_rera: z.string().trim().max(300).default(''),
 })
 
 export async function savePlotLegal(_: ActionState, form: FormData): Promise<ActionState> {

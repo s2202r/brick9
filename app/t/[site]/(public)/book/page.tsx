@@ -31,7 +31,7 @@ export default async function Book({ params, searchParams }: { params: Promise<{
   const note = (text: string) => <p role="status" className="mb-4 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{text}</p>
 
   if (plots.length === 0) return shell(<>{lost && note(t('book.lost'))}{wanted && <TraySync plots={[]} />}<EmptyState title={t('tray.empty')} help={t('book.emptyHelp')} action={<Button asChild><Link href="/plots">{t('site.backToPlots')}</Link></Button>} /></>)
-  const { slots, buyerBps } = await openSlots(site.tenantId)
+  const { slots, ...fees } = await openSlots(site.tenantId)
   const chosen = (
     <>
       {lost && note(t('book.lost'))}
@@ -50,7 +50,7 @@ export default async function Book({ params, searchParams }: { params: Promise<{
   )
   if (!slots.some((s) => !s.full)) return shell(<>{chosen}<EmptyState title={t('book.noTimes')} help={t('book.noTimesHelp')} action={call || undefined} /></>)
 
-  const states = [...new Map(plots.map((p) => [p.state.id, p.state])).values()]
+  const states = [...new Map(plots.filter((p) => !p.forRent).map((p) => [p.state.id, p.state])).values()]
   const notes = (inside: boolean | null) => {
     // Several plots may share one rule; it is said once, unless a plot is over its limit.
     const seen = new Set<string>()
@@ -61,7 +61,7 @@ export default async function Book({ params, searchParams }: { params: Promise<{
       return <div key={plot.id} className="mt-2"><RuleNotes result={result} state={t.place(plot.state)} t={t} /></div>
     })
   }
-  const lines = bookingLines(plots, buyerBps, site, t)
+  const lines = bookingLines(plots, fees, site, t)
   return shell(
     <>
       {chosen}

@@ -33,18 +33,21 @@ export const sizeText = (p: Pick<Sized, 'size' | 'unit'>, t: Translate) => `${p.
 /** What it is, in one line: "200 gaj plot", "3 BHK villa, 240 gaj", or a project's name. */
 export const whatText = (p: Sized, t: Translate): string => (p.type === 'project' ? kindText(p, t) : p.type === 'plot' ? t('kind.plot', { size: sizeText(p, t) }) : `${kindText(p, t)}, ${sizeText(p, t)}`)
 
-type Price = { type: PropertyType; pricePaise: number | null; priceToPaise?: number | null }
+type Price = { type: PropertyType; pricePaise: number | null; priceToPaise?: number | null; /** The price is then for one month. */ forRent: boolean }
 export function priceText(p: Price, t: Translate): string {
   const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   if (p.pricePaise === null) return t('price.ask')
   const from = formatPriceShort(p.pricePaise, words)
+  if (p.forRent) return t('price.month', { price: from })
   if (p.type !== 'project') return from
   return p.priceToPaise && p.priceToPaise > p.pricePaise ? `${from} – ${formatPriceShort(p.priceToPaise, words)}` : t('price.from', { price: from })
 }
 
-type Row = { property_type: PropertyType; name: string | null; bedrooms: number | null; price_paise?: number | null; price_to_paise?: number | null }
+type Row = { property_type: PropertyType; name: string | null; bedrooms: number | null; price_paise?: number | null; price_to_paise?: number | null; for_rent: boolean }
 /** A row of the staff app in the same words as the website. */
-export const fromRow = (r: Row) => ({ type: r.property_type, name: r.name, bedrooms: r.bedrooms, pricePaise: r.price_paise ?? null, priceToPaise: r.price_to_paise ?? null })
+export const fromRow = (r: Row) => ({ type: r.property_type, name: r.name, bedrooms: r.bedrooms, pricePaise: r.price_paise ?? null, priceToPaise: r.price_to_paise ?? null, forRent: r.for_rent })
+/** A rented property is let, not sold. */
+export const statusKey = (r: { status: 'draft' | 'published' | 'paused' | 'sold' | 'archived'; for_rent: boolean }) => (r.status === 'sold' && r.for_rent ? 'plotStatus.rented' as const : `plotStatus.${r.status}` as const)
 export const stageTone = (s: ProjectStage) => (s === 'ready' ? 'success' : s === 'coming_soon' ? 'warning' : 'accent') as 'success' | 'warning' | 'accent'
 
 /** A town with nobody's property in it, for a business that has none online yet. No names and no prices, so nobody takes it for an offer. */

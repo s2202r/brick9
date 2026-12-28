@@ -43,7 +43,7 @@ export async function bookVisit(_: ActionState, form: FormData): Promise<ActionS
   const details = await Promise.all(v.plots.map((id) => { const p = all.find((x) => x.id === id); return p ? livePlot(site.tenantId, p.code) : null }))
   const plots = details.filter((p) => p !== null)
   if (plots.length !== v.plots.length) return fail('error.plot_not_available')
-  const lines = bookingLines(plots, times.buyerBps, site, t)
+  const lines = bookingLines(plots, times, site, t)
   if (sealOf(site.tenantId, lines) !== v.seal) return fail('book.termsChanged')
   const slot = times.slots.find((s) => s.id === v.slot && s.date === v.date)
   if (!slot) return fail('error.slot_not_available')

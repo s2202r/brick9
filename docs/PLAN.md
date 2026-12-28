@@ -135,6 +135,10 @@ Built, asked by the user. Tables `care_*`; screens `/property-care`, `/my-proper
 
 Built, asked by the user. Tables `trades`, `tenant_trades`, `offerings`, `works`, `trade_periods`; screens `/services`, `/works`, `/professionals`, `/app/services`, `/app/settings/business`, `/admin/trades`; decisions in `docs/GAPS.md` H47; tests in `supabase/tests/20_trades.test.sql`, `tests/unit/trades.test.ts` and `tests/e2e/trades.spec.ts`.
 
+## After the phases: rent, quotations and reviews
+
+Built, asked by the user. New columns on `plots` and `deals`; tables `quotes`, `customer_links`, `reviews`; screens `/app/quotes`, `/app/reviews`, `/quote/<link>`, `/review/<link>`, `/admin/reviews`; decisions in `docs/GAPS.md` H48 to H50; tests in `supabase/tests/21_rent_quotes_reviews.test.sql`, `tests/unit/quotes.test.ts` and `tests/e2e/rent-quotes-reviews.spec.ts`.
+
 ## Database tests
 
 They run on the real local Supabase stack (`npm run test:db`), not on a stand-in.

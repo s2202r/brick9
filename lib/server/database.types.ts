@@ -583,6 +583,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"customer_links": {
+                  Row: {
+                    "created_at": string,"deal_id": string | null,"id": string,"quote_id": string | null,"revoked_at": string | null,"tenant_id": string,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"deal_id"?: string | null,"id"?: string,"quote_id"?: string | null,"revoked_at"?: string | null,"tenant_id": string,"token_hash": string
+                  }
+                  Update: {
+                    "created_at"?: string,"deal_id"?: string | null,"id"?: string,"quote_id"?: string | null,"revoked_at"?: string | null,"tenant_id"?: string,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_links_tenant_id_deal_id_fkey"
+      columns: ["tenant_id","deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "customer_links_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "customer_links_tenant_id_quote_id_fkey"
+      columns: ["tenant_id","quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"deal_receipts": {
                   Row: {
                     "amount_paise": number,"created_at": string,"deal_id": string,"id": string,"received_on": string,"recorded_by_membership_id": string,"side": string,"tenant_id": string,"updated_at": string
@@ -631,14 +663,14 @@ isOneToOne: false
                   ]
                 },"deals": {
                   Row: {
-                    "created_at": string,"created_by_membership_id": string,"id": string,"lead_id": string,"plot_id": string,"price_paise": number,"status": string,"tenant_id": string,"updated_at": string
+                    "created_at": string,"created_by_membership_id": string,"ended_at": string | null,"for_rent": boolean,"id": string,"lead_id": string,"plot_id": string,"price_paise": number,"status": string,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by_membership_id": string,"id"?: string,"lead_id": string,"plot_id": string,"price_paise": number,"status"?: string,"tenant_id": string,"updated_at"?: string
+                    "created_at"?: string,"created_by_membership_id": string,"ended_at"?: string | null,"for_rent"?: boolean,"id"?: string,"lead_id": string,"plot_id": string,"price_paise": number,"status"?: string,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by_membership_id"?: string,"id"?: string,"lead_id"?: string,"plot_id"?: string,"price_paise"?: number,"status"?: string,"tenant_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by_membership_id"?: string,"ended_at"?: string | null,"for_rent"?: boolean,"id"?: string,"lead_id"?: string,"plot_id"?: string,"price_paise"?: number,"status"?: string,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -683,14 +715,14 @@ isOneToOne: false
                   ]
                 },"enquiries": {
                   Row: {
-                    "amount_paise": number | null,"consent": string,"created_at": string,"handled_at": string | null,"handled_by_membership_id": string | null,"id": string,"job_title": string,"kind": string,"lead_id": string | null,"location_id": string | null,"message": string,"name": string,"phone": string,"property_type": string | null,"status": string,"tenant_id": string
+                    "amount_paise": number | null,"consent": string,"created_at": string,"for_rent": boolean,"handled_at": string | null,"handled_by_membership_id": string | null,"id": string,"job_title": string,"kind": string,"lead_id": string | null,"location_id": string | null,"message": string,"name": string,"phone": string,"property_type": string | null,"status": string,"tenant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paise"?: number | null,"consent": string,"created_at"?: string,"handled_at"?: string | null,"handled_by_membership_id"?: string | null,"id"?: string,"job_title"?: string,"kind": string,"lead_id"?: string | null,"location_id"?: string | null,"message"?: string,"name": string,"phone": string,"property_type"?: string | null,"status"?: string,"tenant_id": string
+                    "amount_paise"?: number | null,"consent": string,"created_at"?: string,"for_rent"?: boolean,"handled_at"?: string | null,"handled_by_membership_id"?: string | null,"id"?: string,"job_title"?: string,"kind": string,"lead_id"?: string | null,"location_id"?: string | null,"message"?: string,"name": string,"phone": string,"property_type"?: string | null,"status"?: string,"tenant_id": string
                   }
                   Update: {
-                    "amount_paise"?: number | null,"consent"?: string,"created_at"?: string,"handled_at"?: string | null,"handled_by_membership_id"?: string | null,"id"?: string,"job_title"?: string,"kind"?: string,"lead_id"?: string | null,"location_id"?: string | null,"message"?: string,"name"?: string,"phone"?: string,"property_type"?: string | null,"status"?: string,"tenant_id"?: string
+                    "amount_paise"?: number | null,"consent"?: string,"created_at"?: string,"for_rent"?: boolean,"handled_at"?: string | null,"handled_by_membership_id"?: string | null,"id"?: string,"job_title"?: string,"kind"?: string,"lead_id"?: string | null,"location_id"?: string | null,"message"?: string,"name"?: string,"phone"?: string,"property_type"?: string | null,"status"?: string,"tenant_id"?: string
                   }
                   Relationships: [
                     {
@@ -1287,14 +1319,14 @@ isOneToOne: false
                   ]
                 },"plots": {
                   Row: {
-                    "approx_lat": number | null,"approx_lng": number | null,"asking_paise": number | null,"bathrooms": number | null,"bedrooms": number | null,"built_sqm": number | null,"code": string,"created_at": string,"created_by": string | null,"depth_m": number | null,"description": string,"developer": string | null,"facing": Database["public"]['Enums']["facing"] | null,"floor_no": number | null,"floors": number | null,"front_m": number | null,"furnishing": string | null,"id": string,"inside_municipal": boolean | null,"land_use": Database["public"]['Enums']["land_use"] | null,"launch_on": string | null,"location_id": string,"name": string | null,"parking": number | null,"possession_on": string | null,"price_paise": number | null,"price_to_paise": number | null,"project_id": string | null,"property_type": Database["public"]['Enums']["property_type"],"published_at": string | null,"rate_paise": number | null,"rera_not_needed_reason": string | null,"rera_project_number": string | null,"road_width_m": number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"stage": Database["public"]['Enums']["project_stage"] | null,"status": Database["public"]['Enums']["plot_status"],"tenant_id": string,"unit_count": number | null,"unit_types": (Database["public"]['Enums']["property_type"])[],"updated_at": string
+                    "approx_lat": number | null,"approx_lng": number | null,"asking_paise": number | null,"bathrooms": number | null,"bedrooms": number | null,"built_sqm": number | null,"code": string,"created_at": string,"created_by": string | null,"deposit_paise": number | null,"depth_m": number | null,"description": string,"developer": string | null,"facing": Database["public"]['Enums']["facing"] | null,"floor_no": number | null,"floors": number | null,"for_rent": boolean,"front_m": number | null,"furnishing": string | null,"id": string,"inside_municipal": boolean | null,"land_use": Database["public"]['Enums']["land_use"] | null,"launch_on": string | null,"location_id": string,"maintenance_paise": number | null,"min_months": number | null,"name": string | null,"parking": number | null,"possession_on": string | null,"price_paise": number | null,"price_to_paise": number | null,"project_id": string | null,"property_type": Database["public"]['Enums']["property_type"],"published_at": string | null,"rate_paise": number | null,"rera_not_needed_reason": string | null,"rera_project_number": string | null,"road_width_m": number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"stage": Database["public"]['Enums']["project_stage"] | null,"status": Database["public"]['Enums']["plot_status"],"tenant_id": string,"unit_count": number | null,"unit_types": (Database["public"]['Enums']["property_type"])[],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approx_lat"?: number | null,"approx_lng"?: number | null,"asking_paise"?: number | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_sqm"?: number | null,"code": string,"created_at"?: string,"created_by"?: string | null,"depth_m"?: number | null,"description"?: string,"developer"?: string | null,"facing"?: Database["public"]['Enums']["facing"] | null,"floor_no"?: number | null,"floors"?: number | null,"front_m"?: number | null,"furnishing"?: string | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"launch_on"?: string | null,"location_id": string,"name"?: string | null,"parking"?: number | null,"possession_on"?: string | null,"price_paise"?: number | null,"price_to_paise"?: number | null,"project_id"?: string | null,"property_type"?: Database["public"]['Enums']["property_type"],"published_at"?: string | null,"rate_paise"?: number | null,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"stage"?: Database["public"]['Enums']["project_stage"] | null,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id": string,"unit_count"?: number | null,"unit_types"?: (Database["public"]['Enums']["property_type"])[],"updated_at"?: string
+                    "approx_lat"?: number | null,"approx_lng"?: number | null,"asking_paise"?: number | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_sqm"?: number | null,"code": string,"created_at"?: string,"created_by"?: string | null,"deposit_paise"?: number | null,"depth_m"?: number | null,"description"?: string,"developer"?: string | null,"facing"?: Database["public"]['Enums']["facing"] | null,"floor_no"?: number | null,"floors"?: number | null,"for_rent"?: boolean,"front_m"?: number | null,"furnishing"?: string | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"launch_on"?: string | null,"location_id": string,"maintenance_paise"?: number | null,"min_months"?: number | null,"name"?: string | null,"parking"?: number | null,"possession_on"?: string | null,"price_paise"?: number | null,"price_to_paise"?: number | null,"project_id"?: string | null,"property_type"?: Database["public"]['Enums']["property_type"],"published_at"?: string | null,"rate_paise"?: number | null,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered": number,"size_sqm": number,"size_unit_id": string,"stage"?: Database["public"]['Enums']["project_stage"] | null,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id": string,"unit_count"?: number | null,"unit_types"?: (Database["public"]['Enums']["property_type"])[],"updated_at"?: string
                   }
                   Update: {
-                    "approx_lat"?: number | null,"approx_lng"?: number | null,"asking_paise"?: number | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_sqm"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"depth_m"?: number | null,"description"?: string,"developer"?: string | null,"facing"?: Database["public"]['Enums']["facing"] | null,"floor_no"?: number | null,"floors"?: number | null,"front_m"?: number | null,"furnishing"?: string | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"launch_on"?: string | null,"location_id"?: string,"name"?: string | null,"parking"?: number | null,"possession_on"?: string | null,"price_paise"?: number | null,"price_to_paise"?: number | null,"project_id"?: string | null,"property_type"?: Database["public"]['Enums']["property_type"],"published_at"?: string | null,"rate_paise"?: number | null,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered"?: number,"size_sqm"?: number,"size_unit_id"?: string,"stage"?: Database["public"]['Enums']["project_stage"] | null,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id"?: string,"unit_count"?: number | null,"unit_types"?: (Database["public"]['Enums']["property_type"])[],"updated_at"?: string
+                    "approx_lat"?: number | null,"approx_lng"?: number | null,"asking_paise"?: number | null,"bathrooms"?: number | null,"bedrooms"?: number | null,"built_sqm"?: number | null,"code"?: string,"created_at"?: string,"created_by"?: string | null,"deposit_paise"?: number | null,"depth_m"?: number | null,"description"?: string,"developer"?: string | null,"facing"?: Database["public"]['Enums']["facing"] | null,"floor_no"?: number | null,"floors"?: number | null,"for_rent"?: boolean,"front_m"?: number | null,"furnishing"?: string | null,"id"?: string,"inside_municipal"?: boolean | null,"land_use"?: Database["public"]['Enums']["land_use"] | null,"launch_on"?: string | null,"location_id"?: string,"maintenance_paise"?: number | null,"min_months"?: number | null,"name"?: string | null,"parking"?: number | null,"possession_on"?: string | null,"price_paise"?: number | null,"price_to_paise"?: number | null,"project_id"?: string | null,"property_type"?: Database["public"]['Enums']["property_type"],"published_at"?: string | null,"rate_paise"?: number | null,"rera_not_needed_reason"?: string | null,"rera_project_number"?: string | null,"road_width_m"?: number | null,"size_entered"?: number,"size_sqm"?: number,"size_unit_id"?: string,"stage"?: Database["public"]['Enums']["project_stage"] | null,"status"?: Database["public"]['Enums']["plot_status"],"tenant_id"?: string,"unit_count"?: number | null,"unit_types"?: (Database["public"]['Enums']["property_type"])[],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1369,6 +1401,44 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"quotes": {
+                  Row: {
+                    "accepted_text": string,"answered_at": string | null,"created_at": string,"created_by_membership_id": string,"customer_name": string,"done_at": string | null,"enquiry_id": string | null,"erased_at": string | null,"flagged": boolean,"gst_bps": number,"gst_paise": number,"id": string,"items": NonNullable<Json>,"number": number,"phone": string | null,"place": string,"replaces_id": string | null,"sent_at": string | null,"stages": NonNullable<Json>,"status": string,"subtotal_paise": number,"tenant_id": string,"terms": string,"title": string,"total_paise": number,"updated_at": string,"valid_until": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_text"?: string,"answered_at"?: string | null,"created_at"?: string,"created_by_membership_id": string,"customer_name": string,"done_at"?: string | null,"enquiry_id"?: string | null,"erased_at"?: string | null,"flagged"?: boolean,"gst_bps"?: number,"gst_paise": number,"id"?: string,"items": NonNullable<Json>,"number": number,"phone"?: string | null,"place"?: string,"replaces_id"?: string | null,"sent_at"?: string | null,"stages"?: NonNullable<Json>,"status"?: string,"subtotal_paise": number,"tenant_id": string,"terms"?: string,"title": string,"total_paise": number,"updated_at"?: string,"valid_until": string
+                  }
+                  Update: {
+                    "accepted_text"?: string,"answered_at"?: string | null,"created_at"?: string,"created_by_membership_id"?: string,"customer_name"?: string,"done_at"?: string | null,"enquiry_id"?: string | null,"erased_at"?: string | null,"flagged"?: boolean,"gst_bps"?: number,"gst_paise"?: number,"id"?: string,"items"?: NonNullable<Json>,"number"?: number,"phone"?: string | null,"place"?: string,"replaces_id"?: string | null,"sent_at"?: string | null,"stages"?: NonNullable<Json>,"status"?: string,"subtotal_paise"?: number,"tenant_id"?: string,"terms"?: string,"title"?: string,"total_paise"?: number,"updated_at"?: string,"valid_until"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "quotes_enquiry_id_fkey"
+      columns: ["enquiry_id"]
+isOneToOne: false
+      referencedRelation: "enquiries"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_tenant_id_created_by_membership_id_fkey"
+      columns: ["tenant_id","created_by_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "quotes_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "quotes_tenant_id_replaces_id_fkey"
+      columns: ["tenant_id","replaces_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
                 },"rate_limits": {
                   Row: {
                     "hits": number,"key": string,"window_start": string
@@ -1382,6 +1452,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"reviews": {
+                  Row: {
+                    "asked_at": string | null,"asked_text": string,"body": string,"care_client_id": string | null,"consent": string,"created_at": string,"deal_id": string | null,"hidden_at": string | null,"hidden_reason": string,"id": string,"phone": string,"quote_id": string | null,"replied_at": string | null,"reply": string,"shown_name": string,"stars": number,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "asked_at"?: string | null,"asked_text"?: string,"body"?: string,"care_client_id"?: string | null,"consent": string,"created_at"?: string,"deal_id"?: string | null,"hidden_at"?: string | null,"hidden_reason"?: string,"id"?: string,"phone": string,"quote_id"?: string | null,"replied_at"?: string | null,"reply"?: string,"shown_name": string,"stars": number,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "asked_at"?: string | null,"asked_text"?: string,"body"?: string,"care_client_id"?: string | null,"consent"?: string,"created_at"?: string,"deal_id"?: string | null,"hidden_at"?: string | null,"hidden_reason"?: string,"id"?: string,"phone"?: string,"quote_id"?: string | null,"replied_at"?: string | null,"reply"?: string,"shown_name"?: string,"stars"?: number,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reviews_tenant_id_care_client_id_fkey"
+      columns: ["tenant_id","care_client_id"]
+isOneToOne: false
+      referencedRelation: "care_clients"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "reviews_tenant_id_deal_id_fkey"
+      columns: ["tenant_id","deal_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "reviews_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reviews_tenant_id_quote_id_fkey"
+      columns: ["tenant_id","quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
+      referencedColumns: ["tenant_id","id"]
+    }
                   ]
                 },"site_items": {
                   Row: {
@@ -1491,14 +1599,14 @@ isOneToOne: false
                   ]
                 },"tenant_rates": {
                   Row: {
-                    "agent_share_company_bps": number | null,"agent_share_own_bps": number,"buyer_brokerage_bps": number,"created_at": string,"seller_brokerage_bps": number,"tenant_id": string,"updated_at": string
+                    "agent_share_company_bps": number | null,"agent_share_own_bps": number,"buyer_brokerage_bps": number,"created_at": string,"rent_buyer_bps": number,"rent_seller_bps": number,"seller_brokerage_bps": number,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agent_share_company_bps"?: number | null,"agent_share_own_bps"?: number,"buyer_brokerage_bps"?: number,"created_at"?: string,"seller_brokerage_bps"?: number,"tenant_id": string,"updated_at"?: string
+                    "agent_share_company_bps"?: number | null,"agent_share_own_bps"?: number,"buyer_brokerage_bps"?: number,"created_at"?: string,"rent_buyer_bps"?: number,"rent_seller_bps"?: number,"seller_brokerage_bps"?: number,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "agent_share_company_bps"?: number | null,"agent_share_own_bps"?: number,"buyer_brokerage_bps"?: number,"created_at"?: string,"seller_brokerage_bps"?: number,"tenant_id"?: string,"updated_at"?: string
+                    "agent_share_company_bps"?: number | null,"agent_share_own_bps"?: number,"buyer_brokerage_bps"?: number,"created_at"?: string,"rent_buyer_bps"?: number,"rent_seller_bps"?: number,"seller_brokerage_bps"?: number,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1864,11 +1972,22 @@ isOneToOne: false
 "adjust_credits":
 { Args: { "p_delta": number,"p_note": string,"p_tenant": string }; Returns: undefined
                            },
+"admin_reviews":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "asked_text": string,"body": string,"created_at": string,"hidden_reason": string,"id": string,"reply": string,"shown_name": string,"stars": number,"tenant": string
+            }[]
+                           },
 "admin_tenants":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "admin_verification":
 { Args: { "p_tenant": string }; Returns: Json
+                           },
+"answer_quote":
+{ Args: { "p_tenant": string,"p_text": string,"p_token": string,"p_total": number,"p_user": string,"p_yes": boolean }; Returns: undefined
+                           },
+"answer_review":
+{ Args: { "p_ask": string,"p_reply": string,"p_review": string,"p_tenant": string }; Returns: undefined
                            },
 "answer_transfer":
 { Args: { "p_answer": string,"p_approve": boolean,"p_transfer": string }; Returns: undefined
@@ -1992,6 +2111,9 @@ isOneToOne: false
 "drop_push":
 { Args: { "p_endpoint": string,"p_tenant": string }; Returns: undefined
                            },
+"end_tenancy":
+{ Args: { "p_deal": string,"p_tenant": string }; Returns: undefined
+                           },
 "enquiry_to_lead":
 { Args: { "p_area": string,"p_enquiry": string,"p_tenant": string }; Returns: Json
                            },
@@ -2016,6 +2138,9 @@ isOneToOne: false
 "grant_support":
 { Args: { "p_hours": number,"p_reason": string,"p_tenant": string }; Returns: undefined
                            },
+"hide_review":
+{ Args: { "p_reason": string,"p_review": string }; Returns: undefined
+                           },
 "hide_trade":
 { Args: { "p_tenant": string,"p_trade": string }; Returns: undefined
                            },
@@ -2027,6 +2152,9 @@ isOneToOne: false
                            },
 "issue_care_link":
 { Args: { "p_client": string,"p_hash": string,"p_tenant": string }; Returns: string
+                           },
+"issue_review_link":
+{ Args: { "p_deal": string,"p_hash": string,"p_tenant": string }; Returns: string
                            },
 "issue_visit_link":
 { Args: { "p_device": string,"p_tenant": string,"p_token_hash": string,"p_visit": string }; Returns: undefined
@@ -2066,6 +2194,9 @@ isOneToOne: false
                            },
 "move_lead":
 { Args: { "p_lead": string,"p_stage": Database["public"]['Enums']["lead_stage"],"p_tenant": string }; Returns: undefined
+                           },
+"move_quote":
+{ Args: { "p_quote": string,"p_tenant": string,"p_to": string }; Returns: undefined
                            },
 "my_tenants":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -2161,6 +2292,9 @@ isOneToOne: false
 "quote_care_job":
 { Args: { "p_job": string,"p_price": number,"p_tenant": string,"p_words": string }; Returns: undefined
                            },
+"quote_page":
+{ Args: { "p_tenant": string,"p_token": string }; Returns: Json
+                           },
 "read_alert":
 { Args: { "p_alert": string,"p_tenant": string }; Returns: undefined
                            },
@@ -2230,6 +2364,9 @@ isOneToOne: false
 "reveal_phone":
 { Args: { "p_lead": string,"p_reason": string,"p_tenant": string }; Returns: string
                            },
+"review_page":
+{ Args: { "p_tenant": string,"p_token": string }; Returns: Json
+                           },
 "revoke_invite":
 { Args: { "p_invite": string,"p_tenant": string }; Returns: undefined
                            },
@@ -2281,6 +2418,12 @@ isOneToOne: false
 "save_push":
 { Args: { "p_auth": string,"p_endpoint": string,"p_lang": string,"p_p256dh": string,"p_tenant": string }; Returns: undefined
                            },
+"save_quote":
+{ Args: { "p_enquiry": string,"p_gst_bps": number,"p_items": Json,"p_name": string,"p_phone": string,"p_place": string,"p_quote": string,"p_replaces": string,"p_stages": Json,"p_tenant": string,"p_terms": string,"p_title": string,"p_valid": string }; Returns: string
+                           },
+"save_review":
+{ Args: { "p_body": string,"p_consent": string,"p_name": string,"p_stars": number,"p_tenant": string,"p_token": string,"p_user": string }; Returns: undefined
+                           },
 "save_trade":
 { Args: { "p_active": boolean,"p_name_en": string,"p_name_hi": string,"p_slug": string,"p_sort": number,"p_trade": string }; Returns: undefined
                            },
@@ -2291,7 +2434,10 @@ isOneToOne: false
 { Args: { "p_job": string,"p_tenant": string }; Returns: undefined
                            },
 "send_enquiry":
-{ Args: { "p_amount": number,"p_area": string,"p_consent": string,"p_host": string,"p_job": string,"p_kind": string,"p_message": string,"p_name": string,"p_phone": string,"p_tenant": string,"p_type": string }; Returns: undefined
+{ Args: { "p_amount": number,"p_area": string,"p_consent": string,"p_host": string,"p_job": string,"p_kind": string,"p_message": string,"p_name": string,"p_phone": string,"p_rent"?: boolean,"p_tenant": string,"p_type": string }; Returns: undefined
+                           },
+"send_quote":
+{ Args: { "p_hash": string,"p_quote": string,"p_tenant": string }; Returns: string
                            },
 "send_visit_link":
 { Args: { "p_device": string,"p_tenant": string,"p_visit": string }; Returns: string

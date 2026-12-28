@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { Hologram } from '@/components/art/hologram'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { cardGrid, PlotCard, ProjectCard } from '@/components/public/plot-card'
+import { RatingLine, ReviewCard } from '@/components/public/stars'
 import { Offerings, WorkCard } from '@/components/public/trades'
 import { QuickSearch } from '@/components/public/quick-search'
 import { Button } from '@/components/ui/button'
@@ -135,6 +136,14 @@ export default async function Home({ params }: Props) {
               <p className="mt-4 max-w-[52ch] text-lg text-ink-soft lg:text-xl">{t('pages.careText', { tenant: site.name })}</p>
               <Button asChild size="lg" className="mt-6"><Link href="/property-care">{t('home.careLink')}<ArrowRight aria-hidden /></Link></Button>
             </div>
+          </section>
+        )}
+
+        {info.reviews.length > 0 && (
+          <section className={wide}>
+            {heading(t('review.title'), more('/testimonials', t('review.all')))}
+            <RatingLine rating={info.rating} t={t} className="-mt-3 mb-6 text-lg" />
+            <ul className={cardGrid}>{info.reviews.filter((r) => r.body).concat(info.reviews.filter((r) => !r.body)).slice(0, 3).map((r) => <li key={r.id}><ReviewCard review={r} t={t} tenant={site.name} /></li>)}</ul>
           </section>
         )}
 

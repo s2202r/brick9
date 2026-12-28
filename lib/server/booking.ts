@@ -18,11 +18,18 @@ export async function chosenPlots(tenantId: string, text: string | undefined): P
   return (await Promise.all(codes.map((c) => livePlot(tenantId, c)))).filter((p) => p !== null)
 }
 
+type Fees = { buyerBps: number; rentBps: number }
+/** What the dealer takes: a part of the price from who buys, a part of one month's rent from who rents. */
+export const feeLines = (plots: { forRent: boolean }[], fees: Fees, site: Site, t: Translate): string[] => [
+  ...(plots.some((p) => !p.forRent) ? [t('buyer.line.brokerage', { percent: bpsToPercent(fees.buyerBps), tenant: site.name })] : []),
+  ...(plots.some((p) => p.forRent) ? [t('buyer.line.rentFee', { percent: bpsToPercent(fees.rentBps), tenant: site.name })] : []),
+]
+
 /** What the buyer agrees to, apart from the date and time they pick. The same lines are shown and stored. */
-export function bookingLines(plots: PlotDetail[], buyerBps: number, site: Site, t: Translate): string[] {
+export function bookingLines(plots: PlotDetail[], fees: Fees, site: Site, t: Translate): string[] {
   return [
     ...plots.map((p) => t('buyer.line.plot', { code: p.code.toUpperCase(), what: kindText(p, t), size: `${p.size.toLocaleString('en-IN')} ${t.place(p.unit)}`, place: `${t.place(p.area)}, ${t.place(p.city)}`, price: priceText(p, t) })),
-    t('buyer.line.brokerage', { percent: bpsToPercent(buyerBps), tenant: site.name }),
+    ...feeLines(plots, fees, site, t),
   ]
 }
 
@@ -34,15 +41,16 @@ export const landSqm = (p: PlotDetail) => (traits(p.type).land ? p.sqm : 0)
 
 /** The rules that matter for this buyer. `inside` is null until they say where they live, and then every notice shows. */
 export function rulesFor(plots: PlotDetail[], inside: boolean | null): { state: PlotDetail['state']; plot: PlotDetail; result: RuleResult }[] {
-  return plots.map((p) => ({
+  // Those rules are about buying land.
+  return plots.filter((p) => !p.forRent).map((p) => ({
     state: p.state, plot: p,
     result: applicableRules(p.rules, { locationIds: p.rules.map((r) => r.locationId), stateId: p.state.id, buyerStateId: inside ? p.state.id : null, landUse: p.landUse, insideMunicipal: p.insideMunicipal, sqm: landSqm(p), today: p.today }),
   }))
 }
 
 const mine = z.object({
-  status: z.enum(VISIT_STATUSES), date: z.string(), slot: z.string(), from: z.string(), to: z.string(), mode: z.enum(['on_site', 'video']), mayChange: z.boolean(), agent: z.string().nullable(), buyerBps: z.number(),
-  plots: z.array(z.object({ id: z.string(), code: z.string(), size: z.number(), unit: z.string(), pricePaise: z.number().nullable(), area: z.string(), city: z.string(), type: z.enum(PROPERTY_TYPES).default('plot'), name: z.string().nullable().default(null), bedrooms: z.number().nullable().default(null) })),
+  status: z.enum(VISIT_STATUSES), date: z.string(), slot: z.string(), from: z.string(), to: z.string(), mode: z.enum(['on_site', 'video']), mayChange: z.boolean(), agent: z.string().nullable(), buyerBps: z.number(), rentBps: z.number(),
+  plots: z.array(z.object({ id: z.string(), code: z.string(), size: z.number(), unit: z.string(), pricePaise: z.number().nullable(), area: z.string(), city: z.string(), type: z.enum(PROPERTY_TYPES).default('plot'), name: z.string().nullable().default(null), bedrooms: z.number().nullable().default(null), forRent: z.boolean().default(false) })),
 })
 /** One visit, for whoever holds its private link. */
 export const myVisit = cache(async (tenantId: string, token: string) => {

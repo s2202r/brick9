@@ -28,7 +28,7 @@ function cached<A extends string[], T>(name: string, read: (tenantId: string, ..
       if (error) throw new Error(`${name} failed: ${error.message}`)
       return data
     }, // Raise the number when a shape changes: rows kept by the release before must not be read by this one.
-    ['public-2', name, tenantId, ...args], { tags: [tenantTag(tenantId)], revalidate: 60 })
+    ['public-3', name, tenantId, ...args], { tags: [tenantTag(tenantId)], revalidate: 60 })
     return schema.parse(await get())
   })
 }
@@ -42,6 +42,7 @@ const listed = z.object({
   // A new field needs a default: for a minute after a release the cache still holds rows saved without it.
   type: z.enum(PROPERTY_TYPES).default('plot'), bedrooms: z.number().nullable().default(null), bathrooms: z.number().nullable().default(null), floorNo: z.number().nullable().default(null), floors: z.number().nullable().default(null), parking: z.number().nullable().default(null), furnishing: z.enum(FURNISHINGS).nullable().default(null), builtSqm: z.number().nullable().default(null),
   name: z.string().nullable().default(null), developer: z.string().nullable().default(null), stage: z.enum(PROJECT_STAGES).nullable().default(null), unitTypes: z.array(z.enum(PROPERTY_TYPES)).default([]), priceToPaise: z.number().nullable().default(null), unitCount: z.number().nullable().default(null), launchOn: z.string().nullable().default(null), possessionOn: z.string().nullable().default(null),
+  forRent: z.boolean().default(false), depositPaise: z.number().nullable().default(null), maintenancePaise: z.number().nullable().default(null), minMonths: z.number().nullable().default(null),
   project: z.object({ id: z.string(), code: z.string(), name: z.string() }).nullable().default(null),
 }) satisfies z.ZodType<PublicPlot>
 
@@ -64,17 +65,20 @@ const offer = z.object({ name: z.string(), pricePaise: z.number().nullable(), pe
 const tradeShape = z.object({ id: z.string(), slug: z.string(), ...named, offerings: z.array(offer.extend({ id: z.string(), detail: z.string() })) })
 const place3d = z.object({ land: z.enum(LANDS), weather: z.enum(WEATHERS) })
 const sceneShape = z.object({ home: place3d, head: place3d.nullable() }).default({ home: PLAIN, head: null })
+const ratingShape = z.object({ n: z.number(), stars: z.number() }).nullable().default(null)
 const info = z.object({
   scene: sceneShape,
   social: z.object({ instagram: z.string(), facebook: z.string(), youtube: z.string(), x: z.string(), linkedin: z.string() }).partial().default({}),
   about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), pages: z.array(z.string()).default([]), testimonials: z.array(item).default([]), jobs: z.array(item).default([]), units: z.array(z.object({ ...named, factor: z.number() })).default([]),
   services: z.array(z.object({ id: z.string(), kind: z.enum(CARE_SERVICES), name: z.string(), detail: z.string(), pricePaise: z.number().nullable(), months: z.number().nullable() })).default([]),
+  rating: ratingShape, reviews: z.array(z.object({ id: z.string(), stars: z.number(), body: z.string(), name: z.string(), reply: z.string(), on: z.string(), about: z.enum(['quote', 'deal', 'care']) })).default([]),
   trades: z.array(tradeShape).default([]), works: z.array(z.object({ id: z.string(), title: z.string(), detail: z.string(), place: z.string(), year: z.number().nullable(), photos: z.number(), trade: z.string() })).default([]),
   heroModel: z.enum(HERO_MODELS).default('town'), heroPlots: z.array(z.string()).default([]), assetVersion: z.number(), areaTitle: z.string(),
   rera: z.array(z.object({ number: z.string(), ...named })), cities: z.array(city),
 })
 export type SiteInfo = z.infer<typeof info>
 export type SiteTrade = SiteInfo['trades'][number]
+export type SiteReview = SiteInfo['reviews'][number]
 export type SiteWork = SiteInfo['works'][number]
 
 export const siteInfo = cached('site', (t) => serviceClient().rpc('public_site', { p_tenant: t }), info)
@@ -115,7 +119,7 @@ export async function readPlatformPicture(what: string): Promise<Buffer | null> 
 }
 
 const step = z.object({ ...named, slug: z.string(), level: z.enum(['state', 'district', 'city', 'area']) })
-const dealer = z.object({ role: z.enum(PROPERTY_ROLES).default('dealer'), name: z.string(), host: z.string(), logo: z.boolean(), version: z.number(), accent: z.string(), live: z.number(), verifiedOn: z.string().nullable(), checks: z.array(z.enum(DEALER_CHECKS)), places: z.array(z.object(named)) })
+const dealer = z.object({ role: z.enum(PROPERTY_ROLES).default('dealer'), name: z.string(), host: z.string(), rating: ratingShape, logo: z.boolean(), version: z.number(), accent: z.string(), live: z.number(), verifiedOn: z.string().nullable(), checks: z.array(z.enum(DEALER_CHECKS)), places: z.array(z.object(named)) })
 const directory = z.object({
   path: z.array(step), shown: z.array(step), children: z.array(z.object({ ...named, slug: z.string(), dealers: z.number() })), dealers: z.array(dealer),
   plots: z.array(listed.extend({ lat: z.null().default(null), lng: z.null().default(null), dealer: z.object({ name: z.string(), host: z.string(), verified: z.boolean() }) })),
@@ -137,7 +141,7 @@ export async function searchDealers(text: string) {
   return hits.parse(data)
 }
 
-const professional = z.object({ name: z.string(), host: z.string(), logo: z.boolean(), version: z.number(), accent: z.string(), verifiedOn: z.string().nullable(), checks: z.array(z.enum(DEALER_CHECKS)), works: z.number(), trades: z.array(z.object(named)), offerings: z.array(offer), places: z.array(z.object(named)) })
+const professional = z.object({ name: z.string(), host: z.string(), logo: z.boolean(), version: z.number(), accent: z.string(), verifiedOn: z.string().nullable(), checks: z.array(z.enum(DEALER_CHECKS)), works: z.number(), rating: ratingShape, trades: z.array(z.object(named)), offerings: z.array(offer), places: z.array(z.object(named)) })
 const professionals = z.object({
   trade: z.object({ ...named, slug: z.string() }).nullable(), path: z.array(step), shown: z.array(step), trades: z.array(z.object({ ...named, slug: z.string(), n: z.number() })),
   children: z.array(z.object({ ...named, slug: z.string(), n: z.number() })), people: z.array(professional),
@@ -159,7 +163,7 @@ export async function searchProfessionals(text: string, trade: string | null) {
   return proHits.parse(data)
 }
 
-const openTimes = z.object({ buyerBps: z.number(), slots: z.array(z.object({ id: z.string(), date: z.string(), from: z.string(), to: z.string(), full: z.boolean() })) })
+const openTimes = z.object({ buyerBps: z.number(), rentBps: z.number(), slots: z.array(z.object({ id: z.string(), date: z.string(), from: z.string(), to: z.string(), full: z.boolean() })) })
 export type OpenSlot = z.infer<typeof openTimes>['slots'][number]
 /** Never cached: a seat may go at any moment. */
 export async function openSlots(tenantId: string) {

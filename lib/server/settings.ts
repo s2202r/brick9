@@ -23,8 +23,10 @@ export async function saveSlot(_: ActionState, form: FormData): Promise<ActionSt
   return error ? dbFail(error) : saved()
 }
 
+// A part of one month's rent: 100 is a whole month.
+const monthPart = z.coerce.number().min(0).max(300)
 const ratesSchema = z.object({
-  buyer: percent, seller: percent, own: percent, company: z.preprocess((v) => (v === '' ? null : v), percent.nullable()),
+  buyer: percent, seller: percent, own: percent, company: z.preprocess((v) => (v === '' ? null : v), percent.nullable()), rent_buyer: monthPart, rent_seller: monthPart,
   claim_days: z.coerce.number().int().min(1).max(365), max_leads: z.coerce.number().int().min(1).max(500),
 })
 
@@ -36,6 +38,7 @@ export async function saveRates(_: ActionState, form: FormData): Promise<ActionS
   const v = input.data
   const rates = await staff.db.from('tenant_rates').update({
     buyer_brokerage_bps: percentToBps(v.buyer), seller_brokerage_bps: percentToBps(v.seller), agent_share_own_bps: percentToBps(v.own), agent_share_company_bps: v.company === null ? null : percentToBps(v.company),
+    rent_buyer_bps: percentToBps(v.rent_buyer), rent_seller_bps: percentToBps(v.rent_seller),
   }).eq('tenant_id', staff.site.tenantId)
   if (rates.error) return dbFail(rates.error)
   const { error } = await staff.db.from('tenant_settings').update({ lead_claim_days: v.claim_days, max_leads_per_agent_day: v.max_leads }).eq('tenant_id', staff.site.tenantId)

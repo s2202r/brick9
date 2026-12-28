@@ -19,7 +19,7 @@ export default async function NewLead({ params, searchParams }: { params: Promis
   if (!staff) return <PermissionDenied />
   const [areas, plots] = await Promise.all([
     staff.db.from('tenant_locations').select('location_id, locations!inner(name_en, name_hi, level, parent:parent_id(name_en, name_hi))').eq('tenant_id', site.tenantId).eq('locations.level', 'area').order('sort_order'),
-    staff.db.from('plots').select('id, code, property_type, name, bedrooms, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).in('status', ['published', 'paused']).order('created_at', { ascending: false }).limit(200),
+    staff.db.from('plots').select('id, code, property_type, for_rent, name, bedrooms, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).in('status', ['published', 'paused']).order('created_at', { ascending: false }).limit(200),
   ])
   if (areas.error ?? plots.error) throw new Error((areas.error ?? plots.error)!.message)
   const isAgent = staff.membership.role === 'agent'

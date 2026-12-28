@@ -16,7 +16,7 @@ export const PROJECT_STAGES = ['coming_soon', 'new_launch', 'under_construction'
 export type ProjectStage = (typeof PROJECT_STAGES)[number]
 export const FURNISHINGS = ['unfurnished', 'semi', 'full'] as const
 
-/** Papers that must be checked, with a document, before a listing can go live. Which two depends on what is sold; the database decides the same way. */
+/** Papers that must be checked, with a document, before a listing can go live. Which ones depends on what is offered, and to rent only the ownership matters; the database decides the same way. */
 export const PAPER_KINDS = ['layout_approval', 'building_approval', 'title'] as const
 export type PaperKind = (typeof PAPER_KINDS)[number]
-export const papersFor = (type: PropertyType): PaperKind[] => (type === 'plot' || type === 'project' ? ['layout_approval', 'title'] : ['building_approval', 'title'])
+export const papersFor = (type: PropertyType, rent = false): PaperKind[] => (rent ? ['title'] : type === 'plot' || type === 'project' ? ['layout_approval', 'title'] : ['building_approval', 'title'])

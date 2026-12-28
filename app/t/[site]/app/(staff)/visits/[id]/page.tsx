@@ -36,7 +36,7 @@ export default async function Visit({ params }: { params: Promise<{ site: string
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
   const { data: v, error } = await db.from('visits')
-    .select('*, leads(id, name, stage, erased_at), visit_slots(starts_at, ends_at), visit_plots(position, seen_before, checked_in_at, override_reason, plots(id, code, property_type, name, bedrooms, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)))')
+    .select('*, leads(id, name, stage, erased_at), visit_slots(starts_at, ends_at), visit_plots(position, seen_before, checked_in_at, override_reason, plots(id, code, property_type, for_rent, name, bedrooms, size_entered, land_units(name_en, name_hi), locations(name_en, name_hi)))')
     .eq('tenant_id', site.tenantId).eq('id', id).maybeSingle()
   if (error) throw new Error(error.message)
   if (!v) notFound()

@@ -1,4 +1,4 @@
-import { Building2, Flag, Globe, Inbox, IndianRupee, KeyRound, Link2, MapPinned, MessageSquareText, Palette, ReceiptText, Ruler, Scale, Wrench, type LucideIcon } from 'lucide-react'
+import { Building2, Flag, Globe, Inbox, IndianRupee, KeyRound, Link2, MapPinned, MessageSquareText, Palette, ReceiptText, Ruler, Scale, Star, Wrench, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
 import { Chip } from '@/components/ui/chip'
 import { PageTitle } from '@/components/ui/states'
@@ -31,6 +31,7 @@ export default async function AdminHome() {
     [Globe, '/admin/address', 'admin.address', 'admin.addressHelp', own.count],
     [Palette, '/admin/look', 'admin.look', 'admin.lookHelp', null],
     [Flag, '/admin/abuse', 'admin.reports', 'admin.reportsHelp', reports.count],
+    [Star, '/admin/reviews', 'nav.reviews', 'admin.reviewsHelp', null],
     [Link2, '/admin/domains', 'admin.domains', 'admin.domainsHelp', domains.count],
     [Inbox, '/admin/area-requests', 'admin.requests', 'admin.requestsHelp2', areas.data!.length],
     [MapPinned, '/admin/locations', 'admin.locations', 'admin.locationsHelp2', null],

@@ -94,7 +94,7 @@ select is(pg_temp.people(null, '{uttarakhand,emptyplace}'), 1, 'a place without 
 select is(public.public_professionals(null, '{uttarakhand,emptyplace}', true) #>> '{shown,0,slug}', 'uttarakhand', 'and says which');
 select is(public.public_professionals('nonsense', '{}', true), null, 'an unknown trade is no page');
 select is(jsonb_array_length(public.public_professionals(null, '{}', false) -> 'people'), 0, 'a sample is never on the live list');
-select is((select array_agg(k order by k) from jsonb_object_keys(public.public_professionals(null, '{}', true) #> '{people,0}') k), array['accent', 'checks', 'host', 'logo', 'name', 'offerings', 'places', 'trades', 'verifiedOn', 'version', 'works'], 'a card has these fields and no others');
+select is((select array_agg(k order by k) from jsonb_object_keys(public.public_professionals(null, '{}', true) #> '{people,0}') k), array['accent', 'checks', 'host', 'logo', 'name', 'offerings', 'places', 'rating', 'trades', 'verifiedOn', 'version', 'works'], 'a card has these fields and no others');
 select is(jsonb_array_length(public.public_professional_search('namuna', null, true) -> 'people'), 1, 'found by name');
 select is(jsonb_array_length(public.public_professional_search('namuna', null, false) -> 'people'), 0, 'not on the live site');
 update public.tenants set in_directory = false where id = :T;

@@ -47,13 +47,15 @@ export async function addArea(owner: Page, city: string, area: string) {
 }
 
 /** On a draft plot's page: everything that publishing asks for. */
-export async function fillPapers(owner: Page, papers = ['Layout approval', 'Title papers']) {
-  await owner.getByRole('button', { name: 'Badlein: Zameen aur RERA' }).click()
-  await owner.getByLabel('Land use').selectOption('residential')
-  await owner.getByLabel('Nagar seema').selectOption('outside')
-  await owner.getByLabel('RERA number nahi hai to kyun').fill('Sample reason')
-  await owner.getByRole('button', { name: 'Save karein' }).click()
-  await expect(owner.getByRole('dialog')).toHaveCount(0)
+export async function fillPapers(owner: Page, papers = ['Layout approval', 'Title papers'], land = true) {
+  if (land) {
+    await owner.getByRole('button', { name: 'Badlein: Zameen aur RERA' }).click()
+    await owner.getByLabel('Land use').selectOption('residential')
+    await owner.getByLabel('Nagar seema').selectOption('outside')
+    await owner.getByLabel('RERA number nahi hai to kyun').fill('Sample reason')
+    await owner.getByRole('button', { name: 'Save karein' }).click()
+    await expect(owner.getByRole('dialog')).toHaveCount(0)
+  }
   for (const paper of papers) {
     await owner.getByRole('button', { name: `Badlein: ${paper}` }).click()
     await owner.getByLabel('Document', { exact: true }).setInputFiles({ name: 'paper.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%sample\n') })

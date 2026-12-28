@@ -7,8 +7,9 @@ import { PlotOutline } from '@/components/plot/plot-outline'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/toast'
 import { kindText, priceText } from '@/lib/domain/property'
+import { feeLines } from '@/lib/server/booking'
 import { showDate } from '@/lib/domain/time'
-import { bpsToPercent, showTime } from '@/lib/domain/visits'
+import { showTime } from '@/lib/domain/visits'
 import { myVisit } from '@/lib/server/booking'
 import { cancelMyVisit, moveMyVisit } from '@/lib/server/booking-actions'
 import { getT } from '@/lib/server/lang'
@@ -49,7 +50,7 @@ export default async function MyVisit({ params }: { params: Promise<{ site: stri
       <ul className="mt-4 panel">
         {v.plots.map((p) => <li key={p.id} className="flex items-center gap-4 py-3"><PlotOutline state={over ? 'empty' : 'selected'} label={p.type === 'plot' && p.size < 10_000 ? String(Math.round(p.size)) : undefined} /><span className="tnum leading-snug"><span className="block font-bold">{priceText(p, t)}</span><span className="block text-ink-soft">{p.code.toUpperCase()} · {kindText(p, t)} · {p.size.toLocaleString('en-IN')} {p.unit}, {p.area}</span></span></li>)}
       </ul>
-      {!over && <p className="mt-3 text-base text-ink-soft">{t('buyer.line.brokerage', { percent: bpsToPercent(v.buyerBps), tenant: site.name })}</p>}
+      {!over && feeLines(v.plots, v, site, t).map((line) => <p key={line} className="mt-3 text-base text-ink-soft">{line}</p>)}
       {!over && <p className="mt-3 rounded-lg bg-sunken px-4 py-3 font-medium">{t('book.keepLink')}</p>}
       {contact}
       {v.mayChange && (

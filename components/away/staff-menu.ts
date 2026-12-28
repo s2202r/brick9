@@ -1,4 +1,4 @@
-import { BellRing, BriefcaseBusiness, Eye, Inbox, ListChecks, ChartNoAxesColumn, ChartSpline, Clock, Download, Globe, Handshake, IndianRupee, LandPlot, LifeBuoy, Link2, MapPin, MapPinned, MessageCircle, Palette, Percent, ReceiptIndianRupee, ShieldCheck, Smartphone, Tags, Ticket, Users, Wrench, type LucideIcon } from 'lucide-react'
+import { BellRing, FileText, Star, BriefcaseBusiness, Eye, Inbox, ListChecks, ChartNoAxesColumn, ChartSpline, Clock, Download, Globe, Handshake, IndianRupee, LandPlot, LifeBuoy, Link2, MapPin, MapPinned, MessageCircle, Palette, Percent, ReceiptIndianRupee, ShieldCheck, Smartphone, Tags, Ticket, Users, Wrench, type LucideIcon } from 'lucide-react'
 import type { Role } from '@/lib/domain/types'
 import type { MessageKey } from '@/lib/i18n'
 
@@ -12,8 +12,10 @@ const GROUPS: { title: MessageKey; items: Entry[] }[] = [
     e('/app/visits', 'nav.visits', 'menu.visits', office!, MapPinned), e('/app/plots', 'nav.plots', 'menu.plots', ['agent'], LandPlot),
     e('/app/enquiries', 'nav.enquiries', 'menu.enquiries', office!, Inbox),
     e('/app/services', 'nav.services', 'menu.services', office!, Wrench),
+    e('/app/quotes', 'nav.quotes', 'menu.quotes', office!, FileText),
     e('/app/care', 'nav.care', 'menu.care', all!, Eye),
     e('/app/deals', 'nav.deals', 'menu.deals', office!, Handshake), e('/app/commission', 'commission.title', 'menu.commissionOwner', owner!, IndianRupee), e('/app/commission', 'commission.title', 'menu.commissionAgent', ['agent'], IndianRupee),
+    e('/app/reviews', 'nav.reviews', 'menu.reviews', office!, Star),
     e('/app/reports', 'nav.reports', 'menu.reports', office!, ChartSpline),
   ] },
   { title: 'menu.groupTeam', items: [

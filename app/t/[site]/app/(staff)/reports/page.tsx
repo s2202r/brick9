@@ -14,7 +14,7 @@ export const generateMetadata = pageTitle('nav.reports')
 const PERIODS = [7, 30, 90, 365] as const
 const n = z.number()
 const schema = z.object({
-  leads: n, leadsVisited: n, leadsBought: n, sources: z.record(z.string(), n), visits: z.record(z.string(), n), live: n, deals: n, soldPaise: n, receivedPaise: n.nullable(),
+  leads: n, leadsVisited: n, leadsBought: n, sources: z.record(z.string(), n), visits: z.record(z.string(), n), live: n, deals: n, soldPaise: n, rented: n.default(0), receivedPaise: n.nullable(),
   areas: z.array(z.object({ id: z.string(), name_en: z.string(), name_hi: z.string().nullable(), city_id: z.string(), city_en: z.string(), city_hi: z.string().nullable(), leads: n, visits: n, deals: n, live: n })),
   agents: z.array(z.object({ id: z.string(), name: z.string(), leads: n, visits: n, no_shows: n })),
 })
@@ -70,7 +70,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tile(t('reports.newLeads'), r.leads)}{tile(t('reports.visitsDone'), r.visits.completed ?? 0)}{tile(t('nav.deals'), r.deals)}{tile(t('reports.live'), r.live)}
-        {r.deals > 0 && tile(t('reports.sold'), formatPriceShort(r.soldPaise, words))}
+        {r.soldPaise > 0 && tile(t('reports.sold'), formatPriceShort(r.soldPaise, words))}{r.rented > 0 && tile(t('reports.rented'), r.rented)}
         {r.receivedPaise !== null && r.receivedPaise > 0 && tile(t('reports.received'), formatPriceShort(r.receivedPaise, words))}
       </dl>
 

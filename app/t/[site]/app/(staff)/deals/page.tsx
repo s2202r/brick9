@@ -14,7 +14,7 @@ export default async function Deals({ params }: { params: Promise<{ site: string
   const site = await getSite((await params).site)
   const staff = await staffPage(site, ['owner', 'manager'])
   if (!staff) return <PermissionDenied />
-  const { data, error } = await staff.db.from('deals').select('id, price_paise, status, plots(code, locations(name_en, name_hi)), leads(name)').eq('tenant_id', site.tenantId).order('created_at', { ascending: false }).limit(200)
+  const { data, error } = await staff.db.from('deals').select('id, price_paise, for_rent, ended_at, status, plots(code, locations(name_en, name_hi)), leads(name)').eq('tenant_id', site.tenantId).order('created_at', { ascending: false }).limit(200)
   if (error) throw new Error(error.message)
   const words = { lakh: t('unit.lakh'), crore: t('unit.crore') }
   return (
@@ -24,8 +24,8 @@ export default async function Deals({ params }: { params: Promise<{ site: string
       <ul className="panel">
         {data.map((d) => (
           <li key={d.id}><Link href={`/app/deals/${d.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 leading-snug">
-            <span><span className="tnum block text-lg font-bold">{formatPriceShort(d.price_paise, words)}</span><span className="block text-ink-soft">{d.plots?.code.toUpperCase()} · {t.place(d.plots?.locations)} · {d.leads?.name}</span></span>
-            <Chip tone={d.status === 'active' ? 'success' : 'neutral'}>{t(`deals.${d.status as 'active'}`)}</Chip>
+            <span><span className="tnum block text-lg font-bold">{d.for_rent ? t('price.month', { price: formatPriceShort(d.price_paise, words) }) : formatPriceShort(d.price_paise, words)}</span><span className="block text-ink-soft">{d.plots?.code.toUpperCase()} · {t.place(d.plots?.locations)} · {d.leads?.name}</span></span>
+            <Chip tone={d.status === 'active' && !d.ended_at ? 'success' : 'neutral'}>{t(d.ended_at ? 'deals.ended' : `deals.${d.status as 'active'}`)}</Chip>
           </Link></li>
         ))}
       </ul>

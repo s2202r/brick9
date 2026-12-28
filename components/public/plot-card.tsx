@@ -22,6 +22,7 @@ export function PlotCard({ plot: p, t, showCity, eager, dealer }: { plot: Public
         <div className="zoom absolute inset-0"><PropertyPicture plot={p} origin={dealer?.origin} eager={eager} sizes="(min-width: 1024px) 25rem, (min-width: 640px) 46vw, 94vw" /></div>
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pr-12">
           <Chip className="bg-surface font-semibold shadow-soft">{t(`type.${p.type}`)}</Chip>
+          {p.forRent && <Chip tone="accent" className="font-semibold shadow-soft">{t('offer.rent')}</Chip>}
           {p.stage && <Chip tone={stageTone(p.stage)} className="font-semibold shadow-soft">{t(`stage.${p.stage}`)}</Chip>}
         </div>
       </div>

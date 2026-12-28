@@ -40,7 +40,7 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
     timeZoneOf(site.tenantId),
     db.from('visits').select('id, visit_date, status, visit_slots(starts_at)').eq('tenant_id', site.tenantId).eq('lead_id', id).order('visit_date', { ascending: false }).limit(20),
     db.from('deals').select('id, price_paise, status').eq('tenant_id', site.tenantId).eq('lead_id', id).order('created_at', { ascending: false }),
-    membership.role === 'agent' ? { data: [], error: null } : db.from('plots').select('id, code, price_paise, property_type, name, bedrooms').eq('tenant_id', site.tenantId).neq('property_type', 'project').in('status', ['published', 'paused']).order('created_at', { ascending: false }).limit(200),
+    membership.role === 'agent' ? { data: [], error: null } : db.from('plots').select('id, code, price_paise, property_type, for_rent, name, bedrooms').eq('tenant_id', site.tenantId).neq('property_type', 'project').in('status', ['published', 'paused']).order('created_at', { ascending: false }).limit(200),
     db.from('membership_locations').select('membership_id, location_id').eq('tenant_id', site.tenantId),
   ])
   const failed = covers.error ?? visits.error ?? deals.error ?? plots.error ?? lead.error ?? contact.error ?? events.error ?? team.error ?? disputes.error
@@ -98,9 +98,9 @@ export default async function Lead({ params, searchParams }: { params: Promise<{
             <p className="text-ink-soft">{t('deals.warn')}</p>
             <SelectField label={t('plots.one')} name="plot" required defaultValue={plots.data!.some((p) => p.id === l.interest_plot_id) ? l.interest_plot_id! : ''}>
               <option value="" disabled>{t('common.choose')}</option>
-              {plots.data!.map((p) => <option key={p.id} value={p.id}>{p.code.toUpperCase()} · {kindText(fromRow(p), t)} · {p.price_paise === null ? t('price.ask') : formatRupees(p.price_paise)}</option>)}
+              {plots.data!.map((p) => <option key={p.id} value={p.id}>{p.code.toUpperCase()} · {kindText(fromRow(p), t)} · {p.price_paise === null ? t('price.ask') : p.for_rent ? t('price.month', { price: formatRupees(p.price_paise) }) : formatRupees(p.price_paise)}</option>)}
             </SelectField>
-            <Field label={t('deals.price')} name="price" type="number" inputMode="decimal" step="any" min="1" required />
+            <Field label={t('deals.price')} name="price" type="number" inputMode="decimal" step="any" min="1" required hint={plots.data!.some((p) => p.for_rent) ? t('deals.priceRent') : undefined} />
             {isOwner && <>
               <SelectField label={t('deals.agent')} name="agent" defaultValue=""><option value="">{t('deals.agentAuto')}</option>{team.data!.filter((m) => m.role === 'agent').map((m) => <option key={m.id} value={m.id}>{m.display_name}</option>)}</SelectField>
               <Field label={t('deals.reasonAgent')} name="reason" maxLength={300} />

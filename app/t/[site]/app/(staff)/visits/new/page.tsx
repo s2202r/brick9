@@ -33,7 +33,7 @@ export default async function VisitForm({ params, searchParams }: { params: Prom
   const [lead, slots, plots, zone] = await Promise.all([
     db.from('leads').select('id, name, interest_plot_id').eq('tenant_id', site.tenantId).eq('id', leadId).maybeSingle(),
     db.from('visit_slots').select('id, starts_at, ends_at').eq('tenant_id', site.tenantId).eq('is_active', true).order('starts_at'),
-    db.from('plots').select('id, code, property_type, name, bedrooms, price_to_paise, size_entered, price_paise, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).eq('status', 'published').order('created_at', { ascending: false }).limit(200),
+    db.from('plots').select('id, code, property_type, for_rent, name, bedrooms, price_to_paise, size_entered, price_paise, land_units(name_en, name_hi), locations(name_en, name_hi)').eq('tenant_id', site.tenantId).eq('status', 'published').order('created_at', { ascending: false }).limit(200),
     timeZoneOf(site.tenantId),
   ])
   const failed = lead.error ?? slots.error ?? plots.error

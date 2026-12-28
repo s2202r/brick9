@@ -7,7 +7,7 @@ const TABLES = [
   ['plots', 'id'], ['plot_private', 'plot_id'], ['plot_locations', 'plot_id'], ['plot_checks', 'id'], ['plot_videos', 'id'], ['leads', 'id'], ['lead_contacts', 'lead_id'], ['lead_events', 'id'], ['visits', 'id'], ['visit_plots', 'visit_id'], ['visit_slots', 'id'], ['consents', 'id'],
   ['deals', 'id'], ['deal_terms', 'deal_id'], ['deal_receipts', 'id'], ['commissions', 'id'], ['commission_payments', 'id'], ['disputes', 'id'], ['memberships', 'id'], ['privacy_requests', 'id'], ['enquiries', 'id'], ['site_items', 'id'],
   ['care_services', 'id'], ['care_clients', 'id'], ['care_properties', 'id'], ['care_papers', 'id'], ['care_plans', 'id'], ['care_jobs', 'id'], ['care_bills', 'job_id'], ['care_costs', 'id'], ['care_receipts', 'id'], ['care_answers', 'job_id'], ['care_photos', 'id'],
-  ['tenant_trades', 'id'], ['offerings', 'id'], ['works', 'id'], ['trade_periods', 'id'], ['credit_ledger', 'id'], ['listing_periods', 'id'], ['payments', 'id'], ['bank_transfers', 'id'], ['invoices', 'id'], ['tenant_settings', 'tenant_id'], ['audit_log', 'id'],
+  ['tenant_trades', 'id'], ['offerings', 'id'], ['works', 'id'], ['trade_periods', 'id'], ['quotes', 'id'], ['reviews', 'id'], ['credit_ledger', 'id'], ['listing_periods', 'id'], ['payments', 'id'], ['bank_transfers', 'id'], ['invoices', 'id'], ['tenant_settings', 'tenant_id'], ['audit_log', 'id'],
 ] as const
 const PAGE = 1000
 type Row = Record<string, unknown>

@@ -83,7 +83,7 @@ create function pg_temp.live(p uuid) returns void language plpgsql as $$
 begin
   update public.plots set rera_not_needed_reason = 'SAMPLE', land_use = 'residential', inside_municipal = true where id = p;
   insert into public.plot_checks (tenant_id, plot_id, kind, reference, document_path, checked_by, checked_on)
-    select tenant_id, p, k, 'x', 'x', '40000000-0000-4000-8000-000000000011', current_date - 3 from public.plots, unnest(private.paper_kinds(property_type)) k where id = p;
+    select tenant_id, p, k, 'x', 'x', '40000000-0000-4000-8000-000000000011', current_date - 3 from public.plots, unnest(private.paper_kinds(property_type, for_rent)) k where id = p;
   update public.plots set status = 'published', published_at = now() where id = p;
 end $$;
 select pg_temp.live(pg_temp.g('villa'));

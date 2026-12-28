@@ -26,12 +26,13 @@ export default async function Enquiries({ params }: { params: Promise<{ site: st
   const staff = await staffPage(site, ['owner', 'manager'])
   if (!staff) return <PermissionDenied />
   const [{ data, error }, zone, info] = await Promise.all([
-    staff.db.from('enquiries').select('id, kind, name, phone, property_type, amount_paise, job_title, message, status, lead_id, created_at, location_id, locations(name_en, name_hi)').eq('tenant_id', site.tenantId).order('status', { ascending: false }).order('created_at', { ascending: false }).limit(200),
+    staff.db.from('enquiries').select('id, kind, name, phone, property_type, for_rent, amount_paise, job_title, message, status, lead_id, created_at, location_id, locations(name_en, name_hi)').eq('tenant_id', site.tenantId).order('status', { ascending: false }).order('created_at', { ascending: false }).limit(200),
     timeZoneOf(site.tenantId), siteInfo(site.tenantId),
   ])
   if (error) throw new Error(error.message)
   const [open, closed] = [data.filter((e) => e.status === 'open'), data.filter((e) => e.status !== 'open')]
-  const facts = (e: (typeof data)[number]) => [e.job_title, e.property_type && t(`type.${e.property_type as PropertyType}`), e.locations && t.place(e.locations), e.amount_paise && formatPriceShort(e.amount_paise, { lakh: t('unit.lakh'), crore: t('unit.crore') })].filter(Boolean).join(' · ')
+  const amount = (paise: number, rent: boolean) => { const text = formatPriceShort(paise, { lakh: t('unit.lakh'), crore: t('unit.crore') }); return rent ? t('price.month', { price: text }) : text }
+  const facts = (e: (typeof data)[number]) => [e.job_title, e.for_rent && t('offer.rent'), e.property_type && t(`type.${e.property_type as PropertyType}`), e.locations && t.place(e.locations), e.amount_paise && amount(e.amount_paise, e.for_rent)].filter(Boolean).join(' · ')
   return (
     <>
       <LiveRefresh />
@@ -52,6 +53,7 @@ export default async function Enquiries({ params }: { params: Promise<{ site: st
                   <SelectField label={t('enq.area')} name="area" required defaultValue={e.location_id ?? ''}><option value="" disabled>{t('common.choose')}</option>{info.cities.map((c) => <optgroup key={c.id} label={t.place(c)}>{c.areas.map((a) => <option key={a.id} value={a.id}>{t.place(a)}</option>)}</optgroup>)}</SelectField>
                 </FormSheet>
               )}
+              {e.kind === 'service' && <Button asChild variant="secondary"><Link href={`/app/quotes/new?enquiry=${e.id}`}>{t('quotes.add')}</Link></Button>}
               {e.kind === 'property' && <Button asChild variant="secondary"><Link href="/app/plots/new">{t('plots.add')}</Link></Button>}
               <ActionForm action={closeEnquiry}><input type="hidden" name="id" value={e.id} /><SubmitButton block variant="quiet">{t('enquiries.done')}</SubmitButton></ActionForm>
             </div>

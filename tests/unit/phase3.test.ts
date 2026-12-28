@@ -11,7 +11,7 @@ const place = (slug: string) => ({ id: slug, slug, name_en: slug, name_hi: '' })
 const plot = (n: number, o: Partial<PublicPlot> = {}): PublicPlot => ({
   id: `id${n}`, code: `p-${n}`, size: 100, unit: { name_en: 'gaj', name_hi: 'गज' }, sqm: 83.6127, pricePaise: n * 10_000_000, ratePaise: 1, roadM: 6.1, frontM: null, depthM: null, facing: null,
   lat: null, lng: null, publishedAt: `2026-01-${10 + n}T00:00:00Z`, photo: null, area: place('north'), city: place('one'),
-  type: 'plot', bedrooms: null, bathrooms: null, floorNo: null, floors: null, parking: null, furnishing: null, builtSqm: null, name: null, developer: null, stage: null, unitTypes: [], priceToPaise: null, unitCount: null, launchOn: null, possessionOn: null, project: null, ...o,
+  type: 'plot', bedrooms: null, bathrooms: null, floorNo: null, floors: null, parking: null, furnishing: null, builtSqm: null, name: null, developer: null, stage: null, unitTypes: [], priceToPaise: null, unitCount: null, launchOn: null, possessionOn: null, forRent: false, depositPaise: null, maintenancePaise: null, minMonths: null, project: null, ...o,
 })
 const none = readFilters({})
 const codes = (list: PublicPlot[]) => list.map((p) => p.code)
@@ -46,9 +46,22 @@ describe('search', () => {
     expect(codes(searchPlots(plots, { ...none, sort: 'big' }, 1))[0]).toBe('p-4')
   })
   it('counts beforehand exactly what the search will find', () => {
-    const rows = tally(plots)
+    const rows = tally([...plots, plot(5, { forRent: true, pricePaise: 2_500_000 })])
+    expect([null, 20, 25].map((max) => countTally(rows, { rent: true, type: null, area: '', max }))).toEqual([1, 0, 1])
     for (const type of [null, 'plots', 'projects'] as const) for (const area of ['', 'south']) for (const max of [null, 5, 20, 200])
-      expect(countTally(rows, { type, area, max })).toBe(searchPlots(plots, { ...none, type, areas: area ? [area] : [], max }, 1).length)
+      expect(countTally(rows, { rent: false, type, area, max })).toBe(searchPlots(plots, { ...none, type, areas: area ? [area] : [], max }, 1).length)
+  })
+  it('keeps a month of rent apart from a price', () => {
+    const both = [plot(1), plot(5, { forRent: true, pricePaise: 2_500_000 })]
+    const find = (q: Record<string, string>) => codes(searchPlots(both, readFilters(q), 1))
+    expect(find({})).toHaveLength(2)
+    expect(find({ for: 'rent' })).toEqual(['p-5'])
+    expect(find({ for: 'rent', max: '25' })).toEqual(['p-5'])
+    expect(find({ for: 'rent', max: '20' })).toEqual([])
+    // 5 lakh is a price to buy, so it never finds a cheap rent.
+    expect(find({ max: '5' })).toEqual(['p-1'])
+    expect(readFilters(Object.fromEntries(new URLSearchParams(filterQuery(readFilters({ for: 'rent' })))))).toEqual(readFilters({ for: 'rent' }))
+    expect(similarPlots(both, both[0]!)).toEqual([])
   })
   it('suggests plots in the same city, nearest price first', () => {
     expect(codes(similarPlots([...plots, plot(9)], plots[0]!))).toEqual(['p-3', 'p-9', 'p-2'])

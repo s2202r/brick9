@@ -222,3 +222,12 @@ export async function savePlatformScene(_: ActionState, form: FormData): Promise
 export async function savePlatformBrand(_: ActionState, form: FormData): Promise<ActionState> { return saveLook(form, 'marks') }
 export async function addPlatformSlides(_: ActionState, form: FormData): Promise<ActionState> { return saveLook(form, 'add') }
 export async function changePlatformSlide(_: ActionState, form: FormData): Promise<ActionState> { return saveLook(form, 'change') }
+
+/** Takes a review off the website with a reason both sides can read, or puts it back. The words are never changed. */
+export async function hideReview(_: ActionState, form: FormData): Promise<ActionState> {
+  const [admin, v] = [await platformAdmin(), z.object({ id: z.uuid(), reason: z.string().trim().max(300) }).safeParse(Object.fromEntries(form))]
+  if (!admin) return fail('error.not_allowed')
+  if (!v.success) return fail('error.bad_value')
+  const { error } = await admin.db.rpc('hide_review', { p_review: v.data.id, p_reason: v.data.reason })
+  return error ? dbFail(error) : saved()
+}

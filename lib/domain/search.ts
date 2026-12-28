@@ -11,7 +11,7 @@ export type PublicPlot = {
   type: PropertyType; bedrooms: number | null; bathrooms: number | null; floorNo: number | null; floors: number | null; parking: number | null; furnishing: 'unfurnished' | 'semi' | 'full' | null; builtSqm: number | null
   /** Only a project has these. `size` is then the land of the whole project. */
   name: string | null; developer: string | null; stage: ProjectStage | null; unitTypes: PropertyType[]; priceToPaise: number | null; unitCount: number | null; launchOn: string | null
-  possessionOn: string | null; project: { id: string; code: string; name: string } | null
+  possessionOn: string | null; /** The price is one month's rent. */ forRent: boolean; depositPaise: number | null; maintenancePaise: number | null; minMonths: number | null; project: { id: string; code: string; name: string } | null
 }
 
 export const FT = 0.3048
@@ -31,9 +31,11 @@ export const codeFromSlug = (slug: string) => /(?:^|-)(p-\d+)$/.exec(slug)?.[1] 
 
 export const SORTS = ['new', 'low', 'high', 'big'] as const
 export const PRICE_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 200] as const // lakh
+export const RENT_STEPS = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 200, 500] as const // thousand for a month
 export const ROAD_STEPS = [12, 18, 20, 25, 30, 40] as const // feet
 export const BED_STEPS = [1, 2, 3, 4, 5] as const
-export type Filters = { type: Group | null; beds: number | null; city: string | null; areas: string[]; min: number | null; max: number | null; sizeMin: number | null; sizeMax: number | null; road: number | null; sort: (typeof SORTS)[number]; view: 'list' | 'map' }
+/** `rent` is null while both are shown. Prices are in lakh, for rent in thousand. */
+export type Filters = { rent: boolean | null; type: Group | null; beds: number | null; city: string | null; areas: string[]; min: number | null; max: number | null; sizeMin: number | null; sizeMax: number | null; road: number | null; sort: (typeof SORTS)[number]; view: 'list' | 'map' }
 type Query = Record<string, string | string[] | undefined>
 
 export function readFilters(query: Query): Filters {
@@ -42,7 +44,7 @@ export function readFilters(query: Query): Filters {
   const slug = (v: string) => /^[a-z0-9-]{1,100}$/.test(v)
   const areas = [query.area].flat().filter((v): v is string => typeof v === 'string' && slug(v))
   return {
-    type: GROUP_KEYS.find((g) => g === one('type')) ?? null, beds: BED_STEPS.find((n) => n === number('beds')) ?? null,
+    rent: one('for') === 'rent' ? true : one('for') === 'buy' ? false : null, type: GROUP_KEYS.find((g) => g === one('type')) ?? null, beds: BED_STEPS.find((n) => n === number('beds')) ?? null,
     city: slug(one('city')) ? one('city') : null, areas: [...new Set(areas)].slice(0, 30),
     min: number('min'), max: number('max'), sizeMin: number('smin'), sizeMax: number('smax'), road: number('road'),
     sort: SORTS.find((s) => s === one('sort')) ?? 'new', view: one('view') === 'map' ? 'map' : 'list',
@@ -52,6 +54,7 @@ export function readFilters(query: Query): Filters {
 /** The same filters as an address, so a search can be shared. Leaves out whatever is at its default. */
 export function filterQuery(f: Partial<Filters>): string {
   const q = new URLSearchParams()
+  if (f.rent !== null && f.rent !== undefined) q.set('for', f.rent ? 'rent' : 'buy')
   if (f.type) q.set('type', f.type)
   if (f.city) q.set('city', f.city)
   for (const a of f.areas ?? []) q.append('area', a)
@@ -62,37 +65,43 @@ export function filterQuery(f: Partial<Filters>): string {
   return text && `?${text}`
 }
 
-export const filterCount = (f: Filters) => f.areas.length + [f.min, f.max, f.sizeMin, f.sizeMax, f.road, f.beds, f.type].filter((v) => v !== null).length
+export const filterCount = (f: Filters) => f.areas.length + [f.min, f.max, f.sizeMin, f.sizeMax, f.road, f.beds, f.type, f.rent].filter((v) => v !== null).length
 
 /** How many listings there are of each sort, small enough to send with the page, so the search can say what it will find before it is pressed. */
-export type Tally = { groups: Group[]; area: string; step: number | null; n: number }[]
+export type Tally = { groups: Group[]; rent: boolean; area: string; step: number | null; n: number }[]
 export function tally(plots: PublicPlot[]): Tally {
   const rows = new Map<string, Tally[number]>()
   for (const p of plots) {
     const groups = GROUP_KEYS.filter((g) => inGroup(p, g))
-    const step = p.pricePaise === null ? null : PRICE_STEPS.find((n) => p.pricePaise! <= n * LAKH_PAISE) ?? null
-    const key = [groups.join(), p.area.slug, step].join('|')
-    const row = rows.get(key) ?? { groups, area: p.area.slug, step, n: 0 }
+    const step = p.pricePaise === null ? null : (p.forRent ? RENT_STEPS : PRICE_STEPS).find((n) => p.pricePaise! <= n * unitOf(p.forRent)) ?? null
+    const key = [groups.join(), p.forRent, p.area.slug, step].join('|')
+    const row = rows.get(key) ?? { groups, rent: p.forRent, area: p.area.slug, step, n: 0 }
     row.n += 1; rows.set(key, row)
   }
   return [...rows.values()]
 }
-export const countTally = (rows: Tally, f: { type: Group | null; area: string; max: number | null }) => rows.filter((r) => (!f.type || r.groups.includes(f.type)) && (!f.area || r.area === f.area) && (f.max === null || (r.step !== null && r.step <= f.max))).reduce((n, r) => n + r.n, 0)
+export const countTally = (rows: Tally, f: { rent: boolean; type: Group | null; area: string; max: number | null }) => rows.filter((r) => r.rent === f.rent && (!f.type || r.groups.includes(f.type)) && (!f.area || r.area === f.area) && (f.max === null || (r.step !== null && r.step <= f.max))).reduce((n, r) => n + r.n, 0)
 
 const LAKH_PAISE = 10_000_000
+const THOUSAND_PAISE = 100_000
+const unitOf = (rent: boolean) => (rent ? THOUSAND_PAISE : LAKH_PAISE)
 /** "From 45 lakh" has no upper end. */
 const highest = (p: PublicPlot) => p.priceToPaise ?? (p.type === 'project' ? Infinity : p.pricePaise!)
 /** `unitFactor` turns the size typed by the visitor into square metres. */
 export function searchPlots(plots: PublicPlot[], f: Filters, unitFactor: number): PublicPlot[] {
   // A hair of slack, so "150" still finds a plot stored as 150 after rounding.
   const slack = 0.01
+  // A price without a choice means a price to buy: 50 lakh says nothing about a month's rent.
+  const rent = f.rent ?? (f.min !== null || f.max !== null ? false : null)
+  const unit = unitOf(rent === true)
   const found = plots.filter((p) =>
     (!f.city || p.city.slug === f.city) &&
     (f.areas.length === 0 || f.areas.includes(p.area.slug)) &&
+    (rent === null || p.forRent === rent) &&
     (f.type === null || inGroup(p, f.type)) &&
     (f.beds === null || (p.bedrooms !== null && p.bedrooms >= f.beds)) &&
-    (f.min === null || (p.pricePaise !== null && highest(p) >= f.min * LAKH_PAISE)) &&
-    (f.max === null || (p.pricePaise !== null && p.pricePaise <= f.max * LAKH_PAISE)) &&
+    (f.min === null || (p.pricePaise !== null && highest(p) >= f.min * unit)) &&
+    (f.max === null || (p.pricePaise !== null && p.pricePaise <= f.max * unit)) &&
     // The size of a project is its whole land, which says nothing about a unit in it.
     ((f.sizeMin === null && f.sizeMax === null) || p.type !== 'project') &&
     (f.sizeMin === null || p.sqm >= f.sizeMin * unitFactor - slack) &&
@@ -104,9 +113,9 @@ export function searchPlots(plots: PublicPlot[], f: Filters, unitFactor: number)
   return found.toSorted((a, b) => by[f.sort](a, b) || a.code.localeCompare(b.code))
 }
 
-/** Same city; the same kind first, then the same area, then the closest price. Never a project beside a unit. */
+/** Same city, and to buy or to rent like this one; the same kind first, then the same area, then the closest price. Never a project beside a unit. */
 export function similarPlots(plots: PublicPlot[], to: PublicPlot, count = 3): PublicPlot[] {
-  return plots.filter((p) => p.id !== to.id && p.city.id === to.city.id && (p.type === 'project') === (to.type === 'project'))
+  return plots.filter((p) => p.id !== to.id && p.city.id === to.city.id && p.forRent === to.forRent && (p.type === 'project') === (to.type === 'project'))
     .toSorted((a, b) => Number(b.type === to.type) - Number(a.type === to.type) || Number(b.area.id === to.area.id) - Number(a.area.id === to.area.id) || gap(a, to) - gap(b, to))
     .slice(0, count)
 }

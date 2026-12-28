@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { CheckField, Field, SelectField, TextField } from '@/components/forms/field'
 import { FormSheet } from '@/components/forms/form-sheet'
+import { LinkForm } from '@/components/quotes/link-form'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
@@ -12,7 +13,7 @@ import { localDate, showDate } from '@/lib/domain/time'
 import { bpsToPercent } from '@/lib/domain/visits'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
-import { cancelDeal, payCommission, recordReceipt, setDealShare } from '@/lib/server/deals'
+import { cancelDeal, endTenancy, payCommission, recordReceipt, setDealShare } from '@/lib/server/deals'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 
@@ -58,28 +59,33 @@ export default async function Deal({ params }: { params: Promise<{ site: string;
   const today = localDate(new Date(), zone)
   const hidden = <input type="hidden" name="deal" value={d.id} />
   const active = d.status === 'active'
+  const side = (s: string) => t(d.for_rent ? (s === 'buyer' ? 'deals.tenant' : 'deals.landlord') : s === 'buyer' ? 'deals.buyer' : 'deals.seller')
+  const fee = (s: 'buyer' | 'seller', bps: number) => (d.for_rent ? `${t(s === 'buyer' ? 'rates.rentBuyer' : 'rates.rentSeller')}: ${bpsToPercent(bps)}%` : `${t(s === 'buyer' ? 'deals.buyerSide' : 'deals.sellerSide')} (${bpsToPercent(bps)}%)`)
   return (
     <>
-      <PageTitle title={formatRupees(d.price_paise)} help={
+      <PageTitle title={d.for_rent ? t('price.month', { price: formatRupees(d.price_paise) }) : formatRupees(d.price_paise)} help={
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <Link className="text-accent-text underline" href={`/app/plots/${d.plots!.id}`}>{d.plots!.code.toUpperCase()} · {t.place(d.plots!.locations)}</Link>
-          <Link className="text-accent-text underline" href={`/app/leads/${d.leads!.id}`}>{t('deals.buyerName', { name: d.leads!.name })}</Link>
-          <Chip tone={active ? 'success' : 'neutral'}>{t(`deals.${d.status as 'active'}`)}</Chip>
+          <Link className="text-accent-text underline" href={`/app/leads/${d.leads!.id}`}>{t(d.for_rent ? 'deals.tenantName' : 'deals.buyerName', { name: d.leads!.name })}</Link>
+          <Chip tone={active && !d.ended_at ? 'success' : 'neutral'}>{t(d.ended_at ? 'deals.ended' : `deals.${d.status as 'active'}`)}</Chip>
         </span>
       } />
+      {d.for_rent && active && (d.ended_at ? <p className="mb-5 text-ink-soft">{t('deals.endedOn', { date: showDate(localDate(new Date(d.ended_at), zone), t.lang) })}</p>
+        : <ActionForm action={endTenancy} confirm={t('deals.endHelp')} className="mb-5">{hidden}<SubmitButton block variant="secondary">{t('deals.end')}</SubmitButton></ActionForm>)}
+      {active && <div className="mb-5"><LinkForm id={d.id} kind="review" quiet label={t('quotes.askReview')} /></div>}
       {!isOwner && <p className="text-ink-soft">{t('deals.managerNote')}</p>}
       {isOwner && terms_ && (
         <>
           <section className="panel">
-            <Received label={`${t('deals.buyerSide')} (${bpsToPercent(terms_.buyer_brokerage_bps)}%)`} got={got('buyer')} due={terms_.buyer_due_paise} />
-            {terms_.seller_due_paise > 0 ? <Received label={`${t('deals.sellerSide')} (${bpsToPercent(terms_.seller_brokerage_bps)}%)`} got={got('seller')} due={terms_.seller_due_paise} />
-              : <p className="py-3 text-ink-soft">{t('deals.noAgreement')}</p>}
+            <Received label={fee('buyer', terms_.buyer_brokerage_bps)} got={got('buyer')} due={terms_.buyer_due_paise} />
+            {terms_.seller_due_paise > 0 ? <Received label={fee('seller', terms_.seller_brokerage_bps)} got={got('seller')} due={terms_.seller_due_paise} />
+              : <p className="py-3 text-ink-soft">{t(d.for_rent ? 'deals.noAgreementRent' : 'deals.noAgreement')}</p>}
           </section>
           {active && (
             <div className="mt-4">
               <FormSheet title={t('deals.record')} trigger={<Button block size="lg">{t('deals.record')}</Button>} action={recordReceipt} submit={t('common.save')}>
                 {hidden}
-                <SelectField label={t('deals.side')} name="side" defaultValue="buyer"><option value="buyer">{t('deals.buyer')}</option>{terms_.seller_due_paise > 0 && <option value="seller">{t('deals.seller')}</option>}</SelectField>
+                <SelectField label={t('deals.side')} name="side" defaultValue="buyer"><option value="buyer">{side('buyer')}</option>{terms_.seller_due_paise > 0 && <option value="seller">{side('seller')}</option>}</SelectField>
                 <Field label={t('deals.amount')} name="amount" type="number" inputMode="decimal" step="0.01" min="0.01" required />
                 <Field label={t('deals.when')} name="received_on" type="date" required max={today} defaultValue={today} />
                 <CheckField name="correction" label={t('deals.correction')} />
@@ -112,7 +118,7 @@ export default async function Deal({ params }: { params: Promise<{ site: string;
             <section className="mt-7">
               <h2 className="text-xl font-bold">{t('deals.history')}</h2>
               <ul className="tnum mt-3 panel">
-                {receipts.data!.map((r) => <li key={r.id} className="flex justify-between gap-4 py-3"><span>{showDate(r.received_on, t.lang)} · {t(`deals.${r.side as 'buyer'}`)}</span><span className="font-semibold">{r.amount_paise < 0 ? '−' : ''}{formatRupees(Math.abs(r.amount_paise))}</span></li>)}
+                {receipts.data!.map((r) => <li key={r.id} className="flex justify-between gap-4 py-3"><span>{showDate(r.received_on, t.lang)} · {side(r.side)}</span><span className="font-semibold">{r.amount_paise < 0 ? '−' : ''}{formatRupees(Math.abs(r.amount_paise))}</span></li>)}
               </ul>
             </section>
           )}

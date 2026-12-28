@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
-import { fromRow, kindText, priceText } from '@/lib/domain/property'
+import { fromRow, kindText, priceText, statusKey } from '@/lib/domain/property'
 import { Hologram } from '@/components/art/hologram'
 import { localDate, showDate } from '@/lib/domain/time'
 import { getT, pageTitle } from '@/lib/server/lang'
@@ -19,7 +19,7 @@ export default async function Plots({ params }: { params: Promise<{ site: string
   const staff = await staffPage(site)
   if (!staff) return <PermissionDenied />
   const { data, error } = await staff.db.from('plots')
-    .select('id, code, property_type, name, bedrooms, stage, price_to_paise, size_entered, price_paise, status, front_m, depth_m, road_width_m, land_units(name_en, name_hi), locations(name_en, name_hi, parent:parent_id(name_en, name_hi))')
+    .select('id, code, property_type, for_rent, name, bedrooms, stage, price_to_paise, size_entered, price_paise, status, front_m, depth_m, road_width_m, land_units(name_en, name_hi), locations(name_en, name_hi, parent:parent_id(name_en, name_hi))')
     .eq('tenant_id', site.tenantId).order('created_at', { ascending: false }).limit(200)
   if (error) throw new Error(error.message)
   const media = await staff.db.from('plot_media').select('plot_id, path').eq('tenant_id', site.tenantId).eq('kind', 'photo').in('plot_id', data.map((p) => p.id)).order('sort_order')
@@ -49,11 +49,11 @@ export default async function Plots({ params }: { params: Promise<{ site: string
                   
                   {photo ? <img src={photo} alt="" loading="lazy" className="size-full object-cover" />
                     : <Hologram type={p.property_type} code={p.code} frontM={p.front_m} depthM={p.depth_m} roadM={p.road_width_m} className="size-full" />}
-                  <Chip tone={p.status === 'published' ? 'success' : 'neutral'} className={cn('absolute top-3 left-3 font-semibold shadow-soft', p.status !== 'published' && 'bg-surface')}>{t(`plotStatus.${p.status}`)}</Chip>
+                  <Chip tone={p.status === 'published' ? 'success' : 'neutral'} className={cn('absolute top-3 left-3 font-semibold shadow-soft', p.status !== 'published' && 'bg-surface')}>{t(statusKey(p))}</Chip>
                 </span>
                 <span className="block p-4 leading-snug">
                   <span className="flex items-baseline justify-between gap-3"><span className="tnum wide text-2xl font-extrabold">{priceText(fromRow(p), t)}</span><span className="shrink-0 font-medium text-ink-soft">{p.code.toUpperCase()}</span></span>
-                  <span className="tnum mt-1 block font-semibold">{kindText(fromRow(p), t)}{p.stage && ` · ${t(`stage.${p.stage}`)}`} · {p.size_entered.toLocaleString('en-IN')} {t.place(p.land_units)}</span>
+                  <span className="tnum mt-1 block font-semibold">{kindText(fromRow(p), t)}{p.for_rent && ` · ${t('offer.rent')}`}{p.stage && ` · ${t(`stage.${p.stage}`)}`} · {p.size_entered.toLocaleString('en-IN')} {t.place(p.land_units)}</span>
                   <span className="block text-ink-soft">{t.place(p.locations)}, {t.place(p.locations?.parent)}</span>
                   {p.status === 'published' && until.has(p.id) && <span className={cn('mt-1 block', until.get(p.id)! < soon ? 'font-semibold text-warning' : 'text-ink-soft')}>{t('plots.liveUntil', { date: showDate(localDate(new Date(until.get(p.id)!), zone), t.lang) })}</span>}
                 </span>

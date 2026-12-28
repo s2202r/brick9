@@ -16,13 +16,16 @@ import { FilterForm } from './filters'
 import { FilterSheet } from './filter-sheet'
 
 /** The list of plots: everywhere, in one city, or in one area. */
-export async function Listing({ site, t, heading, path, filters: f, city, area }: { site: Site; t: Translate; heading: string; path: string; filters: Filters; city: SiteCity | null; area?: SiteCity['areas'][number] }) {
+export async function Listing({ site, t, heading, path, filters: asked, city, area }: { site: Site; t: Translate; heading: string; path: string; filters: Filters; city: SiteCity | null; area?: SiteCity['areas'][number] }) {
   const all = await livePlots(site.tenantId)
   const scope = all.filter((p) => (!city || p.city.id === city.id) && (!area || p.area.id === area.id))
+  const [lets, sells] = [scope.some((p) => p.forRent), scope.some((p) => !p.forRent)]
+  // Where everything is to rent, a price is a rent without being asked.
+  const f: Filters = { ...asked, rent: asked.rent ?? (lets && !sells ? true : null) }
   const found = searchPlots(scope, { ...f, city: null }, city?.unit?.factor ?? 1)
   // An area with nothing in it is not offered as a filter.
   const areas = area || !city ? [] : city.areas.filter((a) => scope.some((p) => p.area.id === a.id))
-  const count = filterCount(f)
+  const count = filterCount(asked)
   // Built once for each place it stands in: one shared element would give both copies the same field ids.
   const form = () => <FilterForm key={filterQuery(f)} f={f} city={city} action={path} areas={areas} groups={groups} beds={scope.some((p) => p.bedrooms)} t={t} />
   const map = f.view === 'map' && layoutMap(found)
@@ -36,6 +39,11 @@ export async function Listing({ site, t, heading, path, filters: f, city, area }
     <div className="mx-auto max-w-7xl px-4 lg:px-8">
       {scope.length === 0 ? <div className="mt-6"><EmptyState title={t('find.noneYet')} help={t('find.noneYetHelp')} action={site.contactPhone ? <Button asChild><a href={`tel:${site.contactPhone}`}>{t('home.call')}: {site.contactPhone}</a></Button> : undefined} /></div> : (
         <>
+        {lets && sells && (
+          <nav aria-label={t('offer.pick')} className="mt-5 inline-flex rounded-full border border-line bg-surface p-1">
+            {([null, false, true] as const).map((x) => <Link key={String(x)} href={path + filterQuery({ ...f, rent: x, min: null, max: null })} scroll={false} aria-current={f.rent === x ? 'true' : undefined} className={cn('press inline-flex min-h-11 items-center rounded-full px-5 font-semibold', f.rent === x ? 'bg-ink text-ground' : 'text-ink')}>{t(x === null ? 'offer.both' : x ? 'offer.toRent' : 'offer.toBuy')}</Link>)}
+          </nav>
+        )}
         {groups.length > 1 && (
           <nav aria-label={t('find.type')} className="strip -mx-4 mt-5 gap-2 px-4 py-1 lg:mx-0 lg:flex-wrap lg:px-0">
             {[null, ...groups].map((g) => <Link key={g ?? 'all'} href={path + filterQuery({ ...f, type: g })} scroll={false} aria-current={f.type === g ? 'true' : undefined} className={cn('press inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 font-semibold', f.type === g ? 'border-accent bg-accent text-on-accent' : 'border-line-strong/50 bg-surface')}>{t(g ? `group.${g}` : 'find.allTypes')}</Link>)}

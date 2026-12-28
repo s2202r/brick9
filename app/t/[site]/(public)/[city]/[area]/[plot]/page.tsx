@@ -34,7 +34,7 @@ const find = cache(async (segment: string, slug: string) => {
   return { site, plot }
 })
 const priceOf = priceText
-const titleOf = (p: PlotDetail, t: Translate) => t('site.propertyTitle', { what: whatText(p, t), place: `${t.place(p.area)}, ${t.place(p.city)}` })
+const titleOf = (p: PlotDetail, t: Translate) => t(p.forRent ? 'site.rentTitle' : 'site.propertyTitle', { what: whatText(p, t), place: `${t.place(p.area)}, ${t.place(p.city)}` })
 const PAPER_WORDS = { layout_approval: 'plot.check.layout', building_approval: 'plot.check.building', title: 'plot.check.title' } as const
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -66,7 +66,7 @@ export default async function PlotPage({ params }: Props) {
     <div className="pb-40 lg:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({
         '@type': 'Product', name: titleOf(plot, t), sku: plot.code.toUpperCase(), description: plot.description || undefined, image: plot.photos.length > 0 ? plot.photos.map((id) => `${base}/media/${id}/1600`) : `${base}/og/${plot.code}`,
-        offers: plot.pricePaise === null ? undefined : { '@type': 'Offer', price: (plot.pricePaise / 100).toFixed(0), priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: base + path, seller: { '@type': 'RealEstateAgent', name: site.name } },
+        offers: plot.pricePaise === null ? undefined : { '@type': 'Offer', price: (plot.pricePaise / 100).toFixed(0), priceCurrency: 'INR', ...(plot.forRent && { businessFunction: 'http://purl.org/goodrelations/v1#LeaseOut', priceSpecification: { '@type': 'UnitPriceSpecification', price: (plot.pricePaise / 100).toFixed(0), priceCurrency: 'INR', unitCode: 'MON' } }), availability: 'https://schema.org/InStock', url: base + path, seller: { '@type': 'RealEstateAgent', name: site.name } },
       })} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd({ '@type': 'BreadcrumbList', itemListElement: [[t.place(plot.city), `/${plot.city.slug}`], [t.place(plot.area), areaPath(plot.city, plot.area)], [titleOf(plot, t), path]].map(([name, to], i) => ({ '@type': 'ListItem', position: i + 1, name, item: base + to })) })} />
       <div className="mx-auto max-w-7xl px-4 lg:px-8 lg:pt-4"><Link href={listedCity ? `/${plot.city.slug}` : '/plots'} className="inline-flex min-h-12 items-center gap-1.5 font-medium text-accent-text"><ArrowLeft className="size-5" aria-hidden />{t('site.backToPlots')}</Link></div>
@@ -97,7 +97,7 @@ export default async function PlotPage({ params }: Props) {
 
         <div className="px-4 pt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:px-0 lg:pt-0">
           <div className="lg:card lg:lit lg:sticky lg:top-24 lg:rounded-xl lg:p-7">
-            <p className="flex flex-wrap items-center gap-2"><Chip tone="accent" className="font-semibold">{t(`type.${plot.type}`)}</Chip>{plot.stage && <Chip tone={stageTone(plot.stage)} className="font-semibold">{t(`stage.${plot.stage}`)}</Chip>}<span className="font-medium text-ink-soft">{plot.code.toUpperCase()}</span></p>
+            <p className="flex flex-wrap items-center gap-2"><Chip tone="accent" className="font-semibold">{t(`type.${plot.type}`)}</Chip>{plot.forRent && <Chip tone="accent" className="font-semibold">{t('offer.rent')}</Chip>}{plot.stage && <Chip tone={stageTone(plot.stage)} className="font-semibold">{t(`stage.${plot.stage}`)}</Chip>}<span className="font-medium text-ink-soft">{plot.code.toUpperCase()}</span></p>
             <h1 className="mt-3 leading-[1.05] font-extrabold">{is.project ? <span className="block text-4xl lg:text-5xl">{plot.name}<span className="sr-only">, </span></span> : <span className="sr-only">{titleOf(plot, t)}, </span>}<span className={cn('tnum block', is.project ? 'mt-3 text-2xl lg:text-3xl' : 'text-[2rem] lg:text-6xl')}>{priceOf(plot, t)}</span></h1>
             {!is.project && <p className="tnum mt-2 text-xl font-semibold">{whatText(plot, t)}</p>}
             {plot.unitTypes.length > 0 && <p className="mt-2 text-lg font-semibold">{typesText(plot, t)}</p>}
@@ -131,15 +131,15 @@ export default async function PlotPage({ params }: Props) {
           <section>
             <h2 className="flex items-center gap-2 text-3xl font-extrabold"><FileCheck2 className={cn('size-6', plot.checkedOn ? 'text-success' : 'text-ink-soft')} aria-hidden />{t('plot.papers')}</h2>
             {plot.checkedOn && <p className="mt-1 font-semibold text-success">{t('plot.papersChecked', { tenant: site.name, date: showDate(plot.checkedOn, t.lang) })}</p>}
-            {plot.checkedOn && <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-line-strong">{papersFor(plot.type).filter((k) => plot.papers.includes(k)).map((k) => <li key={k}>{t(PAPER_WORDS[k])}</li>)}</ul>}
-            {papersFor(plot.type).some((k) => !plot.papers.includes(k)) && <p className="mt-2 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t('plot.papersNot', { tenant: site.name, papers: papersFor(plot.type).filter((k) => !plot.papers.includes(k)).map((k) => t(`paper.${k}`)).join(', ') })}</p>}
+            {plot.checkedOn && <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-line-strong">{papersFor(plot.type, plot.forRent).filter((k) => plot.papers.includes(k)).map((k) => <li key={k}>{t(PAPER_WORDS[k])}</li>)}</ul>}
+            {papersFor(plot.type, plot.forRent).some((k) => !plot.papers.includes(k)) && <p className="mt-2 rounded-md bg-warning-soft px-4 py-3 font-medium text-warning">{t(plot.forRent ? 'plot.papersNotRent' : 'plot.papersNot', { tenant: site.name, papers: papersFor(plot.type, plot.forRent).filter((k) => !plot.papers.includes(k)).map((k) => t(`paper.${k}`)).join(', ') })}</p>}
             {plot.reraProject && <p className="mt-2">{t('site.projectRera', { number: plot.reraProject })}</p>}
-            <p className="mt-2 text-ink-soft">{t('plot.check.advice')}</p>
+            <p className="mt-2 text-ink-soft">{t(plot.forRent ? 'plot.check.adviceRent' : 'plot.check.advice')}</p>
           </section>
-          <section>
+          {!plot.forRent && <section>
             <h2 className="flex items-center gap-2 text-3xl font-extrabold"><Scale className="size-6" aria-hidden />{t('plot.rules')}</h2>
             <RuleNotes result={rules} state={t.place(plot.state)} t={t} />
-          </section>
+          </section>}
           <section>
             <h2 className="text-3xl font-extrabold">{t('plot.about')}</h2>
             <p className="mt-1">{t(`use.${plot.landUse}`)}</p>

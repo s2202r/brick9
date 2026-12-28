@@ -1,4 +1,4 @@
-import { Armchair, Bath, BedDouble, Building, CalendarDays, Car, Compass, Layers, Ruler, Scan, SquareStack, Waypoints, type LucideIcon } from 'lucide-react'
+import { Armchair, Bath, BedDouble, Building, CalendarClock, CalendarDays, Car, Compass, HandCoins, Layers, Ruler, Scan, SquareStack, Wallet, Waypoints, type LucideIcon } from 'lucide-react'
 import { formatRupees } from '@/lib/domain/money'
 import { traits } from '@/lib/domain/property'
 import { feet, sqft, SQFT_IN_SQM, type PublicPlot } from '@/lib/domain/search'
@@ -18,7 +18,10 @@ export function specsOf(p: PublicPlot, t: Translate): Spec[] {
     p.bathrooms && [Bath, t('spec.bathrooms'), String(p.bathrooms)],
     [Scan, t(is.project ? 'spec.projectLand' : is.carpet ? 'spec.carpet' : is.built ? 'spec.land' : 'plot.fact.size'), sizeText(p, t) + (inSqft ? '' : ` (${t('site.sqft', { n: n(sqft(p.sqm)) })})`)],
     p.builtSqm && [SquareStack, t('spec.built'), t('site.sqft', { n: n(sqft(p.builtSqm)) })],
-    p.ratePaise && (is.byRate || is.carpet) && [Ruler, t('spec.rate'), t('site.rate', { rate: formatRupees(p.ratePaise), unit: t.place(p.unit) })],
+    p.depositPaise !== null && [Wallet, t('spec.deposit'), formatRupees(p.depositPaise)],
+    p.maintenancePaise !== null && [HandCoins, t('spec.maintenance'), formatRupees(p.maintenancePaise)],
+    p.minMonths && [CalendarClock, t('spec.minStay'), t('spec.months', { n: p.minMonths })],
+    p.ratePaise && !p.forRent && (is.byRate || is.carpet) && [Ruler, t('spec.rate'), t('site.rate', { rate: formatRupees(p.ratePaise), unit: t.place(p.unit) })],
     p.unitCount && [Building, t('spec.units'), n(p.unitCount)],
     p.floorNo !== null && [Layers, t('spec.floor'), p.floors ? t('spec.floorOf', { n: p.floorNo, total: p.floors }) : String(p.floorNo)],
     p.floorNo === null && p.floors && [Layers, t('spec.floors'), String(p.floors)],
@@ -28,7 +31,7 @@ export function specsOf(p: PublicPlot, t: Translate): Spec[] {
     p.roadM && [Waypoints, t('plot.fact.road'), t('unit.ft', { n: feet(p.roadM) })],
     p.facing && [Compass, t('plot.fact.facing'), t(`facing.${p.facing}`)],
     p.launchOn && [CalendarDays, t('spec.launch'), showDate(p.launchOn, t.lang)],
-    p.possessionOn && [CalendarDays, t('spec.possession'), showDate(p.possessionOn, t.lang)],
+    p.possessionOn && [CalendarDays, t(p.forRent ? 'spec.freeFrom' : 'spec.possession'), showDate(p.possessionOn, t.lang)],
   ]
   return rows.filter((r): r is Spec => !!r)
 }

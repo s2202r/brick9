@@ -68,6 +68,9 @@ begin
   insert into public.care_receipts (tenant_id, job_id, amount_paise, method, received_on, created_by_membership_id) values (t, d, 100, 'cash', current_date, member);
   insert into public.care_answers (tenant_id, job_id, item, answer) values (t, d, 'road', 'ok');
   insert into public.care_photos (tenant_id, job_id, property_id, spot, path) values (t, d, v, 'before', t || '/x');
+  insert into public.quotes (tenant_id, number, customer_name, phone, title, items, subtotal_paise, gst_paise, total_paise, valid_until, created_by_membership_id) values (t, 1, 'x', '+919000000098', 'x', '[{}]', 1, 0, 1, current_date, member) returning id into d;
+  insert into public.customer_links (tenant_id, quote_id, token_hash) values (t, d, encode(sha256((t || 'q')::bytea), 'hex'));
+  insert into public.reviews (tenant_id, quote_id, phone, stars, shown_name, consent) values (t, d, '+919000000098', 5, 'xx', 'x');
 end $$;
 select pg_temp.fill('50000000-0000-4000-8000-00000000000a', '40000000-0000-4000-8000-000000000011', '60000000-0000-4000-8000-000000000013',
   '10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000002');
@@ -164,9 +167,9 @@ select cmp_ok(count(*)::int, '=', (select count(*)::int * 6 * 4 from tenant_tabl
 select cmp_ok(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), case name when 'abuse_reports' then '=' else '<>' end, '0', case name when 'abuse_reports' then 'B owner is never told of ' else 'B owner can read their own ' end || name)
 from tenant_tables;
 select isnt(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), 'denied', 'B owner is allowed on their own ' || name)
-from tenant_tables where name <> 'care_links';
+from tenant_tables where name not in ('care_links', 'customer_links');
 -- The hash of a land owner's link is for the server only.
-select ok(not has_any_column_privilege('authenticated', 'public.care_links', 'select'), 'nobody reads care_links');
+select ok(not has_any_column_privilege('authenticated', 'public.' || x, 'select'), 'nobody reads ' || x) from unnest(array['care_links', 'customer_links']) x;
 
 select * from finish();
 rollback;

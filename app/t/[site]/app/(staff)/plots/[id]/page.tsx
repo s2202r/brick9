@@ -17,7 +17,7 @@ import { PageTitle, PermissionDenied } from '@/components/ui/states'
 import { formatArea, round } from '@/lib/domain/area'
 import { formatRupees } from '@/lib/domain/money'
 import { localDate, showDate } from '@/lib/domain/time'
-import { fromRow, kindText, priceText, traits } from '@/lib/domain/property'
+import { fromRow, kindText, priceText, statusKey, traits } from '@/lib/domain/property'
 import { LAND_USES, papersFor } from '@/lib/domain/types'
 import { MAX_VIDEOS, videoPage, type Video } from '@/lib/domain/video'
 import { getT, pageTitle } from '@/lib/server/lang'
@@ -66,7 +66,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   const { data: signed } = media!.length > 0 ? await db.storage.from('plot-media').createSignedUrls(media!.map((m) => m.path), 600) : { data: [] }
   const photos = media!.flatMap((m) => { const url = signed?.find((s) => s.path === m.path)?.signedUrl; return url ? [{ id: m.id, url }] : [] })
 
-  const kinds = papersFor(p.property_type)
+  const kinds = papersFor(p.property_type, p.for_rent)
   const is = traits(p.property_type)
   const row = fromRow(p)
   const size = `${p.size_entered.toLocaleString('en-IN')} ${t.place(p.land_units)}`
@@ -79,7 +79,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   const [{ data: author }, { data: parent }, units] = await Promise.all([
     p.created_by && staffView ? db.from('memberships').select('display_name, role').eq('tenant_id', site.tenantId).eq('user_id', p.created_by).maybeSingle() : { data: null },
     p.project_id ? db.from('plots').select('id, name').eq('tenant_id', site.tenantId).eq('id', p.project_id).maybeSingle() : { data: null },
-    is.project ? db.from('plots').select('id, code, property_type, name, bedrooms, price_paise, status').eq('tenant_id', site.tenantId).eq('project_id', id).order('created_at', { ascending: false }).limit(200) : { data: [], error: null },
+    is.project ? db.from('plots').select('id, code, property_type, for_rent, name, bedrooms, price_paise, status').eq('tenant_id', site.tenantId).eq('project_id', id).order('created_at', { ascending: false }).limit(200) : { data: [], error: null },
   ])
   if (units.error) throw new Error(units.error.message)
   const [exact, seller, checks, missing, zone, price] = staffView ? await Promise.all([
@@ -103,14 +103,14 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   const noCredits = membership.role === 'owner'
     ? <><p className="mb-3 font-medium">{t('error.no_credits')}</p><Button asChild block size="lg"><Link href="/app/settings/credits">{t('credits.buy')}</Link></Button></>
     : <p className="font-medium">{t('plots.askOwner')}</p>
-  const total = staffView ? 7 : 4
+  const total = staffView ? 5 + kinds.length : 4
   const editable = p.status !== 'sold' && p.status !== 'archived'
 
   return (
     <>
       <PageTitle
         title={p.name ?? priceText(row, t)}
-        help={<span className="flex flex-wrap items-center gap-2">{p.code.toUpperCase()} · {p.name ? priceText(row, t) : kindText(row, t)} · {size} · {place}<Chip tone={p.status === 'published' ? 'success' : 'neutral'}>{t(`plotStatus.${p.status}`)}</Chip></span>}
+        help={<span className="flex flex-wrap items-center gap-2">{p.code.toUpperCase()} · {p.name ? priceText(row, t) : kindText(row, t)} · {size} · {place}{p.for_rent && <Chip tone="accent">{t('offer.rent')}</Chip>}<Chip tone={p.status === 'published' ? 'success' : 'neutral'}>{t(statusKey(p))}</Chip></span>}
       />
       {photos.length > 0 ? (
         <ul className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4" aria-label={t('plots.photos')} tabIndex={0}>
@@ -124,13 +124,14 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
 
       <dl className="tnum card my-5 grid grid-cols-2 gap-x-4 gap-y-4 p-5 sm:grid-cols-3">
         {([
-          [t('plots.price'), p.price_paise === null ? t('price.ask') : is.project ? priceText(row, t) : formatRupees(p.price_paise)],
+          [t(p.for_rent ? 'spec.rent' : 'plots.price'), p.price_paise === null ? t('price.ask') : is.project ? priceText(row, t) : formatRupees(p.price_paise)],
+          p.deposit_paise !== null && [t('spec.deposit'), formatRupees(p.deposit_paise)], p.maintenance_paise !== null && [t('spec.maintenance'), formatRupees(p.maintenance_paise)], p.min_months && [t('spec.minStay'), t('spec.months', { n: p.min_months })],
           p.stage && [t('spec.stage'), t(`stage.${p.stage}`)],
           p.unit_types.length > 0 && [t('spec.types'), p.unit_types.map((x) => t(`type.${x}`)).join(', ')],
           p.bedrooms && [t('spec.bedrooms'), p.bedrooms], p.bathrooms && [t('spec.bathrooms'), p.bathrooms],
           p.floor_no !== null && [t('spec.floor'), p.floors ? t('spec.floorOf', { n: p.floor_no, total: p.floors }) : p.floor_no],
           p.furnishing && [t('spec.furnishing'), t(`furnish.${p.furnishing as 'semi'}`)],
-          p.launch_on && [t('spec.launch'), showDate(p.launch_on, t.lang)], p.possession_on && [t('spec.possession'), showDate(p.possession_on, t.lang)],
+          p.launch_on && [t('spec.launch'), showDate(p.launch_on, t.lang)], p.possession_on && [t(p.for_rent ? 'spec.freeFrom' : 'spec.possession'), showDate(p.possession_on, t.lang)],
           parent && [t('spec.project'), <Link key="p" href={`/app/plots/${parent.id}`} className="text-accent-text underline underline-offset-4">{parent.name}</Link>],
           author && [t('plots.addedBy'), author.display_name],
           [t(is.project ? 'spec.projectLand' : is.carpet ? 'spec.carpet' : is.built ? 'spec.land' : 'plot.fact.size'), <>{size}<span className="block text-base font-normal text-ink-soft">{formatArea(p.size_sqm, { sqmFactor: 1, nameEn: t('unit.sqm') })}</span></>],
@@ -147,7 +148,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
       {is.project && (
         <section className="mb-5">
           <h2 className="text-xl font-bold">{t('project.units')}</h2>
-          {units.data!.length > 0 && <ul className="panel mt-3">{units.data!.map((u) => <li key={u.id}><Link href={`/app/plots/${u.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2"><span className="tnum leading-snug"><span className="block font-semibold">{kindText(fromRow(u), t)}, {priceText(fromRow(u), t)}</span><span className="block text-ink-soft">{u.code.toUpperCase()}</span></span><Chip tone={u.status === 'published' ? 'success' : 'neutral'}>{t(`plotStatus.${u.status}`)}</Chip></Link></li>)}</ul>}
+          {units.data!.length > 0 && <ul className="panel mt-3">{units.data!.map((u) => <li key={u.id}><Link href={`/app/plots/${u.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2"><span className="tnum leading-snug"><span className="block font-semibold">{kindText(fromRow(u), t)}, {priceText(fromRow(u), t)}</span><span className="block text-ink-soft">{u.code.toUpperCase()}</span></span><Chip tone={u.status === 'published' ? 'success' : 'neutral'}>{t(statusKey(u))}</Chip></Link></li>)}</ul>}
           {p.status !== 'archived' && <Button asChild variant="secondary" block className="mt-3"><Link href={`/app/plots/new?project=${p.id}`}>{t('plots.addUnit')}</Link></Button>}
         </section>
       )}
@@ -170,13 +171,13 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
                     <option value="">{t('common.choose')}</option>
                     {LAND_USES.map((u) => <option key={u} value={u}>{t(`use.${u}`)}</option>)}
                   </SelectField>
-                  <SelectField label={t('plots.municipal')} name="municipal" defaultValue={p.inside_municipal === null ? '' : p.inside_municipal ? 'inside' : 'outside'}>
+                  {!p.for_rent && <><SelectField label={t('plots.municipal')} name="municipal" defaultValue={p.inside_municipal === null ? '' : p.inside_municipal ? 'inside' : 'outside'}>
                     <option value="">{t('common.choose')}</option>
                     <option value="inside">{t('plots.municipal.inside')}</option>
                     <option value="outside">{t('plots.municipal.outside')}</option>
                   </SelectField>
                   <Field label={t('plots.rera')} name="rera" maxLength={100} defaultValue={p.rera_project_number ?? ''} />
-                  <Field label={t('plots.noRera')} name="no_rera" maxLength={300} defaultValue={p.rera_not_needed_reason ?? ''} hint={t('plots.noReraHelp')} />
+                  <Field label={t('plots.noRera')} name="no_rera" maxLength={300} defaultValue={p.rera_not_needed_reason ?? ''} hint={t('plots.noReraHelp')} /></>}
                 </FormSheet>
               )}
             </Step>

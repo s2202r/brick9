@@ -29,7 +29,7 @@ begin
   made := made || greens || heights;
   insert into public.plot_checks (tenant_id, plot_id, kind, reference, document_path, checked_by, checked_on)
     select t, p, k, 'SAMPLE', 'sample', who, current_date - 5 from unnest(made) p, unnest(array['layout_approval', 'building_approval', 'title']) k
-    where k = any (select unnest(private.paper_kinds(property_type)) from public.plots where id = p);
+    where k = any (select unnest(private.paper_kinds(property_type, for_rent)) from public.plots where id = p);
   foreach one in array made loop
     update public.plots set status = 'published', published_at = now() - make_interval(mins => array_position(made, one) * 7) where id = one;
     insert into public.credit_ledger (tenant_id, kind, delta, plot_id, note) values (t, 'opening', 0, one, 'SAMPLE') returning id into entry;
@@ -48,6 +48,23 @@ begin
   for one in select trade_id from public.tenant_trades where tenant_id = t loop
     insert into public.credit_ledger (tenant_id, kind, delta, trade_id, note) values (t, 'trade', 0, one, 'SAMPLE') returning id into entry;
     insert into public.trade_periods (tenant_id, trade_id, ledger_id, starts_at, ends_at) values (t, one, entry, now(), now() + interval '30 days');
+  end loop;
+end $$;
+-- SAMPLE. Two properties to rent, added on their own so that a database with the listings above gets them too.
+do $$
+declare t constant uuid := '50000000-0000-4000-8000-00000000000a'; made uuid[]; one uuid; entry uuid;
+begin
+  if exists (select 1 from public.plots where tenant_id = t and for_rent) then return; end if;
+  with units as (
+    insert into public.plots (tenant_id, location_id, property_type, for_rent, size_entered, size_unit_id, asking_paise, deposit_paise, maintenance_paise, min_months, possession_on, bedrooms, bathrooms, floor_no, floors, parking, furnishing, road_width_m, facing, land_use, description) values
+      (t, '10000000-0000-4000-8000-000000000011', 'apartment', true, 950, '20000000-0000-4000-8000-000000000002', 1800000, 3600000, 150000, 11, current_date + 15, 2, 2, 3, 5, 1, 'semi', 9.14, 'east', 'residential', 'SAMPLE: yeh property asli nahi hai.'),
+      (t, '10000000-0000-4000-8000-000000000012', 'shop', true, 260, '20000000-0000-4000-8000-000000000002', 2200000, 6600000, null, 12, null, null, 1, 0, 2, null, 'unfurnished', 18.29, 'north', 'commercial', 'SAMPLE: yeh property asli nahi hai.')
+    returning id) select array_agg(id) into made from units;
+  insert into public.plot_checks (tenant_id, plot_id, kind, reference, document_path, checked_by, checked_on) select t, p, 'title', 'SAMPLE', 'sample', '40000000-0000-4000-8000-000000000011', current_date - 5 from unnest(made) p;
+  foreach one in array made loop
+    update public.plots set status = 'published', published_at = now() where id = one;
+    insert into public.credit_ledger (tenant_id, kind, delta, plot_id, note) values (t, 'opening', 0, one, 'SAMPLE') returning id into entry;
+    insert into public.listing_periods (tenant_id, plot_id, ledger_id, starts_at, ends_at, location_id, size_sqm) select t, id, entry, now(), now() + interval '30 days', location_id, size_sqm from public.plots where id = one;
   end loop;
 end $$;
 commit;

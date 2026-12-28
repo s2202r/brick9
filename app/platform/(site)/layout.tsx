@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Skyline } from '@/components/art/skyline'
 import { InstallNotice } from '@/components/public/install-notice'
 import { NavSheet } from '@/components/public/nav-sheet'
+import { BrandMark } from '@/components/ui/brand-mark'
 import { Button } from '@/components/ui/button'
 import { CatchInstall } from '@/components/ui/catch-install'
 import { ModeButton } from '@/components/ui/mode'
@@ -30,7 +31,7 @@ export default async function PlatformSite({ children }: { children: React.React
       <OfflineBanner />
       <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-soft">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4 lg:px-8 lg:py-3.5">
-          <Link href="/" className="wide mr-auto inline-flex min-h-11 min-w-0 items-center gap-3 text-xl leading-tight font-extrabold">{look.logo && <img src={`/media/logo/480?v=${look.version}`} alt="" className="h-10 w-auto max-w-32 object-contain" />}{await platformName()}</Link>
+          <Link href="/" className="mr-auto inline-flex min-h-11 min-w-0 items-center"><BrandMark logo={look.logo && `/media/logo/480?v=${look.version}`} name={await platformName()} tagline={look.tagline} showName={look.showName} /></Link>
           <Link href="/dealers" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('dealers.nav')}</Link>
           <Link href="/professionals" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('pros.nav')}</Link>
           <Link href="/pricing" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('market.pricing')}</Link>
@@ -50,6 +51,7 @@ export default async function PlatformSite({ children }: { children: React.React
         <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">
           <div>
             <p className="wide text-3xl font-extrabold">{await platformName()}</p>
+            {look.tagline && <p className="mt-1 text-lg text-on-night-soft">{look.tagline}</p>}
             {seller && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-on-night-soft">{seller.name}{'\n'}{seller.address}</p>}
           </div>
           <ul>

@@ -135,6 +135,28 @@ test('a small developer signs up and later also offers building work', async ({ 
   await expect(owner.getByRole('main').getByRole('status')).toHaveText('Save ho gaya')
   await owner.goto(`${SITE}/app/services`)
   await expect(owner.getByRole('heading', { name: 'Building contractor' })).toBeVisible()
+
+  // A line under the name. The name steps aside only once a logo stands there. This website is this test's own, so nobody else is looking at it.
+  const guest = await hinglish(await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(), SITE)
+  const head = guest.getByRole('banner')
+  await owner.goto(`${SITE}/app/settings/brand`)
+  await owner.getByLabel('Tagline').fill('Pahadon mein aapka ghar')
+  await owner.getByLabel('Logo ke saath naam dikhayein').uncheck()
+  await owner.getByRole('button', { name: 'Save karein', exact: true }).click()
+  await expect(owner.getByText('Save ho gaya').first()).toBeVisible()
+  await guest.goto(SITE)
+  await expect(head.getByText('Sample Builders', { exact: true })).toBeVisible()
+  await expect(head.getByText('Pahadon mein aapka ghar')).toBeVisible()
+  await fine(guest)
+  await owner.getByLabel('Logo', { exact: true }).setInputFiles(await photo('#225588'))
+  await expect(owner.getByText('1 file taiyaar')).toBeVisible()
+  await owner.getByRole('button', { name: 'Save karein', exact: true }).click()
+  await expect(owner.getByLabel('Logo hatayein')).toBeVisible()
+  await guest.reload()
+  await expect(head.getByRole('img', { name: 'Sample Builders' })).toBeVisible()
+  await expect(head.getByText('Sample Builders', { exact: true })).toHaveCount(0)
+  await expect(head.getByText('Pahadon mein aapka ghar')).toBeVisible()
+  await fine(guest)
 })
 
 test('the admin keeps the list of trades and their price', async ({ browser }) => {

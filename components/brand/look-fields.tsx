@@ -1,5 +1,5 @@
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
-import { CheckField } from '@/components/forms/field'
+import { CheckField, Field } from '@/components/forms/field'
 import { FileField } from '@/components/forms/file-field'
 import type { ActionState } from '@/lib/server/result'
 import { MAX_SLIDES, pictureName } from '@/lib/domain/slides'
@@ -8,13 +8,15 @@ import { getT } from '@/lib/server/lang'
 type Action = (state: ActionState, form: FormData) => Promise<ActionState>
 const PICTURES = 'image/png,image/jpeg,image/webp'
 
-/** Logo and tab icon, inside a form. "icon" is the address of the uploaded icon, if there is one. */
-export async function MarkFields({ logo, icon }: { logo: string | null; icon: string | null }) {
+/** Logo, the line under it and the tab icon, inside a form. "icon" is the address of the uploaded icon, if there is one. */
+export async function MarkFields({ logo, icon, tagline, showName }: { logo: string | null; icon: string | null; tagline: string; showName: boolean }) {
   const t = await getT()
   return (
     <>
       {logo && <div className="card flex items-center gap-4 p-4"><img src={logo} alt={t('look.logo')} className="h-14 w-auto max-w-40 object-contain" /><CheckField name="noLogo" label={t('look.noLogo')} /></div>}
       <FileField label={t('look.logo')} name="logo" accept={PICTURES} />
+      <div><CheckField name="showName" defaultChecked={showName} label={t('look.showName')} /><p className="text-ink-soft">{t('look.showNameHelp')}</p></div>
+      <Field label={t('look.tagline')} name="tagline" maxLength={60} defaultValue={tagline} hint={t('look.taglineHelp')} />
       {icon && <div className="card flex items-center gap-4 p-4"><img src={icon} alt={t('look.icon')} className="size-14 rounded-md object-contain" /><CheckField name="noIcon" label={t('look.noIcon')} /></div>}
       <FileField label={t('look.icon')} name="icon" accept={PICTURES} hint={t('look.iconHelp')} />
     </>

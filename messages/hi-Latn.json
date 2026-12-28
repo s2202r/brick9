@@ -2615,5 +2615,9 @@
   "market.q5": "Mera kaam property bechna nahi hai. Kya yeh mere liye bhi hai?",
   "market.a5": "Haan. Contractor, interior designer, vastu consultant aur doosre log apni service, rate aur kiya hua kaam dikhate hain. Unke app mein property wali screens nahi aatin.",
   "market.q6": "Mujhe sirf apni property bechni ya kiraye par deni hai. Kya yeh chahiye?",
-  "market.a6": "Nahi. Apne area ka dealer dhoondhein aur unki website se apni property bhejein. Yahan account nahi chahiye."
+  "market.a6": "Nahi. Apne area ka dealer dhoondhein aur unki website se apni property bhejein. Yahan account nahi chahiye.",
+  "look.tagline": "Tagline",
+  "look.taglineHelp": "Logo aur naam ke neeche ek chhoti line. Khaali bhi chhod sakte hain.",
+  "look.showName": "Logo ke saath naam dikhayein",
+  "look.showNameHelp": "Agar logo mein naam likha hai to tick hata dein. Logo na ho to naam hamesha dikhega. Bill, policies aur website ke neeche naam hamesha rehta hai."
 }

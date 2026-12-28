@@ -23,6 +23,9 @@ export async function storePictures(db: Db, folder: string, files: File[], bucke
   return { paths }
 }
 
+/** The line under the logo, and whether the name stands beside it. */
+export const taglineFrom = (form: FormData) => { const text = String(form.get('tagline') ?? '').trim(); return text.length > 60 || /[<>\p{Cc}]/u.test(text) ? null : { text, showName: form.get('showName') === 'on' } }
+
 export const filesOf = (form: FormData, name: string) => form.getAll(name).filter((f): f is File => f instanceof File && f.size > 0)
 
 /** The logo and the tab icon out of a form: a new file replaces, a ticked box removes, otherwise it stays. "added" is what to delete if saving fails. */

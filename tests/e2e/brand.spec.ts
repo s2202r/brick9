@@ -125,3 +125,22 @@ test('a dealer cannot open the platform look', async ({ browser }) => {
   await owner.goto(`${PLATFORM}/admin/look`)
   await expect(owner.getByLabel('Logo', { exact: true })).toHaveCount(0)
 })
+
+test('the platform website carries its own tagline', async ({ browser }) => {
+  const admin = await open(browser, 'admin')
+  const visitor = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage()
+  const save = async (text: string) => {
+    await admin.getByLabel('Tagline').fill(text)
+    await admin.getByRole('button', { name: 'Save karein', exact: true }).click()
+    await expect(admin.getByText('Save ho gaya').first()).toBeVisible()
+  }
+  await admin.goto(`${PLATFORM}/admin/look`)
+  await save('Property aur ghar ka kaam')
+  await visitor.goto(PLATFORM)
+  await expect(visitor.getByRole('banner').getByText('Property aur ghar ka kaam')).toBeVisible()
+  expect(await visitor.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  await admin.reload()
+  await save('')
+  await visitor.reload()
+  await expect(visitor.getByText('Property aur ghar ka kaam')).toHaveCount(0)
+})

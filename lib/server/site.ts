@@ -18,6 +18,9 @@ const siteSchema = z.object({
   /** 'photo' means the tenant's own picture; drawings then use the plain backdrop. */
   scenery: z.enum(['hills', 'plains', 'city', 'photo']).transform((s) => (s === 'photo' ? ('plains' as const) : s)),
   logoPath: z.string().nullable(),
+  tagline: z.string().default(''),
+  /** False hides the name beside the logo, never without one. */
+  showName: z.boolean().default(true),
   contactPhone: z.string().nullable(),
   status: z.enum(['onboarding', 'active', 'suspended']),
   kind: z.enum(['preview', 'custom']),

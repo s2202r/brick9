@@ -2318,5 +2318,9 @@
   "market.q5": "I do not sell property. Is this for me too?",
   "market.a5": "Yes. Contractors, interior designers, vastu consultants and others show their services, prices and finished work. The property screens stay out of their app.",
   "market.q6": "I only want to sell or rent out my own property. Do I need this?",
-  "market.a6": "No. Find a dealer in your area and send your property from their website. You need no account here."
+  "market.a6": "No. Find a dealer in your area and send your property from their website. You need no account here.",
+  "look.tagline": "Tagline",
+  "look.taglineHelp": "A short line under your logo and name. You can leave it empty.",
+  "look.showName": "Show the name beside the logo",
+  "look.showNameHelp": "Take the tick away if your logo already contains the name. Without a logo the name always shows. Bills, policies and the foot of the website always carry the name."
 }

@@ -10,6 +10,7 @@ import { NavSheet } from '@/components/public/nav-sheet'
 import { SiteBar } from '@/components/public/site-bar'
 import { SocialLinks } from '@/components/public/social-links'
 import { TrayBar } from '@/components/public/tray'
+import { BrandMark } from '@/components/ui/brand-mark'
 import { Button } from '@/components/ui/button'
 import { CatchInstall } from '@/components/ui/catch-install'
 import { ModeButton } from '@/components/ui/mode'
@@ -47,9 +48,8 @@ export default async function PublicLayout({ children, params }: { children: Rea
       {site.isSample && <p className="bg-warning-soft px-4 py-2 text-center text-base font-medium text-warning">{t('site.sample')}</p>}
       <header className="print:hidden sticky top-0 z-30 border-b border-line bg-surface shadow-soft">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-3 lg:gap-5 lg:px-8 lg:py-3.5">
-          <Link href="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3">
-            {info.hasLogo && <img src={`/media/logo/480?v=${info.assetVersion}`} alt="" className="h-10 w-auto max-w-20 shrink-0 object-contain sm:max-w-32" />}
-            <span className={`wide min-w-0 wrap-anywhere leading-tight font-extrabold sm:text-xl ${site.name.length > 22 ? 'text-base' : 'text-lg'}`}>{site.name}</span>
+          <Link href="/" className="mr-auto flex min-h-11 min-w-0 items-center">
+            <BrandMark logo={info.hasLogo ? `/media/logo/480?v=${info.assetVersion}` : null} name={site.name} tagline={site.tagline} showName={site.showName} />
           </Link>
           <MyVisitLink />
           {city && cities.length > 1 && <CityPicker current={city.slug} cities={cities} />}
@@ -75,6 +75,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
         <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">
           <div>
             <p className="wide text-3xl leading-tight font-extrabold">{site.name}</p>
+            {site.tagline && <p className="mt-1 text-lg text-on-night-soft">{site.tagline}</p>}
             {info.legalName && <p className="mt-2 text-on-night-soft">{info.legalName}</p>}
             {info.address && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-on-night-soft">{info.address}</p>}
             {info.rera.map((r) => <p key={r.number} className="mt-1 text-on-night-soft">{t.place(r)}: {t('site.rera', { number: r.number })}</p>)}

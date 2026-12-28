@@ -55,7 +55,7 @@ select throws_ok(format('select public.save_platform_look(''#112233'', null, nul
 select throws_ok('select public.save_platform_look(''red;}'', null, null, ''{}'')', '22023', 'bad_value', 'and not with something that is no colour');
 select throws_ok(format('insert into storage.objects (bucket_id, name) values (''brand'', %L)', pg_temp.pic(:T, 9)), '42501', null, 'the admin puts nothing in a dealer''s folder');
 reset role;
-select is(public.platform_look() - 'version' - 'scene', jsonb_build_object('accent', '#112233', 'logo', pg_temp.pic('platform', 1), 'icon', null, 'slides', jsonb_build_array(pg_temp.pic('platform', 2))), 'and the website reads it back');
+select is(public.platform_look() - 'version' - 'scene' - 'tagline' - 'showName', jsonb_build_object('accent', '#112233', 'logo', pg_temp.pic('platform', 1), 'icon', null, 'slides', jsonb_build_array(pg_temp.pic('platform', 2))), 'and the website reads it back');
 select is((select count(*)::int from public.audit_log a where a.entity = 'platform_look' and a::text like '%#112233%'), 1, 'the change is in the log');
 
 -- The land and the weather round the town.
@@ -78,5 +78,25 @@ select throws_ok('select public.save_platform_scene(''{"home": {"land": "city", 
 select lives_ok('select public.save_platform_scene(''{"home": {"land": "city", "weather": "rain", "more": 1}, "head": null}'')', 'the admin chooses for the platform');
 reset role;
 select is(public.platform_look() -> 'scene', '{"home": {"land": "city", "weather": "rain"}, "head": null}'::jsonb, 'and nothing else is kept');
+
+-- The line under the logo, and whether the name stands beside it.
+select pg_temp.login(:OWNER);
+select lives_ok(format('update public.tenants set tagline = ''Homes in the hills'', show_name = false where id = %L', :T), 'an owner writes a tagline and hides the name');
+select throws_ok(format('update public.tenants set tagline = repeat(''x'', 61) where id = %L', :T), '23514', null, 'a tagline is short');
+select throws_ok(format('update public.tenants set tagline = ''<b>'' where id = %L', :T), '23514', null, 'and plain words');
+update public.tenants set tagline = 'Not mine' where id = :B;
+select throws_ok('select public.save_platform_tagline(''x'', true)', null, null, 'an owner does not write the platform''s');
+select pg_temp.login(:MANAGER);
+update public.tenants set tagline = 'Manager' where id = :T;
+reset role;
+select is((select tagline from public.tenants where id = :B), '', 'another dealer''s stays empty');
+select is((select jsonb_build_array(r -> 'tagline', r -> 'showName') from (select public.resolve_host(d.hostname) r from public.tenant_domains d where d.tenant_id = :T limit 1) x), '["Homes in the hills", false]'::jsonb, 'a manager does not change it, and the website reads it');
+select is(public.platform_look() -> 'showName', 'true'::jsonb, 'the platform shows its name until told otherwise');
+select pg_temp.login(:ADMIN);
+select lives_ok('select public.save_platform_tagline(''Property near you'', false)', 'the admin writes the platform''s');
+select throws_ok('select public.save_platform_tagline(null, true)', '22023', 'bad_value', 'but not nothing at all');
+reset role;
+select is(public.platform_look() ->> 'tagline', 'Property near you', 'and its website reads it');
+select ok(not has_function_privilege('anon', 'public.save_platform_tagline(text, boolean)', 'execute'), 'a visitor may not even try');
 select * from finish();
 rollback;

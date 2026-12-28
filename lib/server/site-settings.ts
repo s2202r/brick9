@@ -7,7 +7,7 @@ import { HERO_MODELS, MAX_HERO } from '@/lib/domain/hero'
 import { changeSlides } from '@/lib/domain/slides'
 import { parseHex } from '@/lib/domain/theme'
 import { staffAction } from './access'
-import { marksFrom, newSlides, removePictures } from './brand'
+import { marksFrom, newSlides, removePictures, taglineFrom } from './brand'
 import { dbFail, done, fail, type ActionState } from './result'
 import { readPhone } from './site'
 
@@ -15,18 +15,18 @@ const saved = () => { revalidatePath('/', 'layout'); return done('common.saved')
 
 const look = z.object({ name: z.string().trim().min(2).max(80), accent: z.string().refine((v) => parseHex(v) !== null) })
 
-/** Name, colour, logo and tab icon. */
+/** Name, tagline, colour, logo and tab icon. */
 export async function saveBrand(_: ActionState, form: FormData): Promise<ActionState> {
   const staff = await staffAction(['owner'])
   if (!staff) return fail('error.not_allowed')
-  const input = look.safeParse(Object.fromEntries(form))
-  if (!input.success) return fail('error.bad_value')
+  const [input, line] = [look.safeParse(Object.fromEntries(form)), taglineFrom(form)]
+  if (!input.success || !line) return fail('error.bad_value')
   const id = staff.site.tenantId
   const now = await staff.db.from('tenants').select('logo_path, icon_path').eq('id', id).single()
   if (now.error) return dbFail(now.error)
   const marks = await marksFrom(staff.db, id, form, { logo: now.data.logo_path, icon: now.data.icon_path })
   if ('failed' in marks) return marks.failed
-  const { error } = await staff.db.from('tenants').update({ ...input.data, logo_path: marks.logo, icon_path: marks.icon }).eq('id', id)
+  const { error } = await staff.db.from('tenants').update({ ...input.data, tagline: line.text, show_name: line.showName, logo_path: marks.logo, icon_path: marks.icon }).eq('id', id)
   if (error) { await removePictures(staff.db, marks.added); return dbFail(error) }
   await removePictures(staff.db, marks.old)
   return saved()

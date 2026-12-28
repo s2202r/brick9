@@ -17,9 +17,9 @@ export default async function PlatformBrand() {
   return (
     <>
       <PageTitle title={t('admin.look')} help={t('admin.lookHelp')} />
-      <ActionForm key={look.version} action={savePlatformBrand} className="space-y-5">
+      <ActionForm key={`${look.logo}${look.icon}`} action={savePlatformBrand} className="space-y-5">
         <Field label={t('look.colour')} name="accent" type="color" required defaultValue={look.accent ?? DEFAULT_ACCENT} hint={t('look.colourHelp')} />
-        <MarkFields logo={look.logo && `/media/logo/480?v=${look.version}`} icon={look.icon && `/media/icon/480?v=${look.version}`} />
+        <MarkFields logo={look.logo && `/media/logo/480?v=${look.version}`} icon={look.icon && `/media/icon/480?v=${look.version}`} tagline={look.tagline} showName={look.showName} />
         <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
       </ActionForm>
       <SceneForm scene={look.scene} action={savePlatformScene} />

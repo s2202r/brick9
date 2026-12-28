@@ -6,6 +6,7 @@ import { menuFor } from '@/components/away/staff-menu'
 import { StaffPhone } from '@/components/away/staff-phone'
 import { Avatar } from '@/components/ui/avatar'
 import { BottomNav, type NavItem } from '@/components/ui/bottom-nav'
+import { BrandMark } from '@/components/ui/brand-mark'
 import { LanguagePicker } from '@/components/ui/language'
 import { ModeButton } from '@/components/ui/mode'
 import { PermissionDenied } from '@/components/ui/states'
@@ -40,7 +41,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
       <StaffPhone member={staff.membership.id} lang={t.lang} />
       <header className="dusk sticky top-0 z-20 border-b border-line bg-surface shadow-soft lg:hidden print:hidden">
         <div className="flex min-h-14 items-center justify-between gap-3 px-4">
-          <Link href="/app" className="wide inline-flex min-h-11 min-w-0 items-center text-lg leading-tight font-extrabold"><span className="line-clamp-1">{site.name}</span></Link>
+          <Link href="/app" className="wide inline-flex min-h-11 min-w-0 items-center text-lg leading-tight font-extrabold">{site.logoPath && !site.showName ? <img src="/media/logo/480" alt={site.name} className="h-9 w-auto max-w-40 object-contain" /> : <span className="line-clamp-1">{site.name}</span>}</Link>
           <LanguagePicker compact className="ml-auto" />
           <Link href="/app/profile" aria-label={staff.membership.display_name} className="grid size-11 shrink-0 place-items-center"><Avatar name={staff.membership.display_name} /></Link>
         </div>
@@ -55,7 +56,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
         )}
         {children}</main>
       <BottomNav items={items} label={t('nav.label')}
-        brand={<Link href="/app" className="flex items-center gap-3">{site.logoPath && <img src="/media/logo/480" alt="" className="h-10 w-auto max-w-24 object-contain" />}<span className="line-clamp-2 min-w-0">{site.name}</span></Link>}
+        brand={<Link href="/app" className="flex items-center"><BrandMark small logo={site.logoPath && '/media/logo/480'} name={site.name} tagline={site.tagline} showName={site.showName} /></Link>}
         groups={menuFor(staff.membership.role, site.sells !== null).map((g) => ({ title: t(g.title), items: g.items.filter((i) => !items.some((x) => x.href === i.href)).map((i) => ({ href: i.href, label: t(i.label), icon: <i.Icon aria-hidden /> })) }))}
         foot={<div className="space-y-2"><LanguagePicker className="w-full justify-start" /><div className="flex items-center gap-2"><a href="/" target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-3 font-semibold text-accent-text hover:bg-sunken"><ExternalLink className="size-5 shrink-0" aria-hidden />{t('page.open')}</a><ModeButton /></div></div>} />
     </div>

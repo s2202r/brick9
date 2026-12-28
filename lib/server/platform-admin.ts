@@ -11,7 +11,7 @@ import { changeSlides } from '@/lib/domain/slides'
 import { DEFAULT_ACCENT, parseHex } from '@/lib/domain/theme'
 import { percentToBps } from '@/lib/domain/visits'
 import { platformAdmin } from './access'
-import { marksFrom, newSlides, removePictures } from './brand'
+import { marksFrom, newSlides, removePictures, taglineFrom } from './brand'
 import { domainHost } from './hosting'
 import { readPlatformLook } from './public'
 import { dbFail, done, fail, type ActionState } from './result'
@@ -188,7 +188,10 @@ async function saveLook(form: FormData, change: 'marks' | 'add' | 'change'): Pro
   let [added, old]: (string | null)[][] = [[], []]
   if (change === 'marks') {
     const accent = String(form.get('accent')).toLowerCase()
-    if (!parseHex(accent)) return fail('error.bad_value')
+    const line = taglineFrom(form)
+    if (!parseHex(accent) || !line) return fail('error.bad_value')
+    const { error } = await db.rpc('save_platform_tagline', { p_tagline: line.text, p_show_name: line.showName })
+    if (error) return dbFail(error)
     const marks = await marksFrom(db, 'platform', form, now)
     if ('failed' in marks) return marks.failed
     next = { ...next, accent, logo: marks.logo, icon: marks.icon };

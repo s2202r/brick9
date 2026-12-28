@@ -100,7 +100,7 @@ export const platformTerms = cache(async () => {
   return terms.parse(data)
 })
 
-const platformLookShape = z.object({ accent: z.string().nullable(), logo: z.string().nullable(), icon: z.string().nullable(), slides: z.array(z.string()), version: z.number(), scene: sceneShape })
+const platformLookShape = z.object({ accent: z.string().nullable(), logo: z.string().nullable(), icon: z.string().nullable(), slides: z.array(z.string()), version: z.number(), scene: sceneShape, tagline: z.string().default(''), showName: z.boolean().default(true) })
 /** The platform website's own look, as its admin set it. */
 export async function readPlatformLook() {
   const { data, error } = await serviceClient().rpc('platform_look')

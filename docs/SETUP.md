@@ -112,6 +112,8 @@ The database wakes the app every minute while messages are waiting. Tell it wher
 
 ```sql
 select vault.create_secret('https://YOUR_PLATFORM_HOST/api/hooks/send-messages', 'sender_url');
+-- The public first page that a job opens every four minutes so the server does not sleep. Leave out when it is the same host.
+select vault.create_secret('https://YOUR_PUBLIC_HOST', 'awake_url');
 select vault.create_secret('THE_JOB_SECRET', 'sender_secret');
 ```
 

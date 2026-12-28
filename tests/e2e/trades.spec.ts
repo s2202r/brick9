@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { createClient } from '@supabase/supabase-js'
 import sharp from 'sharp'
 import { addArea, addCity, get, login, open, PLATFORM } from './helpers'
 
+const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } })
 const photo = async (color: string) => ({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await sharp({ create: { width: 1200, height: 900, channels: 3, background: color } }).jpeg().toBuffer() })
 const fine = async (page: Page) => {
   for (const colorScheme of ['light', 'dark'] as const) {
@@ -23,6 +25,9 @@ const signUp = async (page: Page, kind: RegExp, name: string, trades: string[] =
   await page.getByText('Mujhe niyam manzoor hain.', { exact: false }).click()
   await page.getByRole('button', { name: 'Business kholein' }).click()
   await expect(page.getByRole('heading', { name: 'Aapki jagah taiyar hai' })).toBeVisible()
+  // phase5.spec.ts changes for a while where new businesses get their address. These two always stay on localhost.
+  const { data } = await db.from('tenants').select('id, slug').eq('name', name).single()
+  await db.from('tenant_domains').upsert({ tenant_id: data!.id, hostname: `${data!.slug}.localhost`, kind: 'preview', status: 'live' }, { onConflict: 'hostname', ignoreDuplicates: true }).throwOnError()
 }
 
 test('an interior designer opens a website, shows prices and work, is found by area and gets an enquiry', async ({ browser, request }) => {

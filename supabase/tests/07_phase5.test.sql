@@ -238,7 +238,7 @@ select is((public.resolve_host('new-plots.localhost')) ->> 'status', 'onboarding
 select pg_temp.login(:NEW);
 select is(jsonb_array_length(public.my_tenants()), 3, 'the person sees their businesses');
 select is(public.my_tenants() @> '[{"host": "new-plots.localhost", "role": "owner"}]', true, 'as the owner, with the address');
-select is(public.setup_progress(pg_temp.g('new')), '{"areas": false, "brand": false, "details": false, "plot": false, "published": false, "slots": false, "domain": false}'::jsonb, 'nothing is ticked yet');
+select is(public.setup_progress(pg_temp.g('new')), '{"areas": false, "brand": false, "details": false, "plot": false, "published": false, "slots": false, "domain": false, "service": false, "serviceLive": false}'::jsonb, 'nothing is ticked yet');
 select throws_ok(format('select public.create_tenant(%L, %L, %L, %L, %L, null, %L, %L, %L)', :NEW, 'X', 'X', 'by-hand', '#123456', 'en', 'evil.example', '1'), '42501', null, 'nobody can call this for themselves');
 select public.claim_domain(pg_temp.g('new'), 'new-plots.example');
 reset role;

@@ -131,6 +131,10 @@ Built and approved by the user. Sign-up to live site was tested with DNS mocked;
 
 Built, asked by the user. Tables `care_*`; screens `/property-care`, `/my-property/<link>`, `/app/care`, `/app/settings/care`; decisions in `docs/GAPS.md` H45; tests in `supabase/tests/19_care.test.sql`, `tests/unit/care.test.ts` and `tests/e2e/care.spec.ts`.
 
+## After the phases: contractors, designers, advisers and small developers
+
+Built, asked by the user. Tables `trades`, `tenant_trades`, `offerings`, `works`, `trade_periods`; screens `/services`, `/works`, `/professionals`, `/app/services`, `/app/settings/business`, `/admin/trades`; decisions in `docs/GAPS.md` H47; tests in `supabase/tests/20_trades.test.sql`, `tests/unit/trades.test.ts` and `tests/e2e/trades.spec.ts`.
+
 ## Database tests
 
 They run on the real local Supabase stack (`npm run test:db`), not on a stand-in.

@@ -50,6 +50,11 @@ begin
   insert into public.billing_details (tenant_id, name, address, state_code) values (t, 'x', 'xxxxx', '01');
   insert into public.support_grants (tenant_id, reason, granted_by_membership_id, expires_at) values (t, 'xxx', member, now());
   insert into public.abuse_reports (tenant_id, kind, message) values (t, 'other', 'xxx');
+  insert into public.tenant_trades (tenant_id, trade_id) select t, id from public.trades where slug = 'painter' returning trade_id into c;
+  insert into public.offerings (tenant_id, trade_id, name) values (t, c, 'xxx');
+  insert into public.works (tenant_id, trade_id, title, photos, permitted_at) values (t, c, 'xxx', array[t || '/' || gen_random_uuid() || '.webp'], now());
+  insert into public.credit_ledger (tenant_id, kind, delta, trade_id) values (t, 'trade', 0, c) returning id into d;
+  insert into public.trade_periods (tenant_id, trade_id, ledger_id, starts_at, ends_at) values (t, c, d, now(), now() + interval '1 day');
   insert into public.care_services (tenant_id, kind, name) values (t, 'work', 'xxx');
   insert into public.care_clients (tenant_id, name, phone) values (t, 'x', '+919000000098') returning id into c;
   insert into public.care_links (tenant_id, client_id, token_hash) values (t, c, encode(sha256(t::text::bytea), 'hex'));
@@ -77,7 +82,7 @@ create temp table tenant_tables as
 -- Tables with no tenant must be named here on purpose.
 select is(
   (select array_agg(tablename::text order by tablename) from pg_tables where schemaname = 'public' and tablename not in (select name from tenant_tables)),
-  array['gst_states', 'integrations', 'invoice_counters', 'land_units', 'location_redirects', 'locations', 'platform_admins', 'platform_domains', 'platform_settings', 'rate_limits', 'state_rules', 'webhook_events'],
+  array['gst_states', 'integrations', 'invoice_counters', 'land_units', 'location_redirects', 'locations', 'platform_admins', 'platform_domains', 'platform_settings', 'rate_limits', 'state_rules', 'trades', 'webhook_events'],
   'every table without a tenant_id is a known platform table');
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity), 0,
   'row level security is on for every table');

@@ -32,12 +32,13 @@ export default async function PlatformSite({ children }: { children: React.React
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4 lg:px-8 lg:py-3.5">
           <Link href="/" className="wide mr-auto inline-flex min-h-11 min-w-0 items-center gap-3 text-xl leading-tight font-extrabold">{look.logo && <img src={`/media/logo/480?v=${look.version}`} alt="" className="h-10 w-auto max-w-32 object-contain" />}{await platformName()}</Link>
           <Link href="/dealers" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('dealers.nav')}</Link>
+          <Link href="/professionals" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('pros.nav')}</Link>
           <Link href="/pricing" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('market.pricing')}</Link>
           <Link href={mine.href} prefetch={false} className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{mine.label}</Link>
           <LanguagePicker compact /><ModeButton className="max-sm:hidden" />
           {account ? <form action={leave} className="hidden sm:block"><Button type="submit" size="sm" variant="secondary" className="rounded-full"><LogOut aria-hidden />{t('profile.logout')}</Button></form>
             : <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>}
-          <NavSheet alone links={[{ href: '/dealers', label: t('dealers.nav') }, { href: '/pricing', label: t('market.pricing') }, mine]}
+          <NavSheet alone links={[{ href: '/dealers', label: t('dealers.nav') }, { href: '/professionals', label: t('pros.nav') }, { href: '/pricing', label: t('market.pricing') }, mine]}
             out={account && <form action={leave}><Button type="submit" block variant="secondary"><LogOut aria-hidden />{t('profile.logout')}</Button></form>} />
         </div>
         {!account && <InstallNotice icon={`/mark?v=${look.version}`} />}
@@ -55,6 +56,7 @@ export default async function PlatformSite({ children }: { children: React.React
             {seller?.phone && <li><a className={link} href={`tel:${seller.phone}`}>{seller.phone}</a></li>}
             {seller?.email && <li><a className={link} href={`mailto:${seller.email}`}>{seller.email}</a></li>}
             <li><Link className={link} href="/dealers">{t('dealers.find')}</Link></li>
+            <li><Link className={link} href="/professionals">{t('pros.title')}</Link></li>
             <li><Link className={link} href="/pricing">{t('market.pricing')}</Link></li>
             <li><Link className={link} href={account ?? '/signup'} prefetch={false}>{t(account ? 'site.account' : 'market.mine')}</Link></li>
           </ul>

@@ -19,7 +19,7 @@ select is(has_function_privilege('anon', 'public.verify_tenant(uuid, text[])', '
 select is(has_function_privilege('anon', 'public.admin_verification(uuid)', 'execute'), false, 'or see what the admin sees');
 
 -- What it says
-select is((select array_agg(k order by k) from jsonb_object_keys(pg_temp.dealer('{}', :NAMUNA)) k), array['accent', 'checks', 'host', 'live', 'logo', 'name', 'places', 'verifiedOn', 'version'], 'a dealer has these fields and no others');
+select is((select array_agg(k order by k) from jsonb_object_keys(pg_temp.dealer('{}', :NAMUNA)) k), array['accent', 'checks', 'host', 'live', 'logo', 'name', 'places', 'role', 'verifiedOn', 'version'], 'a dealer has these fields and no others');
 select is((select array_agg(distinct k order by k) from jsonb_array_elements(public.public_directory('{}', true) -> 'plots') p, jsonb_object_keys(p) k where k not in (select jsonb_object_keys(public.public_plots(:T) -> 0))), array['dealer'], 'a property says only what the dealer''s own site says, and whose it is');
 select is((select count(*)::int from jsonb_array_elements(public.public_directory('{}', true) -> 'plots') p where p ? 'lat' or p ? 'lng'), 0, 'without a point on the map');
 select is(jsonb_array_length(public.public_directory('{}', true) -> 'plots'), (select count(*)::int from public.plots p join public.tenants t on t.id = p.tenant_id where p.status = 'published' and t.status <> 'suspended'), 'every live property and no draft');

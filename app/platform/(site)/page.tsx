@@ -2,16 +2,18 @@ import type { Metadata } from 'next'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { DealerSearch } from '@/components/platform/dealers'
+import { StartLink } from '@/components/platform/start-link'
 import { TrySite } from '@/components/platform/try-site'
 import { PriceCard } from '@/components/platform/price'
 import { Hologram } from '@/components/art/hologram'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { Button } from '@/components/ui/button'
+import { proPath } from '@/lib/domain/trades'
 import { LANGUAGES } from '@/lib/i18n'
 import { dealerPattern } from '@/lib/server/dealer-address'
 import { platformName } from '@/lib/server/platform'
 import { getT } from '@/lib/server/lang'
-import { platformLook, platformTerms } from '@/lib/server/public'
+import { platformLook, platformTerms, professionalDirectory } from '@/lib/server/public'
 import { cn } from '@/lib/utils'
 
 export const generateMetadata = async (): Promise<Metadata> => { const t = await getT(); return { title: { absolute: `${await platformName()}: ${t('market.headline')}` }, description: t('market.promise') } }
@@ -19,7 +21,7 @@ export const generateMetadata = async (): Promise<Metadata> => { const t = await
 const parts = ['site', 'papers', 'lead', 'visit', 'money'] as const
 
 export default async function Marketing() {
-  const [t, terms, look] = [await getT(), await platformTerms(), await platformLook()]
+  const [t, terms, look, pros] = [await getT(), await platformTerms(), await platformLook(), await professionalDirectory(null)]
   const start = <Button asChild size="lg"><Link href="/signup">{t('market.start')}<ArrowRight aria-hidden /></Link></Button>
   return (
     <>
@@ -31,6 +33,13 @@ export default async function Marketing() {
         </p>
       </HeroFrame>
 
+      <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-24">
+        <h2 className="max-w-[22ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('pros.bandTitle')}</h2>
+        <p className="mt-3 max-w-[56ch] text-lg text-ink-soft lg:text-xl">{t('pros.help')}</p>
+        <ul className="mt-7 flex flex-wrap gap-2.5">{pros!.trades.map((x) => <li key={x.slug}><Link href={proPath(x.slug, [])} className="press inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-line bg-surface px-5 text-lg font-semibold">{t.place(x)}{x.n > 0 && <span className="tnum text-ink-soft">{x.n}</span>}</Link></li>)}</ul>
+        <p className="mt-5 text-ink-soft">{t('pros.join')} <StartLink kind="service" className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('market.start')}</StartLink></p>
+      </section>
+
       <section id="dealers" className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-24">
         <h2 className="max-w-[22ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('try.title')}</h2>
         <p className="mt-3 mb-8 max-w-[56ch] text-lg text-ink-soft lg:mb-12 lg:text-xl">{t('try.text')}</p>
@@ -39,7 +48,7 @@ export default async function Marketing() {
 
       <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-20">
         <div className="survey flex flex-col gap-7 rounded-xl bg-accent px-6 py-10 text-on-accent lg:flex-row lg:items-center lg:justify-between lg:px-14 lg:py-14">
-          <div><h2 className="max-w-[20ch] text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t('market.headline')}</h2><p className="mt-3 max-w-[52ch] text-lg">{t('market.promise')}</p></div>
+          <div><h2 className="max-w-[20ch] text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t('market.headline')}</h2><p className="mt-3 max-w-[52ch] text-lg">{t('market.promise')}</p><p className="mt-3 max-w-[52ch] text-lg">{t('market.promiseMore')}</p></div>
           <div className="flex shrink-0 flex-col gap-3">
             {terms.freeCredits > 0 && <p className="text-xl leading-snug font-bold">{t('market.free', { n: terms.freeCredits })}</p>}
             <Button asChild size="lg" variant="inverse"><Link href="/signup">{t('market.start')}<ArrowRight aria-hidden /></Link></Button>

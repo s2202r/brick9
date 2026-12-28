@@ -40,6 +40,7 @@ export default async function Tenant({ params, searchParams }: { params: Promise
   return (
     <>
       <PageTitle title={x.name} help={<span className="flex flex-wrap items-center gap-2 break-all">{x.host}<Chip tone={x.status === 'active' ? 'success' : x.status === 'suspended' ? 'danger' : 'warning'}>{t(`admin.status.${x.status}`)}</Chip></span>} />
+      <p className="mb-5">{[t(`business.${x.role ?? 'none'}`), ...x.trades].join(' · ')}</p>
       {x.status === 'suspended' && <p className="mb-5 rounded-md bg-danger-soft px-4 py-3 font-medium text-danger">{x.reason}</p>}
       <dl className="tnum card grid grid-cols-2 gap-4 p-5 sm:grid-cols-4">
         {([[t('admin.live'), x.live], [t('admin.plots'), x.plots], [t('admin.leads'), x.leads], [t('admin.careReports'), x.care], [t('admin.team'), x.team], [t('admin.creditsLeft'), x.exempt ? '–' : x.credits], [t('admin.paid'), billRupees(x.paidPaise)], [t('admin.openReports'), x.reports], [t('admin.since'), showDate(x.since.slice(0, 10), 'en')]] as const).map(([k, v]) => <div key={k}><dt className="text-base text-ink-soft">{k}</dt><dd className="text-lg font-semibold">{v}</dd></div>)}

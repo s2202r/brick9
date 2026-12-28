@@ -7,7 +7,7 @@ const TABLES = [
   ['plots', 'id'], ['plot_private', 'plot_id'], ['plot_locations', 'plot_id'], ['plot_checks', 'id'], ['plot_videos', 'id'], ['leads', 'id'], ['lead_contacts', 'lead_id'], ['lead_events', 'id'], ['visits', 'id'], ['visit_plots', 'visit_id'], ['visit_slots', 'id'], ['consents', 'id'],
   ['deals', 'id'], ['deal_terms', 'deal_id'], ['deal_receipts', 'id'], ['commissions', 'id'], ['commission_payments', 'id'], ['disputes', 'id'], ['memberships', 'id'], ['privacy_requests', 'id'], ['enquiries', 'id'], ['site_items', 'id'],
   ['care_services', 'id'], ['care_clients', 'id'], ['care_properties', 'id'], ['care_papers', 'id'], ['care_plans', 'id'], ['care_jobs', 'id'], ['care_bills', 'job_id'], ['care_costs', 'id'], ['care_receipts', 'id'], ['care_answers', 'job_id'], ['care_photos', 'id'],
-  ['credit_ledger', 'id'], ['listing_periods', 'id'], ['payments', 'id'], ['bank_transfers', 'id'], ['invoices', 'id'], ['tenant_settings', 'tenant_id'], ['audit_log', 'id'],
+  ['tenant_trades', 'id'], ['offerings', 'id'], ['works', 'id'], ['trade_periods', 'id'], ['credit_ledger', 'id'], ['listing_periods', 'id'], ['payments', 'id'], ['bank_transfers', 'id'], ['invoices', 'id'], ['tenant_settings', 'tenant_id'], ['audit_log', 'id'],
 ] as const
 const PAGE = 1000
 type Row = Record<string, unknown>
@@ -57,6 +57,7 @@ export async function* exportFiles(staff: Staff): AsyncGenerator<{ name: string;
   ]
   for (const [table, folder] of [['care_photos', 'photos'], ['care_papers', 'papers'], ['care_costs', 'bills']] as const)
     files.push(...kept.get(table)!.filter((c) => c.path).map((c) => ({ bucket: 'care', path: String(c.path), folder: `property-care/${folder}/${String(c.path).split('/')[1]}` })))
+  for (const w of kept.get('works')!) files.push(...(w.photos as string[]).map((path) => ({ bucket: 'works', path, folder: `works/${String(w.id)}` })))
   const missing: string[] = []
   for (const f of files) {
     const { data } = await staff.db.storage.from(f.bucket).download(f.path)

@@ -28,7 +28,7 @@ keep('PLATFORM_NAME', 'Plot Platform')
 const cli = (...args) => spawnSync('npx', ['supabase', ...args], {
   cwd: new URL('..', import.meta.url), encoding: 'utf8', env: { ...process.env, SEND_SMS_HOOK_SECRET: env.get('SEND_SMS_HOOK_SECRET') },
 })
-const started = cli('start', '-x', 'studio,imgproxy,logflare,vector,edge-runtime,realtime,mailpit')
+const started = cli('start', '-x', 'studio,imgproxy,logflare,vector,edge-runtime,realtime')
 if (started.status !== 0) {
   console.error((started.stderr + started.stdout).split('\n').slice(-15).join('\n'))
   process.exit(1)

@@ -33,7 +33,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
   const info = await siteInfo(site.tenantId)
   const [city, plots] = await Promise.all([chosenCity(info), livePlots(site.tenantId)])
   const hasProjects = plots.some((p) => p.type === 'project')
-  const links = [...SITE_PAGES.filter((p) => pageIsOpen(p, info, hasProjects)).map((p) => ({ href: pageHref(p), label: t(`pages.${p}`) })), { href: '/contact', label: t('site.contact') }]
+  const links = [...SITE_PAGES.filter((p) => pageIsOpen(p, { ...info, sells: site.sells }, hasProjects)).map((p) => ({ href: pageHref(p), label: t(`pages.${p}`) })), { href: '/contact', label: t('site.contact') }]
   const signedIn = (await currentUserId()) !== null
   const account = t(signedIn ? 'site.account' : 'home.staff')
   const menu = [...links, { href: '/app', label: account }]
@@ -62,7 +62,8 @@ export default async function PublicLayout({ children, params }: { children: Rea
         </div>
         <nav aria-label={t('common.menu')} className="hidden border-t border-line lg:block">
           <ul className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-1 px-5">
-            {links.map((l) => <li key={l.href}><Link href={l.href} className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold xl:px-3 whitespace-nowrap hover:bg-sunken hover:text-accent-text">{l.label}</Link></li>)}
+            {/* The calculators give way when the row is full. They stay in the footer. */}
+            {links.filter((l) => links.length <= 9 || !['/area-converter', '/emi-calculator'].includes(l.href)).map((l) => <li key={l.href}><Link href={l.href} className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold xl:px-3 whitespace-nowrap hover:bg-sunken hover:text-accent-text">{l.label}</Link></li>)}
           </ul>
         </nav>
         {!signedIn && <InstallNotice icon={`/app-icon/192?v=${info.assetVersion}`} />}
@@ -90,7 +91,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
           </ul>
         </div>
       </footer>
-      <div className="print:hidden"><SiteBar words={{ menu: t('common.menu'), home: t('bar.home'), find: t('bar.find'), call: t('home.call'), login: t(signedIn ? 'site.account' : 'login.short') }} phone={site.contactPhone} city={city?.slug} cities={cities} links={menu} out={out} /></div>
+      <div className="print:hidden"><SiteBar words={{ menu: t('common.menu'), home: t('bar.home'), find: t(site.sells ? 'bar.find' : 'bar.services'), call: t('home.call'), login: t(signedIn ? 'site.account' : 'login.short') }} phone={site.contactPhone} property={site.sells !== null} city={city?.slug} cities={cities} links={menu} out={out} /></div>
       <TrayBar />
     </div>
   )

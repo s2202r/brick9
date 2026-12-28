@@ -10,8 +10,9 @@ describe('EMI', () => {
 })
 
 describe('menu pages', () => {
-  const full = { pages: [...SITE_PAGES], about: 'x', testimonials: [1], jobs: [1], services: [1] }
+  const full = { sells: 'dealer', trades: [1], works: [1], pages: [...SITE_PAGES], about: 'x', testimonials: [1], jobs: [1], services: [1] }
   it('shows what is on and has something on it', () => expect(SITE_PAGES.filter((p) => pageIsOpen(p, full, true))).toEqual([...SITE_PAGES]))
-  it('hides empty pages', () => expect(SITE_PAGES.filter((p) => pageIsOpen(p, { ...full, about: ' ', testimonials: [], jobs: [], services: [] }, false))).toEqual(['find', 'post-property', 'post-requirement', 'area-converter', 'emi-calculator']))
+  it('hides empty pages', () => expect(SITE_PAGES.filter((p) => pageIsOpen(p, { ...full, about: ' ', testimonials: [], jobs: [], services: [], trades: [], works: [] }, false))).toEqual(['find', 'post-property', 'post-requirement', 'area-converter', 'emi-calculator']))
+  it('leaves out property pages for a business that sells none', () => expect(SITE_PAGES.filter((p) => pageIsOpen(p, { ...full, sells: null }, true))).toEqual(['about', 'services', 'works', 'careers', 'property-care', 'area-converter', 'testimonials']))
   it('hides what the owner switched off', () => expect(pageIsOpen('emi-calculator', { ...full, pages: [] }, true)).toBe(false))
 })

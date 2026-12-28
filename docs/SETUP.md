@@ -32,7 +32,7 @@ The code for every sample login is `123456`.
 | 9000000001 | Platform admin |
 | 9000000011 / 12 / 13 | Tenant A owner / manager / agent |
 | 9000000021 | Agent in A and owner of B |
-| 9000000031, 9000000032 | Not in any team; use them to test invites and sign-up |
+| 9000000031, 9000000032, 9000000081, 9000000082 | Not in any team; use them to test invites and sign-up |
 
 `npm run db:reset`, `npm run test:db` and `npm run test:e2e` wipe the local database and reload the sample data.
 

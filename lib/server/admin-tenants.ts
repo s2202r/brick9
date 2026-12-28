@@ -2,10 +2,11 @@ import 'server-only'
 import { cache } from 'react'
 import { z } from 'zod'
 import { DEALER_CHECKS } from '@/lib/domain/directory'
+import { PROPERTY_ROLES } from '@/lib/domain/trades'
 import { adminDb } from './admin-reads'
 
 const tenant = z.object({
-  id: z.uuid(), name: z.string(), slug: z.string(), status: z.enum(['onboarding', 'active', 'suspended']), reason: z.string().nullable(), exempt: z.boolean(), sample: z.boolean(), since: z.string(), host: z.string().nullable(),
+  id: z.uuid(), name: z.string(), slug: z.string(), status: z.enum(['onboarding', 'active', 'suspended']), reason: z.string().nullable(), exempt: z.boolean(), sample: z.boolean(), role: z.enum(PROPERTY_ROLES).nullable(), trades: z.array(z.string()), since: z.string(), host: z.string().nullable(),
   live: z.number(), plots: z.number(), leads: z.number(), team: z.number(), credits: z.number(), care: z.number(), paidPaise: z.number(), reports: z.number(), supportUntil: z.string().nullable(),
 })
 export type AdminTenant = z.infer<typeof tenant>

@@ -7,17 +7,17 @@ import { cleanPhoto } from './images'
 import { dbFail, fail, type ActionState } from './result'
 
 type Db = Staff['db']
-export const removePictures = async (db: Db, paths: (string | null)[]) => { const old = paths.filter((p): p is string => !!p); if (old.length > 0) await db.storage.from('brand').remove(old) }
+export const removePictures = async (db: Db, paths: (string | null)[], bucket: 'brand' | 'works' = 'brand') => { const old = paths.filter((p): p is string => !!p); if (old.length > 0) await db.storage.from(bucket).remove(old) }
 
 /** Checks and stores pictures in one owner's folder: a tenant's id, or "platform". Leaves nothing behind when one of them is bad. */
-export async function storePictures(db: Db, folder: string, files: File[]): Promise<{ paths: string[] } | { failed: ActionState }> {
+export async function storePictures(db: Db, folder: string, files: File[], bucket: 'brand' | 'works' = 'brand'): Promise<{ paths: string[] } | { failed: ActionState }> {
   const bodies = await Promise.all(files.map(cleanPhoto))
   if (bodies.some((b) => b === null)) return { failed: await fail('plots.badPhoto') }
   const paths: string[] = []
   for (const body of bodies) {
     const path = `${folder}/${randomUUID()}.webp`
-    const { error } = await db.storage.from('brand').upload(path, body!, { contentType: 'image/webp' })
-    if (error) { await removePictures(db, paths); return { failed: await dbFail(error) } }
+    const { error } = await db.storage.from(bucket).upload(path, body!, { contentType: 'image/webp' })
+    if (error) { await removePictures(db, paths, bucket); return { failed: await dbFail(error) } }
     paths.push(path)
   }
   return { paths }

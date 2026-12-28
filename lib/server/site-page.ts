@@ -16,7 +16,7 @@ export type SitePageProps = { params: Promise<{ site: string }> }
 export async function openPage(params: SitePageProps['params'], page: SitePage) {
   const [t, site] = [await getT(), await getSite((await params).site)]
   const info = await siteInfo(site.tenantId)
-  if (!pageIsOpen(page, info, true)) notFound()
+  if (!pageIsOpen(page, { ...info, sells: site.sells }, true)) notFound()
   return { t, site, info }
 }
 

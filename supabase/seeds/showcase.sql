@@ -40,5 +40,14 @@ begin
     (t, 'caretaker', 'SAMPLE: Caretaker', 'Wahin rehta hai ya roz aata hai.', 900000, 1),
     (t, 'care', 'SAMPLE: Har mahine dekhbhal', 'Har mahine ek visit, pichhli photo ke saath.', 100000, 1),
     (t, 'work', 'SAMPLE: Tarbandi aur safai', 'Zameen saaf karna, taar lagana, naam ka board.', null, null);
+  -- SAMPLE: the same business also designs homes, so that this side has something to show.
+  insert into public.tenant_trades (tenant_id, trade_id, shown) select t, id, true from public.trades where slug in ('interior-designer', 'building-contractor');
+  insert into public.offerings (tenant_id, trade_id, name, detail, price_paise, price_unit) select t, d.id, v.name, v.detail, v.price, v.per from (values
+    ('interior-designer', 'SAMPLE: Modular kitchen', 'Design, material aur lagana. Chimney alag.', 145000::bigint, 'sqft'), ('interior-designer', 'SAMPLE: Poore ghar ka design', '3D drawing aur material ki list.', 2500000, 'room'),
+    ('interior-designer', 'SAMPLE: Salaah', 'Ek ghante ki visit.', 150000, 'visit'), ('building-contractor', 'SAMPLE: Ghar banana, material ke saath', 'Neev se finishing tak.', 185000, 'sqft'), ('building-contractor', 'SAMPLE: Marammat', '', null, 'job')) v (slug, name, detail, price, per) join public.trades d on d.slug = v.slug;
+  for one in select trade_id from public.tenant_trades where tenant_id = t loop
+    insert into public.credit_ledger (tenant_id, kind, delta, trade_id, note) values (t, 'trade', 0, one, 'SAMPLE') returning id into entry;
+    insert into public.trade_periods (tenant_id, trade_id, ledger_id, starts_at, ends_at) values (t, one, entry, now(), now() + interval '30 days');
+  end loop;
 end $$;
 commit;

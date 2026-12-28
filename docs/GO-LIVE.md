@@ -19,6 +19,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 - [ ] **Accountant:** whether you must register for GST at all (the app also works without a GST number and then charges none). If yes: the GST rate, the SAC code and a sample bill. Ask about the signature on the bill, CGST/SGST wording for union territories, e-invoicing, credit notes and the yearly number series. I could not open the official text of Rule 46 from here
 - [ ] **Lawyer:** all policies of the platform and of the dealers' sites (`content/policies/`), including who the named contact for complaints is, whether a one-year log must be kept after a deletion, and the notice in every language offered, the words "Papers checked by", who counts as responsible for false plots, data protection duties, whether a "coming soon" project may be advertised before its RERA number (the app asks for the number or a reason, and does not refuse), and the land-buying rule for each state from the law itself
 - [ ] **Lawyer, property care:** the sentences on a report, who is liable for a wrong report, going onto land for an owner, keeping ownership papers, and caretakers (wages, police verification, who is liable). Try it with one or two dealers first
+- [ ] **Lawyer, contractors and advisers:** the platform's part when work is bad or late, licences some trades need (electricians, architects, surveyors), the sentence about vastu, and what a developer must show about RERA
 - [ ] **Native readers** for Punjabi, Marathi and Gujarati
 
 ## 4. Accounts

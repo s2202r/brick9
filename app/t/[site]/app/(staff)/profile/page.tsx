@@ -31,7 +31,7 @@ export default async function Profile({ params }: { params: Promise<{ site: stri
         <Button asChild variant="secondary"><a href="/" target="_blank" rel="noreferrer"><ExternalLink />{t('page.open')}</a></Button>
       </div>
       <div className="mb-10 space-y-9">
-        {menuFor(role).map((g) => (
+        {menuFor(role, site.sells !== null).map((g) => (
           <section key={g.title}>
             <h2 className="mb-3 text-xl font-bold">{t(g.title)}</h2>
             <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">

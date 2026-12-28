@@ -1,6 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { slugFrom } from '@/lib/domain/slug'
 import { DEALER_CHECKS } from '@/lib/domain/directory'
 import { gstinOk } from '@/lib/domain/billing'
 import { rupeesToPaise } from '@/lib/domain/money'
@@ -52,6 +53,27 @@ export async function saveCareCredits(_: ActionState, form: FormData): Promise<A
   const input = z.object({ check: n, care: n, work: n }).safeParse(Object.fromEntries(form))
   if (!input.success) return fail('error.bad_value')
   const { error } = await admin.db.rpc('save_care_credits', { p_check: input.data.check, p_care: input.data.care, p_work: input.data.work })
+  return error ? dbFail(error) : saved()
+}
+
+/** Credits that keep one trade on the website for as long as a listing. */
+export async function saveTradeCredits(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  if (!admin) return fail('error.not_allowed')
+  const credits = z.coerce.number().int().min(0).max(50).safeParse(form.get('credits'))
+  if (!credits.success) return fail('error.bad_value')
+  const { error } = await admin.db.rpc('save_trade_credits', { p_credits: credits.data })
+  return error ? dbFail(error) : saved()
+}
+
+const trade = z.object({ name_en: z.string().trim().min(2).max(60), name_hi: z.string().trim().max(60), sort: z.coerce.number().int().min(0).max(9999) })
+export async function saveTrade(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  if (!admin) return fail('error.not_allowed')
+  const [input, id] = [trade.safeParse(Object.fromEntries(form)), z.uuid().safeParse(form.get('id'))]
+  if (!input.success) return fail('error.bad_value')
+  const v = input.data
+  const { error } = await admin.db.rpc('save_trade', { p_trade: (id.success ? id.data : null) as string, p_slug: slugFrom(v.name_en), p_name_en: v.name_en, p_name_hi: v.name_hi, p_sort: v.sort, p_active: form.get('active') === 'on' })
   return error ? dbFail(error) : saved()
 }
 

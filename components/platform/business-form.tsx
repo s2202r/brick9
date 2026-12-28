@@ -2,22 +2,27 @@
 import { useEffect, useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { CheckField, Field } from '@/components/forms/field'
+import { KindChoice, TradeChoice } from '@/components/forms/trade-choice'
+import { BUSINESS_KINDS, type BusinessKind } from '@/lib/domain/trades'
 import { slugFrom } from '@/lib/domain/slug'
 import { COLOURS, readTry } from '@/lib/client/try-site'
 import { useT } from '@/lib/i18n/client'
 import { openBusiness } from '@/lib/server/signup'
 
-export function BusinessForm({ address, phone }: { address: string; phone: string }) {
+export function BusinessForm({ trades, address, phone }: { trades: { id: string; label: string }[]; address: string; phone: string }) {
   const t = useT()
   const [name, setName] = useState('')
   const [slug, setSlug] = useState<string | null>(null)
   const [accent, setAccent] = useState<string>(COLOURS[0])
+  const [kind, setKind] = useState<BusinessKind>('dealer')
   // The tab knows what was tried on the front page; the server does not.
   // eslint-disable-next-line react-hooks/set-state-in-effect
-  useEffect(() => { const tried = readTry(); if (tried) { setName(tried.name); setAccent(tried.accent) } }, [])
+  useEffect(() => { const tried = readTry(); if (tried) { setName(tried.name); setAccent(tried.accent); if (tried.kind) setKind(tried.kind) } }, [])
   const shown = slug ?? slugFrom(name)
   return (
     <ActionForm action={openBusiness} className="space-y-6">
+      <KindChoice label={t('signup.kind')} name="kind" value={kind} onChange={setKind} options={BUSINESS_KINDS.map((k) => ({ value: k, label: t(`signup.kind.${k}`), help: t(`signup.kindHelp.${k}`) }))} />
+      {kind === 'service' && <TradeChoice label={t('signup.trades')} hint={t('signup.tradesHelp')} trades={trades} />}
       <Field label={t('signup.business')} name="name" required maxLength={80} autoComplete="organization" value={name} onChange={(e) => setName(e.target.value)} hint={t('signup.businessHelp')} />
       <Field label={t('signup.address')} name="slug" required minLength={3} maxLength={42} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])" autoCapitalize="none" autoComplete="off" spellCheck={false} value={shown} onChange={(e) => setSlug(e.target.value.toLowerCase())}
         hint={<>{shown && <><b className="font-semibold break-all text-ink">{address.replace('*', shown)}</b><br /></>}{t('signup.addressHelp')}</>} />

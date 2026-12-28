@@ -6,8 +6,9 @@ import { PlotProgress } from '@/components/plot/plot-progress'
 import type { Staff } from '@/lib/server/access'
 import { getT } from '@/lib/server/lang'
 
-const steps = [['areas', '/app/settings/locations'], ['brand', '/app/settings/brand'], ['details', '/app/settings/public-page'], ['plot', '/app/plots/new'], ['published', '/app/plots'], ['slots', '/app/settings/slots'], ['domain', '/app/settings/domain']] as const
-const progress = z.object({ areas: z.boolean(), brand: z.boolean(), details: z.boolean(), plot: z.boolean(), published: z.boolean(), slots: z.boolean(), domain: z.boolean() })
+const SERVICE = [['areas', '/app/settings/locations'], ['brand', '/app/settings/brand'], ['details', '/app/settings/public-page'], ['service', '/app/services'], ['serviceLive', '/app/services'], ['domain', '/app/settings/domain']] as const
+const PROPERTY = [['areas', '/app/settings/locations'], ['brand', '/app/settings/brand'], ['details', '/app/settings/public-page'], ['plot', '/app/plots/new'], ['published', '/app/plots'], ['slots', '/app/settings/slots'], ['domain', '/app/settings/domain']] as const
+const progress = z.object({ areas: z.boolean(), brand: z.boolean(), details: z.boolean(), plot: z.boolean(), published: z.boolean(), slots: z.boolean(), domain: z.boolean(), service: z.boolean(), serviceLive: z.boolean() })
 
 /** What a new business still has to do before its own website is open. Goes away once its domain works. */
 export async function SetupCard({ staff }: { staff: Staff }) {
@@ -15,6 +16,7 @@ export async function SetupCard({ staff }: { staff: Staff }) {
   const { data, error } = await staff.db.rpc('setup_progress', { p_tenant: staff.site.tenantId })
   if (error) throw new Error(error.message)
   const done = progress.parse(data)
+  const steps: readonly (readonly [keyof typeof done, string])[] = staff.site.sells ? PROPERTY : SERVICE
   const n = steps.filter(([k]) => done[k]).length
   const next = steps.find(([k]) => !done[k])?.[0]
   return (

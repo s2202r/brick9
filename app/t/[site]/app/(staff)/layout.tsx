@@ -1,4 +1,4 @@
-import { CalendarCheck, Contact, ExternalLink, LandPlot, MapPinned, Menu, Plus } from 'lucide-react'
+import { CalendarCheck, Contact, ExternalLink, Eye, LandPlot, MapPinned, Menu, Plus, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
 import { QueuedLeads } from '@/components/away/queued-leads'
@@ -32,7 +32,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
     { href: '/app/leads', label: t('nav.leads'), icon: <Contact /> },
     { href: '/app/leads/new', label: t('nav.add'), icon: <Plus />, primary: true },
     // Agents live in their visits, owners in their plots. The other one is in the menu.
-    staff.membership.role === 'agent' ? { href: '/app/visits', label: t('nav.visits'), icon: <MapPinned /> } : { href: '/app/plots', label: t('nav.plots'), icon: <LandPlot /> },
+    !site.sells ? (staff.membership.role === 'agent' ? { href: '/app/care', label: t('nav.care'), icon: <Eye /> } : { href: '/app/services', label: t('bar.services'), icon: <Wrench /> }) : staff.membership.role === 'agent' ? { href: '/app/visits', label: t('nav.visits'), icon: <MapPinned /> } : { href: '/app/plots', label: t('nav.plots'), icon: <LandPlot /> },
     { href: '/app/profile', label: t('nav.menu'), icon: <Menu /> },
   ]
   return (
@@ -56,7 +56,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
         {children}</main>
       <BottomNav items={items} label={t('nav.label')}
         brand={<Link href="/app" className="flex items-center gap-3">{site.logoPath && <img src="/media/logo/480" alt="" className="h-10 w-auto max-w-24 object-contain" />}<span className="line-clamp-2 min-w-0">{site.name}</span></Link>}
-        groups={menuFor(staff.membership.role).map((g) => ({ title: t(g.title), items: g.items.filter((i) => !items.some((x) => x.href === i.href)).map((i) => ({ href: i.href, label: t(i.label), icon: <i.Icon aria-hidden /> })) }))}
+        groups={menuFor(staff.membership.role, site.sells !== null).map((g) => ({ title: t(g.title), items: g.items.filter((i) => !items.some((x) => x.href === i.href)).map((i) => ({ href: i.href, label: t(i.label), icon: <i.Icon aria-hidden /> })) }))}
         foot={<div className="space-y-2"><LanguagePicker className="w-full justify-start" /><div className="flex items-center gap-2"><a href="/" target="_blank" rel="noreferrer" className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-3 font-semibold text-accent-text hover:bg-sunken"><ExternalLink className="size-5 shrink-0" aria-hidden />{t('page.open')}</a><ModeButton /></div></div>} />
     </div>
   )

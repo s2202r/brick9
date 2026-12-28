@@ -44,8 +44,9 @@ export default async function Dealers({ params, searchParams }: Props) {
   const nobody = d.path.length !== d.shown.length
   const shownIn = d.shown.at(-1)
   const chip = (on: boolean) => cn('press inline-flex min-h-11 items-center gap-2 rounded-full border-2 px-4 font-semibold', on ? 'border-accent bg-accent-soft' : 'border-line bg-surface')
-  const dealers = d.dealers.filter((x) => !q.verified || x.checks.length > 0)
-  const inPlace = d.plots.filter((x) => !q.verified || x.dealer.verified)
+  const dealers = d.dealers.filter((x) => (!q.verified || x.checks.length > 0) && (!q.developer || x.role === 'developer'))
+  const built = new Set(d.dealers.filter((x) => x.role === 'developer').map((x) => x.host))
+  const inPlace = d.plots.filter((x) => (!q.verified || x.dealer.verified) && (!q.developer || built.has(x.dealer.host)))
   const types = PROPERTY_TYPES.filter((x) => inPlace.some((p) => p.type === x))
   const plots = inPlace.filter((x) => !q.type || x.type === q.type)
   const all = q.show === 'dealers' ? dealers.length : plots.length
@@ -81,6 +82,7 @@ export default async function Dealers({ params, searchParams }: Props) {
             <Link href={directoryHref(d.path, { ...q, show: 'dealers', type: null, page: 1 })} aria-current={q.show === 'dealers' ? 'true' : undefined} className={chip(q.show === 'dealers')}>{t('dealers.nav')}<span className="tnum">{dealers.length}</span></Link>
             <Link href={directoryHref(d.path, { ...q, show: 'properties', page: 1 })} aria-current={q.show === 'properties' ? 'true' : undefined} className={chip(q.show === 'properties')}>{t('dealers.properties')}<span className="tnum">{inPlace.length}</span></Link>
             <Link href={directoryHref(d.path, { ...q, verified: !q.verified, page: 1 })} aria-current={q.verified ? 'true' : undefined} className={chip(q.verified)}>{t('dealers.onlyVerified')}</Link>
+            {(built.size > 0 || q.developer) && <Link href={directoryHref(d.path, { ...q, developer: !q.developer, page: 1 })} aria-current={q.developer ? 'true' : undefined} className={chip(q.developer)}>{t('dealers.developers')}</Link>}
           </div>
           {q.show === 'properties' && types.length > 1 && <ul className="mb-5 flex flex-wrap gap-2">{types.map((x) => <li key={x}><Link href={directoryHref(d.path, { ...q, type: q.type === x ? null : x, page: 1 })} aria-current={q.type === x ? 'true' : undefined} className={chip(q.type === x)}>{t(`type.${x}`)}</Link></li>)}</ul>}
           {all === 0 ? <EmptyState title={t(q.verified ? 'dealers.noVerified' : q.show === 'dealers' ? 'dealers.none' : 'dealers.noProperties')} help={t('dealers.noneHelp')} />

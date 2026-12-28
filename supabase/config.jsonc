@@ -312,7 +312,9 @@
         "919000000013": "123456",
         "919000000021": "123456",
         "919000000031": "123456",
-        "919000000032": "123456"
+        "919000000032": "123456",
+        "919000000081": "123456",
+        "919000000082": "123456"
       },
       // The CLI turns phone login off unless a provider is on. The hook replaces it, so these values are never used.
       "twilio": {

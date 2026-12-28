@@ -46,7 +46,7 @@ export default async function Enquiries({ params }: { params: Promise<{ site: st
             {e.message && <p className="mt-3 rounded-md bg-sunken px-4 py-3 whitespace-pre-line wrap-anywhere">{e.message}</p>}
             <div className="mt-auto grid grid-cols-2 gap-2 pt-5">
               <Button asChild><a href={`tel:${e.phone}`} aria-label={`${t('home.call')}: ${e.name}`}><Phone />{t('home.call')}</a></Button>
-              {e.kind === 'requirement' && (
+              {(e.kind === 'requirement' || e.kind === 'service') && (
                 <FormSheet title={t('enquiries.toLead')} trigger={<Button variant="secondary">{t('enquiries.toLead')}</Button>} action={enquiryToLead} submit={t('enquiries.toLead')}>
                   <input type="hidden" name="id" value={e.id} />
                   <SelectField label={t('enq.area')} name="area" required defaultValue={e.location_id ?? ''}><option value="" disabled>{t('common.choose')}</option>{info.cities.map((c) => <optgroup key={c.id} label={t.place(c)}>{c.areas.map((a) => <option key={a.id} value={a.id}>{t.place(a)}</option>)}</optgroup>)}</SelectField>

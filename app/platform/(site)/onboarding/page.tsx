@@ -27,9 +27,11 @@ export default async function Onboarding({ searchParams }: { searchParams: Promi
   const asking = tenants.length === 0 || (await searchParams).new !== undefined
   const out = <form action={leave}><Button type="submit" variant="quiet" className="-ml-3">{t('profile.logout')}</Button></form>
   if (asking) {
+    const trades = await db.from('trades').select('id, name_en, name_hi').eq('is_active', true).order('sort_order').order('name_en')
+    if (trades.error) throw new Error(trades.error.message)
     return (
       <><PageHead title={t('signup.about')} /><div className="mx-auto max-w-md px-4 pt-8">
-        <StaffWords><BusinessForm address={await dealerPattern()} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
+        <StaffWords><BusinessForm trades={trades.data.map((x) => ({ id: x.id, label: t.place(x) }))} address={await dealerPattern()} phone={claims?.claims.phone ? `+${claims.claims.phone}` : ''} /></StaffWords>
         <div className="mt-6">{out}</div>
       </div></>
     )

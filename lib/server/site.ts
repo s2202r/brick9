@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { z } from 'zod'
 import { cleanHost } from '@/lib/domain/host'
+import { PROPERTY_ROLES } from '@/lib/domain/trades'
 import { normalisePhone, type PhoneFormat } from '@/lib/domain/phone'
 import type { Database } from './database.types'
 import { hostAliases, platformHost, publishableKey, supabaseUrl } from './env'
@@ -21,6 +22,8 @@ const siteSchema = z.object({
   status: z.enum(['onboarding', 'active', 'suspended']),
   kind: z.enum(['preview', 'custom']),
   isSample: z.boolean(),
+  /** Null for a business that sells no property, such as a contractor or a designer. */
+  sells: z.enum(PROPERTY_ROLES).nullable(),
   reraNumber: z.string().nullable(),
   defaultCity: z.string().nullable(),
   homeTitle: z.string().nullable(),

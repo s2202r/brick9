@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { Listing } from '@/components/public/listing'
 import { readFilters } from '@/lib/domain/search'
 import { getT } from '@/lib/server/lang'
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Plots({ params, searchParams }: Props) {
   const t = await getT()
   const site = await getSite((await params).site)
+  if (!site.sells) redirect('/')
   const { cities } = await siteInfo(site.tenantId)
   const filters = readFilters(await searchParams)
   const city = cities.length === 1 ? cities[0]! : null

@@ -18,7 +18,7 @@ export default async function About({ params }: SitePageProps) {
           {info.rera.map((r) => <p key={r.number}>{t.place(r)}: {t('site.rera', { number: r.number })}</p>)}
           {info.cities.length > 0 && <p className="flex items-start gap-2"><MapPin className="mt-0.5 size-5 shrink-0 text-accent-text" aria-hidden />{info.cities.map((c) => t.place(c)).join(', ')}</p>}
           {site.contactPhone && <Button asChild block><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
-          <Button asChild block variant="secondary"><Link href="/plots">{t('pages.find')}</Link></Button>
+          <Button asChild block variant="secondary"><Link href={site.sells ? '/plots' : '/contact'}>{t(site.sells ? 'pages.find' : 'site.contact')}</Link></Button>
         </aside>
       </div>
     </>

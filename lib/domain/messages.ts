@@ -67,6 +67,7 @@ export function newsLink(kind: string, lead: string | null, visit: string | null
   if (kind === 'enquiry') return '/app/enquiries'
   if (kind === 'message_problem') return '/app/settings/messages'
   if (kind.startsWith('listing_')) return '/app/plots'
+  if (kind.startsWith('trade_')) return '/app/services'
   if (kind === 'test') return '/app/notifications'
   if (kind === 'credits_added' || kind.startsWith('transfer_')) return '/app/settings/credits'
   if (kind === 'commission_paid') return '/app/commission'

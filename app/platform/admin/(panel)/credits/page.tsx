@@ -9,7 +9,7 @@ import { bankDetails } from '@/lib/domain/billing'
 import { showDateTime } from '@/lib/domain/time'
 import { adminDb } from '@/lib/server/admin-reads'
 import { getT, pageTitle } from '@/lib/server/lang'
-import { saveBankDetails, saveCareCredits, saveBillingSettings } from '@/lib/server/platform-admin'
+import { saveBankDetails, saveCareCredits, saveTradeCredits, saveBillingSettings } from '@/lib/server/platform-admin'
 
 export const generateMetadata = pageTitle('admin.credits')
 
@@ -57,6 +57,14 @@ export default async function AdminCredits() {
         <ActionForm action={saveCareCredits} className="card space-y-4 p-5">
           <div className="grid gap-4 sm:grid-cols-3">{CARE_KINDS.map((k) => <Field key={k} label={t(`care.kind.${k}`)} name={k} type="number" min={0} max={50} required defaultValue={terms.care[k]} />)}</div>
           <SubmitButton block size="lg">{t('admin.careSave')}</SubmitButton>
+        </ActionForm>
+      </section>
+      <section className="mt-10">
+        <h2 className="text-xl font-bold">{t('admin.tradeCredits')}</h2>
+        <p className="mt-1 mb-4 max-w-[60ch] text-ink-soft">{t('admin.tradeCreditsHelp', { days: terms.days })}</p>
+        <ActionForm action={saveTradeCredits} className="card space-y-4 p-5">
+          <Field label={t('admin.tradeCreditsLabel')} name="credits" type="number" min={0} max={50} required defaultValue={terms.trade} />
+          <SubmitButton block size="lg">{t('admin.tradeCreditsSave')}</SubmitButton>
         </ActionForm>
       </section>
       <section className="mt-10">

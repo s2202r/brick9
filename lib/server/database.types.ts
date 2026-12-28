@@ -535,14 +535,14 @@ isOneToOne: false
                   ]
                 },"credit_ledger": {
                   Row: {
-                    "actor_user_id": string | null,"care_job_id": string | null,"created_at": string,"delta": number,"id": string,"kind": string,"note": string,"payment_id": string | null,"plot_id": string | null,"tenant_id": string,"transfer_id": string | null,"updated_at": string
+                    "actor_user_id": string | null,"care_job_id": string | null,"created_at": string,"delta": number,"id": string,"kind": string,"note": string,"payment_id": string | null,"plot_id": string | null,"tenant_id": string,"trade_id": string | null,"transfer_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_user_id"?: string | null,"care_job_id"?: string | null,"created_at"?: string,"delta": number,"id"?: string,"kind": string,"note"?: string,"payment_id"?: string | null,"plot_id"?: string | null,"tenant_id": string,"transfer_id"?: string | null,"updated_at"?: string
+                    "actor_user_id"?: string | null,"care_job_id"?: string | null,"created_at"?: string,"delta": number,"id"?: string,"kind": string,"note"?: string,"payment_id"?: string | null,"plot_id"?: string | null,"tenant_id": string,"trade_id"?: string | null,"transfer_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "actor_user_id"?: string | null,"care_job_id"?: string | null,"created_at"?: string,"delta"?: number,"id"?: string,"kind"?: string,"note"?: string,"payment_id"?: string | null,"plot_id"?: string | null,"tenant_id"?: string,"transfer_id"?: string | null,"updated_at"?: string
+                    "actor_user_id"?: string | null,"care_job_id"?: string | null,"created_at"?: string,"delta"?: number,"id"?: string,"kind"?: string,"note"?: string,"payment_id"?: string | null,"plot_id"?: string | null,"tenant_id"?: string,"trade_id"?: string | null,"transfer_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -575,6 +575,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "bank_transfers"
       referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "credit_ledger_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
     }
                   ]
                 },"deal_receipts": {
@@ -1085,6 +1091,32 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"offerings": {
+                  Row: {
+                    "created_at": string,"detail": string,"id": string,"is_active": boolean,"name": string,"price_paise": number | null,"price_unit": string,"tenant_id": string,"trade_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"detail"?: string,"id"?: string,"is_active"?: boolean,"name": string,"price_paise"?: number | null,"price_unit"?: string,"tenant_id": string,"trade_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"detail"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"price_paise"?: number | null,"price_unit"?: string,"tenant_id"?: string,"trade_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "offerings_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "offerings_tenant_id_trade_id_fkey"
+      columns: ["tenant_id","trade_id"]
+isOneToOne: false
+      referencedRelation: "tenant_trades"
+      referencedColumns: ["tenant_id","trade_id"]
+    }
+                  ]
                 },"payments": {
                   Row: {
                     "buyer": NonNullable<Json>,"cgst_paise": number,"created_at": string,"created_by_membership_id": string,"credits": number,"gst_bps": number,"id": string,"igst_paise": number,"last_problem": string | null,"order_id": string | null,"paid_at": string | null,"provider_payment_id": string | null,"seller": Json | null,"sgst_paise": number,"status": string,"taxable_paise": number,"tenant_id": string,"total_paise": number,"unit_price_paise": number,"updated_at": string
@@ -1523,6 +1555,32 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"tenant_trades": {
+                  Row: {
+                    "created_at": string,"id": string,"shown": boolean,"tenant_id": string,"trade_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"shown"?: boolean,"tenant_id": string,"trade_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"shown"?: boolean,"tenant_id"?: string,"trade_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_trades_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tenant_trades_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tenant_whatsapp": {
                   Row: {
                     "created_at": string,"display_phone": string,"is_active": boolean,"phone_number_id": string,"tenant_id": string,"updated_at": string
@@ -1545,14 +1603,54 @@ isOneToOne: true
                   ]
                 },"tenants": {
                   Row: {
-                    "accent": string,"billing_exempt": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"created_by": string | null,"head_land": string | null,"head_weather": string | null,"hero_land": string,"hero_model": string,"hero_paths": (string)[],"hero_plots": (string)[],"hero_weather": string,"icon_path": string | null,"id": string,"in_directory": boolean,"is_sample": boolean,"languages": (string)[],"last_plot_no": number,"logo_path": string | null,"name": string,"scenery": Database["public"]['Enums']["scenery"],"slug": string,"status": Database["public"]['Enums']["tenant_status"],"suspended_at": string | null,"suspended_reason": string | null,"updated_at": string,"verified_checks": (string)[],"verified_on": string | null,"whatsapp_phone": string | null
+                    "accent": string,"billing_exempt": boolean,"contact_email": string | null,"contact_phone": string | null,"created_at": string,"created_by": string | null,"head_land": string | null,"head_weather": string | null,"hero_land": string,"hero_model": string,"hero_paths": (string)[],"hero_plots": (string)[],"hero_weather": string,"icon_path": string | null,"id": string,"in_directory": boolean,"is_sample": boolean,"languages": (string)[],"last_plot_no": number,"logo_path": string | null,"name": string,"property_role": string | null,"scenery": Database["public"]['Enums']["scenery"],"slug": string,"status": Database["public"]['Enums']["tenant_status"],"suspended_at": string | null,"suspended_reason": string | null,"updated_at": string,"verified_checks": (string)[],"verified_on": string | null,"whatsapp_phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"head_land"?: string | null,"head_weather"?: string | null,"hero_land"?: string,"hero_model"?: string,"hero_paths"?: (string)[],"hero_plots"?: (string)[],"hero_weather"?: string,"icon_path"?: string | null,"id"?: string,"in_directory"?: boolean,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name": string,"scenery"?: Database["public"]['Enums']["scenery"],"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"verified_checks"?: (string)[],"verified_on"?: string | null,"whatsapp_phone"?: string | null
+                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"head_land"?: string | null,"head_weather"?: string | null,"hero_land"?: string,"hero_model"?: string,"hero_paths"?: (string)[],"hero_plots"?: (string)[],"hero_weather"?: string,"icon_path"?: string | null,"id"?: string,"in_directory"?: boolean,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name": string,"property_role"?: string | null,"scenery"?: Database["public"]['Enums']["scenery"],"slug": string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"verified_checks"?: (string)[],"verified_on"?: string | null,"whatsapp_phone"?: string | null
                   }
                   Update: {
-                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"head_land"?: string | null,"head_weather"?: string | null,"hero_land"?: string,"hero_model"?: string,"hero_paths"?: (string)[],"hero_plots"?: (string)[],"hero_weather"?: string,"icon_path"?: string | null,"id"?: string,"in_directory"?: boolean,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name"?: string,"scenery"?: Database["public"]['Enums']["scenery"],"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"verified_checks"?: (string)[],"verified_on"?: string | null,"whatsapp_phone"?: string | null
+                    "accent"?: string,"billing_exempt"?: boolean,"contact_email"?: string | null,"contact_phone"?: string | null,"created_at"?: string,"created_by"?: string | null,"head_land"?: string | null,"head_weather"?: string | null,"hero_land"?: string,"hero_model"?: string,"hero_paths"?: (string)[],"hero_plots"?: (string)[],"hero_weather"?: string,"icon_path"?: string | null,"id"?: string,"in_directory"?: boolean,"is_sample"?: boolean,"languages"?: (string)[],"last_plot_no"?: number,"logo_path"?: string | null,"name"?: string,"property_role"?: string | null,"scenery"?: Database["public"]['Enums']["scenery"],"slug"?: string,"status"?: Database["public"]['Enums']["tenant_status"],"suspended_at"?: string | null,"suspended_reason"?: string | null,"updated_at"?: string,"verified_checks"?: (string)[],"verified_on"?: string | null,"whatsapp_phone"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"trade_periods": {
+                  Row: {
+                    "created_at": string,"ends_at": string,"id": string,"ledger_id": string,"starts_at": string,"tenant_id": string,"trade_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ends_at": string,"id"?: string,"ledger_id": string,"starts_at": string,"tenant_id": string,"trade_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ends_at"?: string,"id"?: string,"ledger_id"?: string,"starts_at"?: string,"tenant_id"?: string,"trade_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "trade_periods_tenant_id_ledger_id_fkey"
+      columns: ["tenant_id","ledger_id"]
+isOneToOne: false
+      referencedRelation: "credit_ledger"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "trade_periods_tenant_id_trade_id_fkey"
+      columns: ["tenant_id","trade_id"]
+isOneToOne: false
+      referencedRelation: "tenant_trades"
+      referencedColumns: ["tenant_id","trade_id"]
+    }
+                  ]
+                },"trades": {
+                  Row: {
+                    "created_at": string,"id": string,"is_active": boolean,"name_en": string,"name_hi": string,"slug": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name_en": string,"name_hi"?: string,"slug": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"name_en"?: string,"name_hi"?: string,"slug"?: string,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1707,6 +1805,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"works": {
+                  Row: {
+                    "created_at": string,"detail": string,"done_year": number | null,"id": string,"permitted_at": string,"photos": (string)[],"place": string,"tenant_id": string,"title": string,"trade_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"detail"?: string,"done_year"?: number | null,"id"?: string,"permitted_at": string,"photos": (string)[],"place"?: string,"tenant_id": string,"title": string,"trade_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"detail"?: string,"done_year"?: number | null,"id"?: string,"permitted_at"?: string,"photos"?: (string)[],"place"?: string,"tenant_id"?: string,"title"?: string,"trade_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "works_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "works_tenant_id_trade_id_fkey"
+      columns: ["tenant_id","trade_id"]
+isOneToOne: false
+      referencedRelation: "tenant_trades"
+      referencedColumns: ["tenant_id","trade_id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -1857,7 +1981,7 @@ isOneToOne: false
 { Args: { "p_email"?: string,"p_name": string,"p_phone": string,"p_role": Database["public"]['Enums']["membership_role"],"p_tenant": string,"p_token_hash": string }; Returns: string
                            },
 "create_tenant":
-{ Args: { "p_accent": string,"p_base_host": string,"p_contact": string,"p_lang": string,"p_name": string,"p_person": string,"p_slug": string,"p_terms": string,"p_user": string }; Returns: string
+{ Args: { "p_accent": string,"p_base_host": string,"p_contact": string,"p_lang": string,"p_name": string,"p_person": string,"p_role"?: string,"p_slug": string,"p_terms": string,"p_trades"?: (string)[],"p_user": string }; Returns: string
                            },
 "create_visit":
 { Args: { "p_date": string,"p_lead": string,"p_mode": Database["public"]['Enums']["visit_mode"],"p_plots": (string)[],"p_slot": string,"p_tenant": string }; Returns: string
@@ -1891,6 +2015,9 @@ isOneToOne: false
                            },
 "grant_support":
 { Args: { "p_hours": number,"p_reason": string,"p_tenant": string }; Returns: undefined
+                           },
+"hide_trade":
+{ Args: { "p_tenant": string,"p_trade": string }; Returns: undefined
                            },
 "import_locations":
 { Args: { "p_commit": boolean,"p_country": string,"p_rows": Json }; Returns: Json
@@ -2004,6 +2131,12 @@ isOneToOne: false
 "public_plots":
 { Args: { "p_tenant": string }; Returns: Json
                            },
+"public_professional_search":
+{ Args: { "p_samples": boolean,"p_text": string,"p_trade": string }; Returns: Json
+                           },
+"public_professionals":
+{ Args: { "p_path": (string)[],"p_samples": boolean,"p_trade": string }; Returns: Json
+                           },
 "public_redirect":
 { Args: { "p_area"?: string,"p_city": string }; Returns: Json
                            },
@@ -2013,11 +2146,17 @@ isOneToOne: false
 "public_slots":
 { Args: { "p_days"?: number,"p_tenant": string }; Returns: Json
                            },
+"public_work_photo":
+{ Args: { "p_no": number,"p_tenant": string,"p_work": string }; Returns: string
+                           },
 "publish_plot":
 { Args: { "p_other_land"?: boolean,"p_plot": string,"p_tenant": string }; Returns: undefined
                            },
 "publish_quote":
 { Args: { "p_plot": string,"p_tenant": string }; Returns: Json
+                           },
+"publish_trade":
+{ Args: { "p_tenant": string,"p_trade": string }; Returns: undefined
                            },
 "quote_care_job":
 { Args: { "p_job": string,"p_price": number,"p_tenant": string,"p_words": string }; Returns: undefined
@@ -2057,6 +2196,9 @@ isOneToOne: false
                            },
 "renew_listing":
 { Args: { "p_plot": string,"p_tenant": string }; Returns: undefined
+                           },
+"renew_trade":
+{ Args: { "p_tenant": string,"p_trade": string }; Returns: undefined
                            },
 "reorder_locations":
 { Args: { "p_locations": (string)[],"p_tenant": string }; Returns: undefined
@@ -2103,6 +2245,9 @@ isOneToOne: false
 "save_billing_settings":
 { Args: { "p_days": number,"p_free": number,"p_gst_bps": number,"p_prefix": string,"p_price": number,"p_seller": Json }; Returns: undefined
                            },
+"save_business":
+{ Args: { "p_role": string,"p_tenant": string,"p_trades": (string)[] }; Returns: undefined
+                           },
 "save_care_credits":
 { Args: { "p_care": number,"p_check": number,"p_work": number }; Returns: undefined
                            },
@@ -2135,6 +2280,12 @@ isOneToOne: false
                            },
 "save_push":
 { Args: { "p_auth": string,"p_endpoint": string,"p_lang": string,"p_p256dh": string,"p_tenant": string }; Returns: undefined
+                           },
+"save_trade":
+{ Args: { "p_active": boolean,"p_name_en": string,"p_name_hi": string,"p_slug": string,"p_sort": number,"p_trade": string }; Returns: undefined
+                           },
+"save_trade_credits":
+{ Args: { "p_credits": number }; Returns: undefined
                            },
 "send_care_report":
 { Args: { "p_job": string,"p_tenant": string }; Returns: undefined
@@ -2230,6 +2381,9 @@ isOneToOne: false
                            },
 "test_push":
 { Args: { "p_tenant": string }; Returns: undefined
+                           },
+"trade_quote":
+{ Args: { "p_tenant": string }; Returns: Json
                            },
 "units_for_location":
 { Args: { "p_location": string }; Returns: {

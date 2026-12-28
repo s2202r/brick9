@@ -38,7 +38,7 @@ export default async function PlatformSite({ children }: { children: React.React
           <LanguagePicker compact /><ModeButton className="max-sm:hidden" />
           {account ? <form action={leave} className="hidden sm:block"><Button type="submit" size="sm" variant="secondary" className="rounded-full"><LogOut aria-hidden />{t('profile.logout')}</Button></form>
             : <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>}
-          <NavSheet alone links={[{ href: '/dealers', label: t('dealers.nav') }, { href: '/professionals', label: t('pros.nav') }, { href: '/pricing', label: t('market.pricing') }, mine]}
+          <NavSheet alone links={[{ href: '/dealers', label: t('dealers.nav') }, { href: '/professionals', label: t('pros.nav') }, { href: '/#business', label: t('market.forBusiness') }, { href: '/pricing', label: t('market.pricing') }, mine]}
             out={account && <form action={leave}><Button type="submit" block variant="secondary"><LogOut aria-hidden />{t('profile.logout')}</Button></form>} />
         </div>
         {!account && <InstallNotice icon={`/mark?v=${look.version}`} />}
@@ -57,6 +57,7 @@ export default async function PlatformSite({ children }: { children: React.React
             {seller?.email && <li><a className={link} href={`mailto:${seller.email}`}>{seller.email}</a></li>}
             <li><Link className={link} href="/dealers">{t('dealers.find')}</Link></li>
             <li><Link className={link} href="/professionals">{t('pros.title')}</Link></li>
+            <li><Link className={link} href="/#business">{t('market.forBusiness')}</Link></li>
             <li><Link className={link} href="/pricing">{t('market.pricing')}</Link></li>
             <li><Link className={link} href={account ?? '/signup'} prefetch={false}>{t(account ? 'site.account' : 'market.mine')}</Link></li>
           </ul>

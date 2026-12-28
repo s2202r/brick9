@@ -63,8 +63,9 @@ test('movement can be stopped, and the platform starts with a search for propert
   await expect(page).toHaveURL(/\/dealers\?q=Dehradun/)
 })
 
-test('a dealer sees their own website before signing up', async ({ page }) => {
+test('somebody sees their own website before signing up, a dealer as well as a contractor', async ({ page }) => {
   await page.goto(PLATFORM)
+  await expect(page.locator('.try')).toContainText('Leads')
   await page.getByLabel('Business ka naam').fill('Pahadi Homes')
   await page.getByLabel('Aapka shehar').fill('Mussoorie')
   await expect(page.locator('.try')).toContainText('Pahadi Homes')
@@ -74,8 +75,12 @@ test('a dealer sees their own website before signing up', async ({ page }) => {
   const before = await tint()
   await page.locator('input[name=try-colour]').nth(1).check({ force: true })
   expect(await tint()).not.toBe(before)
+  await page.getByRole('radio', { name: 'Contractor, designer, vastu ya doosra kaam' }).check()
+  await expect(page.locator('.try')).toContainText('Quotation')
+  await expect(page.locator('.try')).not.toContainText('Leads')
   await page.getByRole('link', { name: 'Isi naam se shuru karein' }).click()
   await page.waitForURL(`${PLATFORM}/signup`)
+  expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('try-site')!).kind)).toBe('service')
 })
 
 test('a dealer chooses the land and the weather, one for the home page and one for the other pages', async ({ browser, page, request }) => {

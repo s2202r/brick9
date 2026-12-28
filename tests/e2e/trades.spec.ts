@@ -4,9 +4,11 @@ import { createClient } from '@supabase/supabase-js'
 import sharp from 'sharp'
 import { addArea, addCity, get, login, open, PLATFORM } from './helpers'
 
+process.loadEnvFile('.env.local')
 const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } })
 const photo = async (color: string) => ({ name: 'a.jpg', mimeType: 'image/jpeg', buffer: await sharp({ create: { width: 1200, height: 900, channels: 3, background: color } }).jpeg().toBuffer() })
 const fine = async (page: Page) => {
+  await expect(page).toHaveTitle(/./) // after a redirect the title may arrive a moment later
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
@@ -115,6 +117,7 @@ test('an interior designer opens a website, shows prices and work, is found by a
 })
 
 test('a small developer signs up and later also offers building work', async ({ browser }) => {
+  test.setTimeout(75_000) // two logins with their waits, and a long walk
   const SITE = 'http://sample-builders.localhost:3100'
   const owner = await hinglish(await (await browser.newContext()).newPage(), SITE)
   await owner.goto(`${PLATFORM}/signup`)

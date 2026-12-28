@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { A, B, fillPapers, get, open, PLATFORM } from './helpers'
 
 const fine = async (page: Page) => {
+  await expect(page).toHaveTitle(/./) // after a redirect the title may arrive a moment later
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()

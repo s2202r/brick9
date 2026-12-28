@@ -75,16 +75,16 @@ export default async function Reports({ params, searchParams }: { params: Promis
       </dl>
 
       {nothing ? <div className="mt-6"><EmptyState title={t('reports.empty')} help={t('reports.emptyHelp')} /></div> : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <div className="mt-6 grid gap-4 lg:grid-cols-2">
           {r.leads > 0 && (
-            <section>
+            <section className="card rounded-xl p-5 lg:p-6">
               <h2 className="text-xl font-bold">{t('reports.path')}</h2>
               <p className="mb-4 text-ink-soft">{t('reports.pathHelp')}</p>
               <Bars rows={[[t('reports.newLeads'), r.leads], [t('reports.sawPlot') + percent(r.leadsVisited), r.leadsVisited], [t('reports.bought') + percent(r.leadsBought), r.leadsBought]]} />
             </section>
           )}
-          {r.leads > 0 && <section><h2 className="mb-4 text-xl font-bold">{t('reports.sources')}</h2><Bars rows={[...SOURCES, 'website', 'agent'].filter((s, i, all) => all.indexOf(s) === i && r.sources[s]).map((s): [string, number] => [t(`source.${s}` as MessageKey), r.sources[s]!]).toSorted((a, b) => b[1] - a[1])} /></section>}
-          {planned > 0 && <section><h2 className="mb-4 text-xl font-bold">{t('reports.visits')}</h2><Bars rows={visitRows} /></section>}
+          {r.leads > 0 && <section className="card rounded-xl p-5 lg:p-6"><h2 className="mb-4 text-xl font-bold">{t('reports.sources')}</h2><Bars rows={[...SOURCES, 'website', 'agent'].filter((s, i, all) => all.indexOf(s) === i && r.sources[s]).map((s): [string, number] => [t(`source.${s}` as MessageKey), r.sources[s]!]).toSorted((a, b) => b[1] - a[1])} /></section>}
+          {planned > 0 && <section className="card rounded-xl p-5 lg:p-6"><h2 className="mb-4 text-xl font-bold">{t('reports.visits')}</h2><Bars rows={visitRows} /></section>}
         </div>
       )}
 

@@ -128,7 +128,8 @@ export default async function Marketing() {
 
         <section className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
-            <h2 className="text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t('market.trustTitle')}</h2>
+            <Model name="office" className="float -ml-4 h-52 w-auto lg:h-72" />
+            <h2 className="mt-2 text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t('market.trustTitle')}</h2>
             <p className="mt-4 max-w-[56ch] text-lg lg:text-xl">{t('market.trust')}</p>
             <p className="mt-4 max-w-[56ch] text-lg text-ink-soft">{t('market.trust2')}</p>
           </div>

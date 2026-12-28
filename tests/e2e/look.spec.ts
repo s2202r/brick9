@@ -39,3 +39,11 @@ test('the story can be read whole without movement', async ({ page }) => {
   await expect(steps).toHaveCount(5)
   for (const step of await steps.all()) await expect(step.getByRole('heading')).toBeVisible()
 })
+
+test('the picture beside a form follows the kind of property', async ({ page }) => {
+  await page.goto(`${A}/post-property`)
+  const picture = page.locator('main form').locator('xpath=../..').locator('.stage img:visible').first()
+  const before = await picture.getAttribute('src')
+  await page.locator('select[name=type]').selectOption('villa')
+  await expect(picture).not.toHaveAttribute('src', before!)
+})

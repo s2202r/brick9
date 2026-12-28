@@ -10,7 +10,7 @@ export default async function PostRequirement({ params }: SitePageProps) {
   return (
     <>
       <PageHead title={t('pages.post-requirement')} text={t('pages.requirementText', { tenant: site.name })} />
-      <div className="mx-auto max-w-2xl px-4 pt-10 lg:pt-14"><div className="card rounded-xl p-5 sm:p-8"><EnquiryForm kind="requirement" tenant={site.name} {...await enquiryChoices(page)} /></div></div>
+      <div className="mx-auto max-w-7xl px-4 pt-8 lg:px-8 lg:pt-14"><EnquiryForm kind="requirement" tenant={site.name} {...await enquiryChoices(page)} /></div>
     </>
   )
 }

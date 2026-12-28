@@ -1,6 +1,7 @@
 import { CalendarCheck, Contact, ExternalLink, Eye, LandPlot, MapPinned, Menu, Plus, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
+import { Tilt } from '@/components/ui/tilt'
 import { Air } from '@/components/art/scene'
 import { Skyline } from '@/components/art/skyline'
 import { QueuedLeads } from '@/components/away/queued-leads'
@@ -41,6 +42,7 @@ export default async function StaffLayout({ children, params }: { children: Reac
   return (
     <div className="pb-32 lg:pb-10 lg:pl-68">
       <StaffPhone member={staff.membership.id} lang={t.lang} />
+      <Tilt />
       <header className="dusk sticky top-0 z-20 lg:hidden print:hidden"><Air part="head" as="div" className="sky skyline-veil relative isolate overflow-hidden border-b border-line shadow-soft"><Skyline name={site.name} className="absolute inset-x-0 bottom-0 -z-20 h-full w-full" />
         <div className="flex min-h-14 items-center justify-between gap-3 px-4">
           <Link href="/app" className="wide inline-flex min-h-11 min-w-0 items-center text-lg leading-tight font-extrabold">{site.logoPath && !site.showName ? <img src="/media/logo/480" alt={site.name} className="h-9 w-auto max-w-40 object-contain" /> : <span className="line-clamp-1">{site.name}</span>}</Link>

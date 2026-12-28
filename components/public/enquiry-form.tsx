@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { CheckField, Field, SelectField, TextField } from '@/components/forms/field'
 import { HumanFields, useProof } from '@/components/public/human'
+import { TypePicture } from '@/components/public/type-picture'
 import type { EnquiryKind } from '@/lib/domain/pages'
 import { useT } from '@/lib/i18n/client'
 import { sendEnquiry } from '@/lib/server/enquiry-public'
@@ -14,6 +15,7 @@ type Props = { kind: EnquiryKind; ticket: string; tenant: string; types?: Option
 export function EnquiryForm({ kind, ticket, tenant, types, cities, job, offers }: Props) {
   const t = useT()
   const [rent, setRent] = useState(false)
+  const [type, setType] = useState('')
   const [sent, setSent] = useState(false)
   const proof = useProof(ticket)
   const send = useCallback(async (...[before, form]: Parameters<typeof sendEnquiry>) => {
@@ -22,9 +24,11 @@ export function EnquiryForm({ kind, ticket, tenant, types, cities, job, offers }
   }, [proof])
   if (sent) return <div role="status" className="card lit rounded-xl p-6"><p className="wide text-2xl font-bold text-success">{t('enq.sent')}</p><p className="mt-2 text-lg">{t('enq.sentHelp', { tenant })}</p></div>
   const pick = <option value="">{t('enq.any')}</option>
+  const picture = kind === 'property' || kind === 'requirement'
   return (
-    <div onFocus={() => void proof()}>
-      <ActionForm action={send} onDone={() => setSent(true)} className="space-y-5">
+    <div onFocus={() => void proof()} className={picture ? 'card grid overflow-clip rounded-xl lg:grid-cols-[1.1fr_1fr]' : undefined}>
+      {picture && <TypePicture type={type || (kind === 'property' ? 'plot' : 'villa')} className="h-52 sm:h-64 lg:h-auto" />}
+      <ActionForm action={send} onDone={() => setSent(true)} className={picture ? 'space-y-5 p-5 sm:p-8' : 'space-y-5'}>
         <HumanFields ticket={ticket} />
         <input type="hidden" name="kind" value={kind} /><input type="hidden" name="lang" value={t.lang} />
         {job && <input type="hidden" name="job" value={job} />}
@@ -37,7 +41,7 @@ export function EnquiryForm({ kind, ticket, tenant, types, cities, job, offers }
             </div>
           </fieldset>
         )}
-        {types && <SelectField label={t('enq.type')} name="type" defaultValue="">{pick}{types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>}
+        {types && <SelectField label={t('enq.type')} name="type" value={type} onChange={(e) => setType(e.target.value)}>{pick}{types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>}
         {cities && cities.length > 0 && <SelectField label={t('enq.area')} name="area" defaultValue="">{pick}{cities.map((c) => <optgroup key={c.name} label={c.name}>{c.areas.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>)}</SelectField>}
         {(kind === 'property' || kind === 'requirement') && (rent ? <Field label={t(kind === 'property' ? 'enq.rentMonth' : 'enq.rentBudget')} name="rent" type="number" inputMode="decimal" min={100} max={100000000} step="any" />
           : <Field label={t(kind === 'property' ? 'enq.price' : 'enq.budget')} name="lakh" type="number" inputMode="decimal" min={0.1} max={100000} step="any" hint={t('enq.lakhHelp')} />)}

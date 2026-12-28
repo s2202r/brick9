@@ -9,6 +9,8 @@ import { MyVisitLink } from '@/components/public/my-visit-link'
 import { NavSheet } from '@/components/public/nav-sheet'
 import { SiteBar } from '@/components/public/site-bar'
 import { SiteHeader } from '@/components/public/site-header'
+import { Tilt } from '@/components/ui/tilt'
+import { Model } from '@/components/art/model'
 import { SocialLinks } from '@/components/public/social-links'
 import { TrayBar } from '@/components/public/tray'
 import { BrandMark } from '@/components/ui/brand-mark'
@@ -41,12 +43,13 @@ export default async function PublicLayout({ children, params }: { children: Rea
   const menu = [...links, { href: '/app', label: account }]
   const out = signedIn && <StaffWords><LogoutButton home block /></StaffWords>
   const cities = info.cities.map((c) => ({ slug: c.slug, name: t.place(c) }))
-  const link = 'inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
+  const link = 'wrap-anywhere inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
   return (
     <div className="relative isolate">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:shadow-lift">{t('site.skip')}</a>
       <OfflineBanner />
       {site.isSample && <p className="bg-warning-soft px-4 py-2 text-center text-base font-medium text-warning">{t('site.sample')}</p>}
+      <Tilt />
       <SiteHeader links={links.slice(0, 5)} menu={menu} below={!signedIn && <InstallNotice icon={`/app-icon/192?v=${info.assetVersion}`} />}
         brand={<BrandMark logo={info.hasLogo ? `/media/logo/480?v=${info.assetVersion}` : null} name={site.name} tagline={site.tagline} showName={site.showName} />}
         tools={<>
@@ -63,8 +66,9 @@ export default async function PublicLayout({ children, params }: { children: Rea
       <main id="main">{children}</main>
       <footer className="print:hidden dusk mt-16 bg-night text-on-night">
         <div className="sky relative h-20 overflow-hidden lg:h-36"><Skyline name={site.name} className="absolute inset-0 size-full" /></div>
-        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-10 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-14">
-          <div>
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-8 px-4 py-10 sm:gap-x-12 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-14">
+          <div className="col-span-2 lg:relative lg:col-span-1 lg:pb-56">
+            <Model name="house" night className="absolute bottom-0 -left-6 h-56 w-auto max-lg:hidden" />
             <p className="wide text-2xl leading-tight font-extrabold">{site.name}</p>
             {site.tagline && <p className="mt-1 text-lg text-on-night-soft">{site.tagline}</p>}
             {info.legalName && <p className="mt-2 text-on-night-soft">{info.legalName}</p>}

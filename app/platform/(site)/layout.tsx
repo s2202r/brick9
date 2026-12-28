@@ -5,6 +5,8 @@ import { Skyline } from '@/components/art/skyline'
 import { InstallNotice } from '@/components/public/install-notice'
 import { NavSheet } from '@/components/public/nav-sheet'
 import { SiteHeader } from '@/components/public/site-header'
+import { Tilt } from '@/components/ui/tilt'
+import { Model } from '@/components/art/model'
 import { BrandMark } from '@/components/ui/brand-mark'
 import { Button } from '@/components/ui/button'
 import { CatchInstall } from '@/components/ui/catch-install'
@@ -26,11 +28,12 @@ export default async function PlatformSite({ children }: { children: React.React
   const account = !(await currentUserId()) ? null : (await platformAdmin()) ? '/admin' : '/onboarding'
   const mine = { href: account ?? '/signup', label: t(account ? 'site.account' : 'market.login') }
   const links = [{ href: '/dealers', label: t('dealers.nav') }, { href: '/professionals', label: t('pros.nav') }, { href: '/#business', label: t('market.forBusiness') }, { href: '/pricing', label: t('market.pricing') }]
-  const link = 'inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
+  const link = 'wrap-anywhere inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
   return (
     <div className="relative isolate">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:shadow-lift">{t('site.skip')}</a>
       <OfflineBanner />
+      <Tilt />
       <SiteHeader links={links} menu={[...links, mine]} below={!account && <InstallNotice icon={`/mark?v=${look.version}`} />}
         brand={<BrandMark logo={look.logo && `/media/logo/480?v=${look.version}`} name={await platformName()} tagline={look.tagline} showName={look.showName} />}
         tools={<>
@@ -45,8 +48,9 @@ export default async function PlatformSite({ children }: { children: React.React
       <main id="main">{children}</main>
       <footer className="dusk mt-16 bg-night text-on-night">
         <div className="sky relative h-20 overflow-hidden lg:h-36"><Skyline name={'platform'} className="absolute inset-0 size-full" /></div>
-        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-14">
-          <div>
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-8 px-4 py-10 sm:gap-x-12 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-14">
+          <div className="col-span-2 lg:relative lg:col-span-1 lg:pb-56">
+            <Model name="villa" night className="absolute bottom-0 -left-6 h-56 w-auto max-lg:hidden" />
             <p className="wide text-2xl font-extrabold">{await platformName()}</p>
             {look.tagline && <p className="mt-1 text-lg text-on-night-soft">{look.tagline}</p>}
             {seller && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-on-night-soft">{seller.name}{'\n'}{seller.address}</p>}

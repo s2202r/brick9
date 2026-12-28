@@ -1,5 +1,7 @@
 import { BadgeCheck, Building2, ChevronRight, ExternalLink, Images, MapPin, Search } from 'lucide-react'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
+import { Model, type ModelName } from '@/components/art/model'
 import { RatingLine } from '@/components/public/stars'
 import { offerPrice } from '@/components/public/trades'
 import { Button } from '@/components/ui/button'
@@ -26,7 +28,8 @@ export const Verified = ({ t }: { t: Translate }) => <Chip tone="success" classN
 export function DealerCard({ dealer: d, t, platform }: { dealer: Dealer; t: Translate; platform: string }) {
   const origin = originOf(d.host)
   return (
-    <li className="card lift relative flex flex-col rounded-xl p-5">
+    <li className="card lift relative flex flex-col overflow-hidden rounded-xl px-5 pb-5">
+      <Top d={d} models={d.role === 'developer' ? ['project', 'apartment'] : ['villa', 'house', 'apartment', 'farmhouse', 'shop']} />
       <div className="flex items-start gap-4">
         <Face d={d} origin={origin} />
         <div className="min-w-0 flex-1">
@@ -42,6 +45,10 @@ export function DealerCard({ dealer: d, t, platform }: { dealer: Dealer; t: Tran
   )
 }
 
+/** A model in the light of the business's own colour, always the same one for the same business. It is decoration, not one of their properties. */
+const Top = ({ d, models }: { d: Pick<Dealer, 'name' | 'accent'>; models: ModelName[] }) => (
+  <div aria-hidden className="stage relative -mx-5 mb-5 h-40 overflow-hidden" style={{ '--glow': d.accent } as CSSProperties}><Model name={models[[...d.name].reduce((n, c) => n + c.charCodeAt(0), 0) % models.length]!} className="zoom absolute inset-0 size-full p-1" /></div>
+)
 const Face = ({ d, origin }: { d: Pick<Dealer, 'name' | 'logo' | 'version' | 'accent'>; origin: string }) => {
   const look = deriveAccent(d.accent, 'light')
   return d.logo ? <img src={`${origin}/media/logo/480?v=${d.version}`} alt="" loading="lazy" className="size-14 shrink-0 rounded-md bg-surface object-contain" />
@@ -54,7 +61,8 @@ const Checked = ({ d, t, platform }: { d: Pick<Dealer, 'checks' | 'verifiedOn'>;
 export function ProfessionalCard({ person: d, t, platform }: { person: Professional; t: Translate; platform: string }) {
   const origin = originOf(d.host)
   return (
-    <li className="card lift relative flex flex-col rounded-xl p-5">
+    <li className="card lift relative flex flex-col overflow-hidden rounded-xl px-5 pb-5">
+      <Top d={d} models={['room', 'build-3', 'build-2', 'house']} />
       <div className="flex items-start gap-4"><Face d={d} origin={origin} /><div className="min-w-0 flex-1"><h3 className="text-xl leading-tight font-bold wrap-anywhere"><a href={origin} className="after:absolute after:inset-0">{d.name}</a></h3><Where places={d.places} t={t} /><RatingLine rating={d.rating} t={t} className="mt-2" /></div></div>
       <ul className="mt-4 flex flex-wrap gap-1.5">{d.trades.map((x) => <li key={x.name_en}><Chip tone="accent" className="font-semibold">{t.place(x)}</Chip></li>)}</ul>
       {d.offerings.length > 0 && <ul className="mt-4 divide-y divide-line border-t border-line">{d.offerings.map((o, i) => <li key={i} className="flex flex-wrap justify-between gap-x-4 py-2 leading-snug"><span>{o.name}</span><span className="tnum font-semibold">{offerPrice(o, t)}</span></li>)}</ul>}

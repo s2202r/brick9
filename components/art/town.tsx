@@ -15,8 +15,11 @@ type Net = { saveData?: boolean; effectiveType?: string }
 /** A weak phone, or one that saves data, gets the drawing made of plain boxes. */
 const strong = () => {
   const n = navigator as Navigator & { deviceMemory?: number; connection?: Net }
-  if (matchMedia('(pointer: coarse)').matches && navigator.hardwareConcurrency <= 4) return false
-  return !(n.connection?.saveData || /2g|3g/.test(n.connection?.effectiveType ?? '') || (n.deviceMemory ?? 8) <= 2)
+  // "3g" says nothing: a browser guesses it from a few slow answers and changes its mind a minute later. The town arrives after the page, so it can wait.
+  if (n.connection?.saveData || /2g/.test(n.connection?.effectiveType ?? '')) return false
+  // iPhones never tell their memory and all claim few processors, so those two only count together.
+  const memory = n.deviceMemory ?? 8
+  return memory > 2 && !(memory <= 4 && navigator.hardwareConcurrency <= 4 && matchMedia('(pointer: coarse)').matches)
 }
 
 /**
@@ -37,35 +40,51 @@ export function Town({ items, words, backed, wideOnly, className }: { items: Cit
     const el = host.current
     if (!el) return
     let gone = false
+    let tries = 0
+    let later: ReturnType<typeof setTimeout> | undefined
     const flat = () => { if (!gone) { town.current?.dispose(); town.current = null; setKind('boxes') } }
+    // The phone may take the graphics away, or the network lose a file. The drawing behind stands in while the town is tried again.
+    const again = () => {
+      if (gone) return
+      town.current?.dispose(); town.current = null
+      if (++tries > 3) return flat()
+      setKind('wait')
+      clearTimeout(later)
+      later = setTimeout(() => { if (document.hidden) document.addEventListener('visibilitychange', () => void start(), { once: true }); else void start() }, tries * 1200)
+    }
     const focus = () => { const g = townFocus.get(); town.current?.focus(g && ((x: PropertyType) => (GROUPS[g] as readonly PropertyType[]).includes(x))) }
     const start = async () => {
       if (!strong() || (wideOnly && !matchMedia('(min-width: 1024px)').matches)) return flat()
+      setKind('wait')
       // Everything the page needs comes first.
-      if (document.readyState !== 'complete') await new Promise((done) => addEventListener('load', done, { once: true }))
+      if (document.readyState !== 'complete') await new Promise((done) => { addEventListener('load', done, { once: true }); setTimeout(done, 4000) })
       if (gone) return
       try {
         const { startTown } = await import('./town-scene')
         // Building it waits for a quiet moment, so the page answers taps first.
         await new Promise<void>((done) => { if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 2500 }); else setTimeout(done, 300) })
-        if (gone) return
+        if (gone || town.current) return
         const section = el.closest('section')
         town.current = startTown(el, {
           items: items.map((x, i) => ({ type: x.type, tag: tags.current[i] ?? null })), rest: !words, calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
-          gap: section?.querySelector('[data-town-gap]') ?? null, avoid: [...(section?.querySelectorAll('[data-town-avoid]') ?? [])], onFail: flat,
+          gap: section?.querySelector('[data-town-gap]') ?? null, avoid: [...(section?.querySelectorAll('[data-town-avoid]') ?? [])], onFail: again,
+          // Only now may the drawing behind it leave.
+          onReady: () => { if (!gone) setKind('town') },
         })
         focus()
-        setKind('town')
-      } catch { flat() }
+        town.current.show(visible)
+      } catch { again() }
     }
     let begun = false
+    let visible = true
     const watch = new IntersectionObserver(([e]) => {
-      if (e!.isIntersecting && !begun) { begun = true; void start() }
-      town.current?.show(e!.isIntersecting)
+      visible = e!.isIntersecting
+      if (visible && !begun) { begun = true; void start() }
+      town.current?.show(visible)
     })
     watch.observe(el)
     const stop = townFocus.subscribe(focus)
-    return () => { gone = true; watch.disconnect(); stop(); town.current?.dispose(); town.current = null }
+    return () => { gone = true; clearTimeout(later); watch.disconnect(); stop(); town.current?.dispose(); town.current = null }
     // The listings are told apart by `kinds`; a new array with the same ones is the same town.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kinds])

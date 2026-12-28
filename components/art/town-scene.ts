@@ -9,7 +9,7 @@ import { heightOf, SHAPES } from './shapes'
 import { AZIMUTH, chance, firShape, heightAt, makeClouds, makeFall, makeRiver, makeTerrain } from './town-land'
 
 export type TownItem = { type: PropertyType; tag: HTMLElement | null }
-type Options = { items: TownItem[]; calm: boolean; /** Comes to rest after its entrance. */ rest: boolean; gap: Element | null; avoid: Element[]; onFail: () => void }
+type Options = { items: TownItem[]; calm: boolean; /** Comes to rest after its entrance. */ rest: boolean; gap: Element | null; avoid: Element[]; onFail: () => void; /** The first picture is there. */ onReady: () => void }
 export type Town = { drag: (px: number) => void; lean: (x: number) => void; focus: (match: ((type: PropertyType) => boolean) | null) => void; play: (on: boolean) => void; show: (on: boolean) => void; dispose: () => void }
 
 /** One block with half a road on each side, in metres of the model. */
@@ -97,7 +97,7 @@ const WINDOWS = {
 }
 
 /** The town: built once, drawn only while something moves and somebody can see it. */
-export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, onFail }: Options): Town {
+export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, onFail, onReady }: Options): Town {
   const around = host.closest<HTMLElement>('[data-land]')?.dataset
   const land = isLand(around?.land) ? around.land : 'city'
   const weather = isWeather(around?.weather) ? around.weather : 'clear'
@@ -467,11 +467,13 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
   const back = () => { if (!document.hidden) stir() }
   dress(); fit()
   // The phone prepares the picture beside the page, so a tap on a link never waits for it.
-  void renderer.compileAsync(scene, camera).then(() => {
+  // Some never say that they are ready; then it is drawn anyway.
+  void Promise.race([renderer.compileAsync(scene, camera), new Promise((done) => setTimeout(done, 5000))]).then(() => {
     if (gone) return
     prepared = true
     draw()
     requestAnimationFrame(() => { canvas.classList.add('on') })
+    onReady()
     if (!calm) stir()
   }).catch(() => { if (!gone) onFail() })
   size2.observe(host); for (const e of avoid) size2.observe(e)

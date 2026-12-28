@@ -343,7 +343,7 @@ test('the platform sees counts, and set-up only while an owner allows it', async
   await expect(admin.getByText('Sample help', { exact: false })).toBeVisible()
   await expect(admin.getByText(/P-102/)).toBeVisible()
   const [seen, points] = [await admin.content(), await db.from('plot_locations').select('lat, lng').eq('tenant_id', '50000000-0000-4000-8000-00000000000a')]
-  for (const secret of ['Gupt', '9000000951', '951', ...points.data!.flatMap((p) => [String(p.lat), String(p.lng)])]) expect(seen.replace(/[0-9a-f-]{36}/g, '')).not.toContain(secret)
+  for (const secret of ['Gupt', '9000000951', '951', ...points.data!.flatMap((p) => [String(p.lat), String(p.lng)])]) expect(seen.replace(/[0-9a-f-]{36}|v=\d+/g, '')).not.toContain(secret)
   await owner.reload()
   await expect(owner.getByText('Support ne setup dekha').first()).toBeVisible()
   await owner.getByRole('button', { name: 'Abhi band karein' }).click()

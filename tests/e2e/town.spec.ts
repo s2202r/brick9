@@ -115,3 +115,21 @@ test('the filters beside the list have no scroll bar of their own', async ({ bro
   await expect(filters).toBeVisible()
   expect(await filters.evaluate((el) => [getComputedStyle(el).overflowY, el.scrollHeight - el.clientHeight])).toEqual(['visible', 0])
 })
+
+test('a slow answer, few processors or lost graphics do not cost the visitor the town', async ({ browser }) => {
+  test.setTimeout(90_000)
+  const page = await (await browser.newContext({ reducedMotion: 'reduce' })).newPage()
+  // What an iPhone says about itself, on a network the browser takes for 3G.
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 4 })
+    Object.defineProperty(Navigator.prototype, 'deviceMemory', { get: () => undefined })
+    Object.defineProperty(Navigator.prototype, 'connection', { get: () => ({ effectiveType: '3g', saveData: false }) })
+  })
+  await page.goto(PLATFORM)
+  await ready(page)
+  await page.locator('.town-canvas').evaluate((c) => (c as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext())
+  await expect(page.locator('.town[data-ready=false]')).toHaveCount(1)
+  // The drawing stands there meanwhile.
+  await expect(page.locator('.town-wait').first()).toHaveCSS('opacity', '1')
+  await ready(page)
+})

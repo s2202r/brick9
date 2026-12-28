@@ -46,15 +46,3 @@ const Review = () => (
 const SHOTS = { site: Site, quote: Quote, papers: Papers, lead: Lead, visit: Visit, money: Money, review: Review }
 export const Shot = ({ of, className }: { of: keyof typeof SHOTS; className?: string }) => { const One = SHOTS[of]; return <div aria-hidden className={className}><One /></div> }
 
-/** A furnished room, for those who build and design rather than sell. */
-export const Room = ({ className }: { className?: string }) => (
-  <svg aria-hidden viewBox="-150 -122 300 222" className={className} strokeLinejoin="round" stroke="var(--glow)" strokeWidth="1.2" style={{ '--holo-left': 'color-mix(in srgb, var(--glow) 16%, var(--model))', '--holo-right': 'color-mix(in srgb, var(--glow) 7%, var(--model))', '--holo-top': 'color-mix(in srgb, var(--glow) 30%, var(--model))' } as React.CSSProperties}>
-    <path d="M0-84 112-20V34L0-30z" fill="var(--holo-right)" /><path d="M0-84-112-20V34L0-30z" fill="var(--holo-left)" /><path d="M0-30 112 34 0 98-112 34z" fill="var(--model)" />
-    <path d="M30-46 78-18V10L30-18z" fill="var(--lamp)" /><path d="M54-32V-4M30-32 78-4" />
-    <path d="M-88-14-52-35V-13L-88 8z" fill="var(--accent)" /><path d="M-40-41-22-51V-29L-40-19z" fill="var(--lamp)" />
-    <path d="M0 6 62 41 0 76-62 41z" fill="var(--glow)" fillOpacity=".16" stroke="none" />
-    <path d="M-74 14-30-11-6 3-50 28z" fill="var(--holo-top)" /><path d="M-74 14V30L-50 44V28z" fill="var(--holo-left)" /><path d="M-50 28-6 3V19L-50 44z" fill="var(--holo-right)" /><path d="M-74 14-30-11V-27L-74-2z" fill="var(--accent)" />
-    <path d="M2 34 26 20 50 34 26 48z" fill="var(--holo-top)" /><path d="M2 34V42L26 56V48zM26 48 50 34V42L26 56z" fill="var(--holo-right)" />
-    <path d="M86 32V-6" strokeWidth="2.4" /><path d="M74-4 80-22H92L98-4z" fill="var(--lamp)" />
-  </svg>
-)

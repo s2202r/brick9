@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Skyline } from '@/components/art/skyline'
 import { InstallNotice } from '@/components/public/install-notice'
 import { NavSheet } from '@/components/public/nav-sheet'
+import { SiteHeader } from '@/components/public/site-header'
 import { BrandMark } from '@/components/ui/brand-mark'
 import { Button } from '@/components/ui/button'
 import { CatchInstall } from '@/components/ui/catch-install'
@@ -24,26 +25,22 @@ export default async function PlatformSite({ children }: { children: React.React
   // The admin's account is the panel; everybody else's is the list of their businesses.
   const account = !(await currentUserId()) ? null : (await platformAdmin()) ? '/admin' : '/onboarding'
   const mine = { href: account ?? '/signup', label: t(account ? 'site.account' : 'market.login') }
+  const links = [{ href: '/dealers', label: t('dealers.nav') }, { href: '/professionals', label: t('pros.nav') }, { href: '/#business', label: t('market.forBusiness') }, { href: '/pricing', label: t('market.pricing') }]
   const link = 'inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
   return (
-    <div>
+    <div className="relative isolate">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:shadow-lift">{t('site.skip')}</a>
       <OfflineBanner />
-      <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-soft">
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-4 lg:px-8 lg:py-3.5">
-          <Link href="/" className="mr-auto inline-flex min-h-11 min-w-0 items-center"><BrandMark logo={look.logo && `/media/logo/480?v=${look.version}`} name={await platformName()} tagline={look.tagline} showName={look.showName} /></Link>
-          <Link href="/dealers" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('dealers.nav')}</Link>
-          <Link href="/professionals" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('pros.nav')}</Link>
-          <Link href="/pricing" className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{t('market.pricing')}</Link>
-          <Link href={mine.href} prefetch={false} className="hidden min-h-11 items-center px-1 font-semibold sm:inline-flex">{mine.label}</Link>
-          <LanguagePicker compact /><ModeButton className="max-sm:hidden" />
-          {account ? <form action={leave} className="hidden sm:block"><Button type="submit" size="sm" variant="secondary" className="rounded-full"><LogOut aria-hidden />{t('profile.logout')}</Button></form>
-            : <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>}
-          <NavSheet alone links={[{ href: '/dealers', label: t('dealers.nav') }, { href: '/professionals', label: t('pros.nav') }, { href: '/#business', label: t('market.forBusiness') }, { href: '/pricing', label: t('market.pricing') }, mine]}
+      <SiteHeader links={links} menu={[...links, mine]} below={!account && <InstallNotice icon={`/mark?v=${look.version}`} />}
+        brand={<BrandMark logo={look.logo && `/media/logo/480?v=${look.version}`} name={await platformName()} tagline={look.tagline} showName={look.showName} />}
+        tools={<>
+          <LanguagePicker compact bare /><ModeButton className="max-sm:hidden" />
+          <Link href={mine.href} prefetch={false} className="hidden min-h-11 items-center rounded-full px-3 font-semibold whitespace-nowrap hover:bg-sunken sm:inline-flex">{mine.label}</Link>
+          {account ? <form action={leave} className="hidden sm:block"><Button type="submit" size="sm" variant="secondary" className="rounded-full whitespace-nowrap"><LogOut aria-hidden />{t('profile.logout')}</Button></form>
+            : <Button asChild size="sm" className="hidden rounded-full whitespace-nowrap sm:inline-flex"><Link href="/signup">{t('market.start')}</Link></Button>}
+          <NavSheet alone links={[...links, mine]}
             out={account && <form action={leave}><Button type="submit" block variant="secondary"><LogOut aria-hidden />{t('profile.logout')}</Button></form>} />
-        </div>
-        {!account && <InstallNotice icon={`/mark?v=${look.version}`} />}
-      </header>
+        </>} />
       <CatchInstall />
       <main id="main">{children}</main>
       <footer className="dusk mt-16 bg-night text-on-night">

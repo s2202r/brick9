@@ -9,15 +9,15 @@ import { setLanguage } from '@/lib/server/lang-actions'
 import { cn } from '@/lib/utils'
 
 /** Each language is written in its own script, so it can be found by someone who reads no other. */
-export function LanguagePicker({ className, compact }: { className?: string; compact?: boolean }) {
+export function LanguagePicker({ className, compact, bare }: { className?: string; compact?: boolean; /** Only the sign, where a header is full. */ bare?: boolean }) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const current = LANGUAGES.find((l) => l.code === t.lang)!
   const chosen = useCallback(() => setOpen(false), [])
   return (
     <Sheet title={t('lang.title')} open={open} onOpenChange={setOpen} trigger={
-      <button type="button" className={cn('press inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 font-medium text-ink', compact && 'shrink-0 max-sm:w-11 max-sm:justify-center max-sm:px-0', className)}>
-        <Languages className="size-5" aria-hidden /><span className="sr-only">{t('lang.title')}: </span><span className={compact ? 'sr-only sm:not-sr-only' : undefined}>{current.name}</span>
+      <button type="button" className={cn('press inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 font-medium text-ink', compact && 'shrink-0 max-sm:w-11 max-sm:justify-center max-sm:px-0', bare && 'w-11 justify-center px-0', className)}>
+        <Languages className="size-5" aria-hidden /><span className="sr-only">{t('lang.title')}: </span><span className={bare ? 'sr-only' : compact ? 'sr-only sm:not-sr-only' : undefined}>{current.name}</span>
       </button>
     }>
       <ActionForm action={setLanguage} onDone={chosen}>

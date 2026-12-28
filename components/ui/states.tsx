@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Air } from '@/components/art/scene'
 import { Skyline } from '@/components/art/skyline'
 import { Hologram } from '@/components/art/hologram'
+import { TitleModel } from '@/components/public/nav-tiles'
 import { useT } from '@/lib/i18n/client'
 import { cn } from '@/lib/utils'
 
@@ -54,6 +55,7 @@ export function PageTitle({ title, help, action, wide }: { title: string; help?:
   return (
     <Air part="head" as="div" className={cn('sky skyline-veil relative isolate mb-6 flex min-h-28 flex-wrap items-center justify-between gap-3 overflow-hidden rounded-xl border border-line p-4 shadow-soft sm:p-5 lg:mb-8 lg:min-h-40 lg:p-8', wide && 'wide-page')}>
       <Skyline name={title} className="absolute inset-x-0 bottom-0 -z-20 h-full w-full print:hidden" />
+      <TitleModel className={cn('-bottom-3 h-44 w-auto', action ? 'right-64 max-xl:hidden' : 'right-6')} />
       <div className="min-w-0">
         <h1 className="text-[1.625rem] leading-[1.1] font-extrabold lg:text-[2rem]">{title}</h1>
         {help && <p className="mt-1 max-w-[60ch] text-ink-soft">{help}</p>}

@@ -1,3 +1,4 @@
+import { Model, type ModelName } from '@/components/art/model'
 import { Skyline } from '@/components/art/skyline'
 import { ExternalLink } from 'lucide-react'
 import Link from 'next/link'
@@ -13,6 +14,8 @@ import { platformAddress } from '@/lib/server/platform'
 import { getT, pageTitle } from '@/lib/server/lang'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
+
+const GROUP_MODEL: Record<string, ModelName> = { 'menu.groupWork': 'project', 'menu.groupTeam': 'office', 'menu.groupWebsite': 'shop', 'menu.groupAccount': 'room' }
 
 export const generateMetadata = pageTitle('nav.menu')
 
@@ -33,7 +36,7 @@ export default async function Profile({ params }: { params: Promise<{ site: stri
       <div className="mb-10 space-y-9">
         {menuFor(role, site.sells !== null).map((g) => (
           <section key={g.title}>
-            <h2 className="mb-3 text-xl font-bold">{t(g.title)}</h2>
+            <div className="stage relative mb-3 flex h-28 items-center overflow-hidden rounded-xl border border-line px-5 lg:h-32 lg:px-8"><Model name={GROUP_MODEL[g.title] ?? 'office'} className="float absolute right-2 -bottom-6 h-40 w-auto lg:right-10 lg:h-48" /><h2 className="relative text-2xl font-extrabold text-on-night lg:text-3xl">{t(g.title)}</h2></div>
             <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
               {g.items.map(({ href, label, help, Icon }) => (
                 <li key={href}>

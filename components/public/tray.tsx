@@ -72,7 +72,7 @@ export function TrayBar() {
   return (
     <>
       <div className="h-24" />
-      <section aria-label={t('tray.title')} className="sheet-in fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pt-2.5 pb-safe shadow-lift max-sm:bottom-[calc(3.75rem+env(safe-area-inset-bottom))] max-sm:pb-2.5">
+      <section aria-label={t('tray.title')} className="sheet-in fixed inset-x-0 bottom-0 z-20 border-t border-line max-sm:inset-x-3 max-sm:rounded-xl max-sm:border bg-surface pt-2.5 pb-safe shadow-lift max-sm:bottom-[calc(max(env(safe-area-inset-bottom),0.625rem)+4.375rem)] max-sm:pb-2.5">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 lg:px-8">
           <Boxes tray={tray} />
           <p className="tnum hidden font-semibold sm:block" aria-live="polite">{t('tray.count', { n: tray.length })}</p>

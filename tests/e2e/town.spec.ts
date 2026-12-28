@@ -17,7 +17,7 @@ test('the town turns under the finger, and a tap opens the property', async ({ b
   await expect(name).toBeVisible()
   const place = () => page.locator('.town-tag').first().evaluate((e) => e.style.transform)
   const box = (await town.boundingBox())!
-  const [before, y] = [await place(), box.y + 40]
+  const [before, y] = [await place(), box.y + 130]
   await page.mouse.move(box.x + 700, y)
   await page.mouse.down()
   await page.mouse.move(box.x + 780, y, { steps: 5 })

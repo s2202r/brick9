@@ -40,7 +40,7 @@ export function HeroSlider({ count, version }: { count: number; version: number 
         })}
       </ul>
       {count > 1 && (
-        <div className="absolute top-3 right-3 z-10 flex items-center rounded-full bg-[#000]/60 text-[#fff] lg:right-8">
+        <div className="absolute top-23 right-3 z-10 lg:top-26 flex items-center rounded-full bg-[#000]/60 text-[#fff] lg:right-8">
           <button type="button" className={button} aria-label={t('slider.back')} onClick={press(at - 1)}><ChevronLeft aria-hidden /></button>
           <span className="tnum min-w-9 text-center font-semibold"><span className="sr-only">{t('slider.at', { n: at + 1, total: count })}</span><span aria-hidden>{at + 1}/{count}</span></span>
           <button type="button" className={button} aria-label={t('slider.next')} onClick={press(at + 1)}><ChevronRight aria-hidden /></button>

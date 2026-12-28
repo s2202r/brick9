@@ -8,6 +8,7 @@ import { InstallNotice } from '@/components/public/install-notice'
 import { MyVisitLink } from '@/components/public/my-visit-link'
 import { NavSheet } from '@/components/public/nav-sheet'
 import { SiteBar } from '@/components/public/site-bar'
+import { SiteHeader } from '@/components/public/site-header'
 import { SocialLinks } from '@/components/public/social-links'
 import { TrayBar } from '@/components/public/tray'
 import { BrandMark } from '@/components/ui/brand-mark'
@@ -42,32 +43,22 @@ export default async function PublicLayout({ children, params }: { children: Rea
   const cities = info.cities.map((c) => ({ slug: c.slug, name: t.place(c) }))
   const link = 'inline-flex min-h-11 items-center underline decoration-on-night-soft/60 underline-offset-4'
   return (
-    <div>
+    <div className="relative isolate">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:shadow-lift">{t('site.skip')}</a>
       <OfflineBanner />
       {site.isSample && <p className="bg-warning-soft px-4 py-2 text-center text-base font-medium text-warning">{t('site.sample')}</p>}
-      <header className="print:hidden sticky top-0 z-30 border-b border-line bg-surface shadow-soft">
-        <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-3 lg:gap-5 lg:px-8 lg:py-3.5">
-          <Link href="/" className="mr-auto flex min-h-11 min-w-0 items-center">
-            <BrandMark logo={info.hasLogo ? `/media/logo/480?v=${info.assetVersion}` : null} name={site.name} tagline={site.tagline} showName={site.showName} />
-          </Link>
+      <SiteHeader links={links.slice(0, 5)} menu={menu} below={!signedIn && <InstallNotice icon={`/app-icon/192?v=${info.assetVersion}`} />}
+        brand={<BrandMark logo={info.hasLogo ? `/media/logo/480?v=${info.assetVersion}` : null} name={site.name} tagline={site.tagline} showName={site.showName} />}
+        tools={<>
           <MyVisitLink />
           {city && cities.length > 1 && <CityPicker current={city.slug} cities={cities} />}
-          <LanguagePicker compact />
+          <LanguagePicker compact bare />
           <ModeButton className="max-sm:hidden" />
-          <Link href="/app" prefetch={false} aria-label={account} title={account} className="press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-semibold max-sm:hidden lg:flex lg:w-auto lg:gap-2 lg:px-4"><UserRound className="size-5" aria-hidden /><span className="hidden lg:inline">{t(signedIn ? 'site.account' : 'login.short')}</span></Link>
-          {signedIn && <div className="hidden lg:block"><StaffWords><LogoutButton home size="sm" variant="quiet" /></StaffWords></div>}
-          {site.contactPhone && <Button asChild size="sm" className="hidden rounded-full sm:inline-flex"><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
+          <Link href="/app" prefetch={false} aria-label={account} title={account} className="press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface font-semibold max-sm:hidden 2xl:flex 2xl:w-auto 2xl:gap-2 2xl:px-4"><UserRound className="size-5" aria-hidden /><span className="whitespace-nowrap hidden 2xl:inline">{t(signedIn ? 'site.account' : 'login.short')}</span></Link>
+          {signedIn && <div className="hidden whitespace-nowrap lg:block"><StaffWords><LogoutButton home size="sm" variant="quiet" /></StaffWords></div>}
+          {site.contactPhone && <Button asChild size="sm" className="hidden rounded-full whitespace-nowrap sm:inline-flex"><a href={`tel:${site.contactPhone}`}><Phone />{t('home.call')}</a></Button>}
           <NavSheet links={menu} out={out} />
-        </div>
-        <nav aria-label={t('common.menu')} className="hidden border-t border-line lg:block">
-          <ul className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-1 px-5">
-            {/* The calculators give way when the row is full. They stay in the footer. */}
-            {links.filter((l) => links.length <= 9 || !['/area-converter', '/emi-calculator'].includes(l.href)).map((l) => <li key={l.href}><Link prefetch={l.href === '/plots' ? undefined : false} href={l.href} className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold xl:px-3 whitespace-nowrap hover:bg-sunken hover:text-accent-text">{l.label}</Link></li>)}
-          </ul>
-        </nav>
-        {!signedIn && <InstallNotice icon={`/app-icon/192?v=${info.assetVersion}`} />}
-      </header>
+        </>} />
       <CatchInstall />
       <main id="main">{children}</main>
       <footer className="print:hidden dusk mt-16 bg-night text-on-night">

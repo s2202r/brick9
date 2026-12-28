@@ -2,7 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { A, B, get, open } from './helpers'
 
-const menu = (page: Page) => page.getByRole('navigation', { name: 'Menu' }).first()
+const menu = (page: Page) => page.locator('#site-menu')
+const openMenu = async (page: Page) => { await expect(async () => { await page.getByRole('banner').getByRole('button', { name: 'Menu', exact: true }).click(); await expect(menu(page)).toBeVisible({ timeout: 1000 }) }).toPass() }
 const send = async (page: Page, button: string) => {
   await page.getByRole('checkbox').check()
   await page.waitForTimeout(3_000) // the bot check refuses a form that is sent at once
@@ -14,6 +15,7 @@ test('the owner fills the menu, and empty or switched off pages stay away', asyn
   await page.setViewportSize({ width: 1280, height: 800 })
   const owner = await open(browser, 'ownerA')
   await page.goto(`${A}/`)
+  await openMenu(page)
   await expect(menu(page).getByRole('link', { name: 'EMI calculator' })).toBeVisible()
   await expect(menu(page).getByRole('link', { name: 'Career' })).toHaveCount(0)
   expect((await get(request, `${A}/careers`)).status()).toBe(404)
@@ -35,10 +37,12 @@ test('the owner fills the menu, and empty or switched off pages stay away', asyn
   await expect.poll(async () => (await get(request, `${A}/emi-calculator`)).status()).toBe(404)
 
   await page.goto(`${A}/`)
+  await openMenu(page)
   await expect(menu(page).getByRole('link', { name: 'EMI calculator' })).toHaveCount(0)
   await menu(page).getByRole('link', { name: 'Testimonials' }).click()
   await expect(page.getByText('Sample words')).toBeVisible()
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => v.id)).toEqual([])
+  await openMenu(page)
   await menu(page).getByRole('link', { name: 'Career' }).click()
   await page.getByRole('button', { name: /^Apply karein/ }).click()
   await page.getByLabel('Aapka naam').fill('Sample Applicant')

@@ -96,7 +96,7 @@ export default async function PlotPage({ params }: Props) {
         )}
 
         <div className="px-4 pt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:px-0 lg:pt-0">
-          <div className="lg:card lg:lit lg:sticky lg:top-24 lg:rounded-xl lg:p-7">
+          <div className="lg:card lg:lit lg:sticky lg:top-28 lg:rounded-xl lg:p-7">
             <p className="flex flex-wrap items-center gap-2"><Chip tone="accent" className="font-semibold">{t(`type.${plot.type}`)}</Chip>{plot.forRent && <Chip tone="accent" className="font-semibold">{t('offer.rent')}</Chip>}{plot.stage && <Chip tone={stageTone(plot.stage)} className="font-semibold">{t(`stage.${plot.stage}`)}</Chip>}<span className="font-medium text-ink-soft">{plot.code.toUpperCase()}</span></p>
             <h1 className="mt-3 leading-[1.05] font-extrabold">{is.project ? <span className="block text-4xl lg:text-5xl">{plot.name}<span className="sr-only">, </span></span> : <span className="sr-only">{titleOf(plot, t)}, </span>}<span className={cn('tnum block', is.project ? 'mt-3 text-2xl lg:text-3xl' : 'text-[2rem] lg:text-6xl')}>{priceOf(plot, t)}</span></h1>
             {!is.project && <p className="tnum mt-2 text-xl font-semibold">{whatText(plot, t)}</p>}

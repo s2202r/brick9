@@ -4,7 +4,9 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Hologram } from '@/components/art/hologram'
 import { Air } from '@/components/art/scene'
+import { Model } from '@/components/art/model'
 import { Skyline } from '@/components/art/skyline'
+import { Shot } from '@/components/platform/shots'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { cardGrid, PlotCard, ProjectCard } from '@/components/public/plot-card'
 import { RatingLine, ReviewCard } from '@/components/public/stars'
@@ -114,7 +116,7 @@ export default async function Home({ params }: Props) {
             <h2 className="max-w-[16ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t(site.sells ? 'home.how' : 'trades.how')}</h2>
             <ol className="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-6">
               {(site.sells ? (['home.step1', 'home.step2', 'home.step3'] as const) : (['trades.step1', 'trades.step2', 'trades.step3'] as const)).map((key, i) => (
-                <li key={key} className="card flex items-start gap-4 rounded-xl p-6 text-ink lg:block lg:p-8"><span aria-hidden className="tnum wide grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-2xl font-bold text-accent-text lg:size-14">{i + 1}</span><p className="text-xl leading-snug font-medium lg:mt-6">{t(key)}</p></li>
+                <li key={key} className="card lift overflow-hidden rounded-xl text-ink"><div className="tint grid h-56 place-items-center overflow-hidden lg:h-72"><Shot of={(site.sells ? (['site', 'visit', 'papers'] as const) : (['site', 'quote', 'review'] as const))[i]!} className="w-full" /></div><div className="flex items-start gap-4 p-5 lg:p-7"><span aria-hidden className="tnum wide grid size-12 shrink-0 place-items-center rounded-full bg-accent text-2xl font-bold text-on-accent">{i + 1}</span><p className="text-xl leading-snug font-medium">{t(key)}</p></div></li>
               ))}
             </ol>
           </div>
@@ -153,8 +155,9 @@ export default async function Home({ params }: Props) {
 
         {(site.contactPhone || info.whatsapp) && (
           <section className={wide}>
-            <div className="survey flex flex-col gap-7 rounded-xl bg-accent px-6 py-12 text-on-accent lg:flex-row lg:items-center lg:justify-between lg:px-14 lg:py-16">
-              <div><h2 className="max-w-[18ch] text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t(site.sells ? 'home.askTitle' : 'trades.askTitle')}</h2><p className="mt-3 max-w-[44ch] text-lg">{t(site.sells ? 'home.askText' : 'trades.askText', { tenant: site.name })}</p></div>
+            <div className="survey flex flex-col gap-7 rounded-xl bg-accent px-6 py-12 text-on-accent lg:flex-row lg:items-center lg:gap-10 lg:px-14 lg:py-16">
+              <Model name={site.sells ? 'house' : 'room'} night className="float -my-8 h-52 w-auto shrink-0 self-center drop-shadow-2xl lg:order-last lg:-my-20 lg:-mr-8 lg:h-80" />
+              <div className="flex-1"><h2 className="max-w-[18ch] text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t(site.sells ? 'home.askTitle' : 'trades.askTitle')}</h2><p className="mt-3 max-w-[44ch] text-lg">{t(site.sells ? 'home.askText' : 'trades.askText', { tenant: site.name })}</p></div>
               <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
                 {site.contactPhone && <Button asChild size="lg" variant="inverse"><a href={`tel:${site.contactPhone}`}><Phone />{site.contactPhone}</a></Button>}
                 {info.whatsapp && <Button asChild size="lg" variant="inverse"><a href={whatsappLink(info.whatsapp)} rel="noreferrer"><MessageCircle />WhatsApp</a></Button>}

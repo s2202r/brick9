@@ -1,12 +1,12 @@
 'use client'
-import { ChevronRight, Menu } from 'lucide-react'
-import Link from 'next/link'
+import { Menu } from 'lucide-react'
 import { usePathname } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 import { ModeButton } from '@/components/ui/mode'
 import { Sheet } from '@/components/ui/sheet'
 import { useT } from '@/lib/i18n/client'
 import { cn } from '@/lib/utils'
+import { NavTiles } from './nav-tiles'
 import { barItem, hasOwnBar } from './site-bar'
 
 export type NavLink = { href: string; label: string }
@@ -22,8 +22,8 @@ export function NavSheet({ links, bar, alone, out }: { links: NavLink[]; bar?: b
   return (
     <Sheet title={t('common.menu')} open={open} onOpenChange={setOpen} trigger={bar
       ? <button type="button" className={barItem}><Menu aria-hidden /><span className="max-w-full truncate">{t('common.menu')}</span></button>
-      : <button type="button" aria-label={t('common.menu')} className={cn('press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink lg:hidden', !alone && !hasOwnBar(path) && 'max-sm:hidden', alone && 'sm:hidden')}><Menu className="size-5" aria-hidden /></button>}>
-      <ul className="panel mb-2">{links.map((l) => <li key={l.href}><Link href={l.href} onClick={() => setOpen(false)} className="flex min-h-14 items-center justify-between gap-4 text-lg font-semibold">{l.label}<ChevronRight className="text-ink-soft" aria-hidden /></Link></li>)}</ul>
+      : <button type="button" aria-label={t('common.menu')} className={cn('press grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink lg:hidden', !alone && !hasOwnBar(path) && 'max-sm:hidden')}><Menu className="size-5" aria-hidden /></button>}>
+      <div className="mb-3"><NavTiles links={links} onGo={() => setOpen(false)} /></div>
       {out && <div className="mb-2">{out}</div>}
       <ModeButton words className="mb-4 w-full" />
     </Sheet>

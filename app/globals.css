@@ -353,6 +353,7 @@ a.card, a.stat { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box
 .town-tag { position: absolute; top: 0; left: 0; z-index: 1; visibility: hidden; opacity: 0; transition: opacity 260ms; }
 .town-tag[data-on='true'] { visibility: visible; opacity: 1; }
 .town-pause { display: grid; top: 1rem; }
+.under-head .town-pause { top: 6rem; }
 /* The drawn town stands there from the first moment and leaves when the 3D one, or the one of boxes, is ready. */
 .town-wait { transition: opacity 900ms ease-out; }
 :is(section, div):has(> .town[data-ready='true'], > .town-boxes) > .town-wait { opacity: 0; }
@@ -398,3 +399,67 @@ a.card, a.stat { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box
     --danger-soft: #ffe0e3 !important;
   }
 }
+
+/* Models by day and by night: the one that is not shown is not fetched. These rules only hide, so a page can hide a model as well. */
+:is(:root[data-mode='dark'], .dusk) .day-only { display: none; }
+:root[data-mode='light'] .night-only:not(.dusk *) { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-mode='light']) .day-only { display: none; } }
+@media not (prefers-color-scheme: dark) { :root:not([data-mode='dark']) .night-only:not(.dusk *) { display: none; } }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+.float { animation: float 7s ease-in-out infinite; }
+
+/* The header floats, and the sky of the page goes on behind it. */
+.head-sky { background: linear-gradient(var(--sky) 5.5rem, var(--ground)); }
+/* The top of a page begins under the floating header. */
+.under-head { margin-top: -5rem; padding-top: 5rem; }
+@media (min-width: 1024px) { .under-head { margin-top: -5.375rem; padding-top: 5.375rem; } }
+.site-pill { border-radius: 1.875rem; }
+
+/* From empty land to lights on (components/platform/story.tsx). First the plain way, side by side. */
+.story { position: relative; padding-block: 3.5rem 1rem; }
+.story-title { max-width: 80rem; margin-inline: auto; }
+.story-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; padding: 2rem 1rem; max-width: 80rem; margin-inline: auto; }
+.story-steps > li { display: flex; flex-direction: column; }
+.story-picture { aspect-ratio: 4 / 3; }
+.story-steps > :last-child .story-picture { background: radial-gradient(closest-side, #0c1c2b 55%, transparent); }
+.story-words { flex: 1; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story { height: 420vh; padding: 0; view-timeline: --story block; }
+    .story-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; background: linear-gradient(var(--ground), var(--sky) 30%, var(--sky-low) 85%, var(--ground)); }
+    .story-night { position: absolute; inset: 0; z-index: -1; background: linear-gradient(#0a1826, #142c44 70%, #0c1b29); animation: story-dusk linear both; animation-timeline: --story; animation-range: contain; }
+    .story-title { position: absolute; z-index: 3; inset: 6.5rem 0 auto; animation: story-title linear both; animation-timeline: --story; animation-range: contain; }
+    .story-steps { display: block; padding: 0; max-width: none; overflow: visible; }
+    .story-picture { position: absolute; inset: 7.5rem -14% 13rem; aspect-ratio: auto; background: none !important; }
+    .story-words { position: absolute; inset: auto 1rem max(1.25rem, env(safe-area-inset-bottom)); z-index: 2; }
+    .story-picture, .story-words { animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --story; animation-range: contain; }
+    .story-steps > :nth-child(1) .story-picture { animation-name: story-1; }
+    .story-steps > :nth-child(2) .story-picture { animation-name: story-2; }
+    .story-steps > :nth-child(3) .story-picture { animation-name: story-3; }
+    .story-steps > :nth-child(4) .story-picture { animation-name: story-4; }
+    .story-steps > :nth-child(5) .story-picture { animation-name: story-5; }
+    .story-steps > :nth-child(1) .story-words { animation-name: words-1; }
+    .story-steps > :nth-child(2) .story-words { animation-name: words-2; }
+    .story-steps > :nth-child(3) .story-words { animation-name: words-3; }
+    .story-steps > :nth-child(4) .story-words { animation-name: words-4; }
+    .story-steps > :nth-child(5) .story-words { animation-name: words-5; }
+    @media (min-width: 1024px) {
+      .story-picture { inset: 4rem max(1rem, calc((100vw - 84rem) / 2)) 1rem 34%; }
+      .story-words { inset: auto auto 24vh max(2rem, calc((100vw - 80rem) / 2 + 2rem)); width: 25rem; }
+      .story-title { inset: 20vh auto auto max(1rem, calc((100vw - 80rem) / 2 + 1rem)); max-width: 24rem; }
+    }
+  }
+}
+/* A picture stays until the next one covers it, so the land never blinks. */
+@keyframes story-1 { 0% { opacity: 1; scale: 0.92; } 22% { opacity: 1; } 23%, 100% { opacity: 0; scale: 0.96; } }
+@keyframes story-2 { 0%, 17% { opacity: 0; scale: 0.94; } 22%, 42% { opacity: 1; } 43%, 100% { opacity: 0; scale: 0.99; } }
+@keyframes story-3 { 0%, 37% { opacity: 0; scale: 0.97; } 42%, 62% { opacity: 1; } 63%, 100% { opacity: 0; scale: 1.02; } }
+@keyframes story-4 { 0%, 57% { opacity: 0; scale: 1; } 62%, 82% { opacity: 1; } 83%, 100% { opacity: 0; scale: 1.05; } }
+@keyframes story-5 { 0%, 76% { opacity: 0; scale: 1.03; } 82%, 100% { opacity: 1; scale: 1.08; } }
+@keyframes words-1 { 0%, 16% { opacity: 1; translate: 0 0; visibility: visible; } 19%, 100% { opacity: 0; translate: 0 -1.5rem; visibility: hidden; } }
+@keyframes words-2 { 0%, 19% { opacity: 0; translate: 0 1.5rem; visibility: hidden; } 22%, 36% { opacity: 1; translate: 0 0; visibility: visible; } 39%, 100% { opacity: 0; translate: 0 -1.5rem; visibility: hidden; } }
+@keyframes words-3 { 0%, 39% { opacity: 0; translate: 0 1.5rem; visibility: hidden; } 42%, 56% { opacity: 1; translate: 0 0; visibility: visible; } 59%, 100% { opacity: 0; translate: 0 -1.5rem; visibility: hidden; } }
+@keyframes words-4 { 0%, 59% { opacity: 0; translate: 0 1.5rem; visibility: hidden; } 62%, 75% { opacity: 1; translate: 0 0; visibility: visible; } 78%, 100% { opacity: 0; translate: 0 -1.5rem; visibility: hidden; } }
+@keyframes words-5 { 0%, 78% { opacity: 0; translate: 0 1.5rem; visibility: hidden; } 82%, 100% { opacity: 1; translate: 0 0; visibility: visible; } }
+@keyframes story-dusk { 0%, 72% { opacity: 0; } 84%, 100% { opacity: 1; } }
+@keyframes story-title { 0%, 74% { color: var(--on-night); } 80%, 100% { color: #f0f8f6; } }

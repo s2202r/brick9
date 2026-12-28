@@ -22,10 +22,10 @@ export function HeroFrame({ count, version, title, text, model: show, children }
     : one && <HeroModel {...show} className={className} />
   return (
     <>
-      <Air part="home" className={cn('sky relative isolate flex flex-col overflow-hidden text-on-night', photos && 'deep', off && !photos ? 'lg:min-h-[30rem]' : 'min-h-[max(33rem,calc(100svh-7.9rem))] lg:min-h-[clamp(36rem,calc(100svh-7.6rem),62rem)]')}>
+      <Air part="home" className={cn('sky under-head relative isolate flex flex-col overflow-hidden text-on-night', photos && 'deep', off && !photos ? 'lg:min-h-[30rem]' : 'min-h-[max(36rem,calc(100svh-6rem))] sm:min-h-[max(38rem,calc(100svh-3rem))] lg:min-h-[clamp(41rem,calc(100svh-2.25rem),67rem)]')}>
         {photos && <><HeroSlider count={count} version={version} /><div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-b from-night/85 via-night/30 to-night/80 lg:bg-linear-to-r lg:from-night/85 lg:via-night/35 lg:to-transparent" /></>}
         {!photos && town && <><Skyline name={title} part="home" className="town-wait absolute inset-x-0 bottom-0 h-80 w-full overflow-visible lg:h-[26rem]" />{model('absolute inset-0')}</>}
-        {!photos && one && model('absolute inset-x-0 top-32 bottom-60 lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[56%]')}
+        {!photos && one && model('absolute inset-x-0 top-52 bottom-60 lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[56%]')}
         {!photos && <div aria-hidden className="sky-veil pointer-events-none absolute inset-0" />}
         <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl px-4 pt-7 sm:pt-12 lg:px-8 lg:pt-20">
           <div data-town-avoid className="rise max-w-[34rem]">

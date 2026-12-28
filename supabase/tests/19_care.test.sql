@@ -40,10 +40,10 @@ select is(jsonb_array_length(public.public_site(:T) -> 'services'), 2, 'the webs
 
 -- A request from the website
 select pg_temp.keep('check', (select id from public.care_services where kind = 'check')); select pg_temp.keep('care', (select id from public.care_services where kind = 'care'));
-select throws_ok(format('select public.request_care(%L, ''udaharan.localhost'', %L, ''Dev'', %L, %L, ''Plot 7'', '''', ''yes'')', :T, pg_temp.g('check'), :PHONE, :AREA), '42501', 'not_allowed', 'the address must be this dealer''s');
-select throws_ok(format('select public.request_care(%L, ''udaharan.localhost'', %L, ''Dev'', %L, null, ''Plot 7'', '''', ''yes'')', :B, pg_temp.g('check'), :PHONE), '22023', 'not_found', 'and the service too');
-select lives_ok(format('select public.request_care(%L, ''namuna.localhost'', %L, ''Dev'', %L, %L, ''Plot 7'', ''Near the well'', ''yes'')', :T, pg_temp.g('check'), :PHONE, :AREA), 'a land owner asks for a check');
-select lives_ok(format('select public.request_care(%L, ''namuna.localhost'', %L, ''Other name'', %L, null, ''Plot 7'', '''', ''yes'')', :T, pg_temp.g('care'), :PHONE), 'and for regular care');
+select throws_ok(format('select public.request_care(%L, ''udaharan.localhost'', %L, ''Dev'', %L, %L, ''plot'', ''Plot 7'', '''', ''yes'')', :T, pg_temp.g('check'), :PHONE, :AREA), '42501', 'not_allowed', 'the address must be this dealer''s');
+select throws_ok(format('select public.request_care(%L, ''udaharan.localhost'', %L, ''Dev'', %L, null, ''plot'', ''Plot 7'', '''', ''yes'')', :B, pg_temp.g('check'), :PHONE), '22023', 'not_found', 'and the service too');
+select lives_ok(format('select public.request_care(%L, ''namuna.localhost'', %L, ''Dev'', %L, %L, ''plot'', ''Plot 7'', ''Near the well'', ''yes'')', :T, pg_temp.g('check'), :PHONE, :AREA), 'a land owner asks for a check');
+select lives_ok(format('select public.request_care(%L, ''namuna.localhost'', %L, ''Other name'', %L, null, ''plot'', ''Plot 7'', '''', ''yes'')', :T, pg_temp.g('care'), :PHONE), 'and for regular care');
 select results_eq('select name from public.care_clients', array['Dev'], 'one number is one person, and a visitor cannot rename them');
 select is((select count(*)::int from public.alerts where kind = 'care_request'), 2, 'the office hears of both');
 select is((select count(*)::int from public.care_links), 0, 'no page opens for an unproven number');
@@ -154,7 +154,7 @@ select throws_ok('delete from public.care_receipts', '42501', null, 'receipts ar
 -- Visits that make themselves
 select pg_temp.keep('plan', (select id from public.care_plans)); select pg_temp.keep('land', (select property_id from public.care_plans));
 select pg_temp.login(:OWNER);
-select public.save_care_plan(:T, pg_temp.g('land'), pg_temp.g('plan'), 'Dekhbhal', 3, 100000, current_date + 3);
+select public.save_care_plan(:T, pg_temp.g('land'), pg_temp.g('plan'), 'care', 'Dekhbhal', 3, 100000, current_date + 3);
 reset role;
 select is((select count(*)::int from public.care_jobs where kind = 'care'), 0, 'an offer makes no visit');
 select public.care_client_answer(:T, 'token-one', 'plan', pg_temp.g('plan'), true, 100000, 'I agree');
@@ -170,7 +170,7 @@ update public.care_jobs set status = 'cancelled' where kind = 'care';
 select private.make_care_jobs();
 select is((select count(*)::int from public.care_jobs where kind = 'care' and status = 'accepted'), 1, 'then the next one comes');
 select pg_temp.login(:OWNER);
-select public.save_care_plan(:T, pg_temp.g('land'), pg_temp.g('plan'), 'Dekhbhal', 3, 120000, current_date + 60);
+select public.save_care_plan(:T, pg_temp.g('land'), pg_temp.g('plan'), 'care', 'Dekhbhal', 3, 120000, current_date + 60);
 select is((select status from public.care_plans), 'offered', 'a new price needs a new yes');
 select public.move_care_plan(:T, pg_temp.g('plan'), 'active', 'On the phone');
 select throws_ok(format('select public.assign_care_job(%L, (select id from public.care_jobs where kind = ''care'' and status = ''accepted''), %L, current_date + 1)', :T, :MAGENT), '23514', 'care_needs_ownership', 'each land needs its own paper');
@@ -210,6 +210,43 @@ reset role;
 select results_eq('select name, phone from public.care_clients', $$values ('—', null::text)$$, 'without a name or number');
 select is((select count(*)::int from public.care_photos) + (select count(*)::int from public.care_papers) + (select count(*)::int from public.care_properties where label <> '—' or lat is not null or details <> '' or consent <> '') + (select count(*)::int from public.care_answers where note <> ''), 0, 'photos, papers, place and notes are gone');
 select is((select count(*)::int from public.care_receipts), 1, 'the money stays on record');
+
+-- A flat: other questions, two photos, and a caretaker
+select pg_temp.login(:OWNER);
+select pg_temp.keep('flat', public.add_care_property(:T, 'Asha', '+919811100002', null, 'apartment', 'Flat 4B', '', null, null));
+select throws_ok(format('select public.add_care_property(%L, ''Asha'', ''+919811100002'', null, ''project'', ''All'', '''', null, null)', :T), '23514', null, 'a whole project is not a property to look after');
+select pg_temp.keep('fcheck', public.new_care_job(:T, pg_temp.g('flat'), 'check', 'Jaanch', '', 100000, ''));
+reset role;
+insert into storage.objects (bucket_id, name) select 'care', :T || '/' || pg_temp.g('flat') || '/' || f from unnest(array['photo-10000000-0000-4000-8000-0000000000b1.webp', 'photo-10000000-0000-4000-8000-0000000000b2.webp']) f;
+update public.care_jobs set status = 'started', agent_membership_id = :MAGENT, arrived_at = now() where id = pg_temp.g('fcheck');
+select pg_temp.login(:AGENT);
+select throws_ok(format('select public.save_care_report(%L, %L, ''[{"item":"boundary","answer":"ok"}]'', '''')', :T, pg_temp.g('fcheck')), '22023', 'bad_value', 'a flat has no boundary to look at');
+select public.save_care_report(:T, pg_temp.g('fcheck'), (select jsonb_agg(jsonb_build_object('item', i, 'answer', 'ok', 'note', '')) from unnest(array['same_plot', 'occupied', 'building', 'doors', 'utilities', 'notices', 'size', 'layout', 'around', 'risks']) i), '');
+select public.add_care_photo(:T, pg_temp.g('fcheck'), 'front', :T || '/' || pg_temp.g('flat') || '/photo-10000000-0000-4000-8000-0000000000b1.webp');
+select throws_ok(format('select public.submit_care_job(%L, %L)', :T, pg_temp.g('fcheck')), '23514', 'care_photos_missing', 'the door is needed');
+reset role; select pg_temp.login(:OWNER);
+select throws_ok(format('select public.save_care_property(%L, %L, null, ''plot'', ''Flat 4B'', '''', null, null)', :T, pg_temp.g('flat')), '23514', 'care_answering', 'the kind stays while somebody answers');
+reset role; select pg_temp.login(:AGENT);
+select public.add_care_photo(:T, pg_temp.g('fcheck'), 'door', :T || '/' || pg_temp.g('flat') || '/photo-10000000-0000-4000-8000-0000000000b2.webp');
+select lives_ok(format('select public.submit_care_job(%L, %L)', :T, pg_temp.g('fcheck')), 'then it is complete');
+select throws_ok(format('select public.save_caretaker(%L, null, ''Ram'', ''+919811100003'', '''', null)', :T), '42501', 'not_allowed', 'an agent keeps no caretakers');
+reset role; select pg_temp.login(:OWNER);
+select public.save_caretaker(:T, null, 'Ram', '+919811100003', '', current_date - 1);
+select public.save_care_plan(:T, pg_temp.g('flat'), null, 'caretaker', 'Caretaker', 1, 900000, current_date + 20);
+select throws_ok(format('select public.save_care_plan(%L, %L, null, ''caretaker'', ''Caretaker'', 3, 900000, current_date + 20)', :T, pg_temp.g('flat')), '23514', null, 'a caretaker is paid by the month');
+select public.set_plan_caretaker(:T, (select id from public.care_plans where kind = 'caretaker'), (select id from public.care_caretakers), 'live_in');
+select throws_ok(format('select public.set_plan_caretaker(%L, %L, (select id from public.care_caretakers), ''day'')', :T, pg_temp.g('plan')), '23514', 'care_wrong_step', 'plain visits have none');
+select throws_ok(format('select public.remove_caretaker(%L, (select id from public.care_caretakers))', :T), '23514', 'caretaker_busy', 'one at work is not removed');
+select public.issue_care_link(:T, (select client_id from public.care_properties where id = pg_temp.g('flat')), encode(sha256('token-two'::bytea), 'hex'));
+reset role;
+select is(jsonb_path_query_first(public.care_client_page(:T, 'token-two'), '$.properties[0].plans[0]') - 'id' - 'next' - 'name' - 'status', '{"kind": "caretaker", "hours": "live_in", "months": 1, "caretaker": "Ram", "pricePaise": 900000}'::jsonb, 'the owner reads who it is, and no number');
+select pg_temp.login(:AGENT); select is((select count(*)::int from public.care_caretakers), 0, 'an agent sees no caretaker');
+reset role; select pg_temp.login(:PARTNER); select is((select count(*)::int from public.care_caretakers), 0, 'nor another dealer');
+reset role; select pg_temp.login(:OWNER);
+select public.move_care_plan(:T, (select id from public.care_plans where kind = 'caretaker'), 'ended', '');
+select public.remove_caretaker(:T, (select id from public.care_caretakers));
+select results_eq('select name, phone from public.care_caretakers', $$values ('—', null::text)$$, 'then the details go');
+reset role;
 
 -- Suspended: reading goes on, writing stops
 update public.tenants set status = 'suspended' where id = :T;

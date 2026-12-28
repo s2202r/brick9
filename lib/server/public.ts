@@ -7,7 +7,7 @@ import { cache } from 'react'
 import { z } from 'zod'
 import type { PublicPlot } from '@/lib/domain/search'
 import { DEALER_CHECKS } from '@/lib/domain/directory'
-import { CARE_KINDS } from '@/lib/domain/care'
+import { CARE_SERVICES } from '@/lib/domain/care'
 import type { StateRule } from '@/lib/domain/rules'
 import { FACINGS, FURNISHINGS, LAND_USES, PROJECT_STAGES, PROPERTY_TYPES } from '@/lib/domain/types'
 import { VIDEO_KINDS } from '@/lib/domain/video'
@@ -65,7 +65,7 @@ const info = z.object({
   scene: sceneShape,
   social: z.object({ instagram: z.string(), facebook: z.string(), youtube: z.string(), x: z.string(), linkedin: z.string() }).partial().default({}),
   about: z.string(), legalName: z.string(), address: z.string(), email: z.string().nullable(), whatsapp: z.string().nullable(), hasLogo: z.boolean(), hasIcon: z.boolean().default(false), slides: z.number().default(0), pages: z.array(z.string()).default([]), testimonials: z.array(item).default([]), jobs: z.array(item).default([]), units: z.array(z.object({ ...named, factor: z.number() })).default([]),
-  services: z.array(z.object({ id: z.string(), kind: z.enum(CARE_KINDS), name: z.string(), detail: z.string(), pricePaise: z.number().nullable(), months: z.number().nullable() })).default([]),
+  services: z.array(z.object({ id: z.string(), kind: z.enum(CARE_SERVICES), name: z.string(), detail: z.string(), pricePaise: z.number().nullable(), months: z.number().nullable() })).default([]),
   heroModel: z.enum(HERO_MODELS).default('town'), heroPlots: z.array(z.string()).default([]), assetVersion: z.number(), areaTitle: z.string(),
   rera: z.array(z.object({ number: z.string(), ...named })), cities: z.array(city),
 })

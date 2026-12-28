@@ -55,6 +55,7 @@ begin
   insert into public.care_links (tenant_id, client_id, token_hash) values (t, c, encode(sha256(t::text::bytea), 'hex'));
   insert into public.care_properties (tenant_id, client_id, label) values (t, c, 'x') returning id into v;
   insert into public.care_papers (tenant_id, property_id, kind, path, created_by_membership_id) values (t, v, 'ownership', t || '/x', member);
+  insert into public.care_caretakers (tenant_id, name, phone) values (t, 'x', '+919000000097');
   insert into public.care_plans (tenant_id, property_id, name, months) values (t, v, 'xxx', 1);
   insert into public.care_jobs (tenant_id, property_id, kind, name, status, agent_membership_id) values (t, v, 'work', 'xxx', 'started', member) returning id into d;
   insert into public.care_bills (job_id, tenant_id, price_paise) values (d, t, 100);

@@ -37,13 +37,14 @@ test('a land owner far away: asks, says yes, gets a report with photos, and pays
   // The visitor's side
   const visitor = await (await browser.newContext()).newPage()
   await visitor.goto(`${A}/property-care`)
-  await expect(visitor.getByRole('heading', { name: 'Zameen ki dekhbhal' })).toBeVisible()
+  await expect(visitor.getByRole('heading', { name: 'Property ki dekhbhal' })).toBeVisible()
   await expect(visitor.getByText('maalikana hak ka saboot')).toBeVisible()
   await fine(visitor)
-  await visitor.getByLabel('Aapki zameen').fill('Plot 7, Sample Colony')
+  await visitor.getByLabel('Property ka type').selectOption('plot')
+  await visitor.getByLabel('Aapki property').fill('Plot 7, Sample Colony')
   await visitor.getByLabel('Naam').fill('Dev Sample')
   await visitor.getByLabel('Mobile number').fill('9811100077')
-  await visitor.getByLabel('Ye zameen meri hai').check()
+  await visitor.getByLabel('Ye property meri hai').check()
   await visitor.getByLabel('in details se mujhe').check()
   await visitor.waitForTimeout(2500) // Forms sent faster than a person types are refused.
   await visitor.getByRole('button', { name: 'Call ke liye bhejein' }).click()
@@ -95,7 +96,7 @@ test('a land owner far away: asks, says yes, gets a report with photos, and pays
   await expect(agent.getByText('2,500')).toHaveCount(0)
   await expect(agent.getByText('Dev Sample')).toHaveCount(0)
   await agent.getByRole('button', { name: 'Shuru karein' }).click()
-  await agent.getByRole('button', { name: 'Main zameen par hoon' }).click()
+  await agent.getByRole('button', { name: 'Main property par hoon' }).click()
   for (const n of [1, 2, 3, 4]) {
     await agent.getByLabel(`Photo lein: Kona ${n}`).setInputFiles(await photo('#7a8f5a'))
     await expect(agent.getByRole('button', { name: `Hataayein: Kona ${n}` }).or(agent.getByRole('button', { name: new RegExp(`: Kona ${n}$`) }))).toBeVisible()
@@ -103,7 +104,7 @@ test('a land owner far away: asks, says yes, gets a report with photos, and pays
   const answers = agent.getByRole('radio', { name: 'Theek' })
   await expect(answers).toHaveCount(8)
   for (let i = 0; i < 8; i++) if (i !== 2) await answers.nth(i).check({ force: true })
-  await agent.getByRole('group', { name: 'Koi aur use kar raha hai?' }).getByRole('radio', { name: 'Dikkat' }).check({ force: true })
+  await agent.getByRole('group', { name: 'Koi bina ijazat ke use kar raha hai?' }).getByRole('radio', { name: 'Dikkat' }).check({ force: true })
   await agent.getByRole('button', { name: 'Report jama karein' }).click()
   await expect(agent.getByText('par jama nahi hua: har sawaal')).toBeVisible()
   await agent.getByLabel('Kya baat hai?').filter({ visible: true }).fill('Kone par eenten rakhi hain')
@@ -151,7 +152,7 @@ test('a land owner far away: asks, says yes, gets a report with photos, and pays
 
   // "I want to sell" lands among the requests.
   client.on('dialog', (d) => void d.accept())
-  await client.getByRole('button', { name: 'Ye zameen bechni hai' }).click()
+  await client.getByRole('button', { name: 'Ye property bechni hai' }).click()
   await expect(client.getByText('Unhe bata diya hai')).toBeVisible()
   await owner.goto(`${A}/app/enquiries`)
   await expect(owner.getByText('Dev Sample')).toBeVisible()

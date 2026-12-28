@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
 import { LiveRefresh } from '@/components/ui/live-refresh'
 import { PageTitle, PermissionDenied } from '@/components/ui/states'
-import { ANSWERS, itemsOf, METHODS, neededSpots, reportGaps, spotsOf, type CareKind, type CareStep } from '@/lib/domain/care'
+import { ANSWERS, itemsOf, METHODS, neededSpots, reportGaps, spotsOf, type CareKind, type CareStep, type CareType } from '@/lib/domain/care'
 import { directionsUrl } from '@/lib/domain/maps'
 import { formatRupees } from '@/lib/domain/money'
 import { localDate, showDate } from '@/lib/domain/time'
@@ -38,7 +38,7 @@ export default async function CareJob({ params }: { params: Promise<{ site: stri
   if (!z.uuid().safeParse(id).success) notFound()
   const { db, membership } = staff
   const office = membership.role !== 'agent'
-  const { data: j, error } = await db.from('care_jobs').select('*, care_properties(id, label, details, lat, lng, locations(name_en, name_hi))').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle()
+  const { data: j, error } = await db.from('care_jobs').select('*, care_properties(id, property_type, label, details, lat, lng, locations(name_en, name_hi))').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle()
   if (error) throw new Error(error.message)
   // Once the report is out, an agent has no more business with this property.
   if (!j) notFound()
@@ -59,6 +59,7 @@ export default async function CareJob({ params }: { params: Promise<{ site: stri
   const failed = answers.error ?? photos.error ?? last.error ?? layout.error ?? team.error ?? bill.error ?? costs.error ?? receipts.error ?? dues.error
   if (failed) throw new Error(failed.message)
   const p = j.care_properties
+  const type = (p?.property_type ?? 'plot') as CareType
   const old = kind === 'work' ? [] : (last.data?.care_photos ?? [])
   const paths = [...photos.data!, ...old].map((x) => x.path)
   const signed = paths.length > 0 ? (await db.storage.from('care').createSignedUrls(paths, 600)).data ?? [] : []
@@ -70,12 +71,12 @@ export default async function CareJob({ params }: { params: Promise<{ site: stri
   const due = dues.data!.find((d) => d.job_id === id)?.due_paise ?? 0
   const mine = j.agent_membership_id === membership.id
   const writes = j.arrived_at !== null && ((status === 'started' && (mine || office)) || (status === 'submitted' && office))
-  const gaps = reportGaps(kind, answers.data!, now.map((x) => x.spot), j.summary)
+  const gaps = reportGaps(kind, type, answers.data!, now.map((x) => x.spot), j.summary)
   const given = new Map(answers.data!.map((a) => [a.item, a]))
   const hidden = <input type="hidden" name="job" value={id} />
   const at = ROAD.findIndex((s) => s.includes(status))
   const credits = terms.care[kind]
-  const report = <CareReport t={t} zone={zone} tenant={site.name} kind={kind} by={names.get(j.agent_membership_id ?? '') ?? null} arrived={j.arrived_at} distance={j.distance_m} placeReason={j.place_reason} summary={j.summary} answers={answers.data!} photos={besideLast(now, before)} />
+  const report = <CareReport t={t} zone={zone} tenant={site.name} kind={kind} type={type} by={names.get(j.agent_membership_id ?? '') ?? null} arrived={j.arrived_at} distance={j.distance_m} placeReason={j.place_reason} summary={j.summary} answers={answers.data!} photos={besideLast(now, before)} />
   const quote = (
     <FormSheet title={t('care.givePrice')} trigger={<Button block={status === 'requested'} size={status === 'requested' ? 'lg' : 'sm'} variant={status === 'requested' ? 'primary' : 'secondary'}>{t(status === 'requested' ? 'care.givePrice' : 'care.changePrice')}</Button>} action={quoteCareJob} submit={t('care.saveQuote')}>
       {hidden}<Field label={t('care.price')} name="price" type="number" inputMode="decimal" min={1} step="any" required defaultValue={bill.data ? bill.data.price_paise / 100 : undefined} />
@@ -98,7 +99,7 @@ export default async function CareJob({ params }: { params: Promise<{ site: stri
   return (
     <>
       {!writes && <LiveRefresh />}
-      <PageTitle wide title={j.name} help={[p?.label, t.place(p?.locations)].filter(Boolean).join(' · ')} action={<CareChip step={status} t={t} />} />
+      <PageTitle wide title={j.name} help={[p?.label, t(`type.${type}`), t.place(p?.locations)].filter(Boolean).join(' · ')} action={<CareChip step={status} t={t} />} />
       {status !== 'cancelled' && (
         <ol className="mb-7 grid grid-cols-5 gap-1.5 lg:gap-3">
           {(['price', 'yes', 'visit', 'read', 'sent'] as const).map((k, i) => (
@@ -147,14 +148,14 @@ export default async function CareJob({ params }: { params: Promise<{ site: stri
           {writes && (
             <>
               <section>
-                <h2 className="text-xl font-bold">{t('care.photos')}</h2><p className="mt-1 text-ink-soft">{t(kind === 'work' ? 'care.photosWork' : 'care.photosHelp')}</p>
+                <h2 className="text-xl font-bold">{t('care.photos')}</h2><p className="mt-1 text-ink-soft">{t(kind === 'work' ? 'care.photosWork' : type === 'plot' ? 'care.photosHelp' : 'care.photosHouse')}</p>
                 <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {spotsOf(kind).map((spot) => {
+                  {spotsOf(kind, type).map((spot) => {
                     const [taken, was] = [now.filter((x) => x.spot === spot), before.find((x) => x.spot === spot)]
                     const name = t(`care.spot.${spot}`)
                     return (
                       <li key={spot} className="card rounded-lg p-3">
-                        <p className="mb-2 flex items-center justify-between gap-2 font-semibold">{name}{neededSpots(kind).includes(spot) && <Chip tone={taken.length > 0 ? 'success' : 'warning'}>{t(taken.length > 0 ? 'care.taken' : 'care.needed')}</Chip>}</p>
+                        <p className="mb-2 flex items-center justify-between gap-2 font-semibold">{name}{neededSpots(kind, type).includes(spot) && <Chip tone={taken.length > 0 ? 'success' : 'warning'}>{t(taken.length > 0 ? 'care.taken' : 'care.needed')}</Chip>}</p>
                         <div className="mb-2 grid grid-cols-2 gap-2 empty:hidden">
                           { }
                           {was && spot !== 'problem' && <figure><img src={was.url} alt={`${name}, ${t('care.lastTime')}`} className="aspect-4/3 w-full rounded-sm bg-sunken object-cover opacity-80" /><figcaption className="text-base text-ink-soft">{t('care.standSame')}</figcaption></figure>}
@@ -174,8 +175,8 @@ export default async function CareJob({ params }: { params: Promise<{ site: stri
               </section>
               <ActionForm action={saveCareReport} className="space-y-4">
                 {hidden}
-                {itemsOf(kind).length > 0 && <div><h2 className="text-xl font-bold">{t('care.questions')}</h2><p className="mt-1 text-ink-soft">{t('care.questionsHelp')}</p></div>}
-                {itemsOf(kind).map((item) => (
+                {itemsOf(kind, type).length > 0 && <div><h2 className="text-xl font-bold">{t('care.questions')}</h2><p className="mt-1 text-ink-soft">{t('care.questionsHelp')}</p></div>}
+                {itemsOf(kind, type).map((item) => (
                   <fieldset key={item} className="group card rounded-lg p-4">
                     <legend className="contents"><span className="mb-3 block text-lg leading-snug font-semibold">{t(`care.item.${item}`)}</span></legend>
                     <div className="grid grid-cols-3 gap-2">

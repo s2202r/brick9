@@ -1,18 +1,18 @@
 import { CircleAlert, CircleCheck, CircleHelp, MapPin } from 'lucide-react'
-import { ITEMS, itemsOf, SPOTS, verdict, type CareAnswer, type CareKind, type Spot } from '@/lib/domain/care'
+import { ITEMS, itemsOf, SPOTS, verdict, type CareAnswer, type CareKind, type CareType, type Spot } from '@/lib/domain/care'
 import { showDateTime } from '@/lib/domain/time'
 import type { Translate } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 export type ReportPhoto = { id: string; spot: string; at: string; url: string; before?: { url: string; at: string } }
-type Props = { t: Translate; zone: string; tenant: string; kind: CareKind; by: string | null; arrived: string | null; distance: number | null; placeReason: string | null; summary: string; answers: { item: string; answer: string; note: string }[]; photos: ReportPhoto[] }
+type Props = { t: Translate; zone: string; tenant: string; kind: CareKind; type: CareType; by: string | null; arrived: string | null; distance: number | null; placeReason: string | null; summary: string; answers: { item: string; answer: string; note: string }[]; photos: ReportPhoto[] }
 
 const LOOK: Record<CareAnswer, { Icon: typeof CircleCheck; text: string; box: string }> = {
   ok: { Icon: CircleCheck, text: 'text-success', box: 'bg-success-soft text-success' }, problem: { Icon: CircleAlert, text: 'text-danger', box: 'bg-danger-soft text-danger' }, unknown: { Icon: CircleHelp, text: 'text-warning', box: 'bg-warning-soft text-warning' },
 }
 
 /** What was seen on one day. The same page for the land owner and for the dealer, who reads it before it goes out. */
-export function CareReport({ t, zone, tenant, kind, by, arrived, distance, placeReason, summary, answers, photos }: Props) {
+export function CareReport({ t, zone, tenant, kind, type, by, arrived, distance, placeReason, summary, answers, photos }: Props) {
   const said = verdict(answers)
   const { Icon, box } = LOOK[said]
   const bad = answers.filter((a) => a.answer === 'problem').length
@@ -20,7 +20,7 @@ export function CareReport({ t, zone, tenant, kind, by, arrived, distance, place
   const shown = photos.toSorted((a, b) => SPOTS.indexOf(a.spot as Spot) - SPOTS.indexOf(b.spot as Spot))
   return (
     <div className="space-y-5">
-      {itemsOf(kind).length > 0 && <p className={cn('flex items-center gap-3 rounded-lg px-4 py-4 text-xl leading-snug font-bold', box)}><Icon className="size-8 shrink-0" aria-hidden />{said === 'problem' ? t('care.verdict.problem', { n: bad }) : t(`care.verdict.${said}`)}</p>}
+      {itemsOf(kind, type).length > 0 && <p className={cn('flex items-center gap-3 rounded-lg px-4 py-4 text-xl leading-snug font-bold', box)}><Icon className="size-8 shrink-0" aria-hidden />{said === 'problem' ? t('care.verdict.problem', { n: bad }) : t(`care.verdict.${said}`)}</p>}
       <div className="leading-snug">
         <p className="tnum font-semibold">{[by && t('care.by', { name: by }), arrived && showDateTime(arrived, zone, t.lang)].filter(Boolean).join(' · ')}</p>
         <p className="tnum mt-1 flex items-start gap-2 text-ink-soft"><MapPin className="mt-0.5 size-5 shrink-0" aria-hidden />{place}</p>

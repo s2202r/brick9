@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { z } from 'zod'
-import { ANSWERS, CARE_KINDS, PLAN_STEPS, SPOTS, STEPS } from '@/lib/domain/care'
+import { ANSWERS, CARE_KINDS, CARE_TYPES, HOURS, PLAN_KINDS, PLAN_STEPS, SPOTS, STEPS } from '@/lib/domain/care'
 import { serviceClient } from './supabase'
 
 const cost = z.object({ id: z.string(), name: z.string(), pricePaise: z.number(), status: z.enum(['asked', 'yes', 'no']), bill: z.boolean() })
@@ -9,8 +9,8 @@ const report = z.object({ by: z.string().nullable(), arrived: z.string().nullabl
   answers: z.array(z.object({ item: z.string(), answer: z.enum(ANSWERS), note: z.string() })), photos: z.array(z.object({ id: z.string(), spot: z.enum(SPOTS), at: z.string() })) })
 const job = z.object({ id: z.string(), kind: z.enum(CARE_KINDS), name: z.string(), status: z.enum(STEPS), due: z.string().nullable(), reason: z.string(), created: z.string(), pricePaise: z.number().nullable(), words: z.string(),
   duePaise: z.number(), paidPaise: z.number(), costs: z.array(cost), report: report.nullable() })
-const plan = z.object({ id: z.string(), name: z.string(), months: z.number(), pricePaise: z.number().nullable(), next: z.string().nullable(), status: z.enum(PLAN_STEPS) })
-const page = z.object({ name: z.string(), zone: z.string(), pay: z.object({ upi: z.string(), note: z.string() }), properties: z.array(z.object({ id: z.string(), label: z.string(), area: z.object({ name_en: z.string(), name_hi: z.string() }).nullable(), plans: z.array(plan), jobs: z.array(job) })) })
+const plan = z.object({ id: z.string(), name: z.string(), months: z.number(), kind: z.enum(PLAN_KINDS), hours: z.enum(HOURS).nullable(), caretaker: z.string().nullable(), pricePaise: z.number().nullable(), next: z.string().nullable(), status: z.enum(PLAN_STEPS) })
+const page = z.object({ name: z.string(), zone: z.string(), pay: z.object({ upi: z.string(), note: z.string() }), properties: z.array(z.object({ id: z.string(), label: z.string(), type: z.enum(CARE_TYPES), area: z.object({ name_en: z.string(), name_hi: z.string() }).nullable(), plans: z.array(plan), jobs: z.array(job) })) })
 export type ClientPage = z.infer<typeof page>
 export type ClientJob = z.infer<typeof job>
 

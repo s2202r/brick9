@@ -187,6 +187,26 @@ isOneToOne: false
       referencedColumns: ["tenant_id","id"]
     }
                   ]
+                },"care_caretakers": {
+                  Row: {
+                    "agreed_at": string,"created_at": string,"id": string,"id_seen_on": string | null,"is_active": boolean,"name": string,"note": string,"phone": string | null,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agreed_at"?: string,"created_at"?: string,"id"?: string,"id_seen_on"?: string | null,"is_active"?: boolean,"name": string,"note"?: string,"phone"?: string | null,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agreed_at"?: string,"created_at"?: string,"id"?: string,"id_seen_on"?: string | null,"is_active"?: boolean,"name"?: string,"note"?: string,"phone"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_caretakers_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"care_clients": {
                   Row: {
                     "created_at": string,"erased_at": string | null,"id": string,"name": string,"phone": string | null,"seen_at": string | null,"tenant_id": string,"updated_at": string
@@ -333,17 +353,23 @@ isOneToOne: false
                   ]
                 },"care_plans": {
                   Row: {
-                    "accepted_at": string | null,"accepted_by": string | null,"accepted_text": string,"created_at": string,"id": string,"months": number,"name": string,"next_on": string | null,"price_paise": number | null,"property_id": string,"status": string,"tenant_id": string,"updated_at": string
+                    "accepted_at": string | null,"accepted_by": string | null,"accepted_text": string,"caretaker_id": string | null,"created_at": string,"hours": string | null,"id": string,"kind": string,"months": number,"name": string,"next_on": string | null,"price_paise": number | null,"property_id": string,"status": string,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"accepted_text"?: string,"created_at"?: string,"id"?: string,"months": number,"name": string,"next_on"?: string | null,"price_paise"?: number | null,"property_id": string,"status"?: string,"tenant_id": string,"updated_at"?: string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"accepted_text"?: string,"caretaker_id"?: string | null,"created_at"?: string,"hours"?: string | null,"id"?: string,"kind"?: string,"months": number,"name": string,"next_on"?: string | null,"price_paise"?: number | null,"property_id": string,"status"?: string,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"accepted_text"?: string,"created_at"?: string,"id"?: string,"months"?: number,"name"?: string,"next_on"?: string | null,"price_paise"?: number | null,"property_id"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"accepted_text"?: string,"caretaker_id"?: string | null,"created_at"?: string,"hours"?: string | null,"id"?: string,"kind"?: string,"months"?: number,"name"?: string,"next_on"?: string | null,"price_paise"?: number | null,"property_id"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "care_plans_tenant_id_caretaker_id_fkey"
+      columns: ["tenant_id","caretaker_id"]
+isOneToOne: false
+      referencedRelation: "care_caretakers"
+      referencedColumns: ["tenant_id","id"]
+    },{
       foreignKeyName: "care_plans_tenant_id_property_id_fkey"
       columns: ["tenant_id","property_id"]
 isOneToOne: false
@@ -353,14 +379,14 @@ isOneToOne: false
                   ]
                 },"care_properties": {
                   Row: {
-                    "client_id": string,"consent": string,"created_at": string,"details": string,"id": string,"label": string,"lat": number | null,"lng": number | null,"location_id": string | null,"tenant_id": string,"updated_at": string
+                    "client_id": string,"consent": string,"created_at": string,"details": string,"id": string,"label": string,"lat": number | null,"lng": number | null,"location_id": string | null,"property_type": Database["public"]['Enums']["property_type"],"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "client_id": string,"consent"?: string,"created_at"?: string,"details"?: string,"id"?: string,"label": string,"lat"?: number | null,"lng"?: number | null,"location_id"?: string | null,"tenant_id": string,"updated_at"?: string
+                    "client_id": string,"consent"?: string,"created_at"?: string,"details"?: string,"id"?: string,"label": string,"lat"?: number | null,"lng"?: number | null,"location_id"?: string | null,"property_type"?: Database["public"]['Enums']["property_type"],"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "client_id"?: string,"consent"?: string,"created_at"?: string,"details"?: string,"id"?: string,"label"?: string,"lat"?: number | null,"lng"?: number | null,"location_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                    "client_id"?: string,"consent"?: string,"created_at"?: string,"details"?: string,"id"?: string,"label"?: string,"lat"?: number | null,"lng"?: number | null,"location_id"?: string | null,"property_type"?: Database["public"]['Enums']["property_type"],"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1706,7 +1732,7 @@ isOneToOne: false
 { Args: { "p_job": string,"p_path": string,"p_spot": string,"p_tenant": string }; Returns: undefined
                            },
 "add_care_property":
-{ Args: { "p_area": string,"p_details": string,"p_label": string,"p_lat": number,"p_lng": number,"p_name": string,"p_phone": string,"p_tenant": string }; Returns: string
+{ Args: { "p_area": string,"p_details": string,"p_label": string,"p_lat": number,"p_lng": number,"p_name": string,"p_phone": string,"p_tenant": string,"p_type": Database["public"]['Enums']["property_type"] }; Returns: string
                            },
 "add_care_receipt":
 { Args: { "p_amount": number,"p_job": string,"p_method": string,"p_note": string,"p_on": string,"p_tenant": string }; Returns: undefined
@@ -2020,6 +2046,9 @@ isOneToOne: false
 "remove_care_photo":
 { Args: { "p_job": string,"p_photo": string,"p_tenant": string }; Returns: string
                            },
+"remove_caretaker":
+{ Args: { "p_caretaker": string,"p_tenant": string }; Returns: undefined
+                           },
 "remove_domain":
 { Args: { "p_host": string,"p_tenant": string }; Returns: undefined
                            },
@@ -2042,7 +2071,7 @@ isOneToOne: false
 { Args: { "p_city": string,"p_name_en": string,"p_name_hi"?: string,"p_tenant": string }; Returns: Json
                            },
 "request_care":
-{ Args: { "p_area": string,"p_consent": string,"p_host": string,"p_label": string,"p_name": string,"p_note": string,"p_phone": string,"p_service": string,"p_tenant": string }; Returns: undefined
+{ Args: { "p_area": string,"p_consent": string,"p_host": string,"p_label": string,"p_name": string,"p_note": string,"p_phone": string,"p_service": string,"p_tenant": string,"p_type": Database["public"]['Enums']["property_type"] }; Returns: undefined
                            },
 "reschedule_visit":
 { Args: { "p_date": string,"p_plots": (string)[],"p_slot": string,"p_tenant": string,"p_visit": string }; Returns: undefined
@@ -2078,13 +2107,16 @@ isOneToOne: false
 { Args: { "p_care": number,"p_check": number,"p_work": number }; Returns: undefined
                            },
 "save_care_plan":
-{ Args: { "p_months": number,"p_name": string,"p_next": string,"p_plan": string,"p_price": number,"p_property": string,"p_tenant": string }; Returns: undefined
+{ Args: { "p_kind": string,"p_months": number,"p_name": string,"p_next": string,"p_plan": string,"p_price": number,"p_property": string,"p_tenant": string }; Returns: undefined
                            },
 "save_care_property":
-{ Args: { "p_area": string,"p_details": string,"p_label": string,"p_lat": number,"p_lng": number,"p_property": string,"p_tenant": string }; Returns: undefined
+{ Args: { "p_area": string,"p_details": string,"p_label": string,"p_lat": number,"p_lng": number,"p_property": string,"p_tenant": string,"p_type": Database["public"]['Enums']["property_type"] }; Returns: undefined
                            },
 "save_care_report":
 { Args: { "p_answers": Json,"p_job": string,"p_summary": string,"p_tenant": string }; Returns: undefined
+                           },
+"save_caretaker":
+{ Args: { "p_caretaker": string,"p_id_seen": string,"p_name": string,"p_note": string,"p_phone": string,"p_tenant": string }; Returns: undefined
                            },
 "save_integration":
 { Args: { "p_config": Json,"p_kind": string,"p_needed": (string)[],"p_provider": string,"p_secrets": Json }; Returns: undefined
@@ -2139,6 +2171,9 @@ isOneToOne: false
                            },
 "set_my_language":
 { Args: { "p_lang": string,"p_tenant": string }; Returns: undefined
+                           },
+"set_plan_caretaker":
+{ Args: { "p_caretaker": string,"p_hours": string,"p_plan": string,"p_tenant": string }; Returns: undefined
                            },
 "set_platform_domain_status":
 { Args: { "p_error": string,"p_host": string,"p_records": Json,"p_status": Database["public"]['Enums']["domain_status"] }; Returns: undefined

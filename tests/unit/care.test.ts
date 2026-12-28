@@ -1,25 +1,30 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { besideLast } from '@/components/care/care-report'
-import { CARE_KINDS, itemsOf, reportGaps, upiLink, verdict } from '@/lib/domain/care'
+import { CARE_TYPES, itemsOf, reportGaps, shapeOf, upiLink, verdict } from '@/lib/domain/care'
 
 const ok = (item: string) => ({ item, answer: 'ok', note: '' })
 
 describe('property care', () => {
   it('asks the same questions as the database', () => {
-    const sql = readFileSync('supabase/migrations/20261230102300_care.sql', 'utf8')
-    const body = sql.slice(sql.indexOf('create function private.care_items'), sql.indexOf('-- ---', sql.indexOf('create function private.care_items')))
-    for (const kind of CARE_KINDS.filter((k) => k !== 'work')) {
-      const list = body.match(new RegExp(`'${kind}' then array\\[([^\\]]*)\\]`))![1]!
-      expect(list.split(',').map((x) => x.trim().replaceAll("'", ''))).toEqual([...itemsOf(kind)])
-    }
+    const sql = readFileSync('supabase/migrations/20261230102400_care_all_property.sql', 'utf8')
+    const example = { land: 'plot', house: 'villa', unit: 'shop' } as const
+    const lists = [...sql.matchAll(/when '(check|care):(land|house|unit)' then array\[([^\]]*)\]/g)]
+    expect(lists).toHaveLength(6)
+    for (const [, kind, shape, list] of lists) expect(list!.split(',').map((x) => x.trim().replaceAll("'", ''))).toEqual([...itemsOf(kind as 'check', example[shape as 'land'])])
+    for (const type of CARE_TYPES) expect(['land', 'house', 'unit']).toContain(shapeOf(type))
   })
   it('says what is missing from a report', () => {
-    expect(reportGaps('care', [], [], '').items).toHaveLength(5)
-    const all = itemsOf('check').map(ok)
-    expect(reportGaps('check', all, ['corner1', 'corner2', 'corner3', 'corner4'], '')).toEqual({ items: [], spots: [], summary: false })
-    expect(reportGaps('check', [...all.slice(1), { item: 'same_plot', answer: 'problem', note: ' ' }], ['corner1'], '')).toEqual({ items: ['same_plot'], spots: ['corner2', 'corner3', 'corner4'], summary: false })
-    expect(reportGaps('work', [], ['after'], 'ok')).toEqual({ items: [], spots: [], summary: true })
+    expect(reportGaps('care', 'plot', [], [], '').items).toHaveLength(5)
+    const all = itemsOf('check', 'plot').map(ok)
+    expect(reportGaps('check', 'plot', all, ['corner1', 'corner2', 'corner3', 'corner4'], '')).toEqual({ items: [], spots: [], summary: false })
+    expect(reportGaps('check', 'plot', [...all.slice(1), { item: 'same_plot', answer: 'problem', note: ' ' }], ['corner1'], '')).toEqual({ items: ['same_plot'], spots: ['corner2', 'corner3', 'corner4'], summary: false })
+    expect(reportGaps('work', 'plot', [], ['after'], 'ok')).toEqual({ items: [], spots: [], summary: true })
+  })
+  it('needs nothing from a building that takes a key', () => {
+    expect(reportGaps('check', 'apartment', itemsOf('check', 'apartment').map(ok), ['front'], '')).toEqual({ items: [], spots: ['door'], summary: false })
+    expect(itemsOf('care', 'shop')).not.toContain('boundary')
+    expect(itemsOf('care', 'warehouse')).toContain('boundary')
   })
   it('lets the worst answer lead', () => {
     expect(verdict([ok('a')])).toBe('ok')

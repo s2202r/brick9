@@ -1,6 +1,7 @@
 'use server'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { CARE_TYPES } from '@/lib/domain/care'
 import { formatRupees } from '@/lib/domain/money'
 import { isLang } from '@/lib/i18n'
 import { isToken } from './care-public'
@@ -13,7 +14,7 @@ import { currentSite, readPhone, requestHost } from './site'
 import { serviceClient } from './supabase'
 
 const none = z.literal('').transform(() => null)
-const wanted = z.object({ service: z.uuid(), name: z.string().trim().min(2).max(80), phone: z.string().max(30), area: z.union([none, z.uuid()]).default(null), label: z.string().trim().min(2).max(160), message: z.string().trim().max(1000).default('') })
+const wanted = z.object({ service: z.uuid(), type: z.enum(CARE_TYPES), name: z.string().trim().min(2).max(80), phone: z.string().max(30), area: z.union([none, z.uuid()]).default(null), label: z.string().trim().min(2).max(160), message: z.string().trim().max(1000).default('') })
 
 /** A land owner asks on the website. The number is not proven, so nothing opens: the dealer calls and sends the link. */
 export async function requestCare(_: ActionState, form: FormData): Promise<ActionState> {
@@ -30,7 +31,7 @@ export async function requestCare(_: ActionState, form: FormData): Promise<Actio
   if (!byPhone || !byAddress) return fail('login.tooMany')
   const shown = form.get('lang')
   const t = isLang(shown) ? translatorIn(shown) : await getT()
-  const { error } = await serviceClient().rpc('request_care', { p_tenant: site.tenantId, p_host: host, p_service: v.service, p_name: v.name, p_phone: phone, p_area: v.area as string, p_label: v.label, p_note: v.message, p_consent: `${t('enq.mine')} ${t('enq.careConsent', { tenant: site.name })}` })
+  const { error } = await serviceClient().rpc('request_care', { p_tenant: site.tenantId, p_host: host, p_service: v.service, p_name: v.name, p_phone: phone, p_area: v.area as string, p_type: v.type, p_label: v.label, p_note: v.message, p_consent: `${t('enq.mine')} ${t('enq.careConsent', { tenant: site.name })}` })
   if (error) return dbFail(error)
   sendSoon()
   return done()

@@ -1,7 +1,7 @@
 import { CareForm } from '@/components/public/care-form'
 import { PageHead } from '@/components/public/page-head'
 import { Hologram } from '@/components/art/hologram'
-import { ITEMS, type Months } from '@/lib/domain/care'
+import { CARE_TYPES, ITEMS, type Months } from '@/lib/domain/care'
 import { formatRupees } from '@/lib/domain/money'
 import { enquiryChoices, metaFor, openPage, type SitePageProps } from '@/lib/server/site-page'
 
@@ -22,7 +22,7 @@ export default async function PropertyCare({ params }: SitePageProps) {
               <p className="font-medium text-accent-text">{t(`care.kind.${s.kind}`)}</p>
               <h2 className="mt-1 text-2xl leading-tight font-bold">{s.name}</h2>
               <p className="mt-2 mb-5 whitespace-pre-line text-ink-soft">{s.detail || t(`care.kindText.${s.kind}`)}</p>
-              <p className="mt-auto leading-tight"><span className="tnum wide text-3xl font-extrabold">{price(s)}</span>{s.months && <span className="mt-1 block text-ink-soft">{t('care.eachVisit')} · {t(`care.months.${s.months as Months}`)}</span>}</p>
+              <p className="mt-auto leading-tight"><span className="tnum wide text-3xl font-extrabold">{price(s)}</span>{s.months && <span className="mt-1 block text-ink-soft">{s.kind === 'caretaker' ? t('care.eachMonth') : `${t('care.eachVisit')} · ${t(`care.months.${s.months as Months}`)}`}</span>}</p>
             </li>
           ))}
         </ul>
@@ -40,9 +40,9 @@ export default async function PropertyCare({ params }: SitePageProps) {
             <section className="mt-10 rounded-lg bg-sunken p-5"><h2 className="text-xl font-bold">{t('pages.careNot')}</h2><p className="mt-2">{t('care.limits', { tenant: site.name })}</p></section>
           </div>
           <section aria-label={t('enq.careSend')} className="card h-fit overflow-hidden rounded-xl">
-            <div className="stage relative h-44"><Hologram type="plot" code={site.name} className="absolute inset-0 size-full" /></div>
+            <div className="stage relative h-44"><Hologram type="house" code={site.name} className="absolute inset-0 size-full" /></div>
             <div className="p-5 sm:p-8"><h2 className="mb-5 text-2xl font-bold">{t('enq.careTitle')}</h2>
-              <CareForm ticket={ticket} tenant={site.name} cities={cities} services={info.services.map((s) => ({ value: s.id, label: `${s.name} · ${price(s)}` }))} /></div>
+              <CareForm ticket={ticket} tenant={site.name} cities={cities} types={CARE_TYPES.map((k) => ({ value: k, label: t(`type.${k}`) }))} services={info.services.map((s) => ({ value: s.id, label: `${s.name} · ${price(s)}` }))} /></div>
           </section>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
-import { ANSWERS, CARE_KINDS, ITEMS, METHODS, MONTHS, PAPERS, SPOTS } from '@/lib/domain/care'
+import { ANSWERS, CARE_SERVICES, CARE_TYPES, HOURS, ITEMS, METHODS, MONTHS, PAPERS, PLAN_KINDS, SPOTS } from '@/lib/domain/care'
 import { parseLatLng } from '@/lib/domain/leads'
 import { rupeesToPaise } from '@/lib/domain/money'
 import type { Role } from '@/lib/domain/types'
@@ -35,10 +35,10 @@ async function ask<T>(form: FormData, roles: Role[], shape: z.ZodType<T>): Promi
 
 // ------------------------------------------------------------- what the dealer offers
 export async function saveCareService(_: ActionState, form: FormData): Promise<ActionState> {
-  const r = await ask(form, ['owner'], z.object({ id: z.uuid().optional(), kind: z.enum(CARE_KINDS), name, detail: text(500), price: z.union([z.literal('').transform(() => null), rupees]).default(null), months: months.optional(), active: z.literal('on').optional() }))
+  const r = await ask(form, ['owner'], z.object({ id: z.uuid().optional(), kind: z.enum(CARE_SERVICES), name, detail: text(500), price: z.union([z.literal('').transform(() => null), rupees]).default(null), months: months.optional(), active: z.literal('on').optional() }))
   if ('no' in r) return r.no
   const { id, kind, price, active, ...rest } = r.v
-  const row = { name: rest.name, detail: rest.detail, price_paise: price === null ? null : rupeesToPaise(price), months: kind === 'care' ? (rest.months ?? 1) : null, is_active: !id || active === 'on' }
+  const row = { name: rest.name, detail: rest.detail, price_paise: price === null ? null : rupeesToPaise(price), months: kind === 'care' ? (rest.months ?? 1) : kind === 'caretaker' ? 1 : null, is_active: !id || active === 'on' }
   const table = r.staff.db.from('care_services')
   const { error } = id ? await table.update(row).eq('tenant_id', r.tenant).eq('id', id).eq('kind', kind) : await table.insert({ ...row, kind, tenant_id: r.tenant })
   return answer(error)
@@ -52,7 +52,7 @@ export async function saveCarePay(_: ActionState, form: FormData): Promise<Actio
 }
 
 // ------------------------------------------------------------- the property and its owner
-const place = z.object({ label: z.string().trim().min(1).max(160), details: text(1000), area, point: z.string().trim().max(80).default('') })
+const place = z.object({ type: z.enum(CARE_TYPES), label: z.string().trim().min(1).max(160), details: text(1000), area, point: z.string().trim().max(80).default('') })
 const pointOf = (typed: string) => (typed === '' ? { lat: null, lng: null } : parseLatLng(typed))
 
 export async function addCareProperty(_: ActionState, form: FormData): Promise<ActionState> {
@@ -62,7 +62,7 @@ export async function addCareProperty(_: ActionState, form: FormData): Promise<A
   if (!phone) return fail('error.bad_phone')
   if (!point) return fail('plots.badPoint')
   // Null means "not known yet", which the generated types cannot express.
-  const { data, error } = await r.staff.db.rpc('add_care_property', { p_tenant: r.tenant, p_name: r.v.name, p_phone: phone, p_area: r.v.area as string, p_label: r.v.label, p_details: r.v.details, p_lat: point.lat as number, p_lng: point.lng as number })
+  const { data, error } = await r.staff.db.rpc('add_care_property', { p_tenant: r.tenant, p_name: r.v.name, p_phone: phone, p_area: r.v.area as string, p_type: r.v.type, p_label: r.v.label, p_details: r.v.details, p_lat: point.lat as number, p_lng: point.lng as number })
   if (error) return dbFail(error)
   revalidatePath('/', 'layout')
   redirect(`/app/care/${data}`)
@@ -73,7 +73,7 @@ export async function saveCareProperty(_: ActionState, form: FormData): Promise<
   if ('no' in r) return r.no
   const point = pointOf(r.v.point)
   if (!point) return fail('plots.badPoint')
-  return answer((await r.staff.db.rpc('save_care_property', { p_tenant: r.tenant, p_property: r.v.property, p_area: r.v.area as string, p_label: r.v.label, p_details: r.v.details, p_lat: point.lat as number, p_lng: point.lng as number })).error)
+  return answer((await r.staff.db.rpc('save_care_property', { p_tenant: r.tenant, p_property: r.v.property, p_area: r.v.area as string, p_type: r.v.type, p_label: r.v.label, p_details: r.v.details, p_lat: point.lat as number, p_lng: point.lng as number })).error)
 }
 
 /** Puts a cleaned file into the property's own folder, and takes it away again when the row is refused. */
@@ -231,10 +231,28 @@ export async function addCareReceipt(_: ActionState, form: FormData): Promise<Ac
   return answer((await r.staff.db.rpc('add_care_receipt', { p_tenant: r.tenant, p_job: r.v.job, p_amount: r.v.correction ? -paise : paise, p_method: r.v.method, p_on: r.v.on, p_note: r.v.note })).error)
 }
 export async function saveCarePlan(_: ActionState, form: FormData): Promise<ActionState> {
-  const r = await ask(form, office, z.object({ property: z.uuid(), plan: z.uuid().optional(), name, months, price: rupees, next: z.iso.date() }))
-  return 'no' in r ? r.no : answer((await r.staff.db.rpc('save_care_plan', { p_tenant: r.tenant, p_property: r.v.property, p_plan: (r.v.plan ?? null) as string, p_name: r.v.name, p_months: r.v.months, p_price: rupeesToPaise(r.v.price), p_next: r.v.next })).error)
+  const r = await ask(form, office, z.object({ property: z.uuid(), plan: z.uuid().optional(), kind: z.enum(PLAN_KINDS), name, months: months.default(1), price: rupees, next: z.iso.date() }))
+  return 'no' in r ? r.no : answer((await r.staff.db.rpc('save_care_plan', { p_tenant: r.tenant, p_property: r.v.property, p_plan: (r.v.plan ?? null) as string, p_kind: r.v.kind, p_name: r.v.name, p_months: r.v.kind === 'caretaker' ? 1 : r.v.months, p_price: rupeesToPaise(r.v.price), p_next: r.v.next })).error)
 }
 export async function moveCarePlan(_: ActionState, form: FormData): Promise<ActionState> {
   const r = await ask(form, office, z.object({ plan: z.uuid(), to: z.enum(['active', 'paused', 'ended']), said: text(300) }))
   return 'no' in r ? r.no : answer((await r.staff.db.rpc('move_care_plan', { p_tenant: r.tenant, p_plan: r.v.plan, p_to: r.v.to, p_said: r.v.said })).error)
+}
+
+// ------------------------------------------------------------- caretakers
+export async function saveCaretaker(_: ActionState, form: FormData): Promise<ActionState> {
+  const r = await ask(form, office, z.object({ id: z.uuid().optional(), name, phone: z.string().max(30), note: text(500), seen: z.union([z.literal('').transform(() => null), z.iso.date()]).default(null), agreed: z.literal('on').optional() }))
+  if ('no' in r) return r.no
+  if (!r.v.id && !r.v.agreed) return fail('buyer.tickFirst')
+  const phone = await readPhone(r.v.phone)
+  if (!phone) return fail('error.bad_phone')
+  return answer((await r.staff.db.rpc('save_caretaker', { p_tenant: r.tenant, p_caretaker: (r.v.id ?? null) as string, p_name: r.v.name, p_phone: phone, p_note: r.v.note, p_id_seen: r.v.seen as string })).error)
+}
+export async function removeCaretaker(_: ActionState, form: FormData): Promise<ActionState> {
+  const r = await ask(form, office, z.object({ id: z.uuid() }))
+  return 'no' in r ? r.no : answer((await r.staff.db.rpc('remove_caretaker', { p_tenant: r.tenant, p_caretaker: r.v.id })).error)
+}
+export async function setPlanCaretaker(_: ActionState, form: FormData): Promise<ActionState> {
+  const r = await ask(form, office, z.object({ plan: z.uuid(), caretaker: z.uuid(), hours: z.enum(HOURS) }))
+  return 'no' in r ? r.no : answer((await r.staff.db.rpc('set_plan_caretaker', { p_tenant: r.tenant, p_plan: r.v.plan, p_caretaker: r.v.caretaker, p_hours: r.v.hours })).error)
 }

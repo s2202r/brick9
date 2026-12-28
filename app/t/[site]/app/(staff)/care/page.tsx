@@ -6,6 +6,7 @@ import { PointField } from '@/components/forms/point-field'
 import { Button } from '@/components/ui/button'
 import { LiveRefresh } from '@/components/ui/live-refresh'
 import { EmptyState, PageTitle, PermissionDenied } from '@/components/ui/states'
+import { CARE_TYPES } from '@/lib/domain/care'
 import { formatRupees } from '@/lib/domain/money'
 import { localDate, showDate } from '@/lib/domain/time'
 import { staffPage } from '@/lib/server/access'
@@ -29,7 +30,7 @@ export default async function Care({ params }: { params: Promise<{ site: string 
     db.from('care_jobs').select('id, name, status, due_on, agent_membership_id, property_id, created_at, care_properties(label, locations(name_en, name_hi))').eq('tenant_id', site.tenantId).not('status', 'in', '(sent,cancelled)').order('due_on', { nullsFirst: true }).order('created_at').limit(300),
     timeZoneOf(site.tenantId),
     db.from('memberships').select('id, display_name').eq('tenant_id', site.tenantId),
-    db.from('care_properties').select('id, label, locations(name_en, name_hi), care_clients(name)').eq('tenant_id', site.tenantId).order('created_at', { ascending: false }).limit(300),
+    db.from('care_properties').select('id, property_type, label, locations(name_en, name_hi), care_clients(name)').eq('tenant_id', site.tenantId).order('created_at', { ascending: false }).limit(300),
     db.from('care_plans').select('id, property_id, name, next_on, status').eq('tenant_id', site.tenantId).in('status', ['requested', 'offered', 'active', 'paused']),
     office ? db.rpc('care_dues', { p_tenant: site.tenantId }) : { data: [], error: null },
     office ? db.from('care_services').select('id').eq('tenant_id', site.tenantId).eq('is_active', true).limit(1) : { data: [], error: null },
@@ -51,6 +52,7 @@ export default async function Care({ params }: { params: Promise<{ site: string 
     <FormSheet title={t('care.addProperty')} trigger={<Button>{t('care.addProperty')}</Button>} action={addCareProperty} submit={t('common.save')}>
       <Field label={t('care.clientName')} name="name" required minLength={2} maxLength={80} />
       <Field label={t('book.phone')} name="phone" type="tel" inputMode="tel" required hint={t('care.phoneHelp')} />
+      <SelectField label={t('enq.type')} name="type" required defaultValue=""><option value="" disabled>{t('common.choose')}</option>{CARE_TYPES.map((k) => <option key={k} value={k}>{t(`type.${k}`)}</option>)}</SelectField>
       <Field label={t('care.label')} name="label" required maxLength={160} hint={t('care.labelHelp')} />
       <SelectField label={t('enq.area')} name="area" defaultValue=""><option value="">{t('enq.any')}</option>{areas.map((a) => <option key={a.id} value={a.id}>{a.name}, {a.city}</option>)}</SelectField>
       <TextField label={t('care.details')} name="details" maxLength={1000} rows={3} hint={t('care.detailsHelp')} />
@@ -60,7 +62,7 @@ export default async function Care({ params }: { params: Promise<{ site: string 
   return (
     <>
       <LiveRefresh />
-      <PageTitle wide title={t('nav.care')} help={t(office ? 'care.help' : 'care.helpAgent')} action={office && add} />
+      <PageTitle wide title={t('nav.care')} help={t(office ? 'care.help' : 'care.helpAgent')} action={office && <span className="flex flex-wrap gap-2">{add}<Button asChild variant="secondary"><Link href="/app/care/caretakers">{t('care.caretakers')}</Link></Button></span>} />
       {membership.role === 'owner' && services.data!.length === 0 && (
         <div className="card mb-7 flex flex-wrap items-center justify-between gap-4 rounded-xl p-5"><div className="max-w-[60ch]"><h2 className="text-xl font-bold">{t('care.setTitle')}</h2><p className="mt-1 text-ink-soft">{t('care.setHelp')}</p></div><Button asChild variant="secondary"><Link href="/app/settings/care">{t('nav.careServices')}</Link></Button></div>
       )}
@@ -97,7 +99,7 @@ export default async function Care({ params }: { params: Promise<{ site: string 
           <ul className="mt-3 panel">
             {properties.data!.map((p) => (
               <li key={p.id}><Link href={`/app/care/${p.id}`} className="flex min-h-16 items-center justify-between gap-4 py-3 leading-snug">
-                <span className="min-w-0"><span className="block font-semibold">{p.label}</span><span className="block text-ink-soft">{[p.care_clients?.name, t.place(p.locations)].filter(Boolean).join(' · ')}</span></span>
+                <span className="min-w-0"><span className="block font-semibold">{p.label}</span><span className="block text-ink-soft">{[t(`type.${p.property_type}`), p.care_clients?.name, t.place(p.locations)].filter(Boolean).join(' · ')}</span></span>
                 {planned.get(p.id) && <span className="tnum shrink-0 text-right text-ink-soft">{t('care.nextVisit')}<br />{showDate(planned.get(p.id)!, t.lang)}</span>}
               </Link></li>
             ))}

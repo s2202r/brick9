@@ -37,6 +37,7 @@ begin
   end loop;
   insert into public.care_services (tenant_id, kind, name, detail, price_paise, months) values
     (t, 'check', 'SAMPLE: Plot ki jaanch', 'Ek visit, aath sawaalon ke jawab, chaar konon ki photo.', 250000, null),
+    (t, 'caretaker', 'SAMPLE: Caretaker', 'Wahin rehta hai ya roz aata hai.', 900000, 1),
     (t, 'care', 'SAMPLE: Har mahine dekhbhal', 'Har mahine ek visit, pichhli photo ke saath.', 100000, 1),
     (t, 'work', 'SAMPLE: Tarbandi aur safai', 'Zameen saaf karna, taar lagana, naam ka board.', null, null);
 end $$;

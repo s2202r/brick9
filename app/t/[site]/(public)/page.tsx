@@ -102,7 +102,7 @@ export default async function Home({ params }: Props) {
 
         {info.services.length > 0 && info.pages.includes('property-care') && (
           <section className={cn(wide, 'grid items-center gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-20')}>
-            <div className="stage relative order-last h-56 overflow-hidden rounded-xl lg:order-first lg:h-80"><Hologram type="plot" code={site.name} className="absolute inset-0 size-full" /></div>
+            <div className="stage relative order-last h-56 overflow-hidden rounded-xl lg:order-first lg:h-80"><Hologram type="villa" code={site.name} className="absolute inset-0 size-full" /></div>
             <div>
               <h2 className="text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t('home.careTitle')}</h2>
               <p className="mt-4 max-w-[52ch] text-lg text-ink-soft lg:text-xl">{t('pages.careText', { tenant: site.name })}</p>

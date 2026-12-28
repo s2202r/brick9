@@ -9,7 +9,7 @@ import { requestCare } from '@/lib/server/care-public-actions'
 type Option = { value: string; label: string }
 
 /** Asks the dealer to look at the visitor's own land. */
-export function CareForm({ ticket, tenant, services, cities }: { ticket: string; tenant: string; services: Option[]; cities: { name: string; areas: Option[] }[] }) {
+export function CareForm({ ticket, tenant, services, types, cities }: { ticket: string; tenant: string; services: Option[]; types: Option[]; cities: { name: string; areas: Option[] }[] }) {
   const t = useT()
   const [sent, setSent] = useState(false)
   const proof = useProof(ticket)
@@ -23,6 +23,7 @@ export function CareForm({ ticket, tenant, services, cities }: { ticket: string;
       <ActionForm action={send} onDone={() => setSent(true)} className="space-y-5">
         <HumanFields ticket={ticket} /><input type="hidden" name="lang" value={t.lang} />
         <SelectField label={t('enq.service')} name="service" required>{services.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
+        <SelectField label={t('enq.type')} name="type" required defaultValue=""><option value="" disabled>{t('common.choose')}</option>{types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SelectField>
         <Field label={t('enq.land')} name="label" required minLength={2} maxLength={160} hint={t('enq.landHelp')} />
         {cities.length > 0 && <SelectField label={t('enq.area')} name="area" defaultValue=""><option value="">{t('enq.any')}</option>{cities.map((c) => <optgroup key={c.name} label={c.name}>{c.areas.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</optgroup>)}</SelectField>}
         <Field label={t('book.name')} name="name" required minLength={2} maxLength={80} autoComplete="name" />

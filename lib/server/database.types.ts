@@ -147,6 +147,288 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"care_answers": {
+                  Row: {
+                    "answer": string,"created_at": string,"item": string,"job_id": string,"note": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"created_at"?: string,"item": string,"job_id": string,"note"?: string,"tenant_id": string
+                  }
+                  Update: {
+                    "answer"?: string,"created_at"?: string,"item"?: string,"job_id"?: string,"note"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_answers_tenant_id_job_id_fkey"
+      columns: ["tenant_id","job_id"]
+isOneToOne: false
+      referencedRelation: "care_jobs"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_bills": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"accepted_text": string,"created_at": string,"job_id": string,"price_paise": number,"tenant_id": string,"updated_at": string,"words": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"accepted_text"?: string,"created_at"?: string,"job_id": string,"price_paise": number,"tenant_id": string,"updated_at"?: string,"words"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"accepted_text"?: string,"created_at"?: string,"job_id"?: string,"price_paise"?: number,"tenant_id"?: string,"updated_at"?: string,"words"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_bills_tenant_id_job_id_fkey"
+      columns: ["tenant_id","job_id"]
+isOneToOne: false
+      referencedRelation: "care_jobs"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_clients": {
+                  Row: {
+                    "created_at": string,"erased_at": string | null,"id": string,"name": string,"phone": string | null,"seen_at": string | null,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"erased_at"?: string | null,"id"?: string,"name": string,"phone"?: string | null,"seen_at"?: string | null,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"erased_at"?: string | null,"id"?: string,"name"?: string,"phone"?: string | null,"seen_at"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_clients_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"care_costs": {
+                  Row: {
+                    "amount_paise": number,"answered_at": string | null,"created_at": string,"id": string,"job_id": string,"name": string,"path": string | null,"status": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"answered_at"?: string | null,"created_at"?: string,"id"?: string,"job_id": string,"name": string,"path"?: string | null,"status"?: string,"tenant_id": string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"answered_at"?: string | null,"created_at"?: string,"id"?: string,"job_id"?: string,"name"?: string,"path"?: string | null,"status"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_costs_tenant_id_job_id_fkey"
+      columns: ["tenant_id","job_id"]
+isOneToOne: false
+      referencedRelation: "care_jobs"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_jobs": {
+                  Row: {
+                    "agent_membership_id": string | null,"arrived_at": string | null,"arrived_lat": number | null,"arrived_lng": number | null,"back_note": string,"cancel_reason": string,"created_at": string,"distance_m": number | null,"due_on": string | null,"id": string,"kind": string,"name": string,"note": string,"place_reason": string | null,"plan_id": string | null,"property_id": string,"seen_at": string | null,"sent_at": string | null,"started_at": string | null,"status": string,"submitted_at": string | null,"summary": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_membership_id"?: string | null,"arrived_at"?: string | null,"arrived_lat"?: number | null,"arrived_lng"?: number | null,"back_note"?: string,"cancel_reason"?: string,"created_at"?: string,"distance_m"?: number | null,"due_on"?: string | null,"id"?: string,"kind": string,"name": string,"note"?: string,"place_reason"?: string | null,"plan_id"?: string | null,"property_id": string,"seen_at"?: string | null,"sent_at"?: string | null,"started_at"?: string | null,"status": string,"submitted_at"?: string | null,"summary"?: string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agent_membership_id"?: string | null,"arrived_at"?: string | null,"arrived_lat"?: number | null,"arrived_lng"?: number | null,"back_note"?: string,"cancel_reason"?: string,"created_at"?: string,"distance_m"?: number | null,"due_on"?: string | null,"id"?: string,"kind"?: string,"name"?: string,"note"?: string,"place_reason"?: string | null,"plan_id"?: string | null,"property_id"?: string,"seen_at"?: string | null,"sent_at"?: string | null,"started_at"?: string | null,"status"?: string,"submitted_at"?: string | null,"summary"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_jobs_tenant_id_agent_membership_id_fkey"
+      columns: ["tenant_id","agent_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "care_jobs_tenant_id_plan_id_fkey"
+      columns: ["tenant_id","plan_id"]
+isOneToOne: false
+      referencedRelation: "care_plans"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "care_jobs_tenant_id_property_id_fkey"
+      columns: ["tenant_id","property_id"]
+isOneToOne: false
+      referencedRelation: "care_properties"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_links": {
+                  Row: {
+                    "client_id": string,"created_at": string,"id": string,"revoked_at": string | null,"tenant_id": string,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"created_at"?: string,"id"?: string,"revoked_at"?: string | null,"tenant_id": string,"token_hash": string
+                  }
+                  Update: {
+                    "client_id"?: string,"created_at"?: string,"id"?: string,"revoked_at"?: string | null,"tenant_id"?: string,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_links_tenant_id_client_id_fkey"
+      columns: ["tenant_id","client_id"]
+isOneToOne: false
+      referencedRelation: "care_clients"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_papers": {
+                  Row: {
+                    "created_at": string,"created_by_membership_id": string,"id": string,"kind": string,"path": string,"property_id": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by_membership_id": string,"id"?: string,"kind": string,"path": string,"property_id": string,"tenant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by_membership_id"?: string,"id"?: string,"kind"?: string,"path"?: string,"property_id"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_papers_tenant_id_created_by_membership_id_fkey"
+      columns: ["tenant_id","created_by_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "care_papers_tenant_id_property_id_fkey"
+      columns: ["tenant_id","property_id"]
+isOneToOne: false
+      referencedRelation: "care_properties"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_photos": {
+                  Row: {
+                    "created_at": string,"id": string,"job_id": string,"path": string,"property_id": string,"spot": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"job_id": string,"path": string,"property_id": string,"spot": string,"tenant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"job_id"?: string,"path"?: string,"property_id"?: string,"spot"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_photos_tenant_id_job_id_fkey"
+      columns: ["tenant_id","job_id"]
+isOneToOne: false
+      referencedRelation: "care_jobs"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "care_photos_tenant_id_property_id_fkey"
+      columns: ["tenant_id","property_id"]
+isOneToOne: false
+      referencedRelation: "care_properties"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_plans": {
+                  Row: {
+                    "accepted_at": string | null,"accepted_by": string | null,"accepted_text": string,"created_at": string,"id": string,"months": number,"name": string,"next_on": string | null,"price_paise": number | null,"property_id": string,"status": string,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"accepted_text"?: string,"created_at"?: string,"id"?: string,"months": number,"name": string,"next_on"?: string | null,"price_paise"?: number | null,"property_id": string,"status"?: string,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"accepted_text"?: string,"created_at"?: string,"id"?: string,"months"?: number,"name"?: string,"next_on"?: string | null,"price_paise"?: number | null,"property_id"?: string,"status"?: string,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_plans_tenant_id_property_id_fkey"
+      columns: ["tenant_id","property_id"]
+isOneToOne: false
+      referencedRelation: "care_properties"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_properties": {
+                  Row: {
+                    "client_id": string,"consent": string,"created_at": string,"details": string,"id": string,"label": string,"lat": number | null,"lng": number | null,"location_id": string | null,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id": string,"consent"?: string,"created_at"?: string,"details"?: string,"id"?: string,"label": string,"lat"?: number | null,"lng"?: number | null,"location_id"?: string | null,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "client_id"?: string,"consent"?: string,"created_at"?: string,"details"?: string,"id"?: string,"label"?: string,"lat"?: number | null,"lng"?: number | null,"location_id"?: string | null,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_properties_location_id_fkey"
+      columns: ["location_id"]
+isOneToOne: false
+      referencedRelation: "locations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "care_properties_tenant_id_client_id_fkey"
+      columns: ["tenant_id","client_id"]
+isOneToOne: false
+      referencedRelation: "care_clients"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "care_properties_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"care_receipts": {
+                  Row: {
+                    "amount_paise": number,"created_at": string,"created_by_membership_id": string,"id": string,"job_id": string,"method": string,"note": string,"received_on": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_paise": number,"created_at"?: string,"created_by_membership_id": string,"id"?: string,"job_id": string,"method": string,"note"?: string,"received_on": string,"tenant_id": string
+                  }
+                  Update: {
+                    "amount_paise"?: number,"created_at"?: string,"created_by_membership_id"?: string,"id"?: string,"job_id"?: string,"method"?: string,"note"?: string,"received_on"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_receipts_tenant_id_created_by_membership_id_fkey"
+      columns: ["tenant_id","created_by_membership_id"]
+isOneToOne: false
+      referencedRelation: "memberships"
+      referencedColumns: ["tenant_id","id"]
+    },{
+      foreignKeyName: "care_receipts_tenant_id_job_id_fkey"
+      columns: ["tenant_id","job_id"]
+isOneToOne: false
+      referencedRelation: "care_jobs"
+      referencedColumns: ["tenant_id","id"]
+    }
+                  ]
+                },"care_services": {
+                  Row: {
+                    "created_at": string,"detail": string,"id": string,"is_active": boolean,"kind": string,"months": number | null,"name": string,"price_paise": number | null,"tenant_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"detail"?: string,"id"?: string,"is_active"?: boolean,"kind": string,"months"?: number | null,"name": string,"price_paise"?: number | null,"tenant_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"detail"?: string,"id"?: string,"is_active"?: boolean,"kind"?: string,"months"?: number | null,"name"?: string,"price_paise"?: number | null,"tenant_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "care_services_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"commission_payments": {
                   Row: {
                     "amount_paise": number,"commission_id": string,"created_at": string,"id": string,"tenant_id": string,"updated_at": string
@@ -227,17 +509,23 @@ isOneToOne: false
                   ]
                 },"credit_ledger": {
                   Row: {
-                    "actor_user_id": string | null,"created_at": string,"delta": number,"id": string,"kind": string,"note": string,"payment_id": string | null,"plot_id": string | null,"tenant_id": string,"transfer_id": string | null,"updated_at": string
+                    "actor_user_id": string | null,"care_job_id": string | null,"created_at": string,"delta": number,"id": string,"kind": string,"note": string,"payment_id": string | null,"plot_id": string | null,"tenant_id": string,"transfer_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actor_user_id"?: string | null,"created_at"?: string,"delta": number,"id"?: string,"kind": string,"note"?: string,"payment_id"?: string | null,"plot_id"?: string | null,"tenant_id": string,"transfer_id"?: string | null,"updated_at"?: string
+                    "actor_user_id"?: string | null,"care_job_id"?: string | null,"created_at"?: string,"delta": number,"id"?: string,"kind": string,"note"?: string,"payment_id"?: string | null,"plot_id"?: string | null,"tenant_id": string,"transfer_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "actor_user_id"?: string | null,"created_at"?: string,"delta"?: number,"id"?: string,"kind"?: string,"note"?: string,"payment_id"?: string | null,"plot_id"?: string | null,"tenant_id"?: string,"transfer_id"?: string | null,"updated_at"?: string
+                    "actor_user_id"?: string | null,"care_job_id"?: string | null,"created_at"?: string,"delta"?: number,"id"?: string,"kind"?: string,"note"?: string,"payment_id"?: string | null,"plot_id"?: string | null,"tenant_id"?: string,"transfer_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "credit_ledger_tenant_id_care_job_id_fkey"
+      columns: ["tenant_id","care_job_id"]
+isOneToOne: false
+      referencedRelation: "care_jobs"
+      referencedColumns: ["tenant_id","id"]
+    },{
       foreignKeyName: "credit_ledger_tenant_id_fkey"
       columns: ["tenant_id"]
 isOneToOne: false
@@ -1191,14 +1479,14 @@ isOneToOne: false
                   ]
                 },"tenant_settings": {
                   Row: {
-                    "about": string,"address": string,"area_title_template": string,"buyer_reminders": boolean,"created_at": string,"headline_template": string,"home_title_template": string,"lead_claim_days": number,"legal_name": string,"max_leads_per_agent_day": number,"site_pages": (string)[],"social": NonNullable<Json>,"tenant_id": string,"updated_at": string
+                    "about": string,"address": string,"area_title_template": string,"buyer_reminders": boolean,"care_pay_note": string,"care_upi": string,"created_at": string,"headline_template": string,"home_title_template": string,"lead_claim_days": number,"legal_name": string,"max_leads_per_agent_day": number,"site_pages": (string)[],"social": NonNullable<Json>,"tenant_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "about"?: string,"address"?: string,"area_title_template"?: string,"buyer_reminders"?: boolean,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"site_pages"?: (string)[],"social"?: NonNullable<Json>,"tenant_id": string,"updated_at"?: string
+                    "about"?: string,"address"?: string,"area_title_template"?: string,"buyer_reminders"?: boolean,"care_pay_note"?: string,"care_upi"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"site_pages"?: (string)[],"social"?: NonNullable<Json>,"tenant_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "about"?: string,"address"?: string,"area_title_template"?: string,"buyer_reminders"?: boolean,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"site_pages"?: (string)[],"social"?: NonNullable<Json>,"tenant_id"?: string,"updated_at"?: string
+                    "about"?: string,"address"?: string,"area_title_template"?: string,"buyer_reminders"?: boolean,"care_pay_note"?: string,"care_upi"?: string,"created_at"?: string,"headline_template"?: string,"home_title_template"?: string,"lead_claim_days"?: number,"legal_name"?: string,"max_leads_per_agent_day"?: number,"site_pages"?: (string)[],"social"?: NonNullable<Json>,"tenant_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1399,11 +1687,29 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "accept_invite":
+            "accept_care_job":
+{ Args: { "p_job": string,"p_said": string,"p_tenant": string }; Returns: undefined
+                           },
+"accept_invite":
 { Args: { "p_tenant": string,"p_token": string }; Returns: string
                            },
 "active_integrations":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
+"add_care_cost":
+{ Args: { "p_amount": number,"p_job": string,"p_name": string,"p_path": string,"p_tenant": string }; Returns: undefined
+                           },
+"add_care_paper":
+{ Args: { "p_kind": string,"p_path": string,"p_property": string,"p_tenant": string }; Returns: undefined
+                           },
+"add_care_photo":
+{ Args: { "p_job": string,"p_path": string,"p_spot": string,"p_tenant": string }; Returns: undefined
+                           },
+"add_care_property":
+{ Args: { "p_area": string,"p_details": string,"p_label": string,"p_lat": number,"p_lng": number,"p_name": string,"p_phone": string,"p_tenant": string }; Returns: string
+                           },
+"add_care_receipt":
+{ Args: { "p_amount": number,"p_job": string,"p_method": string,"p_note": string,"p_on": string,"p_tenant": string }; Returns: undefined
                            },
 "adjust_credits":
 { Args: { "p_delta": number,"p_note": string,"p_tenant": string }; Returns: undefined
@@ -1422,6 +1728,9 @@ isOneToOne: false
                            },
 "ask_privacy":
 { Args: { "p_host": string,"p_kind": string,"p_message": string,"p_name": string,"p_phone": string,"p_tenant": string }; Returns: undefined
+                           },
+"assign_care_job":
+{ Args: { "p_due": string,"p_job": string,"p_member": string,"p_tenant": string }; Returns: undefined
                            },
 "assign_lead":
 { Args: { "p_lead": string,"p_member": string,"p_reason"?: string,"p_tenant": string }; Returns: undefined
@@ -1453,8 +1762,37 @@ isOneToOne: false
 "buyer_wrote":
 { Args: { "p_from_id": string,"p_phone": string,"p_wish": string }; Returns: undefined
                            },
+"cancel_care_job":
+{ Args: { "p_job": string,"p_reason": string,"p_tenant": string }; Returns: undefined
+                           },
 "cancel_deal":
 { Args: { "p_deal": string,"p_reason": string,"p_tenant": string }; Returns: undefined
+                           },
+"care_arrive":
+{ Args: { "p_accuracy": number,"p_job": string,"p_lat": number,"p_lng": number,"p_tenant": string }; Returns: Json
+                           },
+"care_client_answer":
+{ Args: { "p_id": string,"p_price": number,"p_tenant": string,"p_text": string,"p_token": string,"p_what": string,"p_yes": boolean }; Returns: undefined
+                           },
+"care_client_file":
+{ Args: { "p_file": string,"p_tenant": string,"p_token": string }; Returns: string
+                           },
+"care_client_page":
+{ Args: { "p_tenant": string,"p_token": string }; Returns: Json
+                           },
+"care_client_sell":
+{ Args: { "p_consent": string,"p_property": string,"p_tenant": string,"p_token": string }; Returns: undefined
+                           },
+"care_dues":
+{ Args: { "p_tenant": string }; Returns: {
+              "due_paise": number,"job_id": string
+            }[]
+                           },
+"care_files_of":
+{ Args: { "p_request": string,"p_tenant": string }; Returns: string[]
+                           },
+"care_place_reason":
+{ Args: { "p_job": string,"p_reason": string,"p_tenant": string }; Returns: undefined
                            },
 "check_in":
 { Args: { "p_accuracy": number,"p_lat": number,"p_lng": number,"p_plot": string,"p_tenant": string,"p_visit": string }; Returns: Json
@@ -1467,6 +1805,9 @@ isOneToOne: false
                            },
 "claim_platform_domain":
 { Args: { "p_host": string }; Returns: undefined
+                           },
+"close_care_links":
+{ Args: { "p_client": string,"p_tenant": string }; Returns: undefined
                            },
 "close_enquiry":
 { Args: { "p_enquiry": string,"p_tenant": string }; Returns: undefined
@@ -1531,6 +1872,9 @@ isOneToOne: false
 "integration_secret":
 { Args: { "p_kind": string }; Returns: Json
                            },
+"issue_care_link":
+{ Args: { "p_client": string,"p_hash": string,"p_tenant": string }; Returns: string
+                           },
 "issue_visit_link":
 { Args: { "p_device": string,"p_tenant": string,"p_token_hash": string,"p_visit": string }; Returns: undefined
                            },
@@ -1564,6 +1908,9 @@ isOneToOne: false
 "money_summary":
 { Args: { "p_tenant": string }; Returns: Json
                            },
+"move_care_plan":
+{ Args: { "p_plan": string,"p_said": string,"p_tenant": string,"p_to": string }; Returns: undefined
+                           },
 "move_lead":
 { Args: { "p_lead": string,"p_stage": Database["public"]['Enums']["lead_stage"],"p_tenant": string }; Returns: undefined
                            },
@@ -1572,6 +1919,9 @@ isOneToOne: false
                            },
 "my_visit":
 { Args: { "p_tenant": string,"p_token": string }; Returns: Json
+                           },
+"new_care_job":
+{ Args: { "p_kind": string,"p_name": string,"p_note": string,"p_price": number,"p_property": string,"p_tenant": string,"p_words": string }; Returns: string
                            },
 "open_dispute":
 { Args: { "p_lead": string,"p_reason": string,"p_tenant": string }; Returns: string
@@ -1643,6 +1993,9 @@ isOneToOne: false
 "publish_quote":
 { Args: { "p_plot": string,"p_tenant": string }; Returns: Json
                            },
+"quote_care_job":
+{ Args: { "p_job": string,"p_price": number,"p_tenant": string,"p_words": string }; Returns: undefined
+                           },
 "read_alert":
 { Args: { "p_alert": string,"p_tenant": string }; Returns: undefined
                            },
@@ -1660,6 +2013,12 @@ isOneToOne: false
                            },
 "remember_lang":
 { Args: { "p_lang": string,"p_tenant": string,"p_token": string }; Returns: undefined
+                           },
+"remove_care_cost":
+{ Args: { "p_cost": string,"p_tenant": string }; Returns: string
+                           },
+"remove_care_photo":
+{ Args: { "p_job": string,"p_photo": string,"p_tenant": string }; Returns: string
                            },
 "remove_domain":
 { Args: { "p_host": string,"p_tenant": string }; Returns: undefined
@@ -1682,6 +2041,9 @@ isOneToOne: false
 "request_area":
 { Args: { "p_city": string,"p_name_en": string,"p_name_hi"?: string,"p_tenant": string }; Returns: Json
                            },
+"request_care":
+{ Args: { "p_area": string,"p_consent": string,"p_host": string,"p_label": string,"p_name": string,"p_note": string,"p_phone": string,"p_service": string,"p_tenant": string }; Returns: undefined
+                           },
 "reschedule_visit":
 { Args: { "p_date": string,"p_plots": (string)[],"p_slot": string,"p_tenant": string,"p_visit": string }; Returns: undefined
                            },
@@ -1690,6 +2052,9 @@ isOneToOne: false
                            },
 "resolve_host":
 { Args: { "p_host": string }; Returns: Json
+                           },
+"return_care_job":
+{ Args: { "p_job": string,"p_note": string,"p_tenant": string }; Returns: undefined
                            },
 "reveal_phone":
 { Args: { "p_lead": string,"p_reason": string,"p_tenant": string }; Returns: string
@@ -1709,6 +2074,18 @@ isOneToOne: false
 "save_billing_settings":
 { Args: { "p_days": number,"p_free": number,"p_gst_bps": number,"p_prefix": string,"p_price": number,"p_seller": Json }; Returns: undefined
                            },
+"save_care_credits":
+{ Args: { "p_care": number,"p_check": number,"p_work": number }; Returns: undefined
+                           },
+"save_care_plan":
+{ Args: { "p_months": number,"p_name": string,"p_next": string,"p_plan": string,"p_price": number,"p_property": string,"p_tenant": string }; Returns: undefined
+                           },
+"save_care_property":
+{ Args: { "p_area": string,"p_details": string,"p_label": string,"p_lat": number,"p_lng": number,"p_property": string,"p_tenant": string }; Returns: undefined
+                           },
+"save_care_report":
+{ Args: { "p_answers": Json,"p_job": string,"p_summary": string,"p_tenant": string }; Returns: undefined
+                           },
 "save_integration":
 { Args: { "p_config": Json,"p_kind": string,"p_needed": (string)[],"p_provider": string,"p_secrets": Json }; Returns: undefined
                            },
@@ -1726,6 +2103,9 @@ isOneToOne: false
                            },
 "save_push":
 { Args: { "p_auth": string,"p_endpoint": string,"p_lang": string,"p_p256dh": string,"p_tenant": string }; Returns: undefined
+                           },
+"send_care_report":
+{ Args: { "p_job": string,"p_tenant": string }; Returns: undefined
                            },
 "send_enquiry":
 { Args: { "p_amount": number,"p_area": string,"p_consent": string,"p_host": string,"p_job": string,"p_kind": string,"p_message": string,"p_name": string,"p_phone": string,"p_tenant": string,"p_type": string }; Returns: undefined
@@ -1781,11 +2161,17 @@ isOneToOne: false
 "skip_plot_paper":
 { Args: { "p_kind": string,"p_plot": string,"p_tenant": string }; Returns: undefined
                            },
+"start_care_job":
+{ Args: { "p_job": string,"p_tenant": string }; Returns: undefined
+                           },
 "start_payment":
 { Args: { "p_credits": number,"p_tenant": string }; Returns: Json
                            },
 "start_visit":
 { Args: { "p_tenant": string,"p_visit": string }; Returns: undefined
+                           },
+"submit_care_job":
+{ Args: { "p_job": string,"p_tenant": string }; Returns: undefined
                            },
 "submit_transfer":
 { Args: { "p_amount": number,"p_credits": number,"p_proof": string,"p_reference": string,"p_tenant": string }; Returns: undefined

@@ -8,7 +8,7 @@ import { useT } from '@/lib/i18n/client'
 import { checkIn, savePoint, startVisit } from '@/lib/server/visits'
 import { cn } from '@/lib/utils'
 
-const read = () => new Promise<GeolocationPosition>((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 25_000, maximumAge: 10_000 }))
+export const readPlace = () => new Promise<GeolocationPosition>((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 25_000, maximumAge: 10_000 }))
 
 /** Explains the location before the browser asks for it. A video visit starts at once, with no location. */
 export function StartVisit({ visit, video }: { visit: string; video: boolean }) {
@@ -66,7 +66,7 @@ export function CheckInButton({ visit, plot, code }: { visit: string; plot: stri
   const go = () => start(async () => {
     setResult(null)
     try {
-      const { coords } = await read()
+      const { coords } = await readPlace()
       setResult(await checkIn({ visit, plot, lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy }))
     } catch (error) {
       const denied = typeof GeolocationPositionError !== 'undefined' && error instanceof GeolocationPositionError

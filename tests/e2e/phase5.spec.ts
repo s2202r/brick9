@@ -37,7 +37,7 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
   // Another test may have saved a seller with a number already.
   await admin.getByRole('checkbox', { name: 'We have a GST number' }).uncheck()
   await expect(admin.getByLabel('GSTIN', { exact: true })).toHaveCount(0)
-  await admin.getByRole('button', { name: 'Save karein' }).click()
+  await admin.getByRole('button', { name: 'Save karein' }).first().click()
   await expect(admin.getByText('Save ho gaya')).toBeVisible()
   const prices = await (await browser.newContext()).newPage()
   await prices.goto(`${PLATFORM}/pricing`)
@@ -46,7 +46,7 @@ test('from sign-up to an own domain, paying, suspension and taking everything al
   await admin.reload()
   await admin.getByRole('checkbox', { name: 'We have a GST number' }).check()
   for (const [label, value] of [['GST rate', '18'], ['GSTIN', '27AAPFU0939F1ZV'], ['SAC code', '998439']] as const) await admin.getByLabel(label, { exact: label === 'GSTIN' }).fill(value)
-  await admin.getByRole('button', { name: 'Save karein' }).click()
+  await admin.getByRole('button', { name: 'Save karein' }).first().click()
   await expect(admin.getByText('Save ho gaya')).toBeVisible()
 
   // Sign-up, on the platform's own address.

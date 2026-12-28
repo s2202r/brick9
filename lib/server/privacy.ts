@@ -16,8 +16,15 @@ export async function eraseBuyer(_: ActionState, form: FormData): Promise<Action
   const r = await requestFor(form)
   if (!r) return fail('error.not_allowed')
   if (form.get('called') !== 'on') return fail('requests.callFirst')
+  const files = await r.db.rpc('care_files_of', r.args)
+  if (files.error) return dbFail(files.error)
   const { data, error } = await r.db.rpc('erase_buyer', r.args)
   if (error) return dbFail(error)
+  // Nothing points to them any more. A file that stays behind is reported, not hidden.
+  if (files.data.length > 0) {
+    const gone = await r.db.storage.from('care').remove(files.data)
+    if (gone.error || gone.data.length < files.data.length) console.error('Property care files left after an erasure', files.data.length - (gone.data?.length ?? 0))
+  }
   refresh()
   return done(data ? 'requests.erased' : 'requests.nothingHeld')
 }

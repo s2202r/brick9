@@ -7,7 +7,7 @@ import { resolveHost, type Site } from '@/lib/server/site'
 import { cookieOptions } from '@/lib/server/supabase'
 
 const TTL_MS = 15_000
-const OPEN_WHEN_SUSPENDED = /^\/(app|app-icon|media|manifest\.webmanifest|sw\.js|privacy|terms|my-visit|v|report)(\/|$)/
+const OPEN_WHEN_SUSPENDED = /^\/(app|app-icon|media|manifest\.webmanifest|sw\.js|privacy|terms|my-visit|my-property|v|report)(\/|$)/
 const NOT_A_PAGE = /^\/(media|app-icon|mark|og|(?:site|manifest)\.webmanifest|sw\.js|robots\.txt|sitemap\.xml)(\/|$)/
 const known = new Map<string, { site: Site; until: number }>()
 

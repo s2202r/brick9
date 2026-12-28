@@ -5,7 +5,7 @@ import { Field } from '@/components/forms/field'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/lib/i18n/client'
 
-export function PointField({ value: initial }: { value: string }) {
+export function PointField({ value: initial, optional }: { value: string; optional?: boolean }) {
   const t = useT()
   const [value, setValue] = useState(initial)
   const [note, setNote] = useState('')
@@ -22,7 +22,7 @@ export function PointField({ value: initial }: { value: string }) {
     <div className="space-y-3">
       <Button variant="secondary" block onClick={locate}><LocateFixed />{t('plots.standHere')}</Button>
       <p role="status" className="text-base text-ink-soft">{note}</p>
-      <Field label={t('plots.point')} name="point" required inputMode="text" placeholder="0.000000, 0.000000" hint={t('plots.pointHelp')} value={value} onChange={(e) => setValue(e.target.value)} />
+      <Field label={t('plots.point')} name="point" required={!optional} inputMode="text" placeholder="0.000000, 0.000000" hint={t('plots.pointHelp')} value={value} onChange={(e) => setValue(e.target.value)} />
     </div>
   )
 }

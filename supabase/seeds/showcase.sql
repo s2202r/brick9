@@ -35,5 +35,9 @@ begin
     insert into public.credit_ledger (tenant_id, kind, delta, plot_id, note) values (t, 'opening', 0, one, 'SAMPLE') returning id into entry;
     insert into public.listing_periods (tenant_id, plot_id, ledger_id, starts_at, ends_at, location_id, size_sqm) select t, id, entry, now(), now() + interval '30 days', location_id, size_sqm from public.plots where id = one;
   end loop;
+  insert into public.care_services (tenant_id, kind, name, detail, price_paise, months) values
+    (t, 'check', 'SAMPLE: Plot ki jaanch', 'Ek visit, aath sawaalon ke jawab, chaar konon ki photo.', 250000, null),
+    (t, 'care', 'SAMPLE: Har mahine dekhbhal', 'Har mahine ek visit, pichhli photo ke saath.', 100000, 1),
+    (t, 'work', 'SAMPLE: Tarbandi aur safai', 'Zameen saaf karna, taar lagana, naam ka board.', null, null);
 end $$;
 commit;

@@ -5,7 +5,7 @@ import { useT } from '@/lib/i18n/client'
 const LIMIT = 4_000_000
 
 /** Phone photos are often 5 MB or more. Redrawing them smaller here saves the agent's data and drops the camera's notes, GPS included. The server does it again. */
-async function smaller(file: File): Promise<File> {
+export async function smaller(file: File): Promise<File> {
   if (!file.type.startsWith('image/')) return file
   try {
     const picture = await createImageBitmap(file, { imageOrientation: 'from-image' })

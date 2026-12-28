@@ -50,6 +50,18 @@ begin
   insert into public.billing_details (tenant_id, name, address, state_code) values (t, 'x', 'xxxxx', '01');
   insert into public.support_grants (tenant_id, reason, granted_by_membership_id, expires_at) values (t, 'xxx', member, now());
   insert into public.abuse_reports (tenant_id, kind, message) values (t, 'other', 'xxx');
+  insert into public.care_services (tenant_id, kind, name) values (t, 'work', 'xxx');
+  insert into public.care_clients (tenant_id, name, phone) values (t, 'x', '+919000000098') returning id into c;
+  insert into public.care_links (tenant_id, client_id, token_hash) values (t, c, encode(sha256(t::text::bytea), 'hex'));
+  insert into public.care_properties (tenant_id, client_id, label) values (t, c, 'x') returning id into v;
+  insert into public.care_papers (tenant_id, property_id, kind, path, created_by_membership_id) values (t, v, 'ownership', t || '/x', member);
+  insert into public.care_plans (tenant_id, property_id, name, months) values (t, v, 'xxx', 1);
+  insert into public.care_jobs (tenant_id, property_id, kind, name, status, agent_membership_id) values (t, v, 'work', 'xxx', 'started', member) returning id into d;
+  insert into public.care_bills (job_id, tenant_id, price_paise) values (d, t, 100);
+  insert into public.care_costs (tenant_id, job_id, name, amount_paise) values (t, d, 'xxx', 100);
+  insert into public.care_receipts (tenant_id, job_id, amount_paise, method, received_on, created_by_membership_id) values (t, d, 100, 'cash', current_date, member);
+  insert into public.care_answers (tenant_id, job_id, item, answer) values (t, d, 'road', 'ok');
+  insert into public.care_photos (tenant_id, job_id, property_id, spot, path) values (t, d, v, 'before', t || '/x');
 end $$;
 select pg_temp.fill('50000000-0000-4000-8000-00000000000a', '40000000-0000-4000-8000-000000000011', '60000000-0000-4000-8000-000000000013',
   '10000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000012', '10000000-0000-4000-8000-000000000002');
@@ -146,7 +158,9 @@ select cmp_ok(count(*)::int, '=', (select count(*)::int * 6 * 4 from tenant_tabl
 select cmp_ok(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), case name when 'abuse_reports' then '=' else '<>' end, '0', case name when 'abuse_reports' then 'B owner is never told of ' else 'B owner can read their own ' end || name)
 from tenant_tables;
 select isnt(pg_temp.attempt('authenticated', '40000000-0000-4000-8000-000000000021', format('select %I from public.%I where %I = %L', key, name, key, '50000000-0000-4000-8000-00000000000b')), 'denied', 'B owner is allowed on their own ' || name)
-from tenant_tables;
+from tenant_tables where name <> 'care_links';
+-- The hash of a land owner's link is for the server only.
+select ok(not has_any_column_privilege('authenticated', 'public.care_links', 'select'), 'nobody reads care_links');
 
 select * from finish();
 rollback;

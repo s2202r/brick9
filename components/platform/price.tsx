@@ -15,6 +15,7 @@ export async function PriceCard() {
       ) : <p className="mt-4 text-2xl leading-snug font-bold">{t('market.priceSoon')}</p>}
       <ul className="mt-6 divide-y divide-line border-t border-line text-lg">
         {(['market.price1', 'market.price2', 'market.price3', 'market.price4'] as const).map((key) => <li key={key} className="py-3">{t(key, { days: p.days })}</li>)}
+        <li className="py-3">{t('market.careCredits', p.care)}</li>
       </ul>
     </div>
   )

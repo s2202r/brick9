@@ -17,15 +17,16 @@ export default async function Pages({ params }: { params: Promise<{ site: string
   const site = await getSite((await params).site)
   const staff = await staffPage(site, ['owner'])
   if (!staff) return <PermissionDenied />
-  const [settings, items, projects] = await Promise.all([
+  const [settings, items, projects, services] = await Promise.all([
     staff.db.from('tenant_settings').select('site_pages, about').eq('tenant_id', site.tenantId).single(),
     staff.db.from('site_items').select('id, kind, title, place, body').eq('tenant_id', site.tenantId).order('created_at', { ascending: false }),
     staff.db.from('plots').select('id', { count: 'exact', head: true }).eq('tenant_id', site.tenantId).eq('property_type', 'project').eq('status', 'published'),
+    staff.db.from('care_services').select('id').eq('tenant_id', site.tenantId).eq('is_active', true).limit(1),
   ])
-  const failed = settings.error ?? items.error ?? projects.error
+  const failed = settings.error ?? items.error ?? projects.error ?? services.error
   if (failed) throw new Error(failed.message)
   const of = (kind: string) => items.data!.filter((i) => i.kind === kind)
-  const info = { pages: [...SITE_PAGES], about: settings.data!.about, testimonials: of('testimonial'), jobs: of('job') }
+  const info = { pages: [...SITE_PAGES], about: settings.data!.about, testimonials: of('testimonial'), jobs: of('job'), services: services.data! }
   return (
     <>
       <PageTitle title={t('nav.pages')} help={t('pages.help')} />

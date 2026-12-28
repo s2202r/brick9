@@ -45,7 +45,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:shadow-lift">{t('site.skip')}</a>
       <OfflineBanner />
       {site.isSample && <p className="bg-warning-soft px-4 py-2 text-center text-base font-medium text-warning">{t('site.sample')}</p>}
-      <header className="sticky top-0 z-30 border-b border-line bg-surface shadow-soft">
+      <header className="print:hidden sticky top-0 z-30 border-b border-line bg-surface shadow-soft">
         <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-2.5 sm:gap-3 lg:gap-5 lg:px-8 lg:py-3.5">
           <Link href="/" className="mr-auto flex min-h-11 min-w-0 items-center gap-3">
             {info.hasLogo && <img src={`/media/logo/480?v=${info.assetVersion}`} alt="" className="h-10 w-auto max-w-20 shrink-0 object-contain sm:max-w-32" />}
@@ -69,7 +69,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
       </header>
       <CatchInstall />
       <main id="main">{children}</main>
-      <footer className="dusk mt-20 bg-night text-on-night">
+      <footer className="print:hidden dusk mt-20 bg-night text-on-night">
         <div className="sky relative h-24 overflow-hidden lg:h-44"><Skyline name={site.name} className="absolute inset-0 size-full" /></div>
         <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">
           <div>
@@ -90,7 +90,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
           </ul>
         </div>
       </footer>
-      <SiteBar words={{ menu: t('common.menu'), home: t('bar.home'), find: t('bar.find'), call: t('home.call'), login: t(signedIn ? 'site.account' : 'login.short') }} phone={site.contactPhone} city={city?.slug} cities={cities} links={menu} out={out} />
+      <div className="print:hidden"><SiteBar words={{ menu: t('common.menu'), home: t('bar.home'), find: t('bar.find'), call: t('home.call'), login: t(signedIn ? 'site.account' : 'login.short') }} phone={site.contactPhone} city={city?.slug} cities={cities} links={menu} out={out} /></div>
       <TrayBar />
     </div>
   )

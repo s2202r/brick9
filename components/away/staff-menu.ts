@@ -1,4 +1,4 @@
-import { BellRing, Inbox, ListChecks, ChartNoAxesColumn, ChartSpline, Clock, Download, Globe, Handshake, IndianRupee, LandPlot, LifeBuoy, Link2, MapPin, MapPinned, MessageCircle, Palette, Percent, ReceiptIndianRupee, ShieldCheck, Smartphone, Ticket, Users, type LucideIcon } from 'lucide-react'
+import { BellRing, Eye, Inbox, ListChecks, ChartNoAxesColumn, ChartSpline, Clock, Download, Globe, Handshake, IndianRupee, LandPlot, LifeBuoy, Link2, MapPin, MapPinned, MessageCircle, Palette, Percent, ReceiptIndianRupee, ShieldCheck, Smartphone, Tags, Ticket, Users, type LucideIcon } from 'lucide-react'
 import type { Role } from '@/lib/domain/types'
 import type { MessageKey } from '@/lib/i18n'
 
@@ -11,6 +11,7 @@ const GROUPS: { title: MessageKey; items: Entry[] }[] = [
   { title: 'menu.groupWork', items: [
     e('/app/visits', 'nav.visits', 'menu.visits', office!, MapPinned), e('/app/plots', 'nav.plots', 'menu.plots', ['agent'], LandPlot),
     e('/app/enquiries', 'nav.enquiries', 'menu.enquiries', office!, Inbox),
+    e('/app/care', 'nav.care', 'menu.care', all!, Eye),
     e('/app/deals', 'nav.deals', 'menu.deals', office!, Handshake), e('/app/commission', 'commission.title', 'menu.commissionOwner', owner!, IndianRupee), e('/app/commission', 'commission.title', 'menu.commissionAgent', ['agent'], IndianRupee),
     e('/app/reports', 'nav.reports', 'menu.reports', office!, ChartSpline),
   ] },
@@ -21,6 +22,7 @@ const GROUPS: { title: MessageKey; items: Entry[] }[] = [
   { title: 'menu.groupWebsite', items: [
     e('/app/settings/public-page', 'nav.website', 'menu.website', owner!, Globe), e('/app/settings/brand', 'nav.brand', 'menu.brand', owner!, Palette), e('/app/settings/locations', 'nav.areas', 'menu.areas', owner!, MapPin),
     e('/app/settings/pages', 'nav.pages', 'menu.pages', owner!, ListChecks),
+    e('/app/settings/care', 'nav.careServices', 'menu.careServices', owner!, Tags),
     e('/app/settings/domain', 'nav.domain', 'menu.domain', owner!, Link2), e('/app/settings/messages', 'nav.messages', 'menu.messages', office!, MessageCircle),
   ] },
   { title: 'menu.groupAccount', items: [

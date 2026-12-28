@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { ArrowRight, FileCheck2, MessageCircle, Phone } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { Hologram } from '@/components/art/hologram'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { cardGrid, PlotCard, ProjectCard } from '@/components/public/plot-card'
 import { QuickSearch } from '@/components/public/quick-search'
@@ -98,6 +99,17 @@ export default async function Home({ params }: Props) {
             {(['plot.check.layout', 'plot.check.building', 'plot.check.title'] as const).map((key) => <li key={key} className="flex items-center gap-4 border-line p-4 text-lg leading-snug font-semibold not-last:border-b lg:p-5"><span className="grid size-11 shrink-0 place-items-center rounded-full bg-success-soft text-success"><FileCheck2 aria-hidden /></span>{t(key)}</li>)}
           </ul>
         </section>
+
+        {info.services.length > 0 && info.pages.includes('property-care') && (
+          <section className={cn(wide, 'grid items-center gap-8 lg:grid-cols-[1.6fr_1fr] lg:gap-20')}>
+            <div className="stage relative order-last h-56 overflow-hidden rounded-xl lg:order-first lg:h-80"><Hologram type="plot" code={site.name} className="absolute inset-0 size-full" /></div>
+            <div>
+              <h2 className="text-4xl leading-[1.05] font-extrabold lg:text-5xl">{t('home.careTitle')}</h2>
+              <p className="mt-4 max-w-[52ch] text-lg text-ink-soft lg:text-xl">{t('pages.careText', { tenant: site.name })}</p>
+              <Button asChild size="lg" className="mt-6"><Link href="/property-care">{t('home.careLink')}<ArrowRight aria-hidden /></Link></Button>
+            </div>
+          </section>
+        )}
 
         {info.about && <section className={cn(wide, 'lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-16')}><h2 className="text-4xl leading-[1.05] font-extrabold">{t('site.about', { tenant: site.name })}</h2><p className="mt-4 max-w-[62ch] text-lg whitespace-pre-line lg:mt-0 lg:text-xl">{info.about}</p></section>}
 

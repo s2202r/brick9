@@ -3,7 +3,7 @@ import hinglish from '@/content/policies/hi-Latn.json'
 import hi from '@/content/policies/hi.json'
 
 /** Changes whenever a text changes in meaning. It is shown on every page and kept with each new business. */
-export const POLICY_DATE = '2026-12-27'
+export const POLICY_DATE = '2026-12-28'
 export const POLICIES = {
   site: ['privacy', 'terms', 'data-protection', 'responsibilities', 'code-of-conduct'],
   platform: ['privacy', 'terms', 'data-protection', 'responsibilities', 'code-of-conduct', 'refunds'],

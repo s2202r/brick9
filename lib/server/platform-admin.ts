@@ -44,6 +44,17 @@ export async function saveBillingSettings(_: ActionState, form: FormData): Promi
   return error ? dbFail(error) : saved()
 }
 
+/** Credits a dealer pays for each job of property care. Zero is free. */
+export async function saveCareCredits(_: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await platformAdmin()
+  if (!admin) return fail('error.not_allowed')
+  const n = z.coerce.number().int().min(0).max(50)
+  const input = z.object({ check: n, care: n, work: n }).safeParse(Object.fromEntries(form))
+  if (!input.success) return fail('error.bad_value')
+  const { error } = await admin.db.rpc('save_care_credits', { p_check: input.data.check, p_care: input.data.care, p_work: input.data.work })
+  return error ? dbFail(error) : saved()
+}
+
 export async function saveBankDetails(_: ActionState, form: FormData): Promise<ActionState> {
   const admin = await platformAdmin()
   if (!admin) return fail('error.not_allowed')

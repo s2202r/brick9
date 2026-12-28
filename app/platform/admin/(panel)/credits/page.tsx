@@ -2,12 +2,14 @@ import { z } from 'zod'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { Field, TextField } from '@/components/forms/field'
 import { SwitchFields } from '@/components/forms/switch-fields'
+import { CARE_KINDS } from '@/lib/domain/care'
+import { platformTerms } from '@/lib/server/public'
 import { PageTitle } from '@/components/ui/states'
 import { bankDetails } from '@/lib/domain/billing'
 import { showDateTime } from '@/lib/domain/time'
 import { adminDb } from '@/lib/server/admin-reads'
 import { getT, pageTitle } from '@/lib/server/lang'
-import { saveBankDetails, saveBillingSettings } from '@/lib/server/platform-admin'
+import { saveBankDetails, saveCareCredits, saveBillingSettings } from '@/lib/server/platform-admin'
 
 export const generateMetadata = pageTitle('admin.credits')
 
@@ -15,7 +17,7 @@ const seller = z.object({ name: z.string(), address: z.string(), gstin: z.string
 
 export default async function AdminCredits() {
   const [t, db] = [await getT(), await adminDb()]
-  const [settings, ledger] = await Promise.all([db.from('platform_settings').select('key, value'), db.from('credit_ledger').select('id, kind, delta, note, created_at, tenants(name)').order('created_at', { ascending: false }).limit(50)])
+  const [terms, settings, ledger] = await Promise.all([platformTerms(), db.from('platform_settings').select('key, value'), db.from('credit_ledger').select('id, kind, delta, note, created_at, tenants(name)').order('created_at', { ascending: false }).limit(50)])
   if (settings.error ?? ledger.error) throw new Error((settings.error ?? ledger.error)!.message)
   const of = (key: string) => settings.data!.find((s) => s.key === key)?.value
   const num = (key: string, by = 1) => { const v = of(key); return typeof v === 'number' ? v / by : undefined }
@@ -49,6 +51,14 @@ export default async function AdminCredits() {
           off={<p className="text-ink-soft">{t('admin.notRegistered')}</p>} />
         <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
       </ActionForm>
+      <section className="mt-10">
+        <h2 className="text-xl font-bold">{t('admin.care')}</h2>
+        <p className="mt-1 mb-4 max-w-[60ch] text-ink-soft">{t('admin.careHelp')}</p>
+        <ActionForm action={saveCareCredits} className="card space-y-4 p-5">
+          <div className="grid gap-4 sm:grid-cols-3">{CARE_KINDS.map((k) => <Field key={k} label={t(`care.kind.${k}`)} name={k} type="number" min={0} max={50} required defaultValue={terms.care[k]} />)}</div>
+          <SubmitButton block size="lg">{t('admin.careSave')}</SubmitButton>
+        </ActionForm>
+      </section>
       <section className="mt-10">
         <h2 className="text-xl font-bold">{t('admin.bank')}</h2>
         <p className="mt-1 mb-4 max-w-[60ch] text-ink-soft">{t('admin.bankHelp')}</p>

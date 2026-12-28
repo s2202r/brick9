@@ -3,6 +3,8 @@ import { ArrowRight, FileCheck2, MessageCircle, Phone } from 'lucide-react'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Hologram } from '@/components/art/hologram'
+import { Air } from '@/components/art/scene'
+import { Skyline } from '@/components/art/skyline'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { cardGrid, PlotCard, ProjectCard } from '@/components/public/plot-card'
 import { RatingLine, ReviewCard } from '@/components/public/stars'
@@ -94,12 +96,12 @@ export default async function Home({ params }: Props) {
         {city && areas.length > 1 && (
           <section className={wide}>
             {heading(t('home.areas'))}
-            <ul className="reveal border-t border-line">
+            <ul className="reveal grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
               {areas.map((a) => (
-                <li key={a.id} className="border-b border-line">
-                  <Link href={areaPath(city, a)} className="group flex min-h-20 items-center justify-between gap-4 py-3 transition-colors hover:text-accent-text lg:min-h-28">
-                    <span className="wide text-3xl leading-tight font-bold transition-transform duration-300 group-hover:translate-x-3 lg:text-6xl">{t.place(a)}</span>
-                    <span className="flex shrink-0 items-center gap-3 font-medium text-ink-soft lg:text-xl"><span className="tnum">{t('find.found', { n: a.count })}</span><ArrowRight className="size-6 text-accent-text" aria-hidden /></span>
+                <li key={a.id}>
+                  <Link href={areaPath(city, a)} className="card lift group block h-full overflow-hidden rounded-xl">
+                    <Air as="div" part="head" className="sky relative h-28 overflow-hidden lg:h-36"><Skyline name={a.slug} className="zoom absolute inset-0 size-full" /></Air>
+                    <span className="flex items-center justify-between gap-4 p-5"><span><span className="wide block text-2xl leading-tight font-bold">{t.place(a)}</span><span className="tnum mt-0.5 block text-ink-soft">{t('find.found', { n: a.count })}</span></span><ArrowRight className="size-6 shrink-0 text-accent-text transition-transform group-hover:translate-x-1" aria-hidden /></span>
                   </Link>
                 </li>
               ))}
@@ -107,12 +109,12 @@ export default async function Home({ params }: Props) {
           </section>
         )}
 
-        <section className="grid-field border-y border-line bg-night py-16 text-on-night lg:py-28">
+        <section className="tint py-14 lg:py-20">
           <div className={wide}>
             <h2 className="max-w-[16ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t(site.sells ? 'home.how' : 'trades.how')}</h2>
-            <ol className="mt-10 grid gap-8 lg:mt-16 lg:grid-cols-3 lg:gap-12">
+            <ol className="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-6">
               {(site.sells ? (['home.step1', 'home.step2', 'home.step3'] as const) : (['trades.step1', 'trades.step2', 'trades.step3'] as const)).map((key, i) => (
-                <li key={key} className="flex gap-5 border-t-2 border-(--glow) pt-5 lg:block"><span aria-hidden className="tnum wide text-5xl text-(--glow) leading-none font-extrabold lg:text-8xl">{i + 1}</span><p className="text-xl leading-snug font-medium lg:mt-6 lg:text-2xl">{t(key)}</p></li>
+                <li key={key} className="card flex items-start gap-4 rounded-xl p-6 text-ink lg:block lg:p-8"><span aria-hidden className="tnum wide grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-2xl font-bold text-accent-text lg:size-14">{i + 1}</span><p className="text-xl leading-snug font-medium lg:mt-6">{t(key)}</p></li>
               ))}
             </ol>
           </div>

@@ -91,23 +91,26 @@ export const oldAddress = async (citySlug: string, areaSlug = ''): Promise<strin
   return to && `/${to.city}${to.area ? `/${to.area}` : ''}`
 }
 
+/** What the admin set for everybody. Any change made in the app clears it. */
+const ofPlatform = (name: 'platform_terms' | 'platform_look') => unstable_cache(async () => {
+  const { data, error } = await serviceClient().rpc(name)
+  if (error) throw new Error(error.message)
+  return data
+}, ['platform-1', name], { tags: ['platform'], revalidate: 60 })
+
 const terms = z.object({ pricePaise: z.number().nullable(), days: z.number(), freeCredits: z.number(), gstBps: z.number().nullable(), open: z.boolean(), care: z.object({ check: z.number(), care: z.number(), work: z.number() }).default({ check: 1, care: 1, work: 1 }), trade: z.number().default(1),
   seller: z.object({ name: z.string(), address: z.string(), gstin: z.string().optional(), state: z.string().optional(), stateCode: z.string().optional(), email: z.string().optional(), phone: z.string().optional() }).nullable() })
 /** Price, duration and free credits, as the platform has set them. The same for everybody. */
-export const platformTerms = cache(async () => {
-  const { data, error } = await serviceClient().rpc('platform_terms')
-  if (error) throw new Error(error.message)
-  return terms.parse(data)
-})
+export const platformTerms = cache(async () => terms.parse(await ofPlatform('platform_terms')()))
 
 const platformLookShape = z.object({ accent: z.string().nullable(), logo: z.string().nullable(), icon: z.string().nullable(), slides: z.array(z.string()), version: z.number(), scene: sceneShape, tagline: z.string().default(''), showName: z.boolean().default(true) })
-/** The platform website's own look, as its admin set it. */
+/** The platform website's own look, as its admin set it. Read fresh before a change; pages use `platformLook`. */
 export async function readPlatformLook() {
   const { data, error } = await serviceClient().rpc('platform_look')
   if (error) throw new Error(error.message)
   return platformLookShape.parse(data)
 }
-export const platformLook = cache(readPlatformLook)
+export const platformLook = cache(async () => platformLookShape.parse(await ofPlatform('platform_look')()))
 
 export async function readPlatformPicture(what: string): Promise<Buffer | null> {
   if (!isBrandPicture(what)) return null

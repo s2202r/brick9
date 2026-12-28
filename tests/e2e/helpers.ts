@@ -81,3 +81,6 @@ export async function publishPlot(owner: Page, size: string, rate: string, point
   await expect(owner.getByText('Live', { exact: true })).toBeVisible()
   return (await owner.getByText(/^P-\d+ ·/).first().innerText()).match(/P-\d+/)![0]
 }
+
+/** The test phone has as few processors as this computer. A phone with this gets the 3D town. */
+export const fastPhone = (page: Page) => page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'hardwareConcurrency', { get: () => 8 }))

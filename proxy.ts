@@ -65,9 +65,12 @@ export async function proxy(request: NextRequest) {
   if (/^\/(t|platform|site-not-found)(\/|$)/.test(pathname)) return missing()
 
   const server = platformHost()
+  // Both questions go to the database at once; most hosts are dealers'.
+  const asked = host === server ? null : findSite(host)
+  asked?.catch(() => {})
   let own = await platform()
   let isPlatform = host === server || own.hosts.includes(host)
-  const site = isPlatform ? null : await findSite(host)
+  const site = isPlatform ? null : await asked
   if (!isPlatform && !site) {
     // An address that was connected a moment ago.
     own = await platform(true)

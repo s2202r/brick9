@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/anek-latin/standard.css';
+/* English letters and the rupee sign come from app/fonts, made small by build.py there. */
 @import '@fontsource-variable/anek-devanagari/wght.css';
 /* The phone downloads one of these only when the page shows its script. */
 @import '@fontsource-variable/anek-gurmukhi/wght.css';
@@ -7,12 +7,12 @@
 
 :root {
   color-scheme: light;
-  --ground: #edf2f4;
+  --ground: #f3f7f9;
   --surface: #ffffff;
   --sunken: #dfe7ea;
   --ink: #0d1a1f;
   --ink-soft: #475a62;
-  --line: #d0dbdf;
+  --line: #dbe5ea;
   --line-strong: #71858c;
   --success: #0c6440;
   --success-soft: #d5f1e3;
@@ -22,7 +22,7 @@
   --danger-soft: #ffe0e3;
   --shade: 13 32 40;
   /* The stage the drawings stand on. In the light theme it is a white architect's model. */
-  --night: #e3ebee;
+  --night: #e6eff4;
   --on-night: #0d1a1f;
   --on-night-soft: #42555d;
   --model: #ffffff;
@@ -45,12 +45,12 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode='light']) {
     color-scheme: dark;
-    --ground: #060a0c;
-    --surface: #0e1619;
-    --sunken: #182328;
+    --ground: #08121a;
+    --surface: #0f1d27;
+    --sunken: #182a36;
     --ink: #eef7f5;
     --ink-soft: #a5b8b8;
-    --line: #223137;
+    --line: #21343f;
     --line-strong: #6f8a8f;
     --success: #7fe0b0;
     --success-soft: #0f3024;
@@ -59,7 +59,7 @@
     --danger: #ffa8ae;
     --danger-soft: #451d22;
     --shade: 0 0 0;
-    --night: #070d10;
+    --night: #091620;
     --on-night: #f0f8f6;
     --on-night-soft: #b2c5c4;
     --model: #0a1417;
@@ -81,12 +81,12 @@
 }
 :root[data-mode='dark'], .dusk {
   color-scheme: dark;
-  --ground: #060a0c;
-  --surface: #0e1619;
-  --sunken: #182328;
+  --ground: #08121a;
+  --surface: #0f1d27;
+  --sunken: #182a36;
   --ink: #eef7f5;
   --ink-soft: #a5b8b8;
-  --line: #223137;
+  --line: #21343f;
   --line-strong: #6f8a8f;
   --success: #7fe0b0;
   --success-soft: #0f3024;
@@ -95,7 +95,7 @@
   --danger: #ffa8ae;
   --danger-soft: #451d22;
   --shade: 0 0 0;
-  --night: #070d10;
+  --night: #091620;
   --on-night: #f0f8f6;
   --on-night-soft: #b2c5c4;
   --model: #0a1417;
@@ -116,7 +116,7 @@
 }
 /* A band that stays dark in both themes: the footer, and words over a photo. */
 .deep {
-  --night: #070d10;
+  --night: #091620;
   --on-night: #f0f8f6;
   --on-night-soft: #b2c5c4;
   --model: #0a1417;
@@ -160,7 +160,8 @@
   --color-on-night-soft: var(--on-night-soft);
   --color-transparent: transparent;
   --color-current: currentColor;
-  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', 'Anek Gurmukhi Variable', 'Anek Gujarati Variable', system-ui, sans-serif;
+  --font-sans: var(--font-rupee), var(--font-latin), 'Anek Devanagari Variable', 'Anek Gurmukhi Variable', 'Anek Gujarati Variable', system-ui, sans-serif;
+  --font-weight-extrabold: 700;
   /* The heading letters are wide, so they are set smaller than Tailwind's own steps. */
   --text-lg: 1.0625rem;
   --text-xl: 1.125rem;
@@ -175,19 +176,19 @@
   --radius-md: 14px;
   --radius-lg: 20px;
   --radius-xl: 28px;
-  --shadow-soft: 0 1px 2px rgb(var(--shade) / 0.05), 0 8px 24px -12px rgb(var(--shade) / 0.16);
-  --shadow-lift: 0 2px 6px rgb(var(--shade) / 0.08), 0 18px 40px -14px rgb(var(--shade) / 0.35);
+  --shadow-soft: 0 1px 2px rgb(var(--shade) / 0.04), 0 10px 30px -16px rgb(var(--shade) / 0.18);
+  --shadow-lift: 0 2px 6px rgb(var(--shade) / 0.05), 0 24px 48px -20px rgb(var(--shade) / 0.32);
 }
 
-/* Cut corners, like a machined part. A browser that does not know them shows the same corners rounded. */
-@layer base { .rounded-md, .rounded-lg, .rounded-xl, .rounded-t-xl, .card, .panel, .cut { corner-shape: bevel round bevel round; } }
+/* Soft corners, as on a phone. A browser that does not know them shows plain round ones. */
+@layer base { .rounded-md, .rounded-lg, .rounded-xl, .rounded-t-xl, .card, .panel, .cut { corner-shape: squircle; } }
 
 @layer base {
   html { background: var(--ground); color: var(--ink); scroll-padding-top: 5.5rem; -webkit-text-size-adjust: 100%; }
   body { font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; }
   h1, h2, h3 { text-wrap: balance; }
-  h1 { font-stretch: 125%; letter-spacing: -0.03em; }
-  h2 { font-stretch: 125%; letter-spacing: -0.025em; }
+  h1 { font-stretch: 110%; letter-spacing: -0.028em; }
+  h2 { font-stretch: 110%; letter-spacing: -0.024em; }
   :focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; }
   button:not(:disabled), [role='button'] { cursor: pointer; }
 }
@@ -207,7 +208,7 @@
 }
 
 @utility tnum { font-variant-numeric: tabular-nums; }
-@utility wide { font-stretch: 125%; letter-spacing: -0.02em; }
+@utility wide { font-stretch: 110%; letter-spacing: -0.018em; }
 @utility card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
 /* A list whose rows sit together on one card. */
 @utility panel {
@@ -239,7 +240,11 @@
   &::after { content: ''; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, var(--glow), transparent); }
 }
 /* A lit edge, for the few things that matter most. */
-@utility lit { border-color: color-mix(in srgb, var(--glow) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 25%, transparent), 0 0 44px -10px color-mix(in srgb, var(--glow) 60%, transparent); }
+@utility lit { border-color: color-mix(in srgb, var(--glow) 32%, var(--line)); box-shadow: 0 30px 60px -34px color-mix(in srgb, var(--glow) 55%, transparent), var(--shadow-soft); }
+/* A band of the page with a little of the dealer's own colour in it. */
+@utility tint { background: linear-gradient(180deg, color-mix(in srgb, var(--glow) 7%, var(--surface)), var(--ground)); }
+/* The words of a drawn picture's language list: the phone's own letters, so no font is fetched for one line. */
+@utility own-letters { font-family: system-ui, sans-serif; }
 /* A fine grid that fades out, as on a surveyor's screen. */
 @utility grid-field {
   position: relative; isolation: isolate;
@@ -320,17 +325,17 @@ a.card, a.stat { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box
   :root:not([data-mode='light']) [data-weather='snow'] { --sky: #0b1524; --sky-low: #2c4157; --city-tree: #7e95a8; --sun: #33445a; --hill: #5f7689; --hill-far: #3a5064; }
 }
 :root[data-mode='dark'] { --cap: #9db3c4; --fall: #6f8da3; }
-:root[data-mode='dark'] [data-land='peaks'] { --hill-far: #8fa8bc; --hill: #1a3339; --city-tree: #0f2723; }
-:root[data-mode='dark'] [data-land='mountains'] { --hill-far: #1a2f43; --hill: #15302e; --city-tree: #10261f; }
-:root[data-mode='dark'] [data-land='valley'] { --hill-far: #1a2f43; --hill: #163628; --city-tree: #102a1d; }
-:root[data-mode='dark'] [data-land='forest'] { --hill-far: #15302f; --hill: #112a24; --city-tree: #0b1f19; }
-:root[data-mode='dark'] [data-land='desert'] { --hill-far: #3d2f2b; --hill: #33261f; --city-tree: #271c16; }
-:root[data-mode='dark'] [data-weather='hot'] { --sky: #160f18; --sky-low: #4b2a22; --sun: #5b3426; }
-:root[data-mode='dark'] [data-weather='dry'] { --sky: #0d0f17; --sky-low: #372b2a; }
-:root[data-mode='dark'] [data-weather='rain'] { --sky: #0a1118; --sky-low: #1c2933; --sun: transparent; }
-:root[data-mode='dark'] [data-weather='mist'] { --sky: #0e161c; --sky-low: #2b3a43; --sun: #33434d; --city-far: #26343d; --city-mid: #1d2a32; --city-near: #141f26; }
-:root[data-mode='dark'] [data-land='peaks'][data-weather='clear'] { --sky: #0b1626; --sky-low: #35506e; }
-:root[data-mode='dark'] [data-weather='snow'] { --sky: #0b1524; --sky-low: #2c4157; --city-tree: #7e95a8; --sun: #33445a; --hill: #5f7689; --hill-far: #3a5064; }
+:is(:root[data-mode='dark'], .dusk) [data-land='peaks'] { --hill-far: #8fa8bc; --hill: #1a3339; --city-tree: #0f2723; }
+:is(:root[data-mode='dark'], .dusk) [data-land='mountains'] { --hill-far: #1a2f43; --hill: #15302e; --city-tree: #10261f; }
+:is(:root[data-mode='dark'], .dusk) [data-land='valley'] { --hill-far: #1a2f43; --hill: #163628; --city-tree: #102a1d; }
+:is(:root[data-mode='dark'], .dusk) [data-land='forest'] { --hill-far: #15302f; --hill: #112a24; --city-tree: #0b1f19; }
+:is(:root[data-mode='dark'], .dusk) [data-land='desert'] { --hill-far: #3d2f2b; --hill: #33261f; --city-tree: #271c16; }
+:is(:root[data-mode='dark'], .dusk) [data-weather='hot'] { --sky: #160f18; --sky-low: #4b2a22; --sun: #5b3426; }
+:is(:root[data-mode='dark'], .dusk) [data-weather='dry'] { --sky: #0d0f17; --sky-low: #372b2a; }
+:is(:root[data-mode='dark'], .dusk) [data-weather='rain'] { --sky: #0a1118; --sky-low: #1c2933; --sun: transparent; }
+:is(:root[data-mode='dark'], .dusk) [data-weather='mist'] { --sky: #0e161c; --sky-low: #2b3a43; --sun: #33434d; --city-far: #26343d; --city-mid: #1d2a32; --city-near: #141f26; }
+:is(:root[data-mode='dark'], .dusk) [data-land='peaks'][data-weather='clear'] { --sky: #0b1626; --sky-low: #35506e; }
+:is(:root[data-mode='dark'], .dusk) [data-weather='snow'] { --sky: #0b1524; --sky-low: #2c4157; --city-tree: #7e95a8; --sun: #33445a; --hill: #5f7689; --hill-far: #3a5064; }
 
 /* The first screen. The same two colours paint the sky inside the 3D town, so it fades in without a jump. */
 .sky { background: linear-gradient(var(--sky), var(--sky-low) 62%); }
@@ -348,6 +353,9 @@ a.card, a.stat { transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), box
 .town-tag { position: absolute; top: 0; left: 0; z-index: 1; visibility: hidden; opacity: 0; transition: opacity 260ms; }
 .town-tag[data-on='true'] { visibility: visible; opacity: 1; }
 .town-pause { display: grid; top: 1rem; }
+/* The drawn town stands there from the first moment and leaves when the 3D one, or the one of boxes, is ready. */
+.town-wait { transition: opacity 900ms ease-out; }
+:is(section, div):has(> .town[data-ready='true'], > .town-boxes) > .town-wait { opacity: 0; }
 .town-boxes { padding-block: 8rem 15rem; }
 @media (prefers-reduced-motion: reduce) { .town-pause { display: none; } }
 

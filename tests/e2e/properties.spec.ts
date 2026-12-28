@@ -115,7 +115,7 @@ test('light or dark: the phone decides until the visitor does', async ({ browser
   const dark = await ground()
   await page.getByRole('button', { name: 'Light / dark' }).click()
   const light = await ground()
-  expect([dark, light]).toEqual(['rgb(6, 10, 12)', 'rgb(237, 242, 244)'])
+  expect([dark, light]).toEqual(['rgb(8, 18, 26)', 'rgb(243, 247, 249)'])
   await page.goto(`${A}/plots`)
   expect(await ground()).toBe(light)
 })

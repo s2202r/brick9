@@ -20,7 +20,7 @@ import { platformLook, platformTerms } from '@/lib/server/public'
 export const generateMetadata = async (): Promise<Metadata> => ({ manifest: '/site.webmanifest', appleWebApp: { capable: true, title: await platformName() }, icons: { icon: `/mark?v=${(await platformLook()).version}`, apple: `/mark?size=180&v=${(await platformLook()).version}` } })
 
 export default async function PlatformSite({ children }: { children: React.ReactNode }) {
-  const [t, { seller }, look] = [await getT(), await platformTerms(), await platformLook()]
+  const [t, { seller }, look] = await Promise.all([getT(), platformTerms(), platformLook()])
   // The admin's account is the panel; everybody else's is the list of their businesses.
   const account = !(await currentUserId()) ? null : (await platformAdmin()) ? '/admin' : '/onboarding'
   const mine = { href: account ?? '/signup', label: t(account ? 'site.account' : 'market.login') }
@@ -46,24 +46,24 @@ export default async function PlatformSite({ children }: { children: React.React
       </header>
       <CatchInstall />
       <main id="main">{children}</main>
-      <footer className="dusk mt-20 bg-night text-on-night">
-        <div className="sky relative h-24 overflow-hidden lg:h-44"><Skyline name={'platform'} className="absolute inset-0 size-full" /></div>
-        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">
+      <footer className="dusk mt-16 bg-night text-on-night">
+        <div className="sky relative h-20 overflow-hidden lg:h-36"><Skyline name={'platform'} className="absolute inset-0 size-full" /></div>
+        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-14">
           <div>
-            <p className="wide text-3xl font-extrabold">{await platformName()}</p>
+            <p className="wide text-2xl font-extrabold">{await platformName()}</p>
             {look.tagline && <p className="mt-1 text-lg text-on-night-soft">{look.tagline}</p>}
             {seller && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-on-night-soft">{seller.name}{'\n'}{seller.address}</p>}
           </div>
           <ul>
             {seller?.phone && <li><a className={link} href={`tel:${seller.phone}`}>{seller.phone}</a></li>}
             {seller?.email && <li><a className={link} href={`mailto:${seller.email}`}>{seller.email}</a></li>}
-            <li><Link className={link} href="/dealers">{t('dealers.find')}</Link></li>
-            <li><Link className={link} href="/professionals">{t('pros.title')}</Link></li>
-            <li><Link className={link} href="/#business">{t('market.forBusiness')}</Link></li>
-            <li><Link className={link} href="/pricing">{t('market.pricing')}</Link></li>
-            <li><Link className={link} href={account ?? '/signup'} prefetch={false}>{t(account ? 'site.account' : 'market.mine')}</Link></li>
+            <li><Link prefetch={false} className={link} href="/dealers">{t('dealers.find')}</Link></li>
+            <li><Link prefetch={false} className={link} href="/professionals">{t('pros.title')}</Link></li>
+            <li><Link prefetch={false} className={link} href="/#business">{t('market.forBusiness')}</Link></li>
+            <li><Link prefetch={false} className={link} href="/pricing">{t('market.pricing')}</Link></li>
+            <li><Link prefetch={false} className={link} href={account ?? '/signup'}>{t(account ? 'site.account' : 'market.mine')}</Link></li>
           </ul>
-          <ul>{POLICIES.platform.map((p) => <li key={p}><Link className={link} href={policyPath(p)}>{t(`policy.${p}`)}</Link></li>)}</ul>
+          <ul>{POLICIES.platform.map((p) => <li key={p}><Link prefetch={false} className={link} href={policyPath(p)}>{t(`policy.${p}`)}</Link></li>)}</ul>
         </div>
       </footer>
     </div>

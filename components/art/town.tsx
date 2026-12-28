@@ -15,6 +15,7 @@ type Net = { saveData?: boolean; effectiveType?: string }
 /** A weak phone, or one that saves data, gets the drawing made of plain boxes. */
 const strong = () => {
   const n = navigator as Navigator & { deviceMemory?: number; connection?: Net }
+  if (matchMedia('(pointer: coarse)').matches && navigator.hardwareConcurrency <= 4) return false
   return !(n.connection?.saveData || /2g|3g/.test(n.connection?.effectiveType ?? '') || (n.deviceMemory ?? 8) <= 2)
 }
 
@@ -22,7 +23,7 @@ const strong = () => {
  * A 3D town that builds itself behind the first words of a home page. The dealer's own listings stand in it, lit; the search lights the kind the visitor picks.
  * The 3D library arrives after the page can be used. Where a building stands says nothing about where the property is.
  */
-export function Town({ items, words, backed, className }: { items: CityItem[]; words?: Words; /** Something is drawn behind it already, so a weak phone needs no boxes. */ backed?: boolean; className?: string }) {
+export function Town({ items, words, backed, wideOnly, className }: { items: CityItem[]; words?: Words; /** Something is drawn behind it already, so a weak phone needs no boxes. */ backed?: boolean; /** For screens opened many times a day: 3D only where there is room for it. */ wideOnly?: boolean; className?: string }) {
   const host = useRef<HTMLDivElement>(null)
   const town = useRef<Running | null>(null)
   const tags = useRef<(HTMLDivElement | null)[]>([])
@@ -32,12 +33,17 @@ export function Town({ items, words, backed, className }: { items: CityItem[]; w
   const kinds = items.map((x) => x.key + x.type).join()
 
   useEffect(() => {
-    const el = host.current!
+    // A phone that got the plain drawing has no place for the town, also when the page brings in new listings.
+    const el = host.current
+    if (!el) return
     let gone = false
     const flat = () => { if (!gone) { town.current?.dispose(); town.current = null; setKind('boxes') } }
     const focus = () => { const g = townFocus.get(); town.current?.focus(g && ((x: PropertyType) => (GROUPS[g] as readonly PropertyType[]).includes(x))) }
     const start = async () => {
-      if (!strong()) return flat()
+      if (!strong() || (wideOnly && !matchMedia('(min-width: 1024px)').matches)) return flat()
+      // Everything the page needs comes first.
+      if (document.readyState !== 'complete') await new Promise((done) => addEventListener('load', done, { once: true }))
+      if (gone) return
       try {
         const { startTown } = await import('./town-scene')
         // Building it waits for a quiet moment, so the page answers taps first.

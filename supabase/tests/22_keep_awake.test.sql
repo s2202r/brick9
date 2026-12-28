@@ -1,0 +1,14 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+select is((select count(*)::int from cron.job where jobname = 'keep-awake'), 1, 'the server is kept awake by the clock');
+select ok(not has_function_privilege('authenticated', 'private.keep_awake()', 'execute'), 'nobody else calls it');
+delete from vault.secrets where name = 'sender_url';
+delete from net.http_request_queue;
+select private.keep_awake();
+select is((select count(*)::int from net.http_request_queue), 0, 'without an address it opens nothing');
+select vault.create_secret('https://platform.example/api/hooks/send-messages', 'sender_url');
+select private.keep_awake();
+select is((select array_agg(url || ' ' || method order by url) from net.http_request_queue), array['https://platform.example/ GET'], 'it opens the first page, and no address that exists only for tests');
+select * from finish();
+rollback;

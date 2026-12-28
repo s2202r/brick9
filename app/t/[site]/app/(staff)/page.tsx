@@ -2,6 +2,7 @@ import { BellRing, Eye, Globe, Inbox, LandPlot, MapPinned, Phone, Plus, UserPlus
 import Link from 'next/link'
 import { z } from 'zod'
 import { Air } from '@/components/art/scene'
+import { Skyline } from '@/components/art/skyline'
 import { Town } from '@/components/art/town'
 import { ActionForm, SubmitButton } from '@/components/forms/action-form'
 import { SetupCard } from '@/components/away/setup-card'
@@ -74,8 +75,9 @@ export default async function Today({ params }: { params: Promise<{ site: string
     <>
       <LiveRefresh />
       {/* The day at a glance, beside what is on the website right now. */}
-      <Air part="home" className="wide-page card lit sky relative isolate mb-6 flex min-h-[38rem] flex-col overflow-hidden rounded-xl text-on-night lg:mb-8 lg:min-h-[29rem] lg:justify-center">
-        <Town items={models.length > 0 ? models : EMPTY_CITY} words={models.length > 0 ? { label: t('city.label'), pause: t('city.pause'), play: t('city.play') } : undefined} className="absolute inset-0" />
+      <Air part="home" className="wide-page card lit sky relative isolate mb-6 flex min-h-[24rem] flex-col overflow-hidden rounded-xl text-on-night lg:mb-8 lg:min-h-[29rem] lg:justify-center">
+        <Skyline name={site.name} part="home" className="town-wait absolute inset-x-0 bottom-0 h-56 w-full overflow-visible lg:h-80" />
+        <Town wideOnly backed items={models.length > 0 ? models : EMPTY_CITY} words={models.length > 0 ? { label: t('city.label'), pause: t('city.pause'), play: t('city.play') } : undefined} className="absolute inset-0" />
         <div aria-hidden className="sky-veil pointer-events-none absolute inset-0" />
         <div data-town-avoid className="pointer-events-none relative z-10 flex flex-col justify-center p-5 lg:max-w-[27rem] lg:p-9 [&_a]:pointer-events-auto">
           <p className="tnum text-on-night-soft">{showDate(localDate(now, zone), t.lang)}</p>
@@ -85,7 +87,7 @@ export default async function Today({ params }: { params: Promise<{ site: string
             {quick.map(([href, label, Icon], i) => <li key={href}><Link href={href} className={cn('press flex h-full min-h-14 items-center gap-3 rounded-md border px-3.5 leading-tight font-semibold', i === 0 ? 'border-accent bg-accent text-on-accent' : 'border-line-strong bg-surface text-ink')}><Icon className="size-5 shrink-0" aria-hidden />{label}</Link></li>)}
           </ul>
         </div>
-        <div data-town-gap className="pointer-events-none min-h-[15rem] flex-1 lg:absolute lg:inset-0" />
+        <div data-town-gap className="pointer-events-none min-h-[5rem] flex-1 lg:absolute lg:inset-0" />
       </Air>
       <AppCard publicKey={push?.publicKey ?? null} />
       {membership.role === 'owner' && site.status === 'onboarding' && <SetupCard staff={staff} />}

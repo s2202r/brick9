@@ -40,8 +40,8 @@ function untilReadable(colour: string, backgrounds: string[], toward: string, ra
 
 /** The same values as in globals.css. */
 export const GROUND = {
-  light: { ground: '#edf2f4', surface: '#ffffff', ink: '#0d1a1f' },
-  dark: { ground: '#060a0c', surface: '#0e1619', ink: '#eef7f5' },
+  light: { ground: '#f3f7f9', surface: '#ffffff', ink: '#0d1a1f' },
+  dark: { ground: '#08121a', surface: '#0f1d27', ink: '#eef7f5' },
 } as const
 
 export const DEFAULT_ACCENT = '#a53a20'

@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Building2, House, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import { DealerSearch } from '@/components/platform/dealers'
 import { StartLink } from '@/components/platform/start-link'
 import { TrySite } from '@/components/platform/try-site'
 import { PriceCard } from '@/components/platform/price'
+import { Room, Shot } from '@/components/platform/shots'
+import { Skyline } from '@/components/art/skyline'
+import { Air } from '@/components/art/scene'
 import { Hologram } from '@/components/art/hologram'
 import { HeroFrame } from '@/components/public/hero-frame'
 import { Button } from '@/components/ui/button'
@@ -18,11 +21,12 @@ import { cn } from '@/lib/utils'
 
 export const generateMetadata = async (): Promise<Metadata> => { const t = await getT(); return { title: { absolute: `${await platformName()}: ${t('market.headline')}` }, description: t('market.promise') } }
 
+/** The picture above each kind of business. */
+const KIND_ICON = { dealer: House, developer: Building2, service: Wrench } as const
 const parts = ['site', 'quote', 'papers', 'lead', 'visit', 'money', 'review'] as const
 
 export default async function Marketing() {
-  const [t, terms, look, pros] = [await getT(), await platformTerms(), await platformLook(), await professionalDirectory(null)]
-  const start = <Button asChild size="lg"><Link href="/signup">{t('market.start')}<ArrowRight aria-hidden /></Link></Button>
+  const [t, terms, look, pros] = await Promise.all([getT(), platformTerms(), platformLook(), professionalDirectory(null)])
   return (
     <>
       <HeroFrame count={look.slides.length} version={look.version} title={t('market.find')} text={t('market.findText')} model={{ kind: 'town', label: t('city.label'), hint: t('market.cityHint'), pause: t('city.pause'), play: t('city.play'), items: (['project', 'villa', 'shop', 'plot', 'apartment', 'warehouse'] as const).map((x) => ({ key: x, type: x, title: t(`type.${x}`), code: x, frontM: null, depthM: null, sqm: 100 })) }}>
@@ -34,17 +38,18 @@ export default async function Marketing() {
         </p>
       </HeroFrame>
 
-      <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-24">
+      <section className="tint"><div className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-20">
         <h2 className="max-w-[22ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('pros.bandTitle')}</h2>
         <p className="mt-3 max-w-[56ch] text-lg text-ink-soft lg:text-xl">{t('pros.help')}</p>
-        <ul className="mt-7 flex flex-wrap gap-2.5">{pros!.trades.map((x) => <li key={x.slug}><Link href={proPath(x.slug, [])} className="press inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-line bg-surface px-5 text-lg font-semibold">{t.place(x)}{x.n > 0 && <span className="tnum text-ink-soft">{x.n}</span>}</Link></li>)}</ul>
+        <ul className="mt-7 flex flex-wrap gap-2.5 max-sm:-mx-4 max-sm:grid max-sm:grid-flow-col max-sm:grid-rows-3 max-sm:justify-start max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-3 max-sm:[scrollbar-width:none]">{pros!.trades.map((x) => <li key={x.slug}><Link href={proPath(x.slug, [])} className="press inline-flex min-h-12 items-center gap-2 rounded-full border border-line whitespace-nowrap bg-surface px-5 text-lg font-medium shadow-soft transition-colors hover:border-accent hover:text-accent-text">{t.place(x)}{x.n > 0 && <span className="tnum text-ink-soft">{x.n}</span>}</Link></li>)}</ul>
         <p className="mt-5 text-ink-soft">{t('pros.join')} <StartLink kind="service" className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('market.start')}</StartLink></p>
-      </section>
+      </div></section>
 
       <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-8 lg:pt-20">
-        <div className="card flex flex-col items-start gap-6 rounded-xl p-6 lg:flex-row lg:items-center lg:justify-between lg:p-12">
-          <div><h2 className="text-3xl leading-[1.05] font-extrabold lg:text-4xl">{t('market.ownerTitle')}</h2><p className="mt-3 max-w-[60ch] text-lg text-ink-soft">{t('market.ownerText')}</p></div>
-          <Button asChild size="lg" variant="secondary" className="shrink-0 max-sm:w-full"><Link href="/dealers">{t('dealers.find')}<ArrowRight aria-hidden /></Link></Button>
+        <div className="card grid overflow-hidden rounded-xl lg:grid-cols-[1.35fr_1fr]">
+          <div className="flex flex-col items-start justify-center p-6 lg:p-12"><h2 className="text-3xl leading-[1.05] font-extrabold lg:text-4xl">{t('market.ownerTitle')}</h2><p className="mt-3 mb-6 max-w-[56ch] text-lg text-ink-soft">{t('market.ownerText')}</p>
+            <Button asChild size="lg" className="max-sm:w-full"><Link href="/dealers">{t('dealers.find')}<ArrowRight aria-hidden /></Link></Button></div>
+          <div className="stage relative order-first h-52 overflow-hidden lg:order-none lg:h-auto lg:min-h-80"><Hologram type="farmhouse" code="own" className="absolute inset-0 size-full" /></div>
         </div>
       </section>
 
@@ -69,10 +74,13 @@ export default async function Marketing() {
         <h2 className="max-w-[22ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('market.forTitle')}</h2>
         <ul className="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-6">
           {BUSINESS_KINDS.map((k) => (
-            <li key={k} className="card reveal flex flex-col rounded-xl p-6 lg:p-8">
+            <li key={k} className="card lift reveal flex flex-col overflow-hidden rounded-xl">
+              <div className="stage relative h-52 overflow-hidden lg:h-60"><div className="zoom absolute inset-0">{k === 'service' ? <Room className="size-full p-3" /> : <Hologram type={k === 'dealer' ? 'villa' : 'project'} code={k} className="size-full" />}</div></div>
+              <div className="flex flex-1 flex-col p-6 lg:p-8">
               <h3 className="text-2xl leading-tight font-extrabold">{t(`signup.kind.${k}`)}</h3>
               <p className="mt-3 mb-5 text-lg text-ink-soft">{t(`market.for.${k}`)}</p>
               <StartLink kind={k} className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start text-lg font-semibold text-accent-text">{t('market.start')}<span className="sr-only">: {t(`signup.kind.${k}`)}</span><ArrowRight className="size-5" aria-hidden /></StartLink>
+              </div>
             </li>
           ))}
         </ul>
@@ -95,9 +103,9 @@ export default async function Marketing() {
           <h2 className="max-w-[18ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('market.whatTitle')}</h2>
           <div className="mt-8 grid gap-4 lg:mt-14 lg:grid-cols-6 lg:gap-6">
             {parts.map((p, i) => (
-              <div key={p} className={cn('reveal flex flex-col justify-end rounded-xl p-6 lg:min-h-72 lg:p-9', i < 2 || i > 4 ? 'lg:col-span-3' : 'lg:col-span-2', i === 0 ? 'grid-field lit overflow-hidden border bg-night text-on-night' : i === 4 ? 'survey bg-accent text-on-accent' : 'card')}>
-                <h3 className="text-2xl leading-tight font-extrabold lg:text-3xl">{t(`market.${p}`)}</h3>
-                <p className={cn('mt-3 max-w-[52ch] text-lg', i === 0 ? 'text-on-night-soft' : i !== 4 && 'text-ink-soft')}>{t(`market.${p}Help`)}</p>
+              <div key={p} className={cn('card reveal flex flex-col overflow-hidden rounded-xl', i < 2 || i > 4 ? 'lg:col-span-3' : 'lg:col-span-2')}>
+                <div className="tint relative flex items-center overflow-hidden py-6 sm:min-h-60 lg:min-h-72"><Shot of={p} className="w-full" /></div>
+                <div className="p-6 lg:p-8"><h3 className="text-2xl leading-tight font-extrabold">{t(`market.${p}`)}</h3><p className="mt-2.5 max-w-[56ch] text-lg text-ink-soft">{t(`market.${p}Help`)}</p></div>
               </div>
             ))}
           </div>
@@ -105,9 +113,9 @@ export default async function Marketing() {
 
         <section>
           <h2 className="text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('market.howTitle')}</h2>
-          <ol className="mt-8 grid gap-8 lg:mt-14 lg:grid-cols-3 lg:gap-12">
+          <ol className="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-3 lg:gap-6">
             {(['market.step1', 'market.step2', 'market.step3'] as const).map((key, i) => (
-              <li key={key} className="flex gap-5 border-t-2 border-accent pt-5 lg:block"><span aria-hidden className="tnum wide text-5xl leading-none font-extrabold text-accent-text lg:text-8xl">{i + 1}</span><p className="text-xl leading-snug font-medium lg:mt-6 lg:text-2xl">{t(key)}</p></li>
+              <li key={key} className="card reveal flex items-start gap-4 rounded-xl p-6 lg:block lg:p-8"><span aria-hidden className="tnum wide grid size-12 shrink-0 place-items-center rounded-full bg-accent-soft text-2xl font-bold text-accent-text lg:size-14">{i + 1}</span><p className="text-xl leading-snug font-medium lg:mt-6">{t(key)}</p></li>
             ))}
           </ol>
         </section>
@@ -131,12 +139,26 @@ export default async function Marketing() {
               </details>
             ))}
           </div>
-          <p className="mt-6 text-lg">{t('market.languages', { list: LANGUAGES.map((l) => l.name).join(', ') })}</p>
+          <p className="mt-6 text-lg">{t('market.languages', { list: '' }).trim()} <span className="own-letters">{LANGUAGES.map((l) => l.name).join(', ')}</span></p>
         </section>
 
-        <section className="grid-field lit overflow-hidden rounded-xl border bg-night text-on-night">
-          <div className="flex min-h-96 flex-col items-start justify-center gap-7 px-6 py-14 lg:px-14"><h2 className="max-w-[16ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('market.last')}</h2>{start}</div>
-        </section>
+        <Air part="home" className="sky lit relative isolate overflow-hidden rounded-xl border text-on-night">
+          <Skyline name="last" part="home" className="absolute inset-x-0 bottom-0 -z-10 h-44 w-full overflow-visible lg:h-72" />
+          <div className="grid gap-8 px-5 pt-10 pb-36 lg:grid-cols-[1fr_minmax(0,27rem)] lg:items-start lg:gap-14 lg:px-14 lg:pt-16 lg:pb-48">
+            <div>
+              <h2 className="max-w-[16ch] text-4xl leading-[1.05] font-extrabold lg:text-6xl">{t('market.last')}</h2>
+              <p className="mt-4 max-w-[44ch] text-lg text-on-night-soft">{t('market.pricingHelp')}</p>
+              {terms.freeCredits > 0 && <p className="mt-5 inline-block rounded-full bg-success-soft px-4 py-1.5 text-lg font-bold text-success">{t('market.free', { n: terms.freeCredits })}</p>}
+            </div>
+            <ul className="space-y-3">
+              {BUSINESS_KINDS.map((k) => { const Icon = KIND_ICON[k]; return (
+                <li key={k}><StartLink kind={k} className="card press group flex min-h-18 items-center gap-4 rounded-lg p-3.5 pr-5 text-ink">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-md bg-accent-soft text-accent-text"><Icon aria-hidden /></span>
+                  <span className="min-w-0 flex-1 text-lg leading-tight font-semibold">{t(`signup.kind.${k}`)}<span className="mt-0.5 block text-base font-medium text-accent-text">{t('market.start')}</span></span><ArrowRight className="size-5 shrink-0 text-accent-text transition-transform group-hover:translate-x-1" aria-hidden />
+                </StartLink></li>) })}
+            </ul>
+          </div>
+        </Air>
       </div>
     </>
   )

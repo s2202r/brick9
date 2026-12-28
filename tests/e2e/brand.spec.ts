@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import sharp from 'sharp'
-import { A, B, get, open, PLATFORM } from './helpers'
+import { A, B, fastPhone, get, open, PLATFORM } from './helpers'
 
 // These tests dress the same websites, so they take turns.
 test.describe.configure({ mode: 'default' })
@@ -67,6 +67,7 @@ test('an owner sets the tab icon and a photo slider, and only their own site cha
 test('an owner chooses, changes and switches off the 3D view', async ({ browser }) => {
   const owner = await open(browser, 'partner')
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })).newPage()
+  await fastPhone(page)
   const choose = async (name: RegExp, pick?: boolean) => {
     await owner.goto(`${B}/app/settings/brand`)
     await owner.getByRole('radio', { name }).check()

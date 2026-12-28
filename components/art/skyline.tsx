@@ -51,7 +51,7 @@ export function Skyline({ name, part = 'head', place, className }: { name: strin
   const lit = near.filter(([x]) => x > W * 0.7 && x < W * 0.86).toSorted((a, b) => b[2] - a[2])[0] ?? near.at(-3)!
   const rest = near.filter((h) => h !== lit)
   return (
-    <svg aria-hidden viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMax slice" className={cn('skyline', className)}>
+    <svg aria-hidden data-land={kind} data-weather={weather} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMax slice" className={cn('skyline', className)}>
       <defs>
         <pattern id="panes" width="33" height="48" patternUnits="userSpaceOnUse"><path d="M4 6h5v7H4zM15 6h5v7h-5zM26 22h5v7h-5zM4 38h5v7H4zM15 38h5v7h-5z" fill="var(--pane-on)" /><path d="M26 6h5v7h-5zM4 22h5v7H4zM15 22h5v7h-5zM26 38h5v7h-5z" fill="var(--pane-off)" /></pattern>
         <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stopColor="var(--glow)" stopOpacity=".5" /><stop offset="1" stopColor="var(--glow)" stopOpacity="0" /></linearGradient>

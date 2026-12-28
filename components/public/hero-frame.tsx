@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { HeroModel, type HeroProps } from '@/components/art/hero-model'
 import { Air } from '@/components/art/scene'
+import { Skyline } from '@/components/art/skyline'
 import { Town } from '@/components/art/town'
 import { EMPTY_CITY } from '@/lib/domain/property'
 import { cn } from '@/lib/utils'
@@ -23,7 +24,7 @@ export function HeroFrame({ count, version, title, text, model: show, children }
     <>
       <Air part="home" className={cn('sky relative isolate flex flex-col overflow-hidden text-on-night', photos && 'deep', off && !photos ? 'lg:min-h-[30rem]' : 'min-h-[max(33rem,calc(100svh-7.9rem))] lg:min-h-[clamp(36rem,calc(100svh-7.6rem),62rem)]')}>
         {photos && <><HeroSlider count={count} version={version} /><div aria-hidden className="pointer-events-none absolute inset-0 bg-linear-to-b from-night/85 via-night/30 to-night/80 lg:bg-linear-to-r lg:from-night/85 lg:via-night/35 lg:to-transparent" /></>}
-        {!photos && town && model('absolute inset-0')}
+        {!photos && town && <><Skyline name={title} part="home" className="town-wait absolute inset-x-0 bottom-0 h-80 w-full overflow-visible lg:h-[26rem]" />{model('absolute inset-0')}</>}
         {!photos && one && model('absolute inset-x-0 top-32 bottom-60 lg:inset-y-0 lg:right-0 lg:left-auto lg:w-[56%]')}
         {!photos && <div aria-hidden className="sky-veil pointer-events-none absolute inset-0" />}
         <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl px-4 pt-7 sm:pt-12 lg:px-8 lg:pt-20">

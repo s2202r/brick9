@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { hinglish } from '../../playwright.config'
-import { A, B, get, open, PLATFORM } from './helpers'
+import { A, B, fastPhone, get, open, PLATFORM } from './helpers'
 
 const NAME = 'Properties ka 3D sheher'
 const ready = (page: Page) => expect(page.locator('.town[data-ready=true] canvas')).toHaveCount(1, { timeout: 20_000 })
@@ -9,6 +9,7 @@ test('the town turns under the finger, and a tap opens the property', async ({ b
   // A test computer has no graphics card and draws slowly.
   test.setTimeout(60_000)
   const page = await (await browser.newContext({ storageState: hinglish, viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })).newPage()
+  await fastPhone(page)
   await page.goto(`${A}/`)
   await ready(page)
   const town = page.getByRole('group', { name: NAME })
@@ -53,6 +54,7 @@ test('a phone that saves data gets the light drawing, never the 3D library', asy
 
 test('movement can be stopped, and the platform starts with a search for property', async ({ browser }) => {
   const page = await (await browser.newContext({ storageState: hinglish, reducedMotion: 'no-preference' })).newPage()
+  await fastPhone(page)
   await page.goto(PLATFORM)
   await ready(page)
   await page.getByRole('button', { name: 'Hilna rokein' }).click()
@@ -84,6 +86,7 @@ test('somebody sees their own website before signing up, a dealer as well as a c
 })
 
 test('a dealer chooses the land and the weather, one for the home page and one for the other pages', async ({ browser, page, request }) => {
+  await fastPhone(page)
   const owner = await open(browser, 'partner')
   await owner.goto(`${B}/app/settings/brand`)
   const card = owner.locator('form').filter({ hasText: 'Nazara aur mausam' })

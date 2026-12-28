@@ -388,7 +388,7 @@ export function startTown(host: HTMLElement, { items, calm, rest, gap, avoid, on
     fog.near = distance * (weather === 'mist' ? 0.72 : weather === 'rain' ? 0.8 : land === 'city' ? 0.95 : 1.25); fog.far = distance + (land === 'city' ? 115 : 270) * (weather === 'mist' ? 0.45 : weather === 'rain' ? 0.85 : 1)
     fall?.span((height * renderer.getPixelRatio()) / (2 * Math.tan((camera.fov * Math.PI) / 360)))
     walls = avoid.map((e) => e.getBoundingClientRect()).map((r) => ({ l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top }))
-    for (const l of lots) if (l.item.tag) { l.width = l.item.tag.offsetWidth; l.height = l.item.tag.offsetHeight - Math.max(0, 20 + l.lift) }
+    for (const l of lots) if (l.item.tag) { l.width = l.item.tag.offsetWidth; l.height = (l.item.tag.firstElementChild as HTMLElement).offsetHeight }
   }
   const point = new Vector3()
   const nameThem = (time: number) => {

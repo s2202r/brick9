@@ -63,18 +63,18 @@ export default async function PublicLayout({ children, params }: { children: Rea
         <nav aria-label={t('common.menu')} className="hidden border-t border-line lg:block">
           <ul className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-1 px-5">
             {/* The calculators give way when the row is full. They stay in the footer. */}
-            {links.filter((l) => links.length <= 9 || !['/area-converter', '/emi-calculator'].includes(l.href)).map((l) => <li key={l.href}><Link href={l.href} className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold xl:px-3 whitespace-nowrap hover:bg-sunken hover:text-accent-text">{l.label}</Link></li>)}
+            {links.filter((l) => links.length <= 9 || !['/area-converter', '/emi-calculator'].includes(l.href)).map((l) => <li key={l.href}><Link prefetch={l.href === '/plots' ? undefined : false} href={l.href} className="inline-flex min-h-11 items-center rounded-md px-2 font-semibold xl:px-3 whitespace-nowrap hover:bg-sunken hover:text-accent-text">{l.label}</Link></li>)}
           </ul>
         </nav>
         {!signedIn && <InstallNotice icon={`/app-icon/192?v=${info.assetVersion}`} />}
       </header>
       <CatchInstall />
       <main id="main">{children}</main>
-      <footer className="print:hidden dusk mt-20 bg-night text-on-night">
-        <div className="sky relative h-24 overflow-hidden lg:h-44"><Skyline name={site.name} className="absolute inset-0 size-full" /></div>
-        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-14 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-20">
+      <footer className="print:hidden dusk mt-16 bg-night text-on-night">
+        <div className="sky relative h-20 overflow-hidden lg:h-36"><Skyline name={site.name} className="absolute inset-0 size-full" /></div>
+        <div className="mx-auto grid max-w-7xl gap-x-12 gap-y-8 px-4 py-10 lg:grid-cols-[1.6fr_1fr_1fr] lg:px-8 lg:py-14">
           <div>
-            <p className="wide text-3xl leading-tight font-extrabold">{site.name}</p>
+            <p className="wide text-2xl leading-tight font-extrabold">{site.name}</p>
             {site.tagline && <p className="mt-1 text-lg text-on-night-soft">{site.tagline}</p>}
             {info.legalName && <p className="mt-2 text-on-night-soft">{info.legalName}</p>}
             {info.address && <p className="mt-1 max-w-[40ch] whitespace-pre-line text-on-night-soft">{info.address}</p>}
@@ -84,11 +84,11 @@ export default async function PublicLayout({ children, params }: { children: Rea
           <ul>
             {site.contactPhone && <li><a className={link} href={`tel:${site.contactPhone}`}>{t('home.call')}: {site.contactPhone}</a></li>}
             {info.email && <li><a className={link} href={`mailto:${info.email}`}>{info.email}</a></li>}
-            {links.map((l) => <li key={l.href}><Link className={link} href={l.href}>{l.label}</Link></li>)}
+            {links.map((l) => <li key={l.href}><Link prefetch={false} className={link} href={l.href}>{l.label}</Link></li>)}
           </ul>
           <ul>
-            {POLICIES.site.map((p) => <li key={p}><Link className={link} href={policyPath(p)}>{t(`policy.${p}`)}</Link></li>)}
-            <li><Link className={link} href="/app" prefetch={false}>{account}</Link></li>
+            {POLICIES.site.map((p) => <li key={p}><Link prefetch={false} className={link} href={policyPath(p)}>{t(`policy.${p}`)}</Link></li>)}
+            <li><Link prefetch={false} className={link} href="/app">{account}</Link></li>
           </ul>
         </div>
       </footer>

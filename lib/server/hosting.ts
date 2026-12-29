@@ -9,7 +9,7 @@ export interface DomainHost {
   /** Asks for a hostname. Sending visitors on to the main one is done by proxy.ts, not by the host. */
   add(host: string): Promise<{ ok: true; apex: string } | { ok: false; reason: 'taken' | 'invalid' }>
   check(host: string): Promise<DomainReport & { apex: string }>
-  /** Whether a name leads here, and the CNAME value that would make it. The name need not be added first. */
+  /** Whether a name leads here, and the CNAME value that would make it. The name must be added first. */
   dns(host: string): Promise<{ ok: boolean; cname: string | null }>
   remove(host: string): Promise<void>
 }

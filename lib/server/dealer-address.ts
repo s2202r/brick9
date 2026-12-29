@@ -33,9 +33,17 @@ export async function connectAddress(tenant: string, host: string): Promise<bool
   return problem === null
 }
 
-/** Whether any name under this domain reaches us, and the one DNS line that makes it so. A name nobody asked for before is tried, because a missing answer is remembered for a while. */
+/** Whether any name under this domain reaches us, and the one DNS line that makes it so. A name nobody asked for before is tried, because a missing answer is remembered for a while.
+ *  It is added for a moment, as a dealer's would be: a key that opens only this project gets "not found" for any other name. */
 export async function anyNameWorks(provider: DomainHost, host: string): Promise<{ ok: boolean; record: DnsRecord | null }> {
   const base = bareName(host)
-  const [{ apex }, dns] = await Promise.all([provider.check(host), provider.dns(`check-${randomBytes(5).toString('hex')}.${base}`)])
-  return { ok: dns.ok, record: dns.cname ? { type: 'CNAME', name: recordName(`*.${base}`, apex), value: dns.cname } : null }
+  const trial = `check-${randomBytes(5).toString('hex')}.${base}`
+  const added = await provider.add(trial)
+  if (!added.ok) throw new Error(`Hosting provider: the trial name was refused as ${added.reason}`)
+  try {
+    const dns = await provider.dns(trial)
+    return { ok: dns.ok, record: dns.cname ? { type: 'CNAME', name: recordName(`*.${base}`, added.apex), value: dns.cname } : null }
+  } finally {
+    await provider.remove(trial).catch((failure) => console.error('Trial name not removed', trial, failure))
+  }
 }

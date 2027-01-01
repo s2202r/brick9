@@ -12,7 +12,8 @@ export async function allowed(kind: string, value: string, limit: number, second
   return data
 }
 
+/** Vercel and our Caddy both write x-forwarded-for themselves. Caddy passes x-real-ip on as the visitor sent it, so that one is not believed. */
 export async function clientAddress(): Promise<string> {
   const h = await headers()
-  return h.get('x-real-ip') ?? h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
+  return h.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
 }

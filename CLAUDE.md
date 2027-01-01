@@ -8,6 +8,7 @@ Multi-tenant, white-label property sales platform for Indian plot dealers. Each 
 - `docs/SETUP.md`: running it locally and on a test site, with sample logins
 - `docs/WHATSAPP.md`: message templates and connecting a number
 - `docs/GO-LIVE.md`: what must be done before real dealers use it
+- `deploy/`: the shared VPS (`deploy/README.md`): container, script and Caddy routes. Data stays in Supabase there too
 
 **Status:** all five phases are built and approved by the user. It is not live: `docs/GO-LIVE.md` lists what is missing. Razorpay stays in test mode until the user says otherwise.
 

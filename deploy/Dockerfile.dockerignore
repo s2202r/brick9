@@ -1,0 +1,15 @@
+# Read by BuildKit because it stands beside the Dockerfile.
+.git
+.env*
+**/node_modules
+.next
+.vercel
+deploy
+docs
+supabase
+test-results
+playwright-report
+coverage
+scripts
+*.tsbuildinfo
+*.md

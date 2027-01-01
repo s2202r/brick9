@@ -1,0 +1,44 @@
+name: brick9
+
+# Paths are relative to --project-directory (/opt/apps/brick9 on the VPS).
+# build.context is written in full: Compose v5 reads a relative one from the
+# project directory too, not from this file, and would look in /opt/apps.
+# Do not run this file by hand: deploy/deploy.sh gives the right flags.
+
+services:
+  brick9-api:
+    build:
+      context: /opt/apps/brick9/repo
+      dockerfile: deploy/Dockerfile
+    image: brick9-api:local
+    container_name: brick9-api
+    restart: unless-stopped
+    init: true             # passes on the stop signal, so a deploy does not wait
+    env_file:
+      - .env               # /opt/apps/brick9/.env
+    environment:
+      PORT: "3000"         # fixed: the health check and the Caddy route use it
+    networks:
+      - infra
+    mem_limit: 512m        # measured: about 280 MB with 20 visitors at once
+    cpus: "1.0"
+    volumes:
+      # Key files, if the app ever needs one. Today it has none.
+      - ./secrets:/app/secrets:ro
+    healthcheck:
+      # The app answers only to host names it knows, so the check has to say which one it means.
+      test: ["CMD-SHELL", "wget -qO- --header \"Host: $$PLATFORM_HOST\" http://127.0.0.1:3000/robots.txt >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:               # at most 50 MB
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+networks:
+  infra:
+    external: true         # the shared one; never create another
+    name: infra

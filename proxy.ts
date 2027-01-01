@@ -61,6 +61,8 @@ export async function proxy(request: NextRequest) {
   const rawHost = cleanHost(request.headers.get('host'))
   const host = rawHost && (hostAliases().get(rawHost) ?? rawHost)
   if (!host) return missing()
+  // On a server of our own, Next.js asks itself for the page after an action that redirects, always as "localhost". Without an answer the browser opens the page at the right address.
+  if (host === 'localhost' && platformHost() !== host) return new NextResponse(null, { status: 404 })
   // Internal routes exist only as rewrite targets.
   if (/^\/(t|platform|site-not-found)(\/|$)/.test(pathname)) return missing()
 

@@ -14,6 +14,13 @@ export function readDomain(input: string): string | null {
 /** The other half of a pair: the bare name for www, and www for the bare name. Other subdomains stand alone. */
 export const twinOf = (host: string, apex: string) => (host === apex ? `www.${apex}` : host === `www.${apex}` ? apex : null)
 
+/** The name that was bought: example.in for plots.example.in, example.co.in for www.example.co.in. Countries sell names under these second parts. */
+export function apexOf(host: string): string {
+  const parts = host.split('.')
+  const two = /^[a-z]{2}$/.test(parts.at(-1)!) && /^(co|com|net|org|firm|gen|ind|info|biz|ltd|plc|me|ac|edu|res|gov|nic)$/.test(parts.at(-2) ?? '')
+  return parts.slice(two ? -3 : -2).join('.')
+}
+
 /** DNS panels want the part before the domain, and "@" for the domain itself. */
 export function recordName(full: string, apex: string): string {
   const name = full.toLowerCase().replace(/\.$/, '')

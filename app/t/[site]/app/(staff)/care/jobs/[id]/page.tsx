@@ -24,6 +24,7 @@ import { platformTerms } from '@/lib/server/public'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
+import { fileLink } from '@/lib/server/files'
 
 export const generateMetadata = pageTitle('nav.care')
 
@@ -63,7 +64,7 @@ export default async function CareJob({ params }: { params: Promise<{ site: stri
   const old = kind === 'work' ? [] : (last.data?.care_photos ?? [])
   const paths = [...photos.data!, ...old].map((x) => x.path)
   const signed = paths.length > 0 ? (await db.storage.from('care').createSignedUrls(paths, 600)).data ?? [] : []
-  const urls = new Map(signed.map((s) => [s.path, s.signedUrl]))
+  const urls = new Map(signed.map((s) => [s.path, fileLink(s.signedUrl)]))
   const seen = (rows: { id: string; spot: string; path: string; created_at: string }[]) => rows.map((x) => ({ id: x.id, spot: x.spot, at: x.created_at, url: urls.get(x.path) ?? '' }))
   const [now, before] = [seen(photos.data!), seen(old)]
   const names = new Map(team.data!.map((m) => [m.id, m.display_name]))

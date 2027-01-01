@@ -8,7 +8,7 @@ Multi-tenant, white-label property sales platform for Indian plot dealers. Each 
 - `docs/SETUP.md`: running it locally and on a test site, with sample logins
 - `docs/WHATSAPP.md`: message templates and connecting a number
 - `docs/GO-LIVE.md`: what must be done before real dealers use it
-- `deploy/`: the shared VPS (`deploy/README.md`): container, script and Caddy routes. Data stays in Supabase there too
+- `deploy/`: the shared VPS (`deploy/README.md`): the app with its own small Supabase beside it, move, backup and restore. `deploy.sh` applies new migrations there
 
 **Status:** all five phases are built and approved by the user. It is not live: `docs/GO-LIVE.md` lists what is missing. Razorpay stays in test mode until the user says otherwise.
 
@@ -63,7 +63,7 @@ Check current official docs before using an API you are unsure of.
 - `lib/server/supabase.ts`: `sessionClient` obeys RLS. `serviceClient` skips it and is only for the database functions that `login.ts`, `buyer.ts`, `buyer-actions.ts`, `public.ts`, `limits.ts`, `booking.ts`, `booking-actions.ts`, `domain-actions.ts`, `integrations.ts`, `sender.ts`, `privacy-public.ts`, `signup.ts`, `account.ts`, `abuse.ts`, `enquiry-public.ts`, `care-public.ts`, `care-public-actions.ts`, `customer-public.ts`, `customer-public-actions.ts`, `platform-admin.ts`, `platform-address.ts`, `dealer-address.ts` and the routes in `app/api/hooks` call
 - Public pages read only through `lib/server/public.ts`. It caches per tenant for 60 seconds; staff actions clear it with `revalidatePath('/', 'layout')`
 - The platform's own name and addresses: the admin sets them in `/admin/address` (`platform_settings` key `name`, table `platform_domains`), read by `lib/server/platform.ts`. `PLATFORM_HOST` always keeps working and keeps `/admin` open; webhooks stay on it. New dealers' free addresses follow `dealerPattern()` in `lib/server/dealer-address.ts`: under the first address, or under the platform's own domain once the admin added a `*` DNS line; each name is then added at the hosting provider, and a problem is noted in `tenant_domains.error_code`. An older dealer moves in `/app/settings/domain` (`moveAddress`): `tenant_domains.moved_to` on the old address sends visitors on, but only while the new one works. Visitors are sent to the main address with a 307, never a 308
-- `lib/server/hosting.ts` connects domains (Vercel). The admin saves the token in `/admin/integrations` (kind `hosting`); `HOSTING_TOKEN` is the older way. `HOSTING_API_URL` points tests at `tests/e2e/hosting-mock.mjs`
+- `lib/server/hosting.ts` connects domains: on a server of our own (`SERVER_IP`) the dealer points an A line here and Caddy asks `app/api/hooks/certificate` before it gets a certificate; otherwise through Vercel, as follows. The admin saves the token in `/admin/integrations` (kind `hosting`); `HOSTING_TOKEN` is the older way. `HOSTING_API_URL` points tests at `tests/e2e/hosting-mock.mjs`
 - Client components under `components/public` may use only the word groups in `PUBLIC_GROUPS` (`lib/i18n/index.ts`), to keep public pages light
 - Words: `getT()` on the server, `useT()` in client components, `t.place(row)` for place names. Languages are listed in `lib/i18n/index.ts`; a team member's choice is `memberships.lang` and becomes the `lang` cookie at login; every new key goes into every file in `messages/`, and a unit test checks this. The OTP message is never translated
 - Database errors are short codes (`last_owner`); add `error.<code>` to `messages/` to give one a sentence
@@ -111,7 +111,7 @@ Check current official docs before using an API you are unsure of.
 - `TypePicture` stands beside a form and follows the kind of property picked in it. `Tilt` (one listener per layout) turns cards with `lift` towards the mouse
 - The header of both websites is `components/public/site-header.tsx`: a floating bar; `under-head` lets the first part of a page begin below it. Its menu, and the sheet on phones, show `NavTiles` (`nav-tiles.tsx`), which also says which model stands for which page (`TitleModel` puts it beside page titles)
 - The look: `components/art/city.tsx` (3D city of listings) draws with CSS and SVG only. `--sky` and `--sky-low` paint the sky of the page and of the town. Light and dark come from the phone or from `ModeButton` (cookie `mode`, `data-mode` on `<html>`); `.deep` is a band that is dark in both. Colours are in `app/globals.css` and `lib/domain/theme.ts`; change both together
-- Files are private and go through `lib/server/images.ts`, which drops photo location data. Paths start with `<tenant>/<plot>/`
+- Files are private and go through `lib/server/images.ts`, which drops photo location data. Every signed link for a browser goes through `fileLink` or `openFile` (`lib/server/files.ts`): on our own server storage has no public address, and `proxy.ts` hands the file out. Paths start with `<tenant>/<plot>/`
 - Phone numbers reach a screen only through `reveal_phone`, or RLS on `lead_contacts`. Lists show `phone_last3`
 
 ## UI rules

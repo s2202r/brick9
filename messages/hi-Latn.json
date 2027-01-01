@@ -934,7 +934,7 @@
   "domain.status.verified": "DNS sahi hai",
   "domain.status.live": "Chalu hai",
   "domain.status.error": "Dikkat hai",
-  "domain.steps": "Jahan se domain khareeda hai, wahan login karein, \"DNS\" kholein aur yeh lines jodein. Usi naam ki purani A ya CNAME line hata dein. Phir \"Abhi check karein\" dabayein.",
+  "domain.steps": "Jahan se domain khareeda hai, wahan login karein, \"DNS\" kholein aur yeh lines jodein. Usi naam ki purani A, AAAA ya CNAME line hata dein. Phir \"Abhi check karein\" dabayein.",
   "domain.type": "Type",
   "domain.name": "Name",
   "domain.value": "Value",

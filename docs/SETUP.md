@@ -48,6 +48,8 @@ Pushing does not deploy (`git.deploymentEnabled` in `vercel.json`), because Verc
 
 Use a separate Supabase project for testing, never the one real tenants will use.
 
+(For our own server, where database and app run side by side, see `deploy/README.md` instead.)
+
 **1. Supabase project** (Mumbai region)
 
 1. Link it and send the schema:

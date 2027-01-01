@@ -2,7 +2,7 @@ import 'server-only'
 import { cache } from 'react'
 import { z } from 'zod'
 import { EMAIL_PROVIDERS, reasonOf, SMS_PROVIDERS, type Call, type Config } from '@/lib/domain/providers'
-import { isLive, whatsappFromEnv } from './env'
+import { isLive, whatsappFromEnv, supabaseSendsEmail } from './env'
 import { platformName } from './platform'
 import { translatorIn } from './lang'
 import { serviceClient } from './supabase'
@@ -76,10 +76,11 @@ export async function sendCodeByEmail(email: string, code: string): Promise<void
 }
 
 export type Ways = { first: 'phone' | 'email'; both: boolean }
-/** Email first until SMS is connected. After that the phone, with email beside it if that works too. */
+/** Email first until SMS is connected. After that the phone, with email beside it if that works too. Where no email can be sent at all, the phone: numbers with a fixed code still log in. */
 export const loginWays = cache(async (): Promise<Ways> => {
   const { data, error } = await serviceClient().rpc('active_integrations')
   if (error) throw new Error(error.message)
   const [sms, email] = [data.includes('sms') || (process.env.SMS_PROVIDER === 'console' && !isLive()), data.includes('email')]
-  return { first: sms ? 'phone' : 'email', both: !sms || email || !isLive() }
+  const byEmail = email || supabaseSendsEmail()
+  return { first: sms || !byEmail ? 'phone' : 'email', both: byEmail && (!sms || email || !isLive()) }
 })

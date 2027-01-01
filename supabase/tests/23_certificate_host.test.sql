@@ -1,0 +1,14 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+select no_plan();
+select is(public.certificate_host('namuna.preview.localhost'), 'open', 'a free address may have a certificate');
+select is(public.certificate_host('nobody.example'), null, 'a name nobody claimed may not');
+insert into public.tenant_domains (tenant_id, hostname, kind, status) values ('50000000-0000-4000-8000-00000000000a', 'www.new.example', 'custom', 'waiting_dns');
+select is(public.certificate_host('www.new.example'), 'waiting', 'a claimed name waits for its DNS');
+update public.tenant_domains set status = 'verified' where hostname = 'www.new.example';
+select is(public.certificate_host('www.new.example'), 'open', 'and is open once the DNS was seen');
+insert into public.platform_domains (hostname, status) values ('platform.example', 'live');
+select is(public.certificate_host('platform.example'), 'open', 'so is the platform''s own address');
+select ok(not has_function_privilege('anon', 'public.certificate_host(text)', 'execute') and not has_function_privilege('authenticated', 'public.certificate_host(text)', 'execute'), 'only the server asks');
+select * from finish();
+rollback;

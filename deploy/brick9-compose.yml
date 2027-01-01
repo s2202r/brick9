@@ -1,30 +1,60 @@
 name: brick9
 
-# Paths are relative to --project-directory (/opt/apps/brick9 on the VPS).
-# build.context is written in full: Compose v5 reads a relative one from the
-# project directory too, not from this file, and would look in /opt/apps.
+# The app and its database. Paths are relative to --project-directory
+# (/opt/apps/brick9 on the VPS). build.context is written in full: Compose v5
+# reads a relative one from the project directory too, not from this file.
+#
 # Do not run this file by hand: deploy/deploy.sh gives the right flags.
+# ${NAME} comes from generated.env (made by deploy.sh) and .env (yours).
+#
+# Only brick9-api is on the shared network "infra", where Caddy finds it. The
+# database and its services are on a network of their own, so no other app on
+# this VPS can reach them, and no port is open to the outside.
+#
+# The app is built on Supabase, whose database needs extensions and roles that
+# the shared infra-postgres does not have. These are Supabase's own images,
+# without the heavy parts the app does not use (Studio, Realtime, Kong, logs).
+
+x-common: &common
+  restart: unless-stopped
+  networks: [private]
+  logging:                 # at most 50 MB each
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
 
 services:
   brick9-api:
+    <<: *common
     build:
       context: /opt/apps/brick9/repo
       dockerfile: deploy/Dockerfile
     image: brick9-api:local
     container_name: brick9-api
-    restart: unless-stopped
     init: true             # passes on the stop signal, so a deploy does not wait
     env_file:
       - .env               # /opt/apps/brick9/.env
     environment:
       PORT: "3000"         # fixed: the health check and the Caddy route use it
+      PLATFORM_HOST: ${PLATFORM_HOST}
+      SERVER_IP: ${SERVER_IP}
+      # Values in .env win, so the app can still read a hosted Supabase project while the data is being moved.
+      SUPABASE_URL: ${SUPABASE_URL:-http://brick9-gateway:8000}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-${ANON_KEY}}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:-${SERVICE_KEY}}
+      JOB_SECRET: ${JOB_SECRET:-${GEN_JOB_SECRET}}
+      SEND_SMS_HOOK_SECRET: ${SEND_SMS_HOOK_SECRET:-${GEN_SMS_HOOK_SECRET}}
+      PUSH_PUBLIC_KEY: ${PUSH_PUBLIC_KEY:-${GEN_PUSH_PUBLIC_KEY}}
+      PUSH_PRIVATE_KEY: ${PUSH_PRIVATE_KEY:-${GEN_PUSH_PRIVATE_KEY}}
+      PUSH_CONTACT: ${PUSH_CONTACT:-https://${PLATFORM_HOST}}
     networks:
-      - infra
+      infra:
+      private:
+        # The login service calls its SMS hook without https only under this name.
+        aliases: [host.docker.internal]
     mem_limit: 512m        # measured: about 280 MB with 20 visitors at once
     cpus: "1.0"
-    volumes:
-      # Key files, if the app ever needs one. Today it has none.
-      - ./secrets:/app/secrets:ro
     healthcheck:
       # The app answers only to host names it knows, so the check has to say which one it means.
       test: ["CMD-SHELL", "wget -qO- --header \"Host: $$PLATFORM_HOST\" http://127.0.0.1:3000/robots.txt >/dev/null || exit 1"]
@@ -32,13 +62,165 @@ services:
       timeout: 5s
       retries: 3
       start_period: 20s
-    logging:               # at most 50 MB
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "5"
+
+  brick9-db:
+    <<: *common
+    image: supabase/postgres:17.12.0.012
+    container_name: brick9-db
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_HOST: /var/run/postgresql
+    volumes:
+      - ./data/db:/var/lib/postgresql/data
+      # Opens the vault in which the admin's keys lie. Without this file they are lost.
+      - ./data/vault.key:/etc/postgresql-custom/pgsodium_root.key:ro
+      - ./repo/deploy/db/passwords.sh:/docker-entrypoint-initdb.d/zz-passwords.sh:ro
+      - ./repo/deploy/db/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    mem_limit: 1g
+    shm_size: 128m
+    cpus: "1.0"
+    stop_grace_period: 1m
+    healthcheck:
+      # Over the network address, which answers only when the first set-up is over.
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 60s
+
+  brick9-auth:
+    <<: *common
+    image: supabase/gotrue:v2.200.0
+    container_name: brick9-auth
+    depends_on:
+      brick9-db: { condition: service_healthy }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: https://${PLATFORM_HOST}
+      GOTRUE_SITE_URL: https://${PLATFORM_HOST}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgresql://supabase_auth_admin:${DB_PASSWORD}@brick9-db:5432/postgres
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_KEYS: ${AUTH_JWT_KEYS}
+      GOTRUE_JWT_VALIDMETHODS: HS256,ES256
+      GOTRUE_JWT_EXP: "3600"
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: "10"
+      # Codes by phone. The app sends them; the provider's name is only there because one must be.
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "true"
+      GOTRUE_SMS_AUTOCONFIRM: "false"
+      GOTRUE_SMS_OTP_LENGTH: "6"
+      GOTRUE_SMS_OTP_EXP: "600"
+      GOTRUE_SMS_MAX_FREQUENCY: 5s
+      GOTRUE_SMS_PROVIDER: twilio
+      GOTRUE_SMS_TWILIO_ACCOUNT_SID: unused
+      GOTRUE_SMS_TWILIO_AUTH_TOKEN: unused
+      GOTRUE_SMS_TWILIO_MESSAGE_SERVICE_SID: unused
+      GOTRUE_SMS_TEST_OTP: ${LOGIN_TEST_NUMBERS:-}
+      GOTRUE_HOOK_SEND_SMS_ENABLED: "true"
+      GOTRUE_HOOK_SEND_SMS_URI: http://host.docker.internal:3000/api/hooks/send-sms
+      GOTRUE_HOOK_SEND_SMS_SECRETS: ${SEND_SMS_HOOK_SECRET:-${GEN_SMS_HOOK_SECRET}}
+      # Nobody has a password here, so nobody may log in with one.
+      GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_ENABLED: "true"
+      GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_URI: pg-functions://postgres/public/refuse_password_login
+      # Codes by email. With an email key saved in /admin/integrations the app sends them itself.
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_SECURE_EMAIL_CHANGE_ENABLED: "true"
+      GOTRUE_MAILER_OTP_LENGTH: "6"
+      GOTRUE_MAILER_OTP_EXP: "600"
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Your login code
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Your login code
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://brick9-gateway:8000/email/code.html
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://brick9-gateway:8000/email/code.html
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-}
+      GOTRUE_SMTP_SENDER_NAME: ${PLATFORM_NAME:-}
+      GOTRUE_SMTP_MAX_FREQUENCY: 1s
+      # Everybody reaches this service from the app's one address, and the app counts by visitor itself.
+      GOTRUE_RATE_LIMIT_OTP: "3000"
+      GOTRUE_RATE_LIMIT_VERIFY: "3000"
+      GOTRUE_RATE_LIMIT_TOKEN_REFRESH: "10000"
+      GOTRUE_RATE_LIMIT_SMS_SENT: "1000"
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: "1000"
+    mem_limit: 128m
+    cpus: "0.5"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --tries=1 --spider http://127.0.0.1:9999/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  brick9-rest:
+    <<: *common
+    image: postgrest/postgrest:v16.8
+    container_name: brick9-rest
+    depends_on:
+      brick9-db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgresql://authenticator:${DB_PASSWORD}@brick9-db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: "1000"
+      PGRST_JWT_SECRET: ${JWT_JWKS}
+    mem_limit: 128m
+    cpus: "0.5"
+
+  brick9-storage:
+    <<: *common
+    image: supabase/storage-api:v1.112.34
+    container_name: brick9-storage
+    depends_on:
+      brick9-db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://supabase_storage_admin:${DB_PASSWORD}@brick9-db:5432/postgres
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      JWT_JWKS: ${JWT_JWKS}
+      STORAGE_BACKEND: file
+      STORAGE_FILE_BACKEND_PATH: /mnt
+      STORAGE_S3_BUCKET: stub
+      STORAGE_S3_REGION: local
+      TENANT_ID: stub
+      FILE_SIZE_LIMIT: "52428800"
+      UPLOAD_FILE_SIZE_LIMIT: "52428800"
+      UPLOAD_FILE_SIZE_LIMIT_STANDARD: "52428800"
+      UPLOAD_SIGNED_URL_EXPIRATION_TIME: "7200"
+      IMAGE_TRANSFORMATION_ENABLED: "false"
+    volumes:
+      - ./data/files:/mnt  # every photo and paper
+    mem_limit: 384m
+    cpus: "0.5"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --tries=1 --spider http://127.0.0.1:5000/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  brick9-gateway:
+    <<: *common
+    image: nginx:1.29-alpine
+    container_name: brick9-gateway
+    volumes:
+      - ./repo/deploy/db/gateway.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./repo/supabase/templates/code.html:/etc/nginx/code.html:ro
+    mem_limit: 64m
+    cpus: "0.25"
 
 networks:
+  private:
+    name: brick9
   infra:
     external: true         # the shared one; never create another
     name: infra

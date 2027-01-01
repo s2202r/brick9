@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { platformAdmin } from '@/lib/server/access'
+import { openFile } from '@/lib/server/files'
 
 /** Opens the proof of a bank transfer through a link that dies after a minute. */
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -10,5 +11,5 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const { data } = await admin.db.from('bank_transfers').select('proof_path').eq('id', id).maybeSingle()
   if (!data) return missing
   const { data: link } = await admin.db.storage.from('payment-proofs').createSignedUrl(data.proof_path, 60)
-  return link ? NextResponse.redirect(link.signedUrl, 303) : missing
+  return link ? openFile(link.signedUrl) : missing
 }

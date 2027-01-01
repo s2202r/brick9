@@ -2063,6 +2063,9 @@ isOneToOne: false
 "care_place_reason":
 { Args: { "p_job": string,"p_reason": string,"p_tenant": string }; Returns: undefined
                            },
+"certificate_host":
+{ Args: { "p_host": string }; Returns: string
+                           },
 "check_in":
 { Args: { "p_accuracy": number,"p_lat": number,"p_lng": number,"p_plot": string,"p_tenant": string,"p_visit": string }; Returns: Json
                            },

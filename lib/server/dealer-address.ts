@@ -42,7 +42,7 @@ export async function anyNameWorks(provider: DomainHost, host: string): Promise<
   if (!added.ok) throw new Error(`Hosting provider: the trial name was refused as ${added.reason}`)
   try {
     const dns = await provider.dns(trial)
-    return { ok: dns.ok, record: dns.cname ? { type: 'CNAME', name: recordName(`*.${base}`, added.apex), value: dns.cname } : null }
+    return { ok: dns.ok, record: dns.line && { ...dns.line, name: recordName(`*.${base}`, added.apex) } }
   } finally {
     await provider.remove(trial).catch((failure) => console.error('Trial name not removed', trial, failure))
   }

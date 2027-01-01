@@ -10,6 +10,7 @@ import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
+import { fileLink } from '@/lib/server/files'
 
 export const generateMetadata = pageTitle('nav.plots')
 
@@ -32,7 +33,7 @@ export default async function Plots({ params }: { params: Promise<{ site: string
   const soon = new Date(new Date().getTime() + 5 * 86_400_000).toISOString()
   const first = new Map(media.data.toReversed().map((m) => [m.plot_id, m.path]))
   const signed = first.size > 0 ? (await staff.db.storage.from('plot-media').createSignedUrls([...first.values()], 600)).data ?? [] : []
-  const covers = new Map([...first].flatMap(([plot, path]) => { const url = signed.find((x) => x.path === path)?.signedUrl; return url ? [[plot, url] as const] : [] }))
+  const covers = new Map([...first].flatMap(([plot, path]) => { const url = signed.find((x) => x.path === path)?.signedUrl; return url ? [[plot, fileLink(url)] as const] : [] }))
   const add = <Button asChild><Link href="/app/plots/new">{t('plots.add')}</Link></Button>
   return (
     <>

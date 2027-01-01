@@ -5,6 +5,7 @@ import { hostAliases, platformHost, publishableKey, supabaseUrl } from '@/lib/se
 import { platformIdentity, type PlatformIdentity } from '@/lib/server/platform'
 import { resolveHost, type Site } from '@/lib/server/site'
 import { cookieOptions } from '@/lib/server/supabase'
+import { filesInside } from '@/lib/server/files'
 
 const TTL_MS = 15_000
 const OPEN_WHEN_SUSPENDED = /^\/(app|app-icon|media|manifest\.webmanifest|sw\.js|privacy|terms|my-visit|my-property|quote|review|v|report)(\/|$)/
@@ -63,6 +64,10 @@ export async function proxy(request: NextRequest) {
   if (!host) return missing()
   // On a server of our own, Next.js asks itself for the page after an action that redirects, always as "localhost". Without an answer the browser opens the page at the right address.
   if (host === 'localhost' && platformHost() !== host) return new NextResponse(null, { status: 404 })
+  // A private file, opened with the signed link the app gave out a moment ago. Storage checks the signature; nobody's login goes along.
+  if (pathname.startsWith('/storage/v1/object/sign/') && filesInside() && (request.method === 'GET' || request.method === 'HEAD')) {
+    return NextResponse.rewrite(new URL(pathname + search, supabaseUrl()), { request: { headers: new Headers() } })
+  }
   // Internal routes exist only as rewrite targets.
   if (/^\/(t|platform|site-not-found)(\/|$)/.test(pathname)) return missing()
 

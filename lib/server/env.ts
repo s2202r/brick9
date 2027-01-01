@@ -21,6 +21,12 @@ export const serverPlatformName = () => process.env.PLATFORM_NAME ?? ''
 export const hostAliases = () => (isLive() ? new Map<string, string>() : parseHostAliases(process.env.HOST_ALIASES))
 export const designPreviewEnabled = () => !isLive() && (process.env.NODE_ENV !== 'production' || process.env.DESIGN_PREVIEW === '1')
 
+/** This server's public address, when the app runs on a server of its own. Dealers point their domains there. */
+export const serverIp = () => process.env.SERVER_IP || null
+
+/** Whether Supabase sends login emails itself. On a server of our own it has no mail server unless one is named, and then it says "sent" and sends nothing. */
+export const supabaseSendsEmail = () => !serverIp() || !supabaseUrl().startsWith('http://') || !!process.env.SMTP_HOST
+
 /** The hosting provider's project, for connecting tenant domains. The key comes from the admin's screen, or from here. */
 export const hostingFromEnv = () => {
   const project = process.env.HOSTING_PROJECT_ID

@@ -25,6 +25,7 @@ Work from top to bottom. The app is built and tested on a computer with stand-in
 
 ## 4. Accounts
 
+- [ ] Where it runs: on our own VPS with its own database (`deploy/README.md`; then the lines about Supabase's and Vercel's plans, token and limits fall away, and the nightly backup needs `BACKUP_REMOTE`, a copy off the server), or on Supabase and Vercel:
 - [ ] Supabase live project in Mumbai (`brick9.vercel.app` still reads the test database), on a plan with daily backups. Restore one backup once, to know that it works
 - [ ] Vercel project on a paid plan (the free Hobby plan is for non-commercial use), functions in Mumbai (`bom1`), the platform domain and its wildcard `*.platform-domain`
 - [ ] Vercel token limited to that team, for connecting dealers' domains

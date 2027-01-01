@@ -7,6 +7,7 @@ import { normalisePhone } from '@/lib/domain/phone'
 import { normaliseEmail } from '@/lib/domain/providers'
 import { isLang } from '@/lib/i18n'
 import { looksHuman } from './human'
+import { supabaseSendsEmail } from './env'
 import { integration, sendCodeByEmail } from './integrations'
 import { allowed, clientAddress } from './limits'
 import { dropPush } from './notify-actions'
@@ -42,6 +43,7 @@ async function sendCode(who: Who): Promise<ActionState> {
     }
     return null
   }
+  if ('email' in who && !supabaseSendsEmail()) return fail('login.emailNotReady')
   const { error } = await (await sessionClient()).auth.signInWithOtp(who)
   if (!error) return null
   console.error('Code request failed', error.code)

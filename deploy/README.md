@@ -1,25 +1,27 @@
 # brick9 on the shared VPS
 
-Everything about how this app runs on the VPS is in this folder. `./deploy.sh` in `/opt/apps/brick9` pulls the repo and applies it.
+Everything about how this app and its database run on the VPS is in this folder. `./deploy.sh` in `/opt/apps/brick9` pulls the repo and applies it.
 
 | Setting | Value |
 | --- | --- |
-| Address | `9ft.in`, `www.9ft.in` (sends to `9ft.in`), `<dealer>.9ft.in` |
-| Container and port | `brick9-api:3000`, on the external network `infra` |
-| Memory, CPU | `512m`, `1.0` (in `brick9-compose.yml`) |
+| Address | `9ft.in`, `www.9ft.in` (sends to `9ft.in`), `<dealer>.9ft.in`, and every domain a dealer connects |
+| App | `brick9-api:3000`, on the external network `infra`. `512m`, 1 CPU |
+| Database | `brick9-db` (`1g`), `brick9-auth`, `brick9-rest`, `brick9-storage`, `brick9-gateway`, on a network of their own. No port is open |
+| Memory in use | about 350 MB at rest, 600 MB when busy. The limits add up to 2.2 GB |
+| Disk | images about 4.5 GB, then the data |
+| Data | `/opt/apps/brick9/data`, backups in `/opt/backups/brick9_*` |
 | Branch | `claude/happy-pascal-r01b86` (in `bootstrap.sh`, or `BRANCH=... ./deploy.sh`) |
-| Redis | not used. Index 1 is kept for this app |
 
-**The data stays in Supabase.** Login, files, row security, scheduled jobs and key storage are Supabase services, and a plain Postgres does not have them. So the shared Postgres is not used, and its nightly backup does not cover this app: backups are a matter of the Supabase plan. `deploy.sh` can still create a `brick9` user and `brick9_production` database, and does so when `DATABASE_URL` is in `.env`. Leave it out today.
+**Why not the shared `infra-postgres`?** The app is built on Supabase: login, files, row security, jobs inside the database and the vault for the admin's keys. Those need extensions and roles the shared Postgres does not have, and it runs version 16 where this app's data is version 17. So the app brings Supabase's own open-source images, without the heavy parts it does not use. Redis and Caddy stay shared. Crew's backup does not cover this database; `backup.sh` here does.
 
-## Once: set up the VPS
+## Moving in, step by step
 
-**1. Before DNS changes**, while the site still runs on Vercel: a dealer whose address ends in `.vercel.app` can move to `<dealer>.9ft.in` under Menu, Domain. That screen needs Vercel and is closed on this server.
+The site on Vercel keeps running until step 6.
 
-**2. Folder and secrets**
+**1. Folder and settings**
 
 ```bash
-mkdir -p /opt/apps/brick9/{secrets,uploads} && cd /opt/apps/brick9
+mkdir -p /opt/apps/brick9 && cd /opt/apps/brick9
 ```
 
 ```bash
@@ -30,20 +32,33 @@ git clone --depth 1 -b claude/happy-pascal-r01b86 https://github.com/s2202r/bric
 nano .env
 ```
 
-Vercel does not show secrets marked "sensitive" again, so take them from their source:
+`PLATFORM_HOST` and `SERVER_IP` are filled in already. Put your own admin number with its fixed code in `LOGIN_TEST_NUMBERS`, or you cannot log in after the move: no SMS or email company is connected yet. The passwords of the database are made by the script.
 
-| Name | Where |
-| --- | --- |
-| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Supabase, Project Settings, API Keys |
-| `JOB_SECRET` | Supabase SQL editor: `select decrypted_secret from vault.decrypted_secrets where name = 'sender_secret';` |
-| `SEND_SMS_HOOK_SECRET` | Supabase, Authentication, Hooks |
-| `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY` | Your own copy. Without one make a new pair with `npx web-push generate-vapid-keys`; then everybody switches notifications on once more |
-
-**3. First deploy.** It works before DNS points here:
+**2. First deploy.** Works before DNS points here. It makes an empty database and starts everything.
 
 ```bash
 ./deploy.sh
 ```
+
+**3. Move the data.** Three values from the Supabase project `brick9-test`:
+
+| Name | Where |
+| --- | --- |
+| `SOURCE_DB_URL` | **Connect**, **Session pooler** (not Direct, which needs IPv6), with the database password in it. Forgotten: Database, Settings, Reset database password. A `@ : / # ?` in the password must be written as `%40 %3A %2F %23 %3F` |
+| `SOURCE_URL` | Project Settings, Data API: `https://....supabase.co` |
+| `SOURCE_SECRET_KEY` | Project Settings, API Keys, secret key |
+
+```bash
+(umask 077; printf 'SOURCE_DB_URL=\nSOURCE_URL=\nSOURCE_SECRET_KEY=\n' > move.env) && nano move.env
+```
+
+```bash
+repo/deploy/move-from-supabase.sh
+```
+
+It only reads the hosted project, writes here all or nothing, and compares the number of rows and every file. Until DNS changes it can be run again with `--again` to take the newest data; after that never, because it replaces what is here. What moves: all tables, logins, photos, papers and the keys the admin saved. What does not: who is logged in. Everybody logs in once more.
+
+A dealer whose address ends in `.vercel.app` and who has not moved yet gets `<name>.9ft.in`; the script prints it.
 
 **4. Caddy**, in the Crew repo's `deploy/infra/Caddyfile`. Add `on_demand_tls` to the block with `email` that is already at the top:
 
@@ -51,7 +66,7 @@ Vercel does not show secrets marked "sensitive" again, so take them from their s
 {
     email admin@mycrew.co.in
     on_demand_tls {
-        ask http://127.0.0.1:9180/
+        ask http://brick9-api:3000/api/hooks/certificate
     }
 }
 ```
@@ -68,32 +83,19 @@ www.9ft.in {
     redir https://9ft.in{uri} permanent
 }
 
-# Dealers. Each name gets its certificate on the first visit.
-*.9ft.in {
+# Every other name: dealers' addresses and their own domains. Each gets its
+# certificate on the first visit, once the app says that it knows the name.
+# Names with a block of their own in this file (Crew's) are not touched.
+https:// {
     tls {
         on_demand
     }
     header Strict-Transport-Security max-age=31536000
     reverse_proxy brick9-api:3000
 }
-
-# Caddy asks here before it gets a certificate. The app knows its dealers and
-# answers 404 for every other name, so nobody can use up Let's Encrypt's limit.
-http://127.0.0.1:9180 {
-    bind 127.0.0.1
-    rewrite * /robots.txt
-    reverse_proxy brick9-api:3000 {
-        header_up Host {query.domain}
-        # A name that only sends visitors on needs a certificate too.
-        @moved status 3xx
-        handle_response @moved {
-            respond 200
-        }
-    }
-}
 ```
 
-Let's Encrypt gives at most 50 new certificates a week under one domain, so at most about 50 new dealers can open in a week. For more, a wildcard certificate is needed (Caddy with the DNS provider's plugin).
+Only one app on this VPS can have such a block for every other name.
 
 **5. DNS of `9ft.in`.** These replace the lines that point to Vercel. Lower their TTL to 300 a day before.
 
@@ -103,7 +105,7 @@ www  A    147.79.68.207    300
 *    A    147.79.68.207    300
 ```
 
-Delete the old `www` and `*` CNAME lines and any other `@` A or AAAA line. Email lines (MX, TXT) stay.
+Delete the old `www` and `*` CNAME lines and any other `@` A or AAAA line. Email lines (MX, TXT) stay. If people used the old site since step 3, run the move once more with `--again` just before this.
 
 **6. When `dig 9ft.in +short` shows `147.79.68.207`**, run `./deploy.sh` in `/opt/apps/crew`, then make Caddy read the file. `docker compose up` does not do that when only the Caddyfile changed:
 
@@ -113,16 +115,28 @@ docker exec infra-caddy caddy validate --config /etc/caddy/Caddyfile && docker e
 
 The site is away from the moment DNS changes until the certificate is there, usually a minute or two.
 
-**7. Tell Supabase the new address.** In the SQL editor:
+**7. Look at it:** `https://9ft.in`, `https://www.9ft.in`, one dealer's address with its photos, a login at `https://9ft.in/admin/login`. Then:
 
-```sql
-select vault.update_secret(id, 'https://9ft.in/api/hooks/send-messages') from vault.secrets where name = 'sender_url';
-select vault.update_secret(id, 'https://9ft.in') from vault.secrets where name = 'awake_url';
+- Save an email or SMS company's key in `/admin/integrations`. Until then only the numbers in `LOGIN_TEST_NUMBERS` can log in. Once real codes arrive, empty that line and deploy.
+- Delete `move.env`.
+- Close the old site, or people go on entering data there: pause the project in Vercel and, after some days, in Supabase (Project Settings, General, Pause).
+- Webhooks of Razorpay and WhatsApp, when in use, go to `https://9ft.in/api/hooks/...`.
+- Set up `BACKUP_REMOTE` (below).
+
+## Dealers' own domains
+
+The dealer opens Menu, Domain, types `dealer.in` and sees two lines to add where the domain was bought:
+
+```
+@    A    147.79.68.207
+www  A    147.79.68.207
 ```
 
-In Authentication, Hooks, set the Send SMS address to `https://9ft.in/api/hooks/send-sms`. Razorpay and WhatsApp webhooks, when they are in use, go to `https://9ft.in/api/hooks/...` too.
+"Check now" looks at the DNS and opens the site over https, which makes Caddy fetch the certificate. Nothing has to be done on the VPS. The platform admin sees all domains in `/admin/domains`, and connects more domains of the platform in `/admin/address` the same way. No Vercel token is needed.
 
-**8. Look at it:** `https://9ft.in`, `https://www.9ft.in`, one dealer's address, a login at `https://9ft.in/admin/login`.
+- A line besides these (a second A, or an AAAA) would send some visitors elsewhere, so the check refuses it.
+- Domains behind Cloudflare: the cloud must be grey ("DNS only").
+- Let's Encrypt gives at most 50 new certificates a week under one domain. That limits new `<dealer>.9ft.in` addresses, not dealers' own domains.
 
 ## Every day
 
@@ -130,17 +144,37 @@ In Authentication, Hooks, set the Send SMS address to `https://9ft.in/api/hooks/
 cd /opt/apps/brick9 && ./deploy.sh
 ```
 
-It pulls the branch, builds the new image while the old one goes on serving, swaps them (a few seconds away), checks that the server answers and that a page from Supabase opens, writes `.last-deploy` and removes old images and build cache. A failed build changes nothing. After a change in `.env`, run it too.
+It pulls the branch, builds the new image while the old one goes on serving, applies new files in `supabase/migrations` (each one wholly or not at all), swaps the app (a few seconds away), checks that a page from the database opens, writes `.last-deploy` and removes old images and build cache. After a change in `.env`, run it too.
 
-Database changes are not part of it. Send new files in `supabase/migrations` to Supabase first (`docs/SETUP.md`).
-
-**Going back.** `deploy.sh` prints the command at the end. It calls the script inside `repo/`, because the wrapper would pull the newest commit again.
+**Going back.** `deploy.sh` prints the command at the end. It calls the script inside `repo/`, because the wrapper would pull the newest commit again. Database changes are not undone; older code runs with them.
 
 **Memory.** A build takes about 2 GB for a minute or two. If the VPS is short of it, add swap.
 
-## Not on this server yet
+**SQL by hand**
 
-Dealers' **own** domains (such as `dealer.in`). The app connects those through Vercel, so the screen says it is not open. Leave `HOSTING_*` empty: with them the app would send dealers' domains to Vercel.
+```bash
+docker exec -it brick9-db psql -U postgres -h 127.0.0.1
+```
+
+## Backups
+
+`deploy.sh` puts `backup.sh` in cron: every night at 08:15 IST (02:45 UTC), kept for 14 days. One file holds the database, all files, the vault's key and both env files. **Whoever has that file has everything**, so keep it private.
+
+All of that is on the VPS's one disk. For a copy elsewhere set up [rclone](https://rclone.org) with any storage and name it in `.env`, such as `BACKUP_REMOTE=offsite:brick9`. This is the one thing hosted Supabase did and nobody does here until you set it.
+
+```bash
+/opt/apps/brick9/repo/deploy/backup.sh
+```
+
+Restore one once, to know that it works. It asks first, and keeps what was there:
+
+```bash
+/opt/apps/brick9/repo/deploy/restore.sh /opt/backups/brick9_<time>.tar.gz
+```
+
+On a new VPS: do step 1, put `.env` back from the backup, and run `restore.sh`.
+
+The images of the database and its services have fixed versions in `brick9-compose.yml`. Take a backup before changing one. A change of Postgres from 17 to 18 needs a proper upgrade, not a new number.
 
 ## Private repo
 

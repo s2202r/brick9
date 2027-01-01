@@ -26,6 +26,7 @@ import { addPlotPhotos, addPlotVideo, publishPlot, recordCheck, skipPaper, remov
 import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { cn } from '@/lib/utils'
+import { fileLink } from '@/lib/server/files'
 
 export const generateMetadata = pageTitle('plots.one')
 
@@ -64,7 +65,7 @@ export default async function Plot({ params }: { params: Promise<{ site: string;
   if (unread) throw new Error(unread.message)
   if (!p) notFound()
   const { data: signed } = media!.length > 0 ? await db.storage.from('plot-media').createSignedUrls(media!.map((m) => m.path), 600) : { data: [] }
-  const photos = media!.flatMap((m) => { const url = signed?.find((s) => s.path === m.path)?.signedUrl; return url ? [{ id: m.id, url }] : [] })
+  const photos = media!.flatMap((m) => { const url = signed?.find((s) => s.path === m.path)?.signedUrl; return url ? [{ id: m.id, url: fileLink(url) }] : [] })
 
   const kinds = papersFor(p.property_type, p.for_rent)
   const is = traits(p.property_type)

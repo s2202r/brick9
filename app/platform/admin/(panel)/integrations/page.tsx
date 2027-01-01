@@ -11,6 +11,7 @@ import { originOf, platformHost } from '@/lib/server/env'
 import { saveHosting, saveWhatsappApp, setProvider, testProvider } from '@/lib/server/integration-actions'
 import { getT, pageTitle } from '@/lib/server/lang'
 import type { Kind } from '@/lib/server/integrations'
+import { serverIp } from '@/lib/server/env'
 
 export const generateMetadata = pageTitle('admin.integrations')
 
@@ -85,14 +86,15 @@ export default async function Integrations() {
           <ProviderForm key={JSON.stringify(email ?? null)} kind="email" provider={email?.provider} config={email?.config ?? {}} hints={email?.hints ?? {}} />
           {foot('email', true)}
         </section>
-        <section className="card p-5 lg:p-7">
+        {/* A server of our own needs no provider's key to connect domains. */}
+        {!serverIp() && <section className="card p-5 lg:p-7">
           {head('hosting', t('admin.hostingTitle'), t('admin.hostingHelp'))}
           <ActionForm key={JSON.stringify(rows.get('hosting') ?? null)} action={saveHosting} className="space-y-4">
             <Field label={t('admin.hostingKey')} name="key" type="password" autoComplete="new-password" spellCheck={false} required maxLength={600} placeholder={rows.has('hosting') ? `•••••••• ${rows.get('hosting')!.hints.key ?? ''}` : undefined} hint={t('provider.keySafe')} />
             <SubmitButton block size="lg">{t('common.save')}</SubmitButton>
           </ActionForm>
           {foot('hosting', false)}
-        </section>
+        </section>}
       </div>
     </>
   )

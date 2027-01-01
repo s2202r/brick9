@@ -5,36 +5,30 @@
 # then exec's this script. Running this file directly deploys whatever commit
 # is checked out in repo/, which is how a rollback works.
 #
-# The shared Caddy, Postgres and Redis belong to the Crew repo. This script
-# only checks that they are there; it never starts or changes them.
+# The shared Caddy belongs to the Crew repo. This script never changes it.
 #
-# Stays on the VPS, never in git:  /opt/apps/brick9/.env  and  secrets/
+# Stays on the VPS, never in git:
+#   .env           yours
+#   generated.env  secrets this script made for the database. Losing it locks the data
+#   data/          the database, every photo and paper, the key of the vault
 
 set -euo pipefail
-
-APP="brick9"
+source "$(dirname "$(readlink -f "$0")")/lib.sh"
 PORT=3000
-PROJECT_DIR="/opt/apps/$APP"
-REPO_DIR="$PROJECT_DIR/repo"
 CONTAINER="$APP-api"
-COMPOSE=(docker compose -f "$REPO_DIR/deploy/$APP-compose.yml" --project-directory "$PROJECT_DIR")
-
-die() { echo "ERROR: $*" >&2; exit 1; }
-# One value from .env, without its quotes. Empty when it is not there.
-env_value() { sed -nE "s/^$1=//p" "$PROJECT_DIR/.env" | tail -n 1 | sed -E 's/^"(.*)"$/\1/'; }
 
 [[ -d "$REPO_DIR/.git" ]] || die "$REPO_DIR is not a git checkout. Run the bootstrap wrapper first."
 [[ -f "$PROJECT_DIR/.env" ]] || die "$PROJECT_DIR/.env is missing. Copy deploy/env.example, fill it in, retry."
-
 cd "$PROJECT_DIR"
 chmod 600 .env
-mkdir -p secrets uploads
 
-for name in PLATFORM_HOST SUPABASE_URL SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY; do
-  value=$(env_value "$name")
-  [[ -n "$value" && "$value" != *"<"* ]] || die "$name in .env is empty or still a placeholder."
-done
 PLATFORM_HOST=$(env_value PLATFORM_HOST)
+[[ "$PLATFORM_HOST" =~ ^[a-z0-9.-]+$ ]] || die "PLATFORM_HOST in .env must be a bare name such as 9ft.in."
+[[ "$(env_value SERVER_IP)" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || die "SERVER_IP in .env must be this server's public IPv4 address."
+# All three or none: half a hosted project would mix two databases.
+hosted=0
+for name in SUPABASE_URL SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY; do [[ -z "$(env_value $name)" ]] || hosted=$((hosted + 1)); done
+[[ $hosted -eq 0 || $hosted -eq 3 ]] || die "Fill in all three SUPABASE_ lines in .env, or none of them."
 
 AFTER_SHA=$(git -C "$REPO_DIR" rev-parse --short HEAD)
 BEFORE_SHA="none"
@@ -49,47 +43,68 @@ echo "▶ Deploying $BEFORE_SHA → $AFTER_SHA"
 docker network inspect infra >/dev/null 2>&1 || die "Docker network 'infra' is missing. Run ./deploy.sh in /opt/apps/crew first."
 [[ -n "$(docker ps -q -f name='^infra-caddy$')" ]] || echo "⚠  infra-caddy is not running: the site will not open from outside."
 
-# ─── 2. Database in the shared Postgres — only when .env asks for one ──
-# The app keeps its data in Supabase and does not read DATABASE_URL today.
-DB_URL=$(env_value DATABASE_URL)
-if [[ -n "$DB_URL" ]]; then
-  echo ""
-  echo "▶ Ensuring $APP DB + user exist..."
-  APP_PW=$(echo "$DB_URL" | sed -nE 's|^postgresql://[^:]+:([^@]+)@.*|\1|p')
-  # It is written into SQL below, so only plain characters may pass.
-  [[ "$APP_PW" =~ ^[A-Za-z0-9_-]{16,}$ ]] || die "The password in DATABASE_URL must be 16 or more letters and digits (openssl rand -hex 24)."
-  for _ in {1..15}; do
-    docker exec infra-postgres pg_isready -U postgres >/dev/null 2>&1 && break
-    sleep 2
-  done
-  docker exec -i infra-postgres psql -U postgres -v ON_ERROR_STOP=1 >/dev/null <<SQL
-DO \$\$
-BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = '$APP') THEN
-    CREATE ROLE $APP WITH LOGIN PASSWORD '$APP_PW';
-  END IF;
-END
-\$\$;
-SELECT 'CREATE DATABASE ${APP}_production OWNER $APP'
-WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = '${APP}_production')\gexec
-SQL
-  docker exec -i infra-postgres psql -U postgres -d "${APP}_production" -v ON_ERROR_STOP=1 >/dev/null <<SQL
-CREATE EXTENSION IF NOT EXISTS pgcrypto;
-GRANT ALL PRIVILEGES ON SCHEMA public TO $APP;
-SQL
-  echo "  -> DB + extensions OK."
+# ─── 2. Secrets of the database, once ──────────────────────────────────
+mkdir -p data/db data/files
+chmod 700 data
+if [[ ! -f generated.env ]]; then
+  [[ -z "$(ls -A data/db)" ]] || die "generated.env is missing, but data/db holds a database that needs it. Take it from a backup."
+  echo "▶ Making secrets for a new database..."
+  (umask 077; docker run --rm -i --network none node:22-alpine node --input-type=module - < "$REPO_DIR/deploy/keys.mjs" > generated.env.new)
+  grep -q '^GEN_PUSH_PRIVATE_KEY=' generated.env.new || die "The secrets could not be made."
+  mv generated.env.new generated.env
+fi
+chmod 600 generated.env
+if [[ ! -f data/vault.key ]]; then
+  value_in generated.env VAULT_KEY | tr -d '\n' > data/vault.key
+  chown 100:101 data/vault.key   # "postgres" inside the database image
+  chmod 400 data/vault.key
 fi
 
-# ─── 3. Build, then swap. A failed build leaves the running one alone ──
+# ─── 3. Build. A failed build leaves everything as it is ───────────────
 echo ""
 echo "▶ Building $CONTAINER image..."
 "${COMPOSE[@]}" build
 
+# ─── 4. Database ───────────────────────────────────────────────────────
+echo ""
+echo "▶ Starting the database and its services (the first time takes some minutes)..."
+"${COMPOSE[@]}" up -d --wait --wait-timeout 300 "$APP-db" "$APP-auth" "$APP-storage" "$APP-rest" "$APP-gateway" \
+  || { docker logs "$APP-db" --tail 30; docker logs "$APP-auth" --tail 10; docker logs "$APP-storage" --tail 10; die "The database did not start."; }
+
+db <<'SQL'
+create schema if not exists supabase_migrations;
+create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text);
+SQL
+# The same list the Supabase command line tool keeps, so either can be used.
+done_before=$(db -At <<<'select version from supabase_migrations.schema_migrations')
+count=0
+for file in "$REPO_DIR"/supabase/migrations/*.sql; do
+  base=$(basename "$file" .sql); version=${base%%_*}
+  grep -qx "$version" <<<"$done_before" && continue
+  # Each file and its note in the list are one transaction: all of it, or nothing.
+  { cat "$file"; echo; echo "insert into supabase_migrations.schema_migrations (version, name) values ('$version', '${base#*_}');"; } | db -1 >/dev/null \
+    || die "Database change $base failed. Nothing of it was kept, and the running app was not touched."
+  count=$((count + 1))
+done
+echo "  -> $count database change(s) applied."
+if [[ -z "$done_before" ]]; then
+  db -1 < "$REPO_DIR/supabase/seeds/reference.sql" >/dev/null
+  echo "  -> New database: reference data loaded."
+fi
+
+# The database wakes the app when a message waits. From container to container, so neither DNS nor Caddy is needed.
+JOB_SECRET=$(secret JOB_SECRET GEN_JOB_SECRET)
+[[ "$JOB_SECRET" =~ ^[A-Za-z0-9_+/=-]{16,}$ ]] || die "JOB_SECRET must be 16 or more letters and digits."
+db -1 >/dev/null <<SQL
+delete from vault.secrets where name in ('sender_url', 'sender_secret', 'awake_url');
+select vault.create_secret('http://$CONTAINER:$PORT/api/hooks/send-messages', 'sender_url'), vault.create_secret('$JOB_SECRET', 'sender_secret');
+SQL
+
+# ─── 5. Swap the app ───────────────────────────────────────────────────
 echo ""
 echo "▶ Replacing $CONTAINER container..."
-"${COMPOSE[@]}" up -d --force-recreate
+"${COMPOSE[@]}" up -d --force-recreate --no-deps "$APP-gateway" "$CONTAINER"
 
-# ─── 4. Healthcheck: the server answers, and a page that needs Supabase opens ──
 failed() {
   echo ""
   echo "❌ DEPLOY FAILED — $1. Last 80 log lines:"
@@ -112,12 +127,24 @@ for i in {1..30}; do
   sleep 2
 done
 [[ $HEALTH_OK -eq 1 ]] || failed "no answer in 60s"
-ask /dealers || { sleep 5; ask /dealers; } || failed "the server runs, but a page that reads Supabase does not open (check SUPABASE_* in .env)"
-echo "  ✅ Supabase answers"
+# This page reads the database, so it proves that the two find each other.
+ask /dealers || { sleep 5; ask /dealers; } || failed "the server runs, but a page that reads the database does not open"
+if [[ $hosted -eq 3 ]]; then
+  echo "  ✅ The database answers"
+  echo "  ⚠  The app still reads the HOSTED Supabase project, because .env names one. See \"Move the data\" in deploy/README.md."
+else
+  echo "  ✅ The database on this server answers"
+fi
 
-echo "$AFTER_SHA" > "$PROJECT_DIR/.last-deploy"
+echo "$AFTER_SHA" > .last-deploy
 
-# ─── 5. Disk hygiene, only after a healthy deploy ──────────────────────
+# ─── 6. Nightly backup (02:45 UTC, 08:15 IST), installed once ──────────
+if ! crontab -l 2>/dev/null | grep -qF "$REPO_DIR/deploy/backup.sh"; then
+  (crontab -l 2>/dev/null; echo "45 2 * * * $REPO_DIR/deploy/backup.sh >>/var/log/$APP-backup.log 2>&1") | crontab -
+  echo "  -> Added the nightly backup."
+fi
+
+# ─── 7. Disk hygiene, only after a healthy deploy ──────────────────────
 echo ""
 echo "▶ Pruning dangling images + stale build cache..."
 docker image prune -f >/dev/null || true

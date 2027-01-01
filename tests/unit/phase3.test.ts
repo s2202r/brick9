@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { domainStatus, readDomain, recordName, twinOf } from '@/lib/domain/domains'
+import { apexOf, domainStatus, readDomain, recordName, twinOf } from '@/lib/domain/domains'
 import { goodProof } from '@/lib/domain/proof'
 import { codeFromSlug, countTally, filterCount, filterQuery, layoutMap, mapTiles, plotPath, readFilters, searchPlots, similarPlots, sqft, tally, type PublicPlot } from '@/lib/domain/search'
 import { byDay } from '@/lib/domain/slots'
@@ -100,6 +100,7 @@ describe('domains', () => {
     expect(['https://WWW.Example.in/page?x', ' example.co.in ', 'example', 'exa mple.in', '1.2.3.4', 'localhost', 'a..in'].map(readDomain)).toEqual(['www.example.in', 'example.co.in', null, null, null, null, null])
   })
   it('pairs www with the bare name only', () => {
+    expect(['example.in', 'www.example.in', 'a.b.example.com', 'www.example.co.in', 'example.net.in', 'co.com', 'www.co.com'].map(apexOf)).toEqual(['example.in', 'example.in', 'example.com', 'example.co.in', 'example.net.in', 'co.com', 'co.com'])
     expect([twinOf('example.in', 'example.in'), twinOf('www.example.in', 'example.in'), twinOf('plots.example.in', 'example.in')]).toEqual(['www.example.in', 'example.in', null])
   })
   it('names records the way DNS panels want them', () => {

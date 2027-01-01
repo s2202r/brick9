@@ -1,7 +1,8 @@
 import 'server-only'
+import { Resolver } from 'node:dns/promises'
 import { z } from 'zod'
-import { recordName, type DnsRecord, type DomainReport } from '@/lib/domain/domains'
-import { hostingFromEnv } from './env'
+import { apexOf, recordName, type DnsRecord, type DomainReport } from '@/lib/domain/domains'
+import { hostingFromEnv, serverIp } from './env'
 import { integration } from './integrations'
 
 /** What the app needs from whoever hosts it. Another host means another implementation of this. */
@@ -9,8 +10,8 @@ export interface DomainHost {
   /** Asks for a hostname. Sending visitors on to the main one is done by proxy.ts, not by the host. */
   add(host: string): Promise<{ ok: true; apex: string } | { ok: false; reason: 'taken' | 'invalid' }>
   check(host: string): Promise<DomainReport & { apex: string }>
-  /** Whether a name leads here, and the CNAME value that would make it. The name must be added first. */
-  dns(host: string): Promise<{ ok: boolean; cname: string | null }>
+  /** Whether a name leads here, and what its DNS line must say. The name must be added first. */
+  dns(host: string): Promise<{ ok: boolean; line: { type: string; value: string } | null }>
   remove(host: string): Promise<void>
 }
 
@@ -30,7 +31,7 @@ async function access() {
   const token = (await integration('hosting'))?.secrets.key ?? env.token
   return token ? { ...env, token } : null
 }
-export const hostingReady = async () => (await access()) !== null
+export const hostingReady = async () => serverIp() !== null || (await access()) !== null
 
 /** Whether a key opens this project. Asked before the key is saved, so a wrong one is not found out by a dealer. */
 export async function hostingKeyWorks(token: string): Promise<boolean> {
@@ -42,8 +43,32 @@ export async function hostingKeyWorks(token: string): Promise<boolean> {
   return r.ok
 }
 
+/** Our own server: a domain is connected by pointing it here, and the web server gets the certificate once `app/api/hooks/certificate` allows it. Whoever can change a domain's DNS owns it, so nothing else has to be proved. */
+export function ownServer(ip: string): DomainHost {
+  // Asked directly, because the server's own resolver remembers "not there" for a while.
+  const resolver = new Resolver({ timeout: 2500, tries: 2 })
+  resolver.setServers(['1.1.1.1', '8.8.8.8'])
+  const none = (error: NodeJS.ErrnoException) => { if (error.code === 'ENOTFOUND' || error.code === 'ENODATA') return [] as string[]; throw error }
+  // An address besides ours, or any IPv6 one, would take some of the visitors elsewhere.
+  const leadsHere = async (host: string) => {
+    const [four, six] = await Promise.all([resolver.resolve4(host).catch(none), resolver.resolve6(host).catch(none)])
+    return four.length > 0 && four.every((a) => a === ip) && six.length === 0
+  }
+  return {
+    add: async (host) => ({ ok: true, apex: apexOf(host) }),
+    async check(host) {
+      const [apex, ok] = [apexOf(host), await leadsHere(host)]
+      return { apex, verified: true, misconfigured: !ok, records: [{ type: 'A', name: recordName(host, apex), value: ip }], serving: ok && (await answers(host)) }
+    },
+    dns: async (host) => ({ ok: await leadsHere(host), line: { type: 'A', value: ip } }),
+    remove: async () => {},
+  }
+}
+
 /** Vercel. Endpoints and shapes follow the published @vercel/sdk, 1.28. */
 export async function domainHost(): Promise<DomainHost | null> {
+  const ip = serverIp()
+  if (ip) return ownServer(ip)
   const env = await access()
   if (!env) return null
   const call = async (method: string, path: string, body?: object) => {
@@ -93,7 +118,8 @@ export async function domainHost(): Promise<DomainHost | null> {
     },
     async dns(host) {
       const dns = await readDns(host)
-      return { ok: !dns.misconfigured, cname: best(dns.recommendedCNAME) ?? null }
+      const cname = best(dns.recommendedCNAME)
+      return { ok: !dns.misconfigured, line: cname ? { type: 'CNAME', value: cname } : null }
     },
     async remove(host) {
       const r = await call('DELETE', `/v9/${project}/${host}`)

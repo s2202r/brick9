@@ -827,7 +827,7 @@
   "domain.status.verified": "DNS is right",
   "domain.status.live": "Working",
   "domain.status.error": "Problem",
-  "domain.steps": "Log in where you bought the domain, open \"DNS\", and add these lines. Delete any old A or CNAME line with the same name. Then tap \"Check now\".",
+  "domain.steps": "Log in where you bought the domain, open \"DNS\", and add these lines. Delete any old A, AAAA or CNAME line with the same name. Then tap \"Check now\".",
   "domain.type": "Type",
   "domain.name": "Name",
   "domain.value": "Value",

@@ -16,6 +16,7 @@ import { getSite } from '@/lib/server/site'
 import { timeZoneOf } from '@/lib/server/time'
 import { localDate } from '@/lib/domain/time'
 import { addWork, hideTrade, publishTrade, removeOffering, removeWork, renewTrade, saveOffering } from '@/lib/server/trades'
+import { fileLink } from '@/lib/server/files'
 
 export const generateMetadata = pageTitle('nav.services')
 
@@ -39,7 +40,7 @@ export default async function Services({ params }: { params: Promise<{ site: str
   const trades = mine.data!.toSorted((a, b) => (a.trades?.sort_order ?? 0) - (b.trades?.sort_order ?? 0))
   const covers = works.data!.map((w) => w.photos[0]!)
   const signed = covers.length > 0 ? (await db.storage.from('works').createSignedUrls(covers, 600)).data ?? [] : []
-  const cover = new Map(signed.map((s) => [s.path, s.signedUrl]))
+  const cover = new Map(signed.map((s) => [s.path, fileLink(s.signedUrl)]))
   const [now, soon] = [new Date(), 7 * 86_400_000]
   const day = (iso: string) => showDate(localDate(new Date(iso), zone), t.lang)
   const change = membership.role === 'owner' && <Button asChild variant="secondary"><Link href="/app/settings/business">{t('trades.change')}</Link></Button>

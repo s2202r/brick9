@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { staffPage } from '@/lib/server/access'
 import { getSite } from '@/lib/server/site'
+import { openFile } from '@/lib/server/files'
 
 const TABLES = { paper: 'care_papers', bill: 'care_costs' } as const
 
@@ -16,5 +17,5 @@ export async function GET(_: Request, { params }: { params: Promise<{ site: stri
   const { data } = await staff.db.from(TABLES[wanted.data]).select('path').eq('tenant_id', site.tenantId).eq('id', id).maybeSingle()
   if (!data?.path) return missing
   const { data: link } = await staff.db.storage.from('care').createSignedUrl(data.path, 60)
-  return link ? NextResponse.redirect(link.signedUrl, 303) : missing
+  return link ? openFile(link.signedUrl) : missing
 }

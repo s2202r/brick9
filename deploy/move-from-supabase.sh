@@ -15,6 +15,9 @@ cd "$PROJECT_DIR"
 chmod 600 move.env
 SOURCE_DB_URL=$(value_in move.env SOURCE_DB_URL); SOURCE_URL=$(value_in move.env SOURCE_URL); SOURCE_SECRET_KEY=$(value_in move.env SOURCE_SECRET_KEY)
 [[ -n "$SOURCE_DB_URL" && -n "$SOURCE_URL" && -n "$SOURCE_SECRET_KEY" && "$SOURCE_DB_URL$SOURCE_URL$SOURCE_SECRET_KEY" != *"<"* ]] || die "Fill in all three lines of move.env."
+# Supabase shows this address with /rest/v1/ behind it in some places. Only the part before that is wanted.
+SOURCE_URL=$(sed -E 's#^(https?://[^/]+).*#\1#' <<<"$SOURCE_URL")
+[[ "$SOURCE_URL" =~ ^https?://[^/[:space:]]+$ ]] || die "SOURCE_URL in move.env must look like https://abcd.supabase.co"
 export SOURCE_DB_URL SOURCE_URL SOURCE_SECRET_KEY
 PLATFORM_HOST=$(env_value PLATFORM_HOST)
 [[ -n "$(docker ps -q -f name="^$APP-db\$")" ]] || die "The database is not running. Run ./deploy.sh first."

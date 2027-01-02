@@ -45,7 +45,7 @@ nano .env
 | Name | Where |
 | --- | --- |
 | `SOURCE_DB_URL` | **Connect**, **Session pooler** (not Direct, which needs IPv6), with the database password in it. Forgotten: Database, Settings, Reset database password. A `@ : / # ?` in the password must be written as `%40 %3A %2F %23 %3F` |
-| `SOURCE_URL` | Project Settings, Data API: `https://....supabase.co` |
+| `SOURCE_URL` | Project Settings, Data API: `https://....supabase.co` (a `/rest/v1/` behind it does no harm) |
 | `SOURCE_SECRET_KEY` | Project Settings, API Keys, secret key |
 
 ```bash

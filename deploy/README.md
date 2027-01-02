@@ -32,7 +32,7 @@ git clone --depth 1 -b claude/happy-pascal-r01b86 https://github.com/s2202r/bric
 nano .env
 ```
 
-`PLATFORM_HOST` and `SERVER_IP` are filled in already. Put your own admin number with its fixed code in `LOGIN_TEST_NUMBERS`, or you cannot log in after the move: no SMS or email company is connected yet. The passwords of the database are made by the script.
+`PLATFORM_HOST` and `SERVER_IP` are filled in already. The passwords of the database are made by the script, and the admin's login in step 3.
 
 **2. First deploy.** Works before DNS points here. It makes an empty database and starts everything.
 
@@ -57,6 +57,14 @@ repo/deploy/move-from-supabase.sh
 ```
 
 It only reads the hosted project, writes here all or nothing, and compares the number of rows and every file. Until DNS changes it can be run again with `--again` to take the newest data; after that never, because it replaces what is here. What moves: all tables, logins, photos, papers and the keys the admin saved. What does not: who is logged in. Everybody logs in once more.
+
+**Then make yourself the admin**, with your own mobile number, country code first:
+
+```bash
+repo/deploy/admin.sh 91XXXXXXXXXX
+```
+
+It prints a code, tries the login itself, and ends the admin right of the sample number, which stands in this public repo. Run it again for a new code, or when the admin cannot log in. The login screen says "code sent" for every number, also for one that is not the admin's, so that nobody can find out who is.
 
 A dealer whose address ends in `.vercel.app` and who has not moved yet gets `<name>.9ft.in`; the script prints it.
 

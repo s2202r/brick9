@@ -103,7 +103,8 @@ services:
       GOTRUE_DB_DATABASE_URL: postgresql://supabase_auth_admin:${DB_PASSWORD}@brick9-db:5432/postgres
       GOTRUE_JWT_SECRET: ${JWT_SECRET}
       GOTRUE_JWT_KEYS: ${AUTH_JWT_KEYS}
-      GOTRUE_JWT_VALIDMETHODS: HS256,ES256
+      # Logins are signed with ES256, the two fixed keys with HS256.
+      GOTRUE_JWT_VALID_METHODS: HS256,ES256
       GOTRUE_JWT_EXP: "3600"
       GOTRUE_JWT_AUD: authenticated
       GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated

@@ -1,5 +1,6 @@
 import { Building2, Flag, Globe, Inbox, IndianRupee, KeyRound, Link2, MapPinned, MessageSquareText, Palette, ReceiptText, Ruler, Scale, Star, Wrench, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
+import { OwnLogin } from '@/components/away/own-login'
 import { Chip } from '@/components/ui/chip'
 import { PageTitle } from '@/components/ui/states'
 import { adminDb } from '@/lib/server/admin-reads'
@@ -49,6 +50,7 @@ export default async function AdminHome() {
           <li key={href}><Link href={href} className="card press flex h-full min-h-18 items-center gap-4 p-4 leading-snug"><span className="grid size-12 shrink-0 place-items-center rounded-md bg-accent-soft text-accent-text"><Icon className="size-6" aria-hidden /></span><span className="min-w-0 flex-1"><span className="block text-lg font-semibold">{t(label)}</span><span className="block text-ink-soft">{t(help)}</span></span>{!!n && <Chip tone="danger">{n}</Chip>}</Link></li>
         ))}
       </ul>
+      <div className="mt-8"><OwnLogin /></div>
     </>
   )
 }

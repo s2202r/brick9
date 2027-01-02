@@ -34,7 +34,7 @@ export function translator(messages: Messages, lang: Lang): Translate {
 
 /** What client components may say. Sending only these keeps pages light; a test fails when a component needs more. */
 const PUBLIC_GROUPS = ['common', 'errorScreen', 'offline', 'lang', 'unit', 'facing', 'plot', 'tray', 'book', 'find', 'ask', 'report', 'slider', 'group', 'enq', 'offer', 'review', 'tool', 'install']
-const STAFF_GROUPS = ['visits', 'visit', 'gps', 'file', 'login', 'team', 'plots', 'role', 'leads', 'denied', 'import', 'level', 'domain', 'away', 'notify', 'messages', 'nav', 'profile', 'credits', 'signup', 'type', 'stage', 'furnish', 'spec', 'provider', 'hero', 'scene', 'bank', 'areas', 'care', 'trades', 'quotes', 'invoice']
+const STAFF_GROUPS = ['visits', 'visit', 'gps', 'file', 'login', 'ownEmail', 'team', 'plots', 'role', 'leads', 'denied', 'import', 'level', 'domain', 'away', 'notify', 'messages', 'nav', 'profile', 'credits', 'signup', 'type', 'stage', 'furnish', 'spec', 'provider', 'hero', 'scene', 'bank', 'areas', 'care', 'trades', 'quotes', 'invoice']
 const CLIENT_KEYS = ['error.unexpected', 'error.bad_value']
 /** Words the public website sends to a phone. Staff and platform layouts add the rest. */
 export const isPublicKey = (key: string) => PUBLIC_GROUPS.includes(key.split('.')[0]!) || CLIENT_KEYS.includes(key)

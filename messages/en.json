@@ -2333,5 +2333,12 @@
   "market.story.deal": "Sold, or rented out",
   "market.story.dealText": "Visits, the deal and the dealer fee are kept in one place, and the app does the adding.",
   "market.story.care": "And looked after",
-  "market.story.careText": "For owners who live far away, the dealer visits the property and sends a report with photos."
+  "market.story.careText": "For owners who live far away, the dealer visits the property and sends a report with photos.",
+  "ownEmail.title": "Your login",
+  "ownEmail.help": "With an email address added, you can log in with a code by email too.",
+  "ownEmail.add": "Add email",
+  "ownEmail.notYet": "Email cannot be added yet. The platform has not connected an email service.",
+  "ownEmail.sentTo": "A 6-digit code is on its way to {email}. Check the spam folder too.",
+  "ownEmail.saved": "Email added. You can log in with it now.",
+  "error.email_taken": "This email already belongs to another account. Use a different one."
 }

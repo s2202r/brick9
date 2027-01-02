@@ -3,6 +3,7 @@ import { Skyline } from '@/components/art/skyline'
 import { ExternalLink } from 'lucide-react'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/away/logout'
+import { OwnLogin } from '@/components/away/own-login'
 import { menuFor } from '@/components/away/staff-menu'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -50,6 +51,7 @@ export default async function Profile({ params }: { params: Promise<{ site: stri
           </section>
         ))}
       </div>
+      <OwnLogin />
       <div className="mb-8 flex flex-wrap items-center justify-between gap-3"><p className="text-ink-soft">{t('lang.help')}</p><span className="flex flex-wrap gap-2"><LanguagePicker /><ModeButton words /></span></div>
       <p className="mb-8"><a href={`${originOf((await platformAddress())!)}/policies/code-of-conduct`} className="inline-flex min-h-11 items-center font-medium text-accent-text underline underline-offset-4">{t('policy.staff')}</a></p>
       <LogoutButton />

@@ -2630,5 +2630,12 @@
   "market.story.deal": "Bik gaya, ya kiraye par gaya",
   "market.story.dealText": "Visit, deal aur dealer fee ek jagah rehte hain, jod app karta hai.",
   "market.story.care": "Aur dekhbhaal bhi",
-  "market.story.careText": "Door rehne wale owner ke liye dealer property par jaata hai aur photo ke saath report bhejta hai."
+  "market.story.careText": "Door rehne wale owner ke liye dealer property par jaata hai aur photo ke saath report bhejta hai.",
+  "ownEmail.title": "Aapka login",
+  "ownEmail.help": "Email jodne ke baad aap email par aaye code se bhi login kar sakte hain.",
+  "ownEmail.add": "Email jodein",
+  "ownEmail.notYet": "Email abhi nahi jod sakte. Platform ne email service abhi connect nahi ki hai.",
+  "ownEmail.sentTo": "{email} par 6 ank ka code aa raha hai. Spam folder bhi dekhein.",
+  "ownEmail.saved": "Email jud gaya. Ab isse login kar sakte hain.",
+  "error.email_taken": "Yeh email pehle se kisi aur account mein hai. Koi doosra email dein."
 }

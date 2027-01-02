@@ -1033,6 +1033,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"login_email_codes": {
+                  Row: {
+                    "code_hash": string,"created_at": string,"email": string,"expires_at": string,"tries": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"created_at"?: string,"email": string,"expires_at": string,"tries"?: number,"user_id": string
+                  }
+                  Update: {
+                    "code_hash"?: string,"created_at"?: string,"email"?: string,"expires_at"?: string,"tries"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"membership_locations": {
                   Row: {
                     "created_at": string,"location_id": string,"membership_id": string,"tenant_id": string,"updated_at": string
@@ -2069,6 +2083,9 @@ isOneToOne: false
 "check_in":
 { Args: { "p_accuracy": number,"p_lat": number,"p_lng": number,"p_plot": string,"p_tenant": string,"p_visit": string }; Returns: Json
                            },
+"check_own_email":
+{ Args: { "p_hash": string,"p_user": string }; Returns: string
+                           },
 "claim_domain":
 { Args: { "p_host": string,"p_tenant": string }; Returns: undefined
                            },
@@ -2134,6 +2151,9 @@ isOneToOne: false
                            },
 "finish_message":
 { Args: { "p_error": string,"p_message": string,"p_outcome": string,"p_provider_id": string }; Returns: undefined
+                           },
+"finish_own_email":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "forget_push":
 { Args: { "p_subscription": string }; Returns: undefined
@@ -2501,6 +2521,9 @@ isOneToOne: false
                            },
 "start_care_job":
 { Args: { "p_job": string,"p_tenant": string }; Returns: undefined
+                           },
+"start_own_email":
+{ Args: { "p_email": string,"p_hash": string,"p_user": string }; Returns: undefined
                            },
 "start_payment":
 { Args: { "p_credits": number,"p_tenant": string }; Returns: Json

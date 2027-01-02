@@ -38,8 +38,9 @@ echo "▶ Backup of what is here now..."
 "$REPO_DIR/deploy/backup.sh"
 
 echo "▶ Reading the hosted database..."
+# (Not named COLUMNS: bash keeps the width of the terminal in that.)
 # Login tables belong to Supabase and may differ by version, so only the columns both sides have are copied.
-COLUMNS="select string_agg(quote_ident(column_name), E'\n' order by column_name) from information_schema.columns where table_schema = 'auth' and is_generated = 'NEVER' and table_name ="
+COLUMN_LIST="select string_agg(quote_ident(column_name), E'\n' order by column_name) from information_schema.columns where table_schema = 'auth' and is_generated = 'NEVER' and table_name ="
 {
   echo "set session_replication_role = replica;"   # the rows are complete; no trigger may add to them
   cat <<'SQL'
@@ -49,7 +50,8 @@ end $$;
 SQL
   docker exec -e SOURCE_DB_URL "$APP-db" sh -c 'exec pg_dump --data-only --no-owner --no-privileges --schema=public --schema=private "$SOURCE_DB_URL"' 2> "$TMP/notes" || { cat "$TMP/notes" >&2; exit 1; }
   for table in users identities; do
-    columns=$(comm -12 <(source_db -At -c "$COLUMNS '$table'" | sort) <(db_admin -At -c "$COLUMNS '$table'" | sort) | paste -sd, -)
+    columns=$(comm -12 <(source_db -At -c "$COLUMN_LIST '$table'" | sort) <(db_admin -At -c "$COLUMN_LIST '$table'" | sort) | paste -sd, -)
+    [[ "$columns" == *id* ]] || { echo "ERROR: The columns of auth.$table could not be read. Nothing was changed here." >&2; exit 1; }
     echo "copy auth.$table ($columns) from stdin;"
     source_db -c "copy (select $columns from auth.$table) to stdout"
     echo '\.'

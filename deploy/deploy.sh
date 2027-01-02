@@ -128,7 +128,13 @@ for i in {1..30}; do
 done
 [[ $HEALTH_OK -eq 1 ]] || failed "no answer in 60s"
 # This page reads the database, so it proves that the two find each other.
-ask /dealers || { sleep 5; ask /dealers; } || failed "the server runs, but a page that reads the database does not open"
+# After a restart the database's services may need a little longer than the app.
+DB_OK=0
+for i in {1..12}; do
+  if ask /dealers; then DB_OK=1; break; fi
+  sleep 5
+done
+[[ $DB_OK -eq 1 ]] || { docker logs "$APP-rest" --tail 10; failed "the server runs, but a page that reads the database does not open"; }
 if [[ $hosted -eq 3 ]]; then
   echo "  ✅ The database answers"
   echo "  ⚠  The app still reads the HOSTED Supabase project, because .env names one. See \"Move the data\" in deploy/README.md."
